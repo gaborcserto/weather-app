@@ -1,0 +1,13 @@
+# Dependencies, generated output, and caches
+node_modules/
+dist/
+coverage/
+.turbo/
+.angular/
+playwright-report/
+test-results/
+
+# Source references and planning archives
+.references/
+.notes/
+.agents/

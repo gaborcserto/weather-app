@@ -1,0 +1,2 @@
+npx lint-staged --max-arg-length 2048
+npm run check:staged

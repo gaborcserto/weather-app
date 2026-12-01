@@ -1,0 +1,36 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".angular/cache/**"]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": [
+        "HOST",
+        "PORT",
+        "WEATHER_HOST",
+        "WEATHER_PORT",
+        "GEOCODING_HOST",
+        "GEOCODING_PORT",
+        "CALENDAR_HOST",
+        "CALENDAR_PORT",
+        "NEWS_HOST",
+        "NEWS_PORT",
+        "TCP_TIMEOUT_MS"
+      ],
+      "dependsOn": ["^build"]
+    },
+    "lint": {
+      "dependsOn": ["^build"]
+    },
+    "test": {
+      "dependsOn": ["^build"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    }
+  }
+}

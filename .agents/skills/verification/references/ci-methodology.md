@@ -1,0 +1,3 @@
+# CI methodology
+
+Identify the actual comparison base and selected files, including staged and working-tree scope where relevant. A missing base requires a conservative selection or full applicable suite; a failed diff or selector is a failure to diagnose, not an empty success. Preserve mandatory gates and explain skipped work. Compare performance under equivalent workloads, runner resources and configuration, with separate cold and warm cache samples and repeated measurements where practical. Report variance, critical-path duration and total runner cost; faster feedback must not silently weaken coverage.

@@ -1,0 +1,13 @@
+{
+  "name": "@weather-news/contracts",
+  "version": "0.1.0",
+  "private": true,
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "lint": "eslint src",
+    "test": "node --experimental-vm-modules ../../node_modules/jest/bin/jest.js --runInBand --passWithNoTests",
+    "typecheck": "tsc --noEmit"
+  }
+}

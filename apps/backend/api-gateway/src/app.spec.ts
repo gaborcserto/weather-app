@@ -1,0 +1,31 @@
+import { ClientProxy } from '@nestjs/microservices';
+import { firstValueFrom, of, throwError } from 'rxjs';
+import type { Request } from 'express';
+import { AppController } from './app.module';
+
+const request = { requestId: 'test-id' } as Request & { requestId: string };
+test('forwards a correlated request to the weather service', async () => {
+  const send = jest.fn().mockReturnValue(of({ service: 'weather' }));
+  const client = { send } as unknown as ClientProxy;
+  const controller = new AppController(client, client, client, client);
+  await expect(firstValueFrom(controller.weatherPing(request))).resolves.toEqual({
+    service: 'weather',
+  });
+  expect(send).toHaveBeenCalledWith('weather.ping', { requestId: 'test-id' });
+});
+test('readiness fails if a service is unavailable', async () => {
+  const healthy = {
+    send: (pattern: string) => of({ service: pattern.split('.')[0] }),
+  } as unknown as ClientProxy;
+  const unavailable = {
+    send: () => throwError(() => new Error('offline')),
+  } as unknown as ClientProxy;
+  const readyController = new AppController(healthy, healthy, healthy, healthy);
+  const controller = new AppController(healthy, healthy, unavailable, healthy);
+
+  await expect(readyController.ready(request)).resolves.toEqual({ status: 'ready' });
+  await expect(controller.ready(request)).rejects.toThrow();
+  await expect(firstValueFrom(controller.weatherPing(request))).resolves.toEqual({
+    service: 'weather',
+  });
+});
