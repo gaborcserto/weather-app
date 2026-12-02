@@ -16,13 +16,22 @@ describe('OpenMeteoClient', () => {
   });
 
   it('builds a 14-day canonical-unit request and preserves nullable provider data', async () => {
-    const fetchMock = jest.fn().mockResolvedValue(new Response(JSON.stringify(validPayload)));
+    const fetchMock = jest
+      .fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>()
+      .mockResolvedValue(new Response(JSON.stringify(validPayload)));
     global.fetch = fetchMock;
     const result = await new OpenMeteoClient({
       baseUrl: 'https://weather.test/forecast',
       timeoutMs: 1000,
     }).fetchForecast(47.5, 19.0);
-    const url = new URL(fetchMock.mock.calls[0][0] as string);
+    const request = fetchMock.mock.calls[0]?.[0];
+    expect(request).toBeInstanceOf(URL);
+
+    if (!(request instanceof URL)) {
+      throw new Error('Expected a URL request');
+    }
+
+    const url = request;
 
     expect(url.searchParams.get('forecast_days')).toBe('14');
     expect(url.searchParams.get('timezone')).toBe('auto');
@@ -45,6 +54,39 @@ describe('OpenMeteoClient', () => {
       OpenMeteoProviderError,
     );
     expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('rejects redirects and carries Retry-After without following them', async () => {
+    const fetchMock = jest
+      .fn()
+      .mockResolvedValue(new Response(null, { status: 429, headers: { 'Retry-After': '60' } }));
+    global.fetch = fetchMock;
+    await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({
+      status: 429,
+      retryAfterMs: 60000,
+    });
+    expect(fetchMock.mock.calls[0][1].redirect).toBe('manual');
+    fetchMock.mockResolvedValue(
+      new Response(null, { status: 302, headers: { Location: 'https://other.test' } }),
+    );
+    await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({ status: 302 });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('propagates cancellation to the provider fetch', async () => {
+    const controller = new AbortController();
+    let fetchSignal: AbortSignal | null | undefined;
+    global.fetch = jest.fn(
+      (_url, init) =>
+        new Promise((_resolve, reject) => {
+          fetchSignal = init?.signal;
+          init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
+        }),
+    );
+    const request = new OpenMeteoClient().fetchForecast(1, 2, controller.signal);
+    controller.abort();
+    await expect(request).rejects.toMatchObject({ code: 'TIMEOUT' });
+    expect(fetchSignal?.aborted).toBe(true);
   });
 
   it.each([400, 429, 503])('maps HTTP %i to a safe provider error', async (status) => {
@@ -77,9 +119,7 @@ describe('OpenMeteoClient', () => {
     global.fetch = jest.fn(
       (_url, init) =>
         new Promise((_resolve, reject) => {
-          (init?.signal as AbortSignal).addEventListener('abort', () =>
-            reject(new Error('aborted')),
-          );
+          init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
         }),
     );
     await expect(new OpenMeteoClient({ timeoutMs: 5 }).fetchForecast(1, 2)).rejects.toMatchObject({

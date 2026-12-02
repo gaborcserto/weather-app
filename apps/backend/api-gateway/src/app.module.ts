@@ -26,6 +26,7 @@ import {
   type ServiceName,
 } from '@weather-news/contracts';
 import type { Request } from 'express';
+import { WeatherController } from './weather/weather.controller';
 
 type CorrelatedRequest = Request & { requestId: string };
 const limit = tcpTimeout();
@@ -113,6 +114,6 @@ export class AppController {
       })),
     ),
   ],
-  controllers: [AppController],
+  controllers: [AppController, WeatherController],
 })
 export class AppModule {}

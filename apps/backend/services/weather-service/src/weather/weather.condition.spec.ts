@@ -1,4 +1,4 @@
-import { mapWmoWeatherCode } from './weather-condition';
+import { mapWmoWeatherCode } from './weather.condition';
 
 describe('mapWmoWeatherCode', () => {
   it.each([

@@ -1,7 +1,7 @@
-import type { OpenMeteoForecastResponse } from './open-meteo.types';
-import { normalizeWeather, summarizeCurrentWeather } from './weather-normalizer';
+import type { OpenMeteoForecastResponse } from '../integrations/open-meteo/open-meteo.types';
+import { normalizeWeather, summarizeCurrentWeather } from './weather.normalizer';
 
-const provider: OpenMeteoForecastResponse = {
+const providerForecast: OpenMeteoForecastResponse = {
   timezone: 'Europe/Budapest',
   current: {
     time: 1774744200,
@@ -30,7 +30,7 @@ const provider: OpenMeteoForecastResponse = {
     uv_index_max: [3, 4],
   },
 };
-const context = {
+const location = {
   name: 'Budapest',
   country: 'Hungary',
   countryCode: 'HU',
@@ -41,11 +41,12 @@ const context = {
 describe('normalizeWeather', () => {
   it('normalizes current values, complete daily forecasts, local dates and solar times', () => {
     const result = normalizeWeather({
-      provider,
-      location: context,
+      provider: providerForecast,
+      location,
       retrievedAt: '2026-03-28T12:00:00Z',
       freshnessMs: 900000,
     });
+
     expect(result.current).toMatchObject({
       temperatureC: 12,
       dewPointC: 4,
@@ -63,16 +64,17 @@ describe('normalizeWeather', () => {
 
   it('keeps absent and nullable measurements null and unknown conditions unknown', () => {
     const sparse = {
-      ...provider,
+      ...providerForecast,
       current: { time: 1774744200, temperature_2m: null, weather_code: 999, is_day: null },
       hourly: { time: [1774744200], visibility: [null] },
     };
     const result = normalizeWeather({
       provider: sparse,
-      location: context,
+      location,
       retrievedAt: '2026-03-28T12:00:00Z',
       freshnessMs: 0,
     });
+
     expect(result.current.temperatureC).toBeNull();
     expect(result.current.apparentTemperatureC).toBeNull();
     expect(result.current.dewPointC).toBeNull();
@@ -85,11 +87,14 @@ describe('normalizeWeather', () => {
   });
 
   it('rejects inconsistent daily arrays', () => {
-    const invalid = { ...provider, daily: { ...provider.daily, sunrise: [1774674660] } };
+    const invalid = {
+      ...providerForecast,
+      daily: { ...providerForecast.daily, sunrise: [1774674660] },
+    };
     expect(() =>
       normalizeWeather({
         provider: invalid,
-        location: context,
+        location,
         retrievedAt: '2026-03-28T12:00:00Z',
         freshnessMs: 0,
       }),
@@ -98,17 +103,18 @@ describe('normalizeWeather', () => {
 
   it('uses the returned IANA timezone for locations across DST and different zones', () => {
     const beforeDst = normalizeWeather({
-      provider,
-      location: context,
+      provider: providerForecast,
+      location,
       retrievedAt: '2026-03-28T12:00:00Z',
       freshnessMs: 0,
     });
     const tokyo = normalizeWeather({
-      provider: { ...provider, timezone: 'Asia/Tokyo' },
-      location: { ...context, name: 'Tokyo', country: 'Japan', countryCode: 'JP' },
+      provider: { ...providerForecast, timezone: 'Asia/Tokyo' },
+      location: { ...location, name: 'Tokyo', country: 'Japan', countryCode: 'JP' },
       retrievedAt: '2026-03-28T12:00:00Z',
       freshnessMs: 0,
     });
+
     expect(beforeDst.daily[0].date).toBe('2026-03-28');
     expect(beforeDst.daily[1].date).toBe('2026-03-29');
     expect(tokyo.location.timezone).toBe('Asia/Tokyo');
@@ -117,11 +123,12 @@ describe('normalizeWeather', () => {
 
   it('creates a compact favorite summary without provider fields', () => {
     const weather = normalizeWeather({
-      provider,
-      location: context,
+      provider: providerForecast,
+      location,
       retrievedAt: '2026-03-28T12:00:00Z',
       freshnessMs: 0,
     });
+
     expect(summarizeCurrentWeather(weather)).toEqual({
       location: weather.location,
       temperatureC: 12,

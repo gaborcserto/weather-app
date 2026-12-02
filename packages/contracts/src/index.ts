@@ -93,7 +93,21 @@ export interface WeatherResponse {
   current: CurrentWeather;
   daily: DailyForecast[];
   freshness: WeatherFreshness;
+  currentFreshness?: WeatherFreshness;
+  forecastFreshness?: WeatherFreshness;
+  forecastStatus?: 'unavailable';
 }
+
+export interface WeatherForecastOnlyResponse {
+  location: WeatherLocationContext;
+  current: null;
+  daily: DailyForecast[];
+  freshness: WeatherFreshness;
+  forecastFreshness: WeatherFreshness;
+  currentStatus: 'unavailable';
+}
+
+export type WeatherResult = WeatherResponse | WeatherForecastOnlyResponse;
 
 export interface CurrentWeatherSummary {
   location: WeatherLocationContext;
@@ -101,4 +115,29 @@ export interface CurrentWeatherSummary {
   weather: WeatherConditionInfo;
   observedAt: string;
   freshness: WeatherFreshness;
+}
+
+export const weatherPatterns = {
+  forecast: 'weather.forecast',
+  current: 'weather.current',
+  batch: 'weather.current.batch',
+} as const;
+export const WEATHER_BATCH_LIMIT = 10;
+export interface WeatherLocationRequest extends GeographicCoordinates {
+  name: string;
+  country: string;
+  countryCode: string;
+}
+export interface WeatherTcpRequest {
+  requestId: string;
+  location: WeatherLocationRequest;
+}
+export interface WeatherBatchTcpRequest {
+  requestId: string;
+  locations: WeatherLocationRequest[];
+}
+export type WeatherBatchItem =
+  { status: 'available'; data: CurrentWeatherSummary } | { status: 'unavailable' };
+export interface WeatherBatchResponse {
+  results: WeatherBatchItem[];
 }

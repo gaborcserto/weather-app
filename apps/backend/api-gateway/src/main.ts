@@ -26,21 +26,25 @@ class SafeExceptionFilter implements ExceptionFilter {
     const body: ApiErrorResponse = {
       statusCode,
       code:
-        statusCode === 504
-          ? 'SERVICE_TIMEOUT'
-          : statusCode === 503
-            ? 'SERVICE_UNAVAILABLE'
-            : statusCode === 404
-              ? 'NOT_FOUND'
-              : 'INTERNAL_ERROR',
+        statusCode === 400
+          ? 'INVALID_REQUEST'
+          : statusCode === 504
+            ? 'SERVICE_TIMEOUT'
+            : statusCode === 503
+              ? 'SERVICE_UNAVAILABLE'
+              : statusCode === 404
+                ? 'NOT_FOUND'
+                : 'INTERNAL_ERROR',
       message:
-        statusCode === 504
-          ? 'Service request timed out'
-          : statusCode === 503
-            ? 'Service unavailable'
-            : statusCode === 404
-              ? 'Not found'
-              : 'Request failed',
+        statusCode === 400
+          ? 'Invalid request'
+          : statusCode === 504
+            ? 'Service request timed out'
+            : statusCode === 503
+              ? 'Service unavailable'
+              : statusCode === 404
+                ? 'Not found'
+                : 'Request failed',
       requestId: request.requestId,
       retryable,
     };

@@ -6,6 +6,7 @@ export function mapWmoWeatherCode(
   isDay: boolean | null,
 ): WeatherConditionInfo {
   let condition: WeatherConditionInfo['condition'];
+
   switch (code) {
     case 0:
       condition = 'clear';
@@ -64,5 +65,6 @@ export function mapWmoWeatherCode(
     default:
       condition = 'unknown';
   }
+
   return { condition, isDay, providerCode: code };
 }

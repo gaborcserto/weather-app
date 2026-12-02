@@ -19,7 +19,11 @@
         "CALENDAR_PORT",
         "NEWS_HOST",
         "NEWS_PORT",
-        "TCP_TIMEOUT_MS"
+        "TCP_TIMEOUT_MS",
+        "OPEN_METEO_BASE_URL",
+        "OPEN_METEO_TIMEOUT_MS",
+        "WEATHER_CACHE_*",
+        "WEATHER_PROVIDER_*"
       ],
       "dependsOn": ["^build"]
     },

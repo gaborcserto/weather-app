@@ -1,4 +1,4 @@
-import { gatewayAddress, serviceAddress, tcpTimeout } from './index';
+import { gatewayAddress, serviceAddress, tcpTimeout } from './config';
 
 test('uses loopback defaults and accepts configured addresses', () => {
   expect(serviceAddress('weather', {})).toEqual({ host: '127.0.0.1', port: 3001 });
@@ -7,6 +7,7 @@ test('uses loopback defaults and accepts configured addresses', () => {
     port: 4500,
   });
 });
+
 test('rejects invalid hosts, ports and timeouts', () => {
   expect(() => serviceAddress('news', { NEWS_HOST: 'bad host' })).toThrow('Invalid NEWS_HOST');
   expect(() => serviceAddress('news', { NEWS_PORT: '12x' })).toThrow('Invalid NEWS_PORT');
