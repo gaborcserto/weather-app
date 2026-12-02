@@ -47,6 +47,7 @@ class SafeExceptionFilter implements ExceptionFilter {
     response.status(statusCode).json(body);
   }
 }
+
 async function bootstrap(): Promise<void> {
   const address = gatewayAddress();
   const app = await NestFactory.create(AppModule, { logger: new ConsoleLogger({ json: true }) });
@@ -64,4 +65,5 @@ async function bootstrap(): Promise<void> {
   app.enableShutdownHooks();
   await app.listen(address.port, address.host);
 }
+
 void bootstrap();

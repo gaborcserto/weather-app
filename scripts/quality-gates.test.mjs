@@ -24,6 +24,7 @@ test('staged ESLint ignores excluded files and still fails for real errors', (t)
   writeFileSync(includedFile, 'missingVariable();\n');
 
   assert.equal(command[0], 'eslint');
+
   const check = (file) =>
     spawnSync(process.execPath, [eslint, ...command.slice(1), file], {
       cwd: root,

@@ -7,6 +7,7 @@ import { AppModule } from './app.module';
 
 async function bootstrap(): Promise<void> {
   const address = serviceAddress('news');
+
   const app = await NestFactory.createMicroservice<MicroserviceOptions>(AppModule, {
     transport: Transport.TCP,
     options: address,
@@ -15,4 +16,5 @@ async function bootstrap(): Promise<void> {
   app.enableShutdownHooks();
   await app.listen();
 }
+
 void bootstrap();

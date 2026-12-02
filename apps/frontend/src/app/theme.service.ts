@@ -16,6 +16,7 @@ export class ThemeService {
   setPreference(preference: ThemePreference): void {
     this.preference.set(preference);
     this.apply(preference);
+
     try {
       if (preference === 'system') {
         this.document.defaultView?.localStorage.removeItem(STORAGE_KEY);
@@ -30,6 +31,7 @@ export class ThemeService {
   private readPreference(): ThemePreference {
     try {
       const stored = this.document.defaultView?.localStorage.getItem(STORAGE_KEY);
+
       return stored === 'light' || stored === 'dark' ? stored : 'system';
     } catch {
       return 'system';

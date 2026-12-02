@@ -8,6 +8,7 @@ export class AppController {
     if (typeof request?.requestId === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(request.requestId)) {
       Logger.log({ requestId: request.requestId, event: 'ping' }, 'geocoding-service');
     }
+
     return { service: 'geocoding' };
   }
 }

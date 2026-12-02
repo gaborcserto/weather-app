@@ -24,12 +24,16 @@ export class Home {
   readonly newsView = input<'compact' | 'images'>('compact');
   readonly days = signal(7);
   readonly metric = signal<'temperature' | 'precipitation'>('temperature');
+
   statusState(): PanelState {
     const state = this.weatherState();
+
     return state === 'ready' ? 'empty' : state;
   }
+
   weatherMessage(): string {
     const text = this.locale.text();
+
     switch (this.weatherState()) {
       case 'loading':
         return text.loading;
@@ -48,9 +52,11 @@ export class Home {
         return text.unavailable;
     }
   }
+
   setDays(event: Event): void {
     this.days.set((event.target as HTMLSelectElement).value === '14' ? 14 : 7);
   }
+
   setMetric(event: Event): void {
     this.metric.set(
       (event.target as HTMLSelectElement).value === 'precipitation'

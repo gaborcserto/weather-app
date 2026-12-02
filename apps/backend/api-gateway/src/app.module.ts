@@ -37,6 +37,7 @@ export class AppController {
     @Inject('CALENDAR') private readonly calendar: ClientProxy,
     @Inject('NEWS') private readonly news: ClientProxy,
   ) {}
+
   private ping(name: ServiceName, requestId: string): Observable<PingResponse> {
     const clients = {
       weather: this.weather,
@@ -44,10 +45,14 @@ export class AppController {
       calendar: this.calendar,
       news: this.news,
     };
+
     return clients[name].send<PingResponse, PingRequest>(pingPatterns[name], { requestId }).pipe(
       timeout(limit),
       map((response) => {
-        if (!response || response.service !== name) throw new Error('Invalid service response');
+        if (!response || response.service !== name) {
+          throw new Error('Invalid service response');
+        }
+
         return response;
       }),
       catchError((error: unknown) =>
@@ -59,32 +64,41 @@ export class AppController {
       ),
     );
   }
+
   @Get('api/health')
   health(): { status: string } {
     return { status: 'ok' };
   }
+
   @Get('api/ready')
   async ready(@Req() req: CorrelatedRequest): Promise<{ status: string }> {
     const results = await Promise.allSettled(
       serviceNames.map((name) => firstValueFrom(this.ping(name, req.requestId))),
     );
-    if (results.some((result) => result.status === 'rejected'))
+
+    if (results.some((result) => result.status === 'rejected')) {
       throw new ServiceUnavailableException();
+    }
+
     return { status: 'ready' };
   }
+
   @Get('api/v1/weather/ping') weatherPing(@Req() req: CorrelatedRequest): Observable<PingResponse> {
     return this.ping('weather', req.requestId);
   }
+
   @Get('api/v1/geocoding/ping') geocodingPing(
     @Req() req: CorrelatedRequest,
   ): Observable<PingResponse> {
     return this.ping('geocoding', req.requestId);
   }
+
   @Get('api/v1/calendar/ping') calendarPing(
     @Req() req: CorrelatedRequest,
   ): Observable<PingResponse> {
     return this.ping('calendar', req.requestId);
   }
+
   @Get('api/v1/news/ping') newsPing(@Req() req: CorrelatedRequest): Observable<PingResponse> {
     return this.ping('news', req.requestId);
   }

@@ -96,31 +96,38 @@ export class LanguageService {
   private readonly document = inject(DOCUMENT);
   readonly language = signal<Language>(this.initialLanguage());
   readonly text = computed(() => messages[this.language()]);
+
   constructor() {
     this.apply();
   }
+
   setLanguage(language: Language): void {
     this.language.set(language);
     this.apply();
+
     try {
       this.document.defaultView?.localStorage.setItem('weather-app.language', language);
     } catch {
       /* Optional preference storage. */
     }
   }
+
   private initialLanguage(): Language {
     try {
       const stored = this.document.defaultView?.localStorage.getItem('weather-app.language');
+
       if (stored === 'hu' || stored === 'en') {
         return stored;
       }
     } catch {
       /* Fall back to the browser language. */
     }
+
     return this.document.defaultView?.navigator.language.toLowerCase().startsWith('hu')
       ? 'hu'
       : 'en';
   }
+
   private apply(): void {
     this.document.documentElement.lang = this.language();
   }
