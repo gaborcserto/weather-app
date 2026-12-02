@@ -19,6 +19,21 @@ Separate distinct stages with blank lines: guards, state setup, data preparation
 
 Apply the same judgment to tests and configuration: group related setup, action and assertions; keep configuration sections cohesive and entries readable. Formatting alone cannot establish appropriate decomposition or meaningful naming.
 
+For example, name the configured lifetime and separate cache lookup, provider work and cache update:
+
+```ts
+const cachedForecast = cache.get(locationKey);
+
+if (cachedForecast.status === 'fresh') {
+  return cachedForecast.value;
+}
+
+const forecast = await provider.fetchForecast(coordinates);
+cache.set(locationKey, forecast, forecastTtlMs);
+
+return forecast;
+```
+
 ## Imports and public entry points
 
 Use relative imports within a feature where they clarify ownership. Across boundaries, use the owning module's explicit public entry point when one exists. Do not add a barrel solely to shorten paths. Avoid importing through a module's own public index, which can create a cycle. Preserve type-only imports and side-effect ordering; do not assume an alias proves a boundary is safe.
