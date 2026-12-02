@@ -1,4 +1,4 @@
-﻿import javascript from '@weather-news/eslint-config/javascript';
+import javascript from '@weather-news/eslint-config/javascript';
 import typescript from '@weather-news/eslint-config/typescript';
 import angular from 'angular-eslint';
 
@@ -10,6 +10,11 @@ export default [
       '**/coverage/**',
       '**/.turbo/**',
       '**/.angular/**',
+      '**/.notes/**',
+      '**/.references/**',
+      '**/.agents/**',
+      '**/playwright-report/**',
+      '**/test-results/**',
     ],
   },
   ...javascript.map((config) => ({ ...config, files: ['**/*.{js,mjs,cjs}'] })),

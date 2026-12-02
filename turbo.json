@@ -3,7 +3,7 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": ["dist/**", ".angular/cache/**"]
+      "outputs": ["dist/**"]
     },
     "dev": {
       "cache": false,
@@ -32,5 +32,6 @@
     "typecheck": {
       "dependsOn": ["^build"]
     }
-  }
+  },
+  "globalDependencies": ["eslint.config.js", "tsconfig.base.json"]
 }

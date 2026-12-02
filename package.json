@@ -17,14 +17,16 @@
   "scripts": {
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "lint": "turbo run lint && eslint eslint.config.js packages/eslint-config",
+    "lint": "turbo run lint && eslint eslint.config.js packages/eslint-config scripts",
     "lint:fix": "eslint . --fix",
     "build": "turbo run build",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "dev": "turbo run dev",
     "prepare": "husky",
-    "check:staged": "node scripts/check-staged.mjs"
+    "check:staged": "node scripts/check-staged.mjs",
+    "agents:validate": "node scripts/validate-agents.mjs",
+    "tooling:test": "node --test scripts/*.test.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
@@ -44,7 +46,7 @@
   "lint-staged": {
     "*.{js,cjs,mjs,ts,tsx,html}": [
       "prettier --write",
-      "eslint --fix"
+      "eslint --fix --no-warn-ignored --no-error-on-unmatched-pattern"
     ],
     "*.{json,md,yml,yaml,scss,css}": "prettier --write"
   }
