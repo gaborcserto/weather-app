@@ -109,6 +109,14 @@ describe('OpenMeteoClient', () => {
     });
   });
 
+  it('rejects an oversized provider response', async () => {
+    global.fetch = jest.fn().mockResolvedValue(new Response('x'.repeat(1024 * 1024 + 1)));
+
+    await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+    });
+  });
+
   it('maps network failures and aborts timed out requests', async () => {
     global.fetch = jest.fn().mockRejectedValue(new Error('private network detail'));
     await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({

@@ -27,9 +27,11 @@ import {
 } from '@weather-news/contracts';
 import type { Request } from 'express';
 import { WeatherController } from './weather/weather.controller';
+import { GeocodingController } from './geocoding/geocoding.controller';
 
 type CorrelatedRequest = Request & { requestId: string };
 const limit = tcpTimeout();
+
 @Controller()
 export class AppController {
   constructor(
@@ -104,6 +106,7 @@ export class AppController {
     return this.ping('news', req.requestId);
   }
 }
+
 @Module({
   imports: [
     ClientsModule.register(
@@ -114,6 +117,6 @@ export class AppController {
       })),
     ),
   ],
-  controllers: [AppController, WeatherController],
+  controllers: [AppController, WeatherController, GeocodingController],
 })
 export class AppModule {}

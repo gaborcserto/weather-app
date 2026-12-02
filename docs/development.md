@@ -2,6 +2,16 @@
 
 The gateway provides liveness at `GET /api/health` and readiness at `GET /api/ready`. The connectivity routes `GET /api/v1/{weather,geocoding,calendar,news}/ping` return a service name. They do not provide domain data. Internal TCP transport requires private networking outside local development.
 
+## Geocoding search
+
+`GET /api/v1/geocoding/search?query=Budapest&language=hu&limit=10` searches Open-Meteo. The trimmed query must contain 3–100 characters, language must be `hu` or `en`, and the optional limit is 1–10 (default 10). The response contains `locations` and `freshness` (`retrievedAt`, `staleAt`, `isStale`). Country, country code, administrative levels and IANA timezone can be null when the provider omits them. Weather requests still require country and country code; consumers must account for missing fields. Original place names are preserved. Invalid requests return 400, service failures 503, and gateway timeouts 504.
+
+The service caches positive results for 24 hours and retains them for up to seven days for stale-on-error responses; empty results are cached for five minutes. Requests are coalesced, provider concurrency and queue size are bounded, transient failures receive one retry within the gateway deadline, and 429 responses trigger a bounded cooldown. Per-process request budgets are 60 per minute, 1,000 per hour and 4,000 per day. These independent budgets do not coordinate with Weather, other instances, or other applications sharing an IP and cannot guarantee the provider's aggregate quota. Configure deployment-level usage accordingly. Open-Meteo attribution and its applicable non-commercial terms remain deployment requirements; validate current terms and quotas before release.
+
+Queries are normalized to Unicode NFC before searching and caching; length is measured in Unicode code points. Stale results are served only for recognized provider, budget, or deadline failures and only while retained, preserving their original timestamps. Rate-limit cooldowns respect `Retry-After`, with a one-minute minimum and one-day maximum.
+
+Geocoding settings are validated at startup: `GEOCODING_CACHE_TTL_MS`, `GEOCODING_CACHE_RETENTION_MS`, `GEOCODING_NEGATIVE_TTL_MS`, `GEOCODING_CACHE_MAX_ENTRIES`, `GEOCODING_IN_FLIGHT_LIMIT`, `GEOCODING_PROVIDER_CONCURRENCY`, `GEOCODING_PROVIDER_PENDING`, `GEOCODING_PROVIDER_BUDGET_MINUTE`, `GEOCODING_PROVIDER_BUDGET_HOUR`, `GEOCODING_PROVIDER_BUDGET_DAY`, `GEOCODING_PROVIDER_DEADLINE_MS`, and `GEOCODING_PROVIDER_TIMEOUT_MS`. The provider deadline must be shorter than `TCP_TIMEOUT_MS`; cache retention must be at least the positive TTL. Limits remain process-local.
+
 ## Verification
 
 Run `npm run format:check`, `npm run lint`, `npm run typecheck`, `npm test`, `npm run build`, `npm run agents:validate`, and `npm run tooling:test` for the full local quality gate. CI runs these commands for the full workspace on pull requests, pushes to main or master, and manual dispatch. The root lockfile and npm 12.2.2 provide a reproducible installation; CI uses `npm ci --ignore-scripts`. Husky runs lint-staged and affected workspace checks after `npm install`. Before the initial commit, lint-staged cannot create its usual backup; review staged changes and keep a separate backup of partially staged files.

@@ -1,4 +1,5 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
+import { providerJsonRequest, ProviderTransportError } from '@weather-news/backend-common';
 import { openMeteoConfig, type OpenMeteoClientOptions } from '../../config/weather.config';
 import type { OpenMeteoForecastResponse } from './open-meteo.types';
 
@@ -18,6 +19,7 @@ const CURRENT = [
   'precipitation',
 ];
 const HOURLY = ['visibility', 'dew_point_2m'];
+const MAX_RESPONSE_BYTES = 1024 * 1024;
 const DAILY = [
   'temperature_2m_min',
   'temperature_2m_max',
@@ -82,59 +84,39 @@ export class OpenMeteoClient {
       precipitation_unit: 'mm',
       timeformat: 'unixtime',
     }).toString();
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), this.timeoutMs);
-    const abort = () => controller.abort(signal?.reason);
-    signal?.addEventListener('abort', abort, { once: true });
-    if (signal?.aborted) {
-      abort();
-    }
+
+    let payload: unknown;
 
     try {
-      let response: Response;
-
-      try {
-        response = await fetch(url, { signal: controller.signal, redirect: 'manual' });
-      } catch (_error) {
-        if (controller.signal.aborted) {
-          throw new OpenMeteoProviderError('TIMEOUT', 'Weather provider request timed out');
-        }
-
-        throw new OpenMeteoProviderError('NETWORK_ERROR', 'Weather provider request failed');
+      payload = await providerJsonRequest(url, this.timeoutMs, signal, MAX_RESPONSE_BYTES);
+    } catch (error) {
+      if (!(error instanceof ProviderTransportError)) {
+        throw error;
       }
 
-      if (!response.ok) {
-        throw new OpenMeteoProviderError(
-          'HTTP_ERROR',
-          'Weather provider returned an unsuccessful response',
-          response.status,
-          parseRetryAfter(response.headers.get('retry-after')),
-        );
-      }
+      const messages = {
+        TIMEOUT: 'Weather provider request timed out',
+        NETWORK_ERROR: 'Weather provider request failed',
+        HTTP_ERROR: 'Weather provider returned an unsuccessful response',
+        INVALID_RESPONSE: 'Weather provider returned invalid JSON',
+      };
 
-      let payload: unknown;
-
-      try {
-        payload = await response.json();
-      } catch {
-        throw new OpenMeteoProviderError(
-          'INVALID_RESPONSE',
-          'Weather provider returned invalid JSON',
-        );
-      }
-
-      if (!isForecastResponse(payload)) {
-        throw new OpenMeteoProviderError(
-          'INVALID_RESPONSE',
-          'Weather provider response is incomplete or invalid',
-        );
-      }
-
-      return payload;
-    } finally {
-      clearTimeout(timer);
-      signal?.removeEventListener('abort', abort);
+      throw new OpenMeteoProviderError(
+        error.code,
+        messages[error.code],
+        error.status,
+        error.retryAfterMs,
+      );
     }
+
+    if (!isForecastResponse(payload)) {
+      throw new OpenMeteoProviderError(
+        'INVALID_RESPONSE',
+        'Weather provider response is incomplete or invalid',
+      );
+    }
+
+    return payload;
   }
 }
 
@@ -167,13 +149,4 @@ function isForecastResponse(value: unknown): value is OpenMeteoForecastResponse 
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
-}
-
-function parseRetryAfter(value: string | null): number | undefined {
-  if (!value) {
-    return undefined;
-  }
-  const seconds = /^\d+$/.test(value) ? Number(value) : NaN;
-  const delay = Number.isFinite(seconds) ? seconds * 1000 : Date.parse(value) - Date.now();
-  return Number.isFinite(delay) ? Math.max(0, delay) : undefined;
 }
