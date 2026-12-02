@@ -1,0 +1,117 @@
+﻿<div class="heading">
+  <p>Weather App</p>
+  <h1>{{ locale.text().dashboard }}</h1>
+  <p>{{ locale.text().intro }}</p>
+</div>
+<div class="dashboard">
+  <section class="panel hero" aria-labelledby="current-heading">
+    @if (weather(); as current) {
+      <div>
+        <h2 id="current-heading">{{ current.location }}</h2>
+        @if (weatherState() !== 'ready' && weatherState() !== 'unavailable') {
+          <app-panel-status [state]="statusState()" [message]="weatherMessage()" />
+        }
+        <p>{{ current.date }} · {{ current.time }}</p>
+        <strong class="temperature">{{ current.temperature }}</strong>
+        <p>
+          {{ current.condition }} · {{ locale.text().feelsLike }} {{ current.apparentTemperature }}
+        </p>
+        @if (current.nameDays) {
+          <p>{{ locale.text().nameDays }}: {{ current.nameDays }}</p>
+        }
+        @if (current.holidays?.length) {
+          <p>{{ locale.text().holidays }}: {{ current.holidays?.join(', ') }}</p>
+        }
+      </div>
+      <img [src]="'weather-icons/' + current.icon + '.svg'" alt="" width="120" height="120" />
+    } @else {
+      <div>
+        <h2 id="current-heading">{{ locale.text().location }}</h2>
+        <app-panel-status [state]="statusState()" [message]="weatherMessage()" />
+        @if (weatherState() === 'loading') {
+          <div class="skeleton" aria-hidden="true"></div>
+        }
+      </div>
+      <ng-icon name="lucideCloudSun" size="80" aria-hidden="true" />
+    }
+  </section>
+  <section class="panel details" aria-labelledby="details-heading">
+    <h2 id="details-heading">{{ locale.text().details }}</h2>
+    @if (weather(); as current) {
+      <dl>
+        @for (detail of current.details; track detail.label) {
+          <div>
+            <dt>{{ detail.label }}</dt>
+            <dd>{{ detail.value }}</dd>
+          </div>
+        }
+      </dl>
+    } @else {
+      <app-panel-status state="empty" [message]="locale.text().detailsEmpty" />
+    }
+  </section>
+  <section class="panel forecast" aria-labelledby="forecast-heading">
+    <div class="forecast-header">
+      <h2 id="forecast-heading">{{ locale.text().forecast }}</h2>
+      <div class="selectors">
+        <label
+          >{{ locale.text().days }}
+          <select [value]="days()" (change)="setDays($event)">
+            <option value="7">{{ locale.text().seven }}</option>
+            <option value="14">{{ locale.text().fourteen }}</option>
+          </select></label
+        ><label
+          >{{ locale.text().measure }}
+          <select [value]="metric()" (change)="setMetric($event)">
+            <option value="temperature">{{ locale.text().temperature }}</option>
+            <option value="precipitation">{{ locale.text().precipitation }}</option>
+          </select></label
+        >
+      </div>
+    </div>
+    <app-panel-status
+      [state]="forecastState()"
+      [message]="
+        forecastState() === 'error' ? locale.text().forecastError : locale.text().forecastEmpty
+      "
+    />
+  </section>
+</div>
+@if (favorites().length) {
+  <section class="optional" aria-labelledby="favorites-heading">
+    <h2 id="favorites-heading">{{ locale.text().favorites }}</h2>
+    <div class="favorite-grid">
+      @for (favorite of favorites(); track favorite.name) {
+        <article class="panel favorite">
+          <div>
+            <h3>{{ favorite.name }}</h3>
+            <p>{{ favorite.localTime }}</p>
+            <strong>{{ favorite.temperature }}</strong>
+          </div>
+          <img [src]="'weather-icons/' + favorite.icon + '.svg'" alt="" width="64" height="64" />
+        </article>
+      }
+    </div>
+  </section>
+}
+@if (newsEnabled() && articles().length) {
+  <section class="optional" aria-labelledby="news-heading">
+    <h2 id="news-heading">{{ locale.text().news }}</h2>
+    <div class="news-grid" [class.image-view]="newsView() === 'images'">
+      @for (article of articles(); track article.url) {
+        <article class="panel article">
+          @if (newsView() === 'images' && article.imageUrl) {
+            <img [src]="article.imageUrl" alt="" loading="lazy" />
+          }
+          <div>
+            <p>{{ article.category }}</p>
+            <h3>
+              <a [href]="article.url">{{ article.title }}</a>
+            </h3>
+            <p>{{ article.source }} · {{ article.published }}</p>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+}

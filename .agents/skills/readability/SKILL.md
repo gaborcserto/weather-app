@@ -1,14 +1,10 @@
 ﻿---
 name: readability
-description: 'Improve code clarity through names, logical grouping, and visual structure. Use for explicit readability review or requested formatting; do not activate for unrelated feature work.'
+description: Apply source, test, and configuration readability and organization guidance when creating, modifying, or reviewing code.
 ---
 
-# readability
+# Readability
 
-## Instructions
+Read [source conventions](references/source-conventions.md) for substantial source edits or structural reviews; apply their relevant guidance to the affected work. Follow nearby conventions and preserve behavior, boundaries, side effects, directives, CSS cascade, and meaningful whitespace. Review-only work does not authorize edits; ordinary feature work authorizes changes needed for that feature, not unrelated refactoring. Separate cosmetic formatting from structural changes and verify affected behavior.
 
-Review-only mode reports issues without edits. Edit mode requires an explicit request to improve readability or format. Preserve behavior and local conventions. Separate cosmetic formatting from structural refactoring; justify and test structural changes separately. Formatting-only edits must preserve side-effect import order, directives such as `use client`/`use server`, JSX text and whitespace semantics, hook ordering and component behavior, CSS cascade/specificity, and module boundaries. Group related logic and make control flow legible only within scope. Never treat formatting as authorization for unrelated refactoring. Completion: scope respected, behavior-preserving intent maintained, diff reviewed.
-
-Organize source around coherent responsibilities and existing boundaries. During structural review trace callers, exports, initialization and side effects; preserve runtime behavior and verify the affected boundary.
-
-For large or multi-file refactors, inspect dependencies and boundaries first, then change cohesive units with targeted verification; see engineering-workflow for continuity.
+Use descriptive names, explicit control flow, cohesive responsibilities, and focused helpers. Avoid speculative abstractions, generic wrappers, duplicated validation, and comments that narrate obvious behavior. Review affected files and directly related integration points; correct confirmed low-risk defects within scope and keep larger work separate. Treat file length and complexity as review signals, not hard limits. Keep configuration logically grouped and tests readable. Use the structural review in the reference only when a structural review or cleanup is requested. For large refactors inspect dependencies and boundaries first; use engineering-workflow for continuity.
