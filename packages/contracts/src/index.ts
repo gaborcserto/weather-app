@@ -19,3 +19,86 @@ export interface ApiErrorResponse {
   requestId: string;
   retryable: boolean;
 }
+
+export interface GeographicCoordinates {
+  latitude: number;
+  longitude: number;
+}
+
+export interface WeatherLocationContext extends GeographicCoordinates {
+  name: string;
+  country: string;
+  countryCode: string;
+  timezone: string;
+}
+
+export type WeatherCondition =
+  | 'clear'
+  | 'partly-cloudy'
+  | 'overcast'
+  | 'fog'
+  | 'drizzle'
+  | 'freezing-drizzle'
+  | 'rain'
+  | 'freezing-rain'
+  | 'snow'
+  | 'snow-showers'
+  | 'rain-showers'
+  | 'thunderstorm'
+  | 'thunderstorm-hail'
+  | 'unknown';
+
+export interface WeatherConditionInfo {
+  condition: WeatherCondition;
+  isDay: boolean | null;
+  providerCode: number | null;
+}
+
+export interface CurrentWeather {
+  temperatureC: number | null;
+  apparentTemperatureC: number | null;
+  relativeHumidityPercent: number | null;
+  dewPointC: number | null;
+  pressureHpa: number | null;
+  windSpeedKmh: number | null;
+  windDirectionDegrees: number | null;
+  windGustKmh: number | null;
+  cloudCoverPercent: number | null;
+  precipitationMm: number | null;
+  visibilityMeters: number | null;
+  weather: WeatherConditionInfo;
+  observedAt: string;
+}
+
+export interface DailyForecast {
+  date: string;
+  minimumTemperatureC: number | null;
+  maximumTemperatureC: number | null;
+  precipitationMm: number | null;
+  precipitationProbabilityPercent: number | null;
+  weather: WeatherConditionInfo;
+  sunrise: string | null;
+  sunset: string | null;
+  maximumUvIndex: number | null;
+}
+
+export interface WeatherFreshness {
+  retrievedAt: string;
+  staleAt: string;
+  isStale: boolean;
+}
+
+export interface WeatherResponse {
+  location: WeatherLocationContext;
+  current: CurrentWeather;
+  daily: DailyForecast[];
+  freshness: WeatherFreshness;
+}
+
+export interface CurrentWeatherSummary {
+  location: WeatherLocationContext;
+  temperatureC: number | null;
+  weather: WeatherConditionInfo;
+  observedAt: string;
+  freshness: WeatherFreshness;
+}

@@ -1,6 +1,7 @@
 import { Controller, Logger, Module } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 import { pingPatterns, type PingRequest, type PingResponse } from '@weather-news/contracts';
+import { OpenMeteoClient } from './open-meteo.client';
 @Controller()
 export class AppController {
   @MessagePattern(pingPatterns.weather)
@@ -11,5 +12,5 @@ export class AppController {
     return { service: 'weather' };
   }
 }
-@Module({ controllers: [AppController] })
+@Module({ controllers: [AppController], providers: [OpenMeteoClient], exports: [OpenMeteoClient] })
 export class AppModule {}
