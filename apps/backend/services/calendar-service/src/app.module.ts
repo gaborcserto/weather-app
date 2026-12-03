@@ -1,6 +1,8 @@
 import { Controller, Logger, Module } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 import { pingPatterns, type PingRequest, type PingResponse } from '@weather-news/contracts';
+import { NamedaysModule } from './namedays/namedays.module';
+
 @Controller()
 export class AppController {
   @MessagePattern(pingPatterns.calendar)
@@ -12,5 +14,6 @@ export class AppController {
     return { service: 'calendar' };
   }
 }
-@Module({ controllers: [AppController] })
+
+@Module({ imports: [NamedaysModule], controllers: [AppController] })
 export class AppModule {}

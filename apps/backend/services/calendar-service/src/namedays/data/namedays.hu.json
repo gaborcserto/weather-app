@@ -1,0 +1,7322 @@
+{
+  "01-01": {
+    "primary": [
+      "Fruzsina"
+    ],
+    "secondary": [
+      "Álmos",
+      "Csombor",
+      "Eufrozina",
+      "Konkordia",
+      "Mária",
+      "Marietta",
+      "Odiló",
+      "Tóbiás",
+      "Vászoly",
+      "Vazul",
+      "Vulkán"
+    ]
+  },
+  "01-02": {
+    "primary": [
+      "Ábel"
+    ],
+    "secondary": [
+      "Abelárd",
+      "Abélia",
+      "Acsád",
+      "Ákos",
+      "Aszpázia",
+      "Bazil",
+      "Béla",
+      "Bertold",
+      "Bodó",
+      "Ditmár",
+      "Gergely",
+      "Gergő",
+      "Gerő",
+      "Makár",
+      "Odiló",
+      "Odisszeusz",
+      "Stefánia",
+      "Ulisszesz",
+      "Vászoly",
+      "Vazul"
+    ]
+  },
+  "01-03": {
+    "primary": [
+      "Benjámin",
+      "Genovéva"
+    ],
+    "secondary": [
+      "Dániel",
+      "Gyöngyvér",
+      "Kardos"
+    ]
+  },
+  "01-04": {
+    "primary": [
+      "Leona",
+      "Titusz"
+    ],
+    "secondary": [
+      "Aggeus",
+      "Amélia",
+      "Angéla",
+      "Benáta",
+      "Benedikta",
+      "Izabella"
+    ]
+  },
+  "01-05": {
+    "primary": [
+      "Simon"
+    ],
+    "secondary": [
+      "Amáta",
+      "Árpád",
+      "Deli",
+      "Ede",
+      "Ellák",
+      "Emília",
+      "Emiliána",
+      "Gáspár",
+      "Simeon",
+      "Szimonetta",
+      "Talamér"
+    ]
+  },
+  "01-06": {
+    "primary": [
+      "Boldizsár"
+    ],
+    "secondary": [
+      "Anasztáz",
+      "Baltazár",
+      "Gáspár",
+      "Menyhért",
+      "Rafaella"
+    ]
+  },
+  "01-07": {
+    "primary": [
+      "Attila",
+      "Ramóna"
+    ],
+    "secondary": [
+      "Artúr",
+      "Bálint",
+      "Ellina",
+      "Etele",
+      "Lucián",
+      "Melánia",
+      "Niké",
+      "Nikétás",
+      "Rajmund",
+      "Rajmunda",
+      "Valentin"
+    ]
+  },
+  "01-08": {
+    "primary": [
+      "Gyöngyvér"
+    ],
+    "secondary": [
+      "Anasztáz",
+      "Apollinár",
+      "Apollinária",
+      "Erhard",
+      "Fóris",
+      "Ince",
+      "Jukundusz",
+      "Jutas",
+      "Keve",
+      "Szevér",
+      "Szeverin",
+      "Szörény",
+      "Tácia",
+      "Tas",
+      "Virág",
+      "Zerind"
+    ]
+  },
+  "01-09": {
+    "primary": [
+      "Marcell"
+    ],
+    "secondary": [
+      "Alexia",
+      "Hont",
+      "Jukundusz",
+      "Juliánusz",
+      "Jutas",
+      "Marcella",
+      "Zulejka"
+    ]
+  },
+  "01-10": {
+    "primary": [
+      "Melánia"
+    ],
+    "secondary": [
+      "Agád",
+      "Agaton",
+      "Aldó",
+      "Bács",
+      "Orchidea",
+      "Pál",
+      "Vilma",
+      "Vilmos"
+    ]
+  },
+  "01-11": {
+    "primary": [
+      "Ágota"
+    ],
+    "secondary": [
+      "Agáta",
+      "Baltazár",
+      "Boldizsár",
+      "Honoráta",
+      "Kardos",
+      "Matild",
+      "Szalvia",
+      "Szalviusz",
+      "Tasziló",
+      "Tézeusz",
+      "Vászoly",
+      "Vazul"
+    ]
+  },
+  "01-12": {
+    "primary": [
+      "Ernő"
+    ],
+    "secondary": [
+      "Algernon",
+      "Arkád",
+      "Árkos",
+      "Benke",
+      "Bódog",
+      "Bors",
+      "Cézár",
+      "Cezarina",
+      "Elek",
+      "Erna",
+      "Erneszta",
+      "Ernesztina",
+      "Gujdó",
+      "Kaplony",
+      "Karion",
+      "Kesző",
+      "Rajnald",
+      "Tatjána",
+      "Veronika"
+    ]
+  },
+  "01-13": {
+    "primary": [
+      "Veronika"
+    ],
+    "secondary": [
+      "Benignusz",
+      "Csongor",
+      "Gotfrid",
+      "Hiláriusz",
+      "Hilmár",
+      "Ivett",
+      "Ivetta",
+      "Jordán",
+      "Judit",
+      "Kasztor",
+      "Kesző",
+      "Radiszló",
+      "Radomér",
+      "Radován",
+      "Vera",
+      "Vidor"
+    ]
+  },
+  "01-14": {
+    "primary": [
+      "Bódog"
+    ],
+    "secondary": [
+      "Ámon",
+      "Ámos",
+      "Bálint",
+      "Edömér",
+      "Félix",
+      "Hiláriusz",
+      "Ilárion",
+      "Larion",
+      "Malakiás",
+      "Oresztész",
+      "Orion",
+      "Uriás",
+      "Uriel",
+      "Uros",
+      "Vidor"
+    ]
+  },
+  "01-15": {
+    "primary": [
+      "Loránd",
+      "Lóránt"
+    ],
+    "secondary": [
+      "Alfréd",
+      "Aurél",
+      "Gujdó",
+      "Imbert",
+      "Itala",
+      "Klarissza",
+      "Kolos",
+      "Makár",
+      "Mike",
+      "Mikeás",
+      "Mór",
+      "Móric",
+      "Pál",
+      "Roland",
+      "Sándor",
+      "Szidor",
+      "Szigfrid",
+      "Uzor",
+      "Vitus"
+    ]
+  },
+  "01-16": {
+    "primary": [
+      "Gusztáv"
+    ],
+    "secondary": [
+      "Ahmed",
+      "Benkő",
+      "Dániel",
+      "Géza",
+      "Godó",
+      "Gotfrid",
+      "Henrik",
+      "Hiláriusz",
+      "Honorátusz",
+      "Honóriusz",
+      "Illés",
+      "Izidor",
+      "Janina",
+      "Karád",
+      "Marcell",
+      "Marcella",
+      "Otelló",
+      "Priszcilla",
+      "Sámuel",
+      "Stefánia",
+      "Szidor",
+      "Uzor"
+    ]
+  },
+  "01-17": {
+    "primary": [
+      "Antal",
+      "Antónia"
+    ],
+    "secondary": [
+      "Aszter",
+      "Oros",
+      "Örs",
+      "Roxána",
+      "Rozalinda"
+    ]
+  },
+  "01-18": {
+    "primary": [
+      "Piroska"
+    ],
+    "secondary": [
+      "Aténé",
+      "Beatrix",
+      "Dejte",
+      "Fausztina",
+      "Gajána",
+      "Gyöngyi",
+      "Lizandra",
+      "Margaréta",
+      "Margit",
+      "Orion",
+      "Özséb",
+      "Pál"
+    ]
+  },
+  "01-19": {
+    "primary": [
+      "Márió",
+      "Sára"
+    ],
+    "secondary": [
+      "Gréta",
+      "Kanut",
+      "Kenéz",
+      "Margaréta",
+      "Margit",
+      "Máriusz",
+      "Márta",
+      "Megyer",
+      "Sarolta",
+      "Szultána",
+      "Vázsony",
+      "Veronika"
+    ]
+  },
+  "01-20": {
+    "primary": [
+      "Fábián",
+      "Sebestyén"
+    ],
+    "secondary": [
+      "Eutim",
+      "Eutímia",
+      "Fabiána",
+      "Özséb",
+      "Sebő",
+      "Tímea"
+    ]
+  },
+  "01-21": {
+    "primary": [
+      "Ágnes"
+    ],
+    "secondary": [
+      "Agnéta",
+      "Menyhért"
+    ]
+  },
+  "01-22": {
+    "primary": [
+      "Artúr",
+      "Vince"
+    ],
+    "secondary": [
+      "Anasztáz",
+      "Artemisz",
+      "Artemíszia",
+      "Cintia",
+      "Délia",
+      "Domonkos",
+      "Dorián",
+      "Dormán",
+      "Ildefonz",
+      "Neszta",
+      "Rajmund",
+      "Surány",
+      "Szirén",
+      "Szíriusz",
+      "Teodolinda"
+    ]
+  },
+  "01-23": {
+    "primary": [
+      "Rajmund",
+      "Zelma"
+    ],
+    "secondary": [
+      "Alfonz",
+      "Amázia",
+      "Bertram",
+      "Emerencia",
+      "Emese",
+      "Iziás",
+      "János",
+      "Mária"
+    ]
+  },
+  "01-24": {
+    "primary": [
+      "Timót"
+    ],
+    "secondary": [
+      "Arnó",
+      "Artúr",
+      "Balár",
+      "Bános",
+      "Bertram",
+      "Erik",
+      "Erika",
+      "Ferenc",
+      "Makár",
+      "Metella",
+      "Surány",
+      "Szaléz",
+      "Szalók",
+      "Taddeus",
+      "Tádé",
+      "Vera",
+      "Veronika",
+      "Xénia"
+    ]
+  },
+  "01-25": {
+    "primary": [
+      "Pál"
+    ],
+    "secondary": [
+      "Apostol",
+      "Bottyán",
+      "Henriett",
+      "Henrik",
+      "Péter",
+      "Pető",
+      "Poppea",
+      "Saul"
+    ]
+  },
+  "01-26": {
+    "primary": [
+      "Paula",
+      "Vanda"
+    ],
+    "secondary": [
+      "Balambér",
+      "Bátony",
+      "Gobert",
+      "Oberon",
+      "Polikárp",
+      "Tamara",
+      "Timót",
+      "Timótea",
+      "Titán",
+      "Titánia",
+      "Titusz",
+      "Viktória"
+    ]
+  },
+  "01-27": {
+    "primary": [
+      "Angelika"
+    ],
+    "secondary": [
+      "Angéla",
+      "Botár",
+      "János",
+      "Krizosztom",
+      "Lotár",
+      "Tivadar",
+      "Ulászló",
+      "Vincencia"
+    ]
+  },
+  "01-28": {
+    "primary": [
+      "Karola",
+      "Károly"
+    ],
+    "secondary": [
+      "Ágnes",
+      "Agnéta",
+      "Amadé",
+      "Amadea",
+      "Amália",
+      "Apollónia",
+      "Efraim",
+      "Etelka",
+      "Godiva",
+      "Gréta",
+      "Karolina",
+      "Manassé",
+      "Manfréd",
+      "Manfréda",
+      "Margit",
+      "Péter",
+      "Petra",
+      "Tamás",
+      "Tomaj"
+    ]
+  },
+  "01-29": {
+    "primary": [
+      "Adél"
+    ],
+    "secondary": [
+      "Adelaida",
+      "Eta",
+      "Etelka",
+      "Ferenc",
+      "Jácinta",
+      "Jónás",
+      "Juliánusz",
+      "Szaléz",
+      "Szalók",
+      "Valér"
+    ]
+  },
+  "01-30": {
+    "primary": [
+      "Gerda",
+      "Martina"
+    ],
+    "secondary": [
+      "Adelgunda",
+      "Aminta",
+      "Bars",
+      "Gellért",
+      "Jácinta",
+      "Orgona"
+    ]
+  },
+  "01-31": {
+    "primary": [
+      "Marcella"
+    ],
+    "secondary": [
+      "Círus",
+      "Csörsz",
+      "Eudoxia",
+      "Geminián",
+      "János",
+      "Ludovika",
+      "Lujza",
+      "Marcell",
+      "Péter",
+      "Virgília",
+      "Vulfia"
+    ]
+  },
+  "02-01": {
+    "primary": [
+      "Ignác"
+    ],
+    "secondary": [
+      "Cinnia",
+      "Efraim",
+      "Fiametta",
+      "Gitta",
+      "Imogén",
+      "Innocencia",
+      "Kincső",
+      "Szevér",
+      "Vincencia",
+      "Virgínia"
+    ]
+  },
+  "02-02": {
+    "primary": [
+      "Aida",
+      "Karolina"
+    ],
+    "secondary": [
+      "Apor",
+      "Bodó",
+      "Brúnó",
+      "Brútusz",
+      "Gobert",
+      "Johanna",
+      "Kata",
+      "Mária",
+      "Opika",
+      "Teofánia",
+      "Virgínia"
+    ]
+  },
+  "02-03": {
+    "primary": [
+      "Balázs"
+    ],
+    "secondary": [
+      "Arion",
+      "Belinda",
+      "Celerina",
+      "Cserne",
+      "Csinszka",
+      "Kamilla",
+      "Karolina",
+      "Oszkár",
+      "Oszlár",
+      "Sebes"
+    ]
+  },
+  "02-04": {
+    "primary": [
+      "Csenge",
+      "Ráhel"
+    ],
+    "secondary": [
+      "Andor",
+      "Andos",
+      "András",
+      "Andrea",
+      "Endre",
+      "Gabriella",
+      "Gilbert",
+      "Hektor",
+      "Holló",
+      "Janka",
+      "Johanna",
+      "Ormos",
+      "Rabán",
+      "Róbert",
+      "Veronika"
+    ]
+  },
+  "02-05": {
+    "primary": [
+      "Ágota",
+      "Ingrid"
+    ],
+    "secondary": [
+      "Abiáta",
+      "Adél",
+      "Adelaida",
+      "Agáta",
+      "Albin",
+      "Alida",
+      "Etel",
+      "Etelka",
+      "Izrael",
+      "Jákob",
+      "Kada",
+      "Kájusz",
+      "Kolos",
+      "Léda",
+      "Lehel",
+      "Modeszta",
+      "Modesztusz",
+      "Péter"
+    ]
+  },
+  "02-06": {
+    "primary": [
+      "Dóra",
+      "Dorottya"
+    ],
+    "secondary": [
+      "Agmánd",
+      "Ajándék",
+      "Áldor",
+      "Amand",
+      "Amanda",
+      "Arika",
+      "Dolli",
+      "Dorina",
+      "Dorka",
+      "Gara",
+      "Gaszton",
+      "Gergely",
+      "Kalliszta",
+      "Korvin",
+      "Pál",
+      "Réka",
+      "Szilvána",
+      "Szilvánusz",
+      "Tétisz",
+      "Ticiána",
+      "Titán",
+      "Titánia",
+      "Titanilla",
+      "Titusz",
+      "Tódor"
+    ]
+  },
+  "02-07": {
+    "primary": [
+      "Rómeó",
+      "Tódor"
+    ],
+    "secondary": [
+      "Richárd",
+      "Romuald",
+      "Trisztán"
+    ]
+  },
+  "02-08": {
+    "primary": [
+      "Aranka"
+    ],
+    "secondary": [
+      "Bagamér",
+      "Elfrida",
+      "Hieronima",
+      "Jakobina",
+      "János",
+      "Jeromos",
+      "Jutas",
+      "Salamon",
+      "Szelemér"
+    ]
+  },
+  "02-09": {
+    "primary": [
+      "Abigél",
+      "Alex"
+    ],
+    "secondary": [
+      "Aladin",
+      "Anett",
+      "Apollónia",
+      "Ciceró",
+      "Cirill",
+      "Donald",
+      "Erik",
+      "Erika",
+      "Hanga",
+      "Kirill",
+      "Marcián",
+      "Marián",
+      "Polla",
+      "Rajnald",
+      "Szabin"
+    ]
+  },
+  "02-10": {
+    "primary": [
+      "Elvira"
+    ],
+    "secondary": [
+      "Árpád",
+      "Ella",
+      "Harlám",
+      "Klára",
+      "Pál",
+      "Paszkál",
+      "Skolasztika",
+      "Szorina",
+      "Vilmos",
+      "Virág"
+    ]
+  },
+  "02-11": {
+    "primary": [
+      "Bertold",
+      "Marietta"
+    ],
+    "secondary": [
+      "Adolf",
+      "Dezső",
+      "Elek",
+      "Eufrozina",
+      "Mária",
+      "Teodolinda",
+      "Teodóra",
+      "Titánia"
+    ]
+  },
+  "02-12": {
+    "primary": [
+      "Lídia",
+      "Lívia"
+    ],
+    "secondary": [
+      "Bán",
+      "Eulália",
+      "Evelin",
+      "Lilla",
+      "Modesztusz",
+      "Reginald"
+    ]
+  },
+  "02-13": {
+    "primary": [
+      "Ella",
+      "Linda"
+    ],
+    "secondary": [
+      "Benignusz",
+      "Füzike",
+      "Gergely",
+      "Gobert",
+      "Jordán",
+      "Kasztor",
+      "Katalin",
+      "Keresztély",
+      "Kitti",
+      "Krisztián",
+      "Leila",
+      "Levente",
+      "Maura",
+      "Relinda"
+    ]
+  },
+  "02-14": {
+    "primary": [
+      "Bálint",
+      "Valentin"
+    ],
+    "secondary": [
+      "Brúnó",
+      "Cirill",
+      "Jozefa",
+      "Konrád",
+      "Kürt",
+      "Metód",
+      "Valentina"
+    ]
+  },
+  "02-15": {
+    "primary": [
+      "Georgina",
+      "Kolos"
+    ],
+    "secondary": [
+      "Alfréd",
+      "Fausztina",
+      "Fausztusz",
+      "Gina",
+      "György",
+      "Györgyi",
+      "Jordán",
+      "Kenese",
+      "Szeveréd",
+      "Szigfrid",
+      "Szironka",
+      "Zsinett"
+    ]
+  },
+  "02-16": {
+    "primary": [
+      "Julianna",
+      "Lilla"
+    ],
+    "secondary": [
+      "Dániel",
+      "Daniló",
+      "Eliána",
+      "Éliás",
+      "Filippa",
+      "Fülöp",
+      "Illés",
+      "Józsiás",
+      "Júlia",
+      "Júnó",
+      "Porfir",
+      "Samu",
+      "Sámuel",
+      "Zámor"
+    ]
+  },
+  "02-17": {
+    "primary": [
+      "Donát"
+    ],
+    "secondary": [
+      "Alex",
+      "Egyed",
+      "Elek",
+      "Emőd",
+      "Lukács",
+      "Szilvánusz"
+    ]
+  },
+  "02-18": {
+    "primary": [
+      "Bernadett"
+    ],
+    "secondary": [
+      "Bernarda",
+      "Bolivár",
+      "Flavián",
+      "Konkordia",
+      "Konrád",
+      "Konstancia",
+      "Leó",
+      "Leon",
+      "Simeon",
+      "Simon",
+      "Szilvánusz",
+      "Szimonetta"
+    ]
+  },
+  "02-19": {
+    "primary": [
+      "Zsuzsanna"
+    ],
+    "secondary": [
+      "Anna",
+      "Borbála",
+      "Borbás",
+      "Buda",
+      "Eliza",
+      "Kabos",
+      "Konrád",
+      "Kunó",
+      "Kürt",
+      "Manszvét",
+      "Oszvald",
+      "Ozsvát",
+      "Szendike",
+      "Zsuzsa"
+    ]
+  },
+  "02-20": {
+    "primary": [
+      "Aladár",
+      "Álmos"
+    ],
+    "secondary": [
+      "Amáta",
+      "Elemér",
+      "Leó",
+      "Leon",
+      "Leona",
+      "Paula",
+      "Paulina",
+      "Polett",
+      "Szilvánusz"
+    ]
+  },
+  "02-21": {
+    "primary": [
+      "Eleonóra"
+    ],
+    "secondary": [
+      "Bódog",
+      "Etelka",
+      "Germán",
+      "Györe",
+      "György",
+      "Leona",
+      "Leonóra",
+      "Nóra",
+      "Patony",
+      "Péter",
+      "Petra",
+      "Zakária",
+      "Zakariás",
+      "Zelmira"
+    ]
+  },
+  "02-22": {
+    "primary": [
+      "Gerzson"
+    ],
+    "secondary": [
+      "Gréta",
+      "Keve",
+      "Leander",
+      "Margaréta",
+      "Margit",
+      "Margó",
+      "Nétus",
+      "Pál",
+      "Péter",
+      "Petra",
+      "Tas",
+      "Zétény"
+    ]
+  },
+  "02-23": {
+    "primary": [
+      "Alfréd"
+    ],
+    "secondary": [
+      "Alfréda",
+      "Antigon",
+      "Balambér",
+      "Belizár",
+      "Edina",
+      "Fáta",
+      "Hasszán",
+      "Kardos",
+      "Lázár",
+      "Mirtill",
+      "Ottó",
+      "Péter",
+      "Polikárp",
+      "Romána",
+      "Szemere",
+      "Szerénusz",
+      "Szirén"
+    ]
+  },
+  "02-24": {
+    "primary": [
+      "Mátyás"
+    ],
+    "secondary": [
+      "Darinka",
+      "Edömér",
+      "Etel",
+      "Hedda",
+      "Hedvig",
+      "János",
+      "Jázmin"
+    ]
+  },
+  "02-25": {
+    "primary": [
+      "Géza"
+    ],
+    "secondary": [
+      "Aglája",
+      "Cézár",
+      "Félix",
+      "Gejza",
+      "Tacitusz",
+      "Taráz",
+      "Tarcal",
+      "Vanda"
+    ]
+  },
+  "02-26": {
+    "primary": [
+      "Edina"
+    ],
+    "secondary": [
+      "Balambér",
+      "Dénes",
+      "Edna",
+      "Géza",
+      "Győző",
+      "Izabella",
+      "Nesztor",
+      "Ottokár",
+      "Porfir",
+      "Rodelinda",
+      "Sándor",
+      "Szabella",
+      "Viktor"
+    ]
+  },
+  "02-27": {
+    "primary": [
+      "Ákos",
+      "Bátor"
+    ],
+    "secondary": [
+      "Akács",
+      "Antigon",
+      "Antigoné",
+      "Balambér",
+      "Balda",
+      "Baldó",
+      "Éneás",
+      "Gábor",
+      "Gábriel",
+      "Ladiszla",
+      "Lantos",
+      "László",
+      "Leander",
+      "Orfeusz",
+      "Valdemár",
+      "Veronika"
+    ]
+  },
+  "02-28": {
+    "primary": [
+      "Elemér"
+    ],
+    "secondary": [
+      "Antónia",
+      "Antonietta",
+      "Hédi",
+      "Hedvig",
+      "Ilmár",
+      "Neszta",
+      "Osszián",
+      "Oszvald",
+      "Oszvalda",
+      "Román"
+    ]
+  },
+  "02-29": {
+    "primary": [],
+    "secondary": []
+  },
+  "03-01": {
+    "primary": [
+      "Albin"
+    ],
+    "secondary": [
+      "Albina",
+      "Cseperke",
+      "Dávid",
+      "Eudoxia",
+      "Félix",
+      "Gyopárka",
+      "Leontina",
+      "Szecső",
+      "Tóbia",
+      "Veszta",
+      "Zotmund",
+      "Zulejka"
+    ]
+  },
+  "03-02": {
+    "primary": [
+      "Lujza"
+    ],
+    "secondary": [
+      "Absolon",
+      "Ágnes",
+      "Harri",
+      "Henriett",
+      "Henrik",
+      "Kada",
+      "Lél",
+      "Szendike"
+    ]
+  },
+  "03-03": {
+    "primary": [
+      "Kornélia"
+    ],
+    "secondary": [
+      "Alexandra",
+      "Apolka",
+      "Aszter",
+      "Friderika",
+      "Frigyes",
+      "Gunda",
+      "Inez",
+      "Irma",
+      "Kámea",
+      "Kamilla",
+      "Kleon",
+      "Kornél",
+      "Kunigunda",
+      "Mária",
+      "Mirkó",
+      "Múzsa",
+      "Oszkár",
+      "Ticiána"
+    ]
+  },
+  "03-04": {
+    "primary": [
+      "Kázmér"
+    ],
+    "secondary": [
+      "Adorján",
+      "Adrián",
+      "Adriána",
+      "Adrienn",
+      "Arián",
+      "Bajnok",
+      "Brútusz",
+      "Jagelló",
+      "Kazimir",
+      "Luciusz",
+      "Zorán"
+    ]
+  },
+  "03-05": {
+    "primary": [
+      "Adorján",
+      "Adrián"
+    ],
+    "secondary": [
+      "Adriána",
+      "Adrienn",
+      "Frigyes",
+      "Geraszim",
+      "Olivér",
+      "Olívia",
+      "Özséb",
+      "Teofil",
+      "Virgil",
+      "Virgília"
+    ]
+  },
+  "03-06": {
+    "primary": [
+      "Inez",
+      "Leonóra"
+    ],
+    "secondary": [
+      "Ágnes",
+      "Agnéta",
+      "Elvira",
+      "Felícia",
+      "Fridolin",
+      "Gotlib",
+      "Ilona",
+      "Koletta",
+      "Koriolán",
+      "Nóra",
+      "Perpétua"
+    ]
+  },
+  "03-07": {
+    "primary": [
+      "Tamás"
+    ],
+    "secondary": [
+      "Pál",
+      "Perpétua",
+      "Tomaj",
+      "Ubul"
+    ]
+  },
+  "03-08": {
+    "primary": [
+      "Zoltán"
+    ],
+    "secondary": [
+      "Abiáta",
+      "Apolló",
+      "Apollónia",
+      "Arián",
+      "Beáta",
+      "Filemon",
+      "Horácia",
+      "János",
+      "Juliánusz",
+      "Kada",
+      "Milos",
+      "Szilvánusz",
+      "Zoltána",
+      "Zsolt"
+    ]
+  },
+  "03-09": {
+    "primary": [
+      "Fanni",
+      "Franciska"
+    ],
+    "secondary": [
+      "Ajád",
+      "Cirill",
+      "Domán",
+      "Domonkos",
+      "Elmira",
+      "Elvira",
+      "Gergely",
+      "György",
+      "Katalin",
+      "Katinka",
+      "Metód",
+      "Rebeka"
+    ]
+  },
+  "03-10": {
+    "primary": [
+      "Ildikó"
+    ],
+    "secondary": [
+      "Anasztáz",
+      "Anasztázia",
+      "Atala",
+      "Atalanta",
+      "Atlasz",
+      "Atos",
+      "Ede",
+      "Édua",
+      "Emánuel",
+      "Emil",
+      "Emilián",
+      "Etele",
+      "Gusztáv",
+      "Ipoly",
+      "Itala",
+      "Kada",
+      "Kadosa",
+      "Kájusz",
+      "Kamilla",
+      "Kán",
+      "Kandid",
+      "Kandida",
+      "Kolos",
+      "Melitta",
+      "Neszta",
+      "Nyeste",
+      "Priszcilla",
+      "Teofil"
+    ]
+  },
+  "03-11": {
+    "primary": [
+      "Szilárd"
+    ],
+    "secondary": [
+      "Aladár",
+      "Bendegúz",
+      "Benkő",
+      "Bors",
+      "Borsa",
+      "Borsika",
+      "Ciceró",
+      "Eutim",
+      "Eutímia",
+      "Kadosa",
+      "Konstantin",
+      "Konstantina",
+      "Riza",
+      "Rozina",
+      "Szofron",
+      "Szofrónia",
+      "Teréz",
+      "Terézia",
+      "Tímea",
+      "Ulrik"
+    ]
+  },
+  "03-12": {
+    "primary": [
+      "Gergely"
+    ],
+    "secondary": [
+      "Domán",
+      "Egmont",
+      "Engelhard",
+      "Gergő",
+      "Gerő",
+      "György",
+      "Maximilián",
+      "Miksa",
+      "Szibilla",
+      "Teofánia"
+    ]
+  },
+  "03-13": {
+    "primary": [
+      "Ajtony",
+      "Krisztián"
+    ],
+    "secondary": [
+      "Arabella",
+      "Egyed",
+      "Humbert",
+      "Ida",
+      "Imelda",
+      "Imola",
+      "Keresztély",
+      "Leander",
+      "Liander",
+      "Lizandra",
+      "Patrícia",
+      "Rodrigó",
+      "Rozina",
+      "Salamon",
+      "Solt",
+      "Szabin",
+      "Zina",
+      "Zoltán",
+      "Zoltána",
+      "Zsolt"
+    ]
+  },
+  "03-14": {
+    "primary": [
+      "Matild"
+    ],
+    "secondary": [
+      "Jarmila",
+      "Metta",
+      "Paulina",
+      "Pólika",
+      "Tilda",
+      "Tilla"
+    ]
+  },
+  "03-15": {
+    "primary": [
+      "Kristóf"
+    ],
+    "secondary": [
+      "Elektra",
+      "Keled",
+      "Kelemen",
+      "Klemencia",
+      "Ludovika",
+      "Lujza",
+      "Lukrécia",
+      "Sudárka",
+      "Zakária",
+      "Zakariás"
+    ]
+  },
+  "03-16": {
+    "primary": [
+      "Henrietta"
+    ],
+    "secondary": [
+      "Ábrahám",
+      "Ábris",
+      "Bálint",
+      "Cirjék",
+      "Eszmeralda",
+      "Euzébia",
+      "Geréb",
+      "Henriett",
+      "Henrik",
+      "Herbert",
+      "Herta",
+      "Hiláriusz",
+      "Jetta",
+      "Marina",
+      "Nóna",
+      "Nónusz",
+      "Őzike",
+      "Radiszló",
+      "Radomér",
+      "Radován",
+      "Tacitusz",
+      "Vidor",
+      "Zádor"
+    ]
+  },
+  "03-17": {
+    "primary": [
+      "Gertrúd",
+      "Patrik"
+    ],
+    "secondary": [
+      "Ármin",
+      "Jozefina",
+      "József",
+      "Nóna",
+      "Páris",
+      "Patrícia",
+      "Patrícius",
+      "Petur"
+    ]
+  },
+  "03-18": {
+    "primary": [
+      "Ede",
+      "Sándor"
+    ],
+    "secondary": [
+      "Alexa",
+      "Alexandra",
+      "Cirill",
+      "Edvárd",
+      "Edvarda",
+      "Hanga",
+      "Kirill",
+      "Narcisszusz",
+      "Nárciusz",
+      "Szalvátor",
+      "Szandra",
+      "Szibilla"
+    ]
+  },
+  "03-19": {
+    "primary": [
+      "Bánk",
+      "József"
+    ],
+    "secondary": [
+      "Fabrícius",
+      "Jozefa",
+      "Józsa"
+    ]
+  },
+  "03-20": {
+    "primary": [
+      "Klaudia"
+    ],
+    "secondary": [
+      "Áhim",
+      "Alexandra",
+      "Ambos",
+      "Archibáld",
+      "Azár",
+      "Bence",
+      "Csák",
+      "Gujdó",
+      "Hubert",
+      "Huberta",
+      "Ibolya",
+      "Ipoly",
+      "Irma",
+      "Joakim",
+      "Kötöny",
+      "Mór",
+      "Móric",
+      "Sugárka",
+      "Volfram"
+    ]
+  },
+  "03-21": {
+    "primary": [
+      "Benedek"
+    ],
+    "secondary": [
+      "Balár",
+      "Bánk",
+      "Bekény",
+      "Bekő",
+      "Bence",
+      "Gergely",
+      "Hóvirág",
+      "Jázon",
+      "Miklós",
+      "Napsugár",
+      "Nikola",
+      "Nikolett",
+      "Szerafina",
+      "Tavaszka"
+    ]
+  },
+  "03-22": {
+    "primary": [
+      "Beáta",
+      "Izolda"
+    ],
+    "secondary": [
+      "Bazsó",
+      "Csilla",
+      "Csillag",
+      "Katalin",
+      "Kitti",
+      "Lea",
+      "Lia",
+      "Lídia",
+      "Oktávián",
+      "Relinda",
+      "Ruszlána",
+      "Vazul"
+    ]
+  },
+  "03-23": {
+    "primary": [
+      "Emőke"
+    ],
+    "secondary": [
+      "Appia",
+      "Arvid",
+      "Balabán",
+      "Emese",
+      "Fidél",
+      "Kartal",
+      "Ottó"
+    ]
+  },
+  "03-24": {
+    "primary": [
+      "Gábor",
+      "Karina"
+    ],
+    "secondary": [
+      "Adelmár",
+      "Almiréna",
+      "Alpár",
+      "Ella",
+      "Gábriel",
+      "Gabriella",
+      "Jella",
+      "Kapolcs",
+      "Kata",
+      "Katalin",
+      "Kolumbán",
+      "Olivér",
+      "Simeon"
+    ]
+  },
+  "03-25": {
+    "primary": [
+      "Irén",
+      "Írisz"
+    ],
+    "secondary": [
+      "Ancilla",
+      "Annunciáta",
+      "Cézár",
+      "Ders",
+      "Ernák",
+      "Ernye",
+      "Humbert",
+      "Irina",
+      "Izméne",
+      "Izsák",
+      "Jenő",
+      "Klára",
+      "Kristóf",
+      "Lúcia",
+      "Mária",
+      "Marietta",
+      "Marinella",
+      "Mátka"
+    ]
+  },
+  "03-26": {
+    "primary": [
+      "Emánuel"
+    ],
+    "secondary": [
+      "Árpád",
+      "Dénes",
+      "Dusán",
+      "Emanuéla",
+      "Immánuel",
+      "Lehel",
+      "Manó",
+      "Mánuel",
+      "Manuéla",
+      "Maximilla",
+      "Mendel",
+      "Ormos"
+    ]
+  },
+  "03-27": {
+    "primary": [
+      "Hajnalka"
+    ],
+    "secondary": [
+      "Ágosta",
+      "Alpár",
+      "Archibáld",
+      "Auguszta",
+      "János",
+      "Lídia",
+      "Marót",
+      "Nikodémia",
+      "Nikodémusz",
+      "Rupert",
+      "Ruperta"
+    ]
+  },
+  "03-28": {
+    "primary": [
+      "Gedeon",
+      "Johanna"
+    ],
+    "secondary": [
+      "Gida",
+      "Ixion",
+      "Janina",
+      "Janka",
+      "János",
+      "Kapisztrán",
+      "Katapán",
+      "Koppány",
+      "Maja",
+      "Szixtusz",
+      "Zsanett"
+    ]
+  },
+  "03-29": {
+    "primary": [
+      "Auguszta"
+    ],
+    "secondary": [
+      "Ágosta",
+      "Augusztina",
+      "Baksa",
+      "Baracs",
+      "Bercel",
+      "Bertold",
+      "Bertolda",
+      "Cirill",
+      "Dioméd",
+      "Gerle",
+      "Jónás",
+      "Leopold",
+      "Lestár",
+      "Taksony"
+    ]
+  },
+  "03-30": {
+    "primary": [
+      "Zalán"
+    ],
+    "secondary": [
+      "Amadé",
+      "Amadea",
+      "Gujdó",
+      "Izidor",
+      "Kerény"
+    ]
+  },
+  "03-31": {
+    "primary": [
+      "Árpád"
+    ],
+    "secondary": [
+      "Akács",
+      "Ákos",
+      "Ámos",
+      "Balbina",
+      "Béni",
+      "Benjámin",
+      "Benjamina",
+      "Benő",
+      "Gujdó",
+      "Janka",
+      "Johanna",
+      "Kornélia",
+      "Zsanett"
+    ]
+  },
+  "04-01": {
+    "primary": [
+      "Hugó"
+    ],
+    "secondary": [
+      "Agád",
+      "Agapion",
+      "Ida",
+      "Melitta",
+      "Pál",
+      "Teodóra",
+      "Urbán"
+    ]
+  },
+  "04-02": {
+    "primary": [
+      "Áron"
+    ],
+    "secondary": [
+      "Ferenc",
+      "Hubert",
+      "Lipót",
+      "Mária",
+      "Múzsa",
+      "Orbán",
+      "Ottokár",
+      "Teodózia",
+      "Tünde"
+    ]
+  },
+  "04-03": {
+    "primary": [
+      "Buda",
+      "Richárd"
+    ],
+    "secondary": [
+      "Emilián",
+      "Hóvirág",
+      "Indira",
+      "Irén",
+      "Keresztély",
+      "Krisztián",
+      "Múzsa",
+      "Szixtusz",
+      "Ulpián"
+    ]
+  },
+  "04-04": {
+    "primary": [
+      "Izidor"
+    ],
+    "secondary": [
+      "Kerény"
+    ]
+  },
+  "04-05": {
+    "primary": [
+      "Vince"
+    ],
+    "secondary": [
+      "Honoráta",
+      "Honóriusz",
+      "Irén",
+      "Julianna",
+      "Kreszcencia",
+      "Teodóra"
+    ]
+  },
+  "04-06": {
+    "primary": [
+      "Bíborka",
+      "Vilmos"
+    ],
+    "secondary": [
+      "Atlasz",
+      "Bíbor",
+      "Bíbora",
+      "Celesztin",
+      "Celesztina",
+      "Csát",
+      "Dénes",
+      "Ruben",
+      "Szellőke",
+      "Szixtusz",
+      "Taksony"
+    ]
+  },
+  "04-07": {
+    "primary": [
+      "Herman"
+    ],
+    "secondary": [
+      "Armand",
+      "Armanda",
+      "Armandina",
+      "Ármin",
+      "Árpád",
+      "Asszunta",
+      "Azucséna",
+      "József",
+      "Kreszcencia",
+      "Lotár",
+      "Manna",
+      "Mária",
+      "Orsolya",
+      "Ruben",
+      "Urzulina"
+    ]
+  },
+  "04-08": {
+    "primary": [
+      "Dénes"
+    ],
+    "secondary": [
+      "Júlia",
+      "Lídia",
+      "Mahália",
+      "Mária",
+      "Marietta",
+      "Radamesz",
+      "Valter",
+      "Zselyke"
+    ]
+  },
+  "04-09": {
+    "primary": [
+      "Erhard"
+    ],
+    "secondary": [
+      "Ákos",
+      "Csombor",
+      "Döme",
+      "Dömötör",
+      "Dusán",
+      "Hugó",
+      "Kreszcencia",
+      "Lél",
+      "Lelle",
+      "Szecső",
+      "Vince"
+    ]
+  },
+  "04-10": {
+    "primary": [
+      "Zsolt"
+    ],
+    "secondary": [
+      "Ezékiel",
+      "Fulvia",
+      "Holda",
+      "Marianna",
+      "Mihály",
+      "Polidor",
+      "Radamesz"
+    ]
+  },
+  "04-11": {
+    "primary": [
+      "Leó",
+      "Szaniszló"
+    ],
+    "secondary": [
+      "Ariel",
+      "Ariella",
+      "Gemma",
+      "Glória",
+      "Godiva",
+      "Klió",
+      "Laura",
+      "Leon",
+      "Leona"
+    ]
+  },
+  "04-12": {
+    "primary": [
+      "Gyula"
+    ],
+    "secondary": [
+      "Baldvin",
+      "Csaba",
+      "Csanád",
+      "Demény",
+      "Konstantina",
+      "Oxána",
+      "Sába",
+      "Sebő",
+      "Szilárd",
+      "Zenina",
+      "Zénó"
+    ]
+  },
+  "04-13": {
+    "primary": [
+      "Ida"
+    ],
+    "secondary": [
+      "Dalida",
+      "Hermina",
+      "Márton",
+      "Mína",
+      "Minna",
+      "Norma"
+    ]
+  },
+  "04-14": {
+    "primary": [
+      "Tibor"
+    ],
+    "secondary": [
+      "Bene",
+      "Benedek",
+      "Euszták",
+      "Gusztáv",
+      "Jusztin",
+      "Lavínia",
+      "Lídia",
+      "Maxim",
+      "Radó",
+      "Tiborc",
+      "Tomázia"
+    ]
+  },
+  "04-15": {
+    "primary": [
+      "Anasztázia",
+      "Tas"
+    ],
+    "secondary": [
+      "Aldó",
+      "Atala",
+      "Cézár",
+      "Neszta",
+      "Nyeste",
+      "Oktávia"
+    ]
+  },
+  "04-16": {
+    "primary": [
+      "Csongor"
+    ],
+    "secondary": [
+      "Abád",
+      "Bánk",
+      "Bános",
+      "Bende",
+      "Benedek",
+      "Bernadett",
+      "Cecílián",
+      "Ené",
+      "Enikő",
+      "Joakim",
+      "József",
+      "Lambert",
+      "Lamberta",
+      "Tercia"
+    ]
+  },
+  "04-17": {
+    "primary": [
+      "Rudolf"
+    ],
+    "secondary": [
+      "Acicét",
+      "Anasztázia",
+      "Csongor",
+      "Ince",
+      "Izidóra",
+      "Klára",
+      "Megyer",
+      "Nefelejcs",
+      "Neszta",
+      "Nyeste",
+      "Radiszló",
+      "Radó",
+      "Raul",
+      "Rázsony",
+      "Rezső",
+      "Rudolfina",
+      "Zia"
+    ]
+  },
+  "04-18": {
+    "primary": [
+      "Andrea",
+      "Ilma"
+    ],
+    "secondary": [
+      "Aladár",
+      "Andor",
+      "András",
+      "Apolló",
+      "Apollónia",
+      "Benedek",
+      "Edvárd",
+      "Endre",
+      "Hermina",
+      "József",
+      "Lambert",
+      "Uzor",
+      "Verner"
+    ]
+  },
+  "04-19": {
+    "primary": [
+      "Emma"
+    ],
+    "secondary": [
+      "Arszlán",
+      "Emmi",
+      "Ezékiel",
+      "Galatea",
+      "Gerold",
+      "Gilda",
+      "Kocsárd",
+      "Kunó",
+      "Leó",
+      "Leon",
+      "Malvin",
+      "Orália",
+      "Szókratész",
+      "Timon",
+      "Zseraldin",
+      "Zseraldina"
+    ]
+  },
+  "04-20": {
+    "primary": [
+      "Tivadar"
+    ],
+    "secondary": [
+      "Absolon",
+      "Adolár",
+      "Aladár",
+      "Aladin",
+      "Dejte",
+      "Konrád",
+      "Marián",
+      "Odett",
+      "Tihamér",
+      "Töhötöm",
+      "Viktor",
+      "Vincencia",
+      "Vitold",
+      "Vitolda"
+    ]
+  },
+  "04-21": {
+    "primary": [
+      "Konrád"
+    ],
+    "secondary": [
+      "Abelárd",
+      "Adolár",
+      "Anasztáz",
+      "Anzelm",
+      "Anzelma",
+      "Simeon",
+      "Simon",
+      "Szilviusz",
+      "Zekő",
+      "Zelma",
+      "Zelmira",
+      "Zsombor"
+    ]
+  },
+  "04-22": {
+    "primary": [
+      "Csilla",
+      "Noémi"
+    ],
+    "secondary": [
+      "Atilla",
+      "Kájusz",
+      "Kál",
+      "Kelemen",
+      "Kelen",
+      "Leonidász",
+      "Noé",
+      "Sándor",
+      "Szemirámisz",
+      "Tábita",
+      "Tácia",
+      "Tatjána",
+      "Vaszilia"
+    ]
+  },
+  "04-23": {
+    "primary": [
+      "Béla"
+    ],
+    "secondary": [
+      "Achilles",
+      "Adalbert",
+      "Adalberta",
+      "Albert",
+      "Egon",
+      "Egyed",
+      "Fortuna",
+      "Fortunát",
+      "Gellért",
+      "Gerda",
+      "György",
+      "Héla",
+      "Ilka",
+      "Ilma",
+      "Norma",
+      "Sándor"
+    ]
+  },
+  "04-24": {
+    "primary": [
+      "György"
+    ],
+    "secondary": [
+      "Baján",
+      "Becse",
+      "Bojána",
+      "Bonifác",
+      "Bónis",
+      "Csaba",
+      "Debóra",
+      "Egbert",
+      "Egberta",
+      "Egmont",
+      "Egon",
+      "Fidél",
+      "Fidélia",
+      "Gaszton",
+      "Gyöngyvirág",
+      "Györgyi",
+      "Honória",
+      "Honóriusz",
+      "Hümér",
+      "Hunor",
+      "Kardos",
+      "Kászon",
+      "Melióra",
+      "Meliton",
+      "Melitta",
+      "Nedda",
+      "Sába",
+      "Sebő",
+      "Simon"
+    ]
+  },
+  "04-25": {
+    "primary": [
+      "Márk"
+    ],
+    "secondary": [
+      "Ajnácska",
+      "Ányos",
+      "Ervina",
+      "Euniké",
+      "Ivó",
+      "Izmael",
+      "Kalliszta",
+      "Márkus",
+      "Niké"
+    ]
+  },
+  "04-26": {
+    "primary": [
+      "Ervin"
+    ],
+    "secondary": [
+      "Aida",
+      "Alda",
+      "Ervina",
+      "Klétus",
+      "Marcell",
+      "Mária",
+      "Peregrina",
+      "Tihamér"
+    ]
+  },
+  "04-27": {
+    "primary": [
+      "Zita"
+    ],
+    "secondary": [
+      "Arisztid",
+      "Marianna",
+      "Péter",
+      "Petúnia",
+      "Pintyőke",
+      "Poppea",
+      "Tas",
+      "Tullia",
+      "Zoárd"
+    ]
+  },
+  "04-28": {
+    "primary": [
+      "Valéria"
+    ],
+    "secondary": [
+      "Aszter",
+      "Bulcsú",
+      "Demény",
+      "Dorisz",
+      "Elemér",
+      "Fedóra",
+      "Ménrót",
+      "Pál",
+      "Páris",
+      "Patony",
+      "Patrícia",
+      "Patrícius",
+      "Patrik",
+      "Péter",
+      "Tárkány",
+      "Teodóra",
+      "Vilmos",
+      "Vitális",
+      "Vitéz",
+      "Vitold",
+      "Vitolda"
+    ]
+  },
+  "04-29": {
+    "primary": [
+      "Péter"
+    ],
+    "secondary": [
+      "Agapion",
+      "Albert",
+      "Albertina",
+      "Antónia",
+      "Csegő",
+      "Hugó",
+      "Kata",
+      "Katalin",
+      "Kitti",
+      "Róbert",
+      "Roberta",
+      "Robin",
+      "Szibilla",
+      "Tertullia",
+      "Tihamér"
+    ]
+  },
+  "04-30": {
+    "primary": [
+      "Katalin",
+      "Kitti"
+    ],
+    "secondary": [
+      "Ajtony",
+      "Buzád",
+      "Hilda",
+      "Holda",
+      "Ildikó",
+      "Izor",
+      "Karina",
+      "Marianna",
+      "Piusz",
+      "Rozamunda",
+      "Rozmarin",
+      "Szófia",
+      "Tercia",
+      "Tertullia",
+      "Tivadar",
+      "Zsófia"
+    ]
+  },
+  "05-01": {
+    "primary": [
+      "Fülöp",
+      "Jakab"
+    ],
+    "secondary": [
+      "Amarilla",
+      "Amarillisz",
+      "Atanáz",
+      "Bánk",
+      "Benedek",
+      "Benignusz",
+      "Berta",
+      "Dávid",
+      "Fédra",
+      "Florina",
+      "Izóra",
+      "Jákob",
+      "Jakus",
+      "Jeremiás",
+      "József",
+      "Keled",
+      "Maja",
+      "Pellegrin",
+      "Peónia",
+      "Peregrina",
+      "Szvetlana",
+      "Tétény",
+      "Zobor",
+      "Zsaklin",
+      "Zsigmond"
+    ]
+  },
+  "05-02": {
+    "primary": [
+      "Zsigmond"
+    ],
+    "secondary": [
+      "Atanáz",
+      "Aténé",
+      "Borisz",
+      "Minerva",
+      "Nétus",
+      "Pellegrin",
+      "Peregrina",
+      "Ráhel",
+      "Zoé"
+    ]
+  },
+  "05-03": {
+    "primary": [
+      "Irma",
+      "Tímea"
+    ],
+    "secondary": [
+      "Antonella",
+      "Antónia",
+      "Emília",
+      "Fülöp",
+      "Horác",
+      "Jakab",
+      "Juvenál",
+      "Katalin",
+      "Maura",
+      "Sándor",
+      "Seherezádé",
+      "Ténia",
+      "Timon",
+      "Timót",
+      "Viola"
+    ]
+  },
+  "05-04": {
+    "primary": [
+      "Flórián",
+      "Mónika"
+    ],
+    "secondary": [
+      "Amália",
+      "Antónia",
+      "Brúnó",
+      "Bulcsú",
+      "Elma",
+      "Florina",
+      "Flóris",
+      "Fóris",
+      "Gothárd",
+      "Kocsárd",
+      "László",
+      "Pelágia",
+      "Pelágiusz",
+      "Szilvána",
+      "Szilvánusz"
+    ]
+  },
+  "05-05": {
+    "primary": [
+      "Györgyi"
+    ],
+    "secondary": [
+      "Angelus",
+      "Árvácska",
+      "Béke",
+      "Erna",
+      "Ernella",
+      "Erzsébet",
+      "Gothárd",
+      "György",
+      "Iduna",
+      "Irén",
+      "Irina",
+      "János",
+      "Judit",
+      "Jutta",
+      "Kocsárd",
+      "Nyék",
+      "Özséb",
+      "Piusz",
+      "Teofil",
+      "Toszka",
+      "Viola"
+    ]
+  },
+  "05-06": {
+    "primary": [
+      "Frida",
+      "Ivett"
+    ],
+    "secondary": [
+      "Amália",
+      "Detre",
+      "Ditta",
+      "Eliz",
+      "Evetke",
+      "Friderika",
+      "Ida",
+      "Iduna",
+      "János",
+      "Judit",
+      "Koletta",
+      "Ovidiusz",
+      "Szavéta",
+      "Tamara",
+      "Tankréd",
+      "Zsóka"
+    ]
+  },
+  "05-07": {
+    "primary": [
+      "Gizella"
+    ],
+    "secondary": [
+      "Bendegúz",
+      "Dalma",
+      "Domicián",
+      "Domitilla",
+      "Germán",
+      "Gusztáv",
+      "Napóleon",
+      "Pál",
+      "Szaniszló",
+      "Viktor"
+    ]
+  },
+  "05-08": {
+    "primary": [
+      "Mihály"
+    ],
+    "secondary": [
+      "Acsád",
+      "Akács",
+      "Dezideráta",
+      "Gejza",
+      "Géza",
+      "Gizella",
+      "Győző",
+      "Iduna",
+      "Mária",
+      "Ottokár",
+      "Péter",
+      "Stella",
+      "Viktor"
+    ]
+  },
+  "05-09": {
+    "primary": [
+      "Gergely"
+    ],
+    "secondary": [
+      "Albert",
+      "Alberta",
+      "Beáta",
+      "Benigna",
+      "Domokos",
+      "Domonkos",
+      "Édua",
+      "Fehérke",
+      "Gergő",
+      "Gerő",
+      "György",
+      "Hófehérke",
+      "Katalin",
+      "Katinka",
+      "Kristóf"
+    ]
+  },
+  "05-10": {
+    "primary": [
+      "Ármin",
+      "Pálma"
+    ],
+    "secondary": [
+      "Ajna",
+      "Alda",
+      "Alexia",
+      "Antónia",
+      "Armand",
+      "Armanda",
+      "Blandina",
+      "Cserjén",
+      "Cserne",
+      "Csörsz",
+      "Elek",
+      "Gardénia",
+      "Gordon",
+      "Izor",
+      "Jázmin",
+      "Jób",
+      "Kada",
+      "Koridon",
+      "Míra",
+      "Teofil",
+      "Zöldike"
+    ]
+  },
+  "05-11": {
+    "primary": [
+      "Ferenc"
+    ],
+    "secondary": [
+      "Adolf",
+      "Beatrix",
+      "Fábiusz",
+      "Fülöp",
+      "Gujdó",
+      "Izidóra",
+      "Jakab",
+      "Jákob",
+      "Jakus",
+      "Kalliszta",
+      "Majlát",
+      "Mályva",
+      "Mirandella",
+      "Mirandola",
+      "Mirandolina",
+      "Uriel"
+    ]
+  },
+  "05-12": {
+    "primary": [
+      "Pongrác"
+    ],
+    "secondary": [
+      "Achilles",
+      "Böngér",
+      "Celesztin",
+      "Celesztina",
+      "Dalma",
+      "Domitilla",
+      "Gemma",
+      "Germán",
+      "Gyöngy",
+      "Gyöngyi",
+      "Gyöngyvirág",
+      "Ince",
+      "Ivána",
+      "Johanna",
+      "Násfa",
+      "Nerina",
+      "Pongor",
+      "Viktor",
+      "Zénó",
+      "Zsanett"
+    ]
+  },
+  "05-13": {
+    "primary": [
+      "Imola",
+      "Szervác"
+    ],
+    "secondary": [
+      "Antos",
+      "Bartos",
+      "Belián",
+      "Dulcinea",
+      "Fatima",
+      "Gellért",
+      "Gerda",
+      "Glória",
+      "Gyöngyi",
+      "Imelda",
+      "Ivána",
+      "Karácson",
+      "Noel",
+      "Ofélia",
+      "Róbert",
+      "Roberta",
+      "Solt"
+    ]
+  },
+  "05-14": {
+    "primary": [
+      "Bonifác"
+    ],
+    "secondary": [
+      "Aglája",
+      "Bekény",
+      "Bónis",
+      "Gemma",
+      "Gyöngyi",
+      "Gyöngyvirág",
+      "Julianna",
+      "Keresztély",
+      "Mátyás",
+      "Násfa",
+      "Ompoly",
+      "Paszkál"
+    ]
+  },
+  "05-15": {
+    "primary": [
+      "Szonja",
+      "Zsófia"
+    ],
+    "secondary": [
+      "Cézár",
+      "Dionízia",
+      "Döniz",
+      "Fürtike",
+      "Izidor",
+      "Izóra",
+      "Izsák",
+      "János",
+      "Konstancia",
+      "Médea",
+      "Rupert",
+      "Ruperta",
+      "Upor"
+    ]
+  },
+  "05-16": {
+    "primary": [
+      "Botond",
+      "Mózes"
+    ],
+    "secondary": [
+      "Hannibál",
+      "Henriett",
+      "Henrietta",
+      "János",
+      "Nepomuk",
+      "Pellegrin",
+      "Peregrina",
+      "Simon",
+      "Szimóna",
+      "Szimonetta",
+      "Ubul",
+      "Ugod"
+    ]
+  },
+  "05-17": {
+    "primary": [
+      "Paszkál"
+    ],
+    "secondary": [
+      "Andor",
+      "Brúnó",
+      "Ditmár",
+      "Fábiusz",
+      "Fabó",
+      "Horác",
+      "Pasztorella",
+      "Rezeda",
+      "Szalók",
+      "Szolón"
+    ]
+  },
+  "05-18": {
+    "primary": [
+      "Alexandra",
+      "Erik"
+    ],
+    "secondary": [
+      "Alexa",
+      "Alícia",
+      "Bódog",
+      "Erika",
+      "Félix",
+      "Hanga",
+      "Julitta",
+      "Kámea",
+      "Kamilla",
+      "Klaudia",
+      "Pálma",
+      "Szandra",
+      "Toszka"
+    ]
+  },
+  "05-19": {
+    "primary": [
+      "Ivó",
+      "Milán"
+    ],
+    "secondary": [
+      "Alvián",
+      "Bernarda",
+      "Bernát",
+      "Buda",
+      "Celeszta",
+      "Celesztin",
+      "Celesztina",
+      "Dukász",
+      "Emiliána",
+      "Ivonn",
+      "Káldor",
+      "Tuzson",
+      "Vulkán"
+    ]
+  },
+  "05-20": {
+    "primary": [
+      "Bernát",
+      "Felícia"
+    ],
+    "secondary": [
+      "Alfréda",
+      "Balabán",
+      "Bernarda",
+      "Félix",
+      "Ferdinánd",
+      "Galamb",
+      "Gerle",
+      "Hanna",
+      "Tália",
+      "Zsanna"
+    ]
+  },
+  "05-21": {
+    "primary": [
+      "Konstantin"
+    ],
+    "secondary": [
+      "Adolár",
+      "Andor",
+      "András",
+      "Andrea",
+      "Dévald",
+      "Endre",
+      "Iza",
+      "Konstantina",
+      "Mirella",
+      "Ozmin",
+      "Szilárd",
+      "Teobald",
+      "Teobalda",
+      "Teofil",
+      "Teofila",
+      "Tibád",
+      "Tibold",
+      "Timót",
+      "Tullia",
+      "Velmira"
+    ]
+  },
+  "05-22": {
+    "primary": [
+      "Júlia",
+      "Rita"
+    ],
+    "secondary": [
+      "Atos",
+      "Boáz",
+      "Bogárka",
+      "Emánuel",
+      "Emil",
+      "Fiametta",
+      "Heléna",
+      "Julianna",
+      "Juliánusz",
+      "Renáta",
+      "Román",
+      "Romána",
+      "Ugron",
+      "Uljána"
+    ]
+  },
+  "05-23": {
+    "primary": [
+      "Dezső"
+    ],
+    "secondary": [
+      "Ders",
+      "Dézi",
+      "Emil",
+      "Mikes",
+      "Norma",
+      "Renáta",
+      "Vilma",
+      "Vilmos",
+      "Viola"
+    ]
+  },
+  "05-24": {
+    "primary": [
+      "Eliza",
+      "Eszter"
+    ],
+    "secondary": [
+      "Csepel",
+      "Erzsébet",
+      "Godvin",
+      "Hanna",
+      "Johanna",
+      "Larina",
+      "Manassé",
+      "Mária",
+      "Marietta",
+      "Marióra",
+      "Miléna",
+      "Simeon",
+      "Szimóna",
+      "Vanessza",
+      "Véta",
+      "Vince",
+      "Zsófia"
+    ]
+  },
+  "05-25": {
+    "primary": [
+      "Orbán"
+    ],
+    "secondary": [
+      "Bársonyka",
+      "Bedő",
+      "Csatád",
+      "Egon",
+      "Ervin",
+      "Gergely",
+      "Gergő",
+      "Gerő",
+      "György",
+      "Madléna",
+      "Magda",
+      "Magdaléna",
+      "Magdolna",
+      "Márk",
+      "Márkus",
+      "Urbán",
+      "Urbána",
+      "Zsófia"
+    ]
+  },
+  "05-26": {
+    "primary": [
+      "Evelin",
+      "Fülöp"
+    ],
+    "secondary": [
+      "Aladár",
+      "Amanda",
+      "Berengár",
+      "Elektra",
+      "Ervin",
+      "Evelina",
+      "Godó",
+      "Gyöngyvér",
+      "Marianna",
+      "Nyék",
+      "Szemere",
+      "Tarján",
+      "Tihamér"
+    ]
+  },
+  "05-27": {
+    "primary": [
+      "Hella"
+    ],
+    "secondary": [
+      "Ágoston",
+      "Azurea",
+      "Gusztáv",
+      "Gyula",
+      "János",
+      "Muriel",
+      "Paszkál",
+      "Pelbárt",
+      "Rezeda",
+      "Szeverin",
+      "Szörénke"
+    ]
+  },
+  "05-28": {
+    "primary": [
+      "Csanád",
+      "Emil"
+    ],
+    "secondary": [
+      "Agmánd",
+      "Ágost",
+      "Ágoston",
+      "Albert",
+      "Alberta",
+      "Bod",
+      "Elmira",
+      "Emánuel",
+      "Germán",
+      "Irén",
+      "Karád",
+      "Lucián",
+      "Perjámos",
+      "Piramusz",
+      "Uránia",
+      "Vilhelmina",
+      "Vilma",
+      "Vilmos"
+    ]
+  },
+  "05-29": {
+    "primary": [
+      "Magdolna"
+    ],
+    "secondary": [
+      "Adelmár",
+      "Aléna",
+      "Almiréna",
+      "Elmár",
+      "Ervin",
+      "Ervina",
+      "Jukundusz",
+      "Kán",
+      "Kund",
+      "Kunó",
+      "Magdaléna",
+      "Manda",
+      "Mária",
+      "Marita",
+      "Maxima",
+      "Melióra",
+      "Teodózia"
+    ]
+  },
+  "05-30": {
+    "primary": [
+      "Janka",
+      "Zsanett"
+    ],
+    "secondary": [
+      "Dezső",
+      "Félix",
+      "Ferdinánd",
+      "Fernanda",
+      "Hanna",
+      "Johanna",
+      "Nándor",
+      "Vászoly",
+      "Vázsony",
+      "Vazul"
+    ]
+  },
+  "05-31": {
+    "primary": [
+      "Angéla",
+      "Petronella"
+    ],
+    "secondary": [
+      "Aldó",
+      "Angyalka",
+      "Dalida",
+      "Hermia",
+      "Hermiás",
+      "Hermiusz",
+      "Mária",
+      "Marietta",
+      "Matild",
+      "Metella",
+      "Nilla",
+      "Noé",
+      "Petrónia",
+      "Petróniusz",
+      "Roland",
+      "Sarolt",
+      "Szonóra",
+      "Tilda",
+      "Vaszilia",
+      "Villő"
+    ]
+  },
+  "06-01": {
+    "primary": [
+      "Tünde"
+    ],
+    "secondary": [
+      "Angéla",
+      "Erazmus",
+      "Fortunát",
+      "Gracián",
+      "Graciána",
+      "Graciella",
+      "Hortenzia",
+      "Júnó",
+      "Jusztin",
+      "Kadosa",
+      "Konrád",
+      "Kund",
+      "Kunó",
+      "Paméla",
+      "Pamfil",
+      "Paulina",
+      "Simeon",
+      "Szemirámisz",
+      "Tibold"
+    ]
+  },
+  "06-02": {
+    "primary": [
+      "Anita",
+      "Kármen"
+    ],
+    "secondary": [
+      "Ábel",
+      "Amélia",
+      "Anett",
+      "Anikó",
+      "Anna",
+      "Annamária",
+      "Arisztid",
+      "Ármin",
+      "Blandina",
+      "Csilla",
+      "Erazmus",
+      "Etele",
+      "Eugén",
+      "Gemella",
+      "Geminián",
+      "Irma",
+      "Jenő",
+      "Kornél",
+      "Marcellina",
+      "Péter",
+      "Razmus",
+      "Rézmán",
+      "Vénusz"
+    ]
+  },
+  "06-03": {
+    "primary": [
+      "Klotild"
+    ],
+    "secondary": [
+      "Bercel",
+      "Cecília",
+      "Cecílián",
+      "Célia",
+      "Cicelle",
+      "Károly",
+      "Kornél",
+      "Sejla",
+      "Zilia"
+    ]
+  },
+  "06-04": {
+    "primary": [
+      "Bulcsú"
+    ],
+    "secondary": [
+      "Berta",
+      "Fatima",
+      "Fatime",
+      "Felicián",
+      "Ferenc",
+      "Flórián",
+      "Kerény",
+      "Kerubina",
+      "Ulrik"
+    ]
+  },
+  "06-05": {
+    "primary": [
+      "Fatime"
+    ],
+    "secondary": [
+      "Adolár",
+      "Aglája",
+      "Bán",
+      "Béke",
+      "Bonifác",
+      "Bónis",
+      "Fatima",
+      "Ferdinánd",
+      "Fernanda",
+      "Nándor",
+      "Reginald",
+      "Regő",
+      "Valéria",
+      "Vendel",
+      "Zenina"
+    ]
+  },
+  "06-06": {
+    "primary": [
+      "Cintia",
+      "Norbert"
+    ],
+    "secondary": [
+      "Artemisz",
+      "Délia",
+      "Fülöp",
+      "Gilbert",
+      "Gilberta",
+      "Ifigénia",
+      "Izolda",
+      "Klaudetta",
+      "Klaudia",
+      "Kolos",
+      "Norberta",
+      "Norman",
+      "Róbert",
+      "Taksony"
+    ]
+  },
+  "06-07": {
+    "primary": [
+      "Róbert"
+    ],
+    "secondary": [
+      "Anett",
+      "Ariadné",
+      "Arianna",
+      "Berengár",
+      "Énok",
+      "Fülöp",
+      "Godiva",
+      "Gotlib",
+      "Grácia",
+      "Jeremiás",
+      "Kocsárd",
+      "Nanett",
+      "Oriána",
+      "Robertina",
+      "Sebes",
+      "Seherezádé"
+    ]
+  },
+  "06-08": {
+    "primary": [
+      "Medárd"
+    ],
+    "secondary": [
+      "Ellák",
+      "Helga",
+      "Izabella",
+      "Kalliopé",
+      "Medárda",
+      "Szabella",
+      "Tas",
+      "Vilmos",
+      "Zaránd"
+    ]
+  },
+  "06-09": {
+    "primary": [
+      "Félix"
+    ],
+    "secondary": [
+      "Annabella",
+      "Annamária",
+      "Bódog",
+      "Diána",
+      "Előd",
+      "Enciána",
+      "Farkas",
+      "Felicián",
+      "Feliciána",
+      "Kolombusz",
+      "Lúcia",
+      "Ludovika",
+      "Morgan",
+      "Pelágia",
+      "Pelágiusz",
+      "Perjámos",
+      "Piramusz",
+      "Primusz"
+    ]
+  },
+  "06-10": {
+    "primary": [
+      "Gréta",
+      "Margit"
+    ],
+    "secondary": [
+      "Bács",
+      "Bardó",
+      "Diána",
+      "Gyöngyi",
+      "Hargitta",
+      "János",
+      "Margaréta",
+      "Ond"
+    ]
+  },
+  "06-11": {
+    "primary": [
+      "Barnabás"
+    ],
+    "secondary": [
+      "Adelaida",
+      "Amábel",
+      "Azálea",
+      "Balló",
+      "Barabás",
+      "Barna",
+      "Etelka",
+      "Félix",
+      "Mabella",
+      "Paula",
+      "Roxána",
+      "Rozalinda",
+      "Tulipán",
+      "Vaszilia"
+    ]
+  },
+  "06-12": {
+    "primary": [
+      "Villő"
+    ],
+    "secondary": [
+      "Adelaida",
+      "Antónia",
+      "Azálea",
+      "Cinnia",
+      "Etelka",
+      "Gujdó",
+      "János",
+      "Leó",
+      "Leon",
+      "Lionel",
+      "Orfeusz",
+      "Sebő"
+    ]
+  },
+  "06-13": {
+    "primary": [
+      "Anett",
+      "Antal"
+    ],
+    "secondary": [
+      "Anetta",
+      "Anikó",
+      "Anita",
+      "Anna",
+      "Antigoné",
+      "Anton",
+      "Antónia",
+      "Grácia",
+      "Klétus",
+      "Netta",
+      "Tóbiás"
+    ]
+  },
+  "06-14": {
+    "primary": [
+      "Vazul"
+    ],
+    "secondary": [
+      "Bazil",
+      "Elizeus",
+      "Hedvig",
+      "Herta",
+      "Metód",
+      "Töhötöm",
+      "Valér"
+    ]
+  },
+  "06-15": {
+    "primary": [
+      "Jolán",
+      "Vid"
+    ],
+    "secondary": [
+      "Ábrahám",
+      "Aurél",
+      "Bardó",
+      "Bátony",
+      "Bernát",
+      "Bod",
+      "Gibárt",
+      "Izolda",
+      "Jolánta",
+      "Kreszcencia",
+      "Leona",
+      "Lotár",
+      "Mária",
+      "Marietta",
+      "Modesztusz",
+      "Ruszlána",
+      "Szerénusz",
+      "Vida",
+      "Vidos",
+      "Viola",
+      "Violetta",
+      "Viorika",
+      "Vita",
+      "Vitus",
+      "Zoé",
+      "Zója"
+    ]
+  },
+  "06-16": {
+    "primary": [
+      "Jusztin"
+    ],
+    "secondary": [
+      "Ábrahám",
+      "Ajtony",
+      "Arany",
+      "Aurélián",
+      "Bennó",
+      "Círus",
+      "Ferenc",
+      "Hajna",
+      "Julitta",
+      "Jusztina",
+      "Őzike",
+      "Péter",
+      "Tina"
+    ]
+  },
+  "06-17": {
+    "primary": [
+      "Alida",
+      "Laura"
+    ],
+    "secondary": [
+      "Adolf",
+      "Alina",
+      "Alinda",
+      "Bató",
+      "Folkus",
+      "Gergely",
+      "Izmael",
+      "Janka",
+      "Marcián",
+      "Nikander",
+      "Szabolcs",
+      "Teofil",
+      "Teofila",
+      "Teréz",
+      "Terézia",
+      "Tessza",
+      "Töhötöm",
+      "Zoárd"
+    ]
+  },
+  "06-18": {
+    "primary": [
+      "Arnold",
+      "Levente"
+    ],
+    "secondary": [
+      "Arnó",
+      "Arnót",
+      "Dezdemóna",
+      "Doloróza",
+      "Efraim",
+      "Eliz",
+      "Eufémia",
+      "Ilmár",
+      "Levendula",
+      "Márk",
+      "Markó",
+      "Márkus",
+      "Sudárka"
+    ]
+  },
+  "06-19": {
+    "primary": [
+      "Gyárfás"
+    ],
+    "secondary": [
+      "Adeodát",
+      "Bolivár",
+      "Hajnalka",
+      "Imogén",
+      "Ince",
+      "Julianna",
+      "Liána",
+      "Mihaéla",
+      "Mihály",
+      "Zóra"
+    ]
+  },
+  "06-20": {
+    "primary": [
+      "Rafael"
+    ],
+    "secondary": [
+      "Baltazár",
+      "Benigna",
+      "Boldizsár",
+      "Dea",
+      "Deodát",
+      "Dina",
+      "Feliciána",
+      "Flóra",
+      "Florencia",
+      "Florentina",
+      "Gemma",
+      "Koppány",
+      "Lujza",
+      "Margit",
+      "Özséb",
+      "Rafaella",
+      "Szilamér",
+      "Tessza"
+    ]
+  },
+  "06-21": {
+    "primary": [
+      "Alajos",
+      "Leila"
+    ],
+    "secondary": [
+      "Aladár",
+      "Alojzia",
+      "Alóma",
+      "Artúr",
+      "Demetria",
+      "Dömötör",
+      "Lujza",
+      "Olga",
+      "Radomér",
+      "Uriás"
+    ]
+  },
+  "06-22": {
+    "primary": [
+      "Paulina"
+    ],
+    "secondary": [
+      "Akács",
+      "Albin",
+      "Albina",
+      "Alvina",
+      "Flávia",
+      "Horácia",
+      "János",
+      "Józsiás",
+      "Józsua",
+      "Kriszta",
+      "Krisztina",
+      "Lambert",
+      "Rozvita",
+      "Tamás",
+      "Töhötöm",
+      "Tullia"
+    ]
+  },
+  "06-23": {
+    "primary": [
+      "Zoltán"
+    ],
+    "secondary": [
+      "Arszlán",
+      "Édua",
+      "Etel",
+      "Szidónia",
+      "Szultána",
+      "Zolna",
+      "Zoltána"
+    ]
+  },
+  "06-24": {
+    "primary": [
+      "Iván"
+    ],
+    "secondary": [
+      "Bajnok",
+      "Beáta",
+      "Héra",
+      "János",
+      "Józsa",
+      "Levente",
+      "Perenna"
+    ]
+  },
+  "06-25": {
+    "primary": [
+      "Vilmos"
+    ],
+    "secondary": [
+      "Adalbert",
+      "Ajándék",
+      "Bocsárd",
+      "Dorottya",
+      "Maxim",
+      "Maximilla",
+      "Vilma",
+      "Viola"
+    ]
+  },
+  "06-26": {
+    "primary": [
+      "János",
+      "Pál"
+    ],
+    "secondary": [
+      "Adeodát",
+      "Adony",
+      "Cirill",
+      "Dávid",
+      "Mara",
+      "Marcell",
+      "Morgan",
+      "Örs",
+      "Örsi",
+      "Pelágiusz",
+      "Pénelopé",
+      "Tádé",
+      "Upor"
+    ]
+  },
+  "06-27": {
+    "primary": [
+      "László"
+    ],
+    "secondary": [
+      "Bársonyka",
+      "Cirill",
+      "Deli",
+      "Emma",
+      "Eufémia",
+      "Harald",
+      "Ladiszla",
+      "Olga",
+      "Sámson",
+      "Ulászló"
+    ]
+  },
+  "06-28": {
+    "primary": [
+      "Irén",
+      "Levente"
+    ],
+    "secondary": [
+      "Círus",
+      "Erina",
+      "Gyula",
+      "Hektor",
+      "Iréneusz",
+      "Irina",
+      "Iringó",
+      "Jerne",
+      "Laura",
+      "Laurencia",
+      "Leó",
+      "Leon",
+      "Leonidász",
+      "Loréna",
+      "Marcella",
+      "Petúnia",
+      "Szeréna",
+      "Szerénusz",
+      "Szironka",
+      "Tivadar"
+    ]
+  },
+  "06-29": {
+    "primary": [
+      "Pál",
+      "Péter"
+    ],
+    "secondary": [
+      "Aladár",
+      "Aliz",
+      "Beáta",
+      "Emma",
+      "Ivett",
+      "Judit",
+      "Kesző",
+      "Keve",
+      "Orbán",
+      "Orbó",
+      "Petra",
+      "Szalóme",
+      "Szulamit",
+      "Urbán"
+    ]
+  },
+  "06-30": {
+    "primary": [
+      "Pál"
+    ],
+    "secondary": [
+      "Alvián",
+      "Apostol",
+      "Bács",
+      "Bese",
+      "Emília",
+      "Emiliána",
+      "Márkus"
+    ]
+  },
+  "07-01": {
+    "primary": [
+      "Annamária",
+      "Tihamér"
+    ],
+    "secondary": [
+      "Anilla",
+      "Anna",
+      "Annabella",
+      "Áron",
+      "Detre",
+      "Dévald",
+      "Előd",
+      "Gál",
+      "Gyula",
+      "Ninetta",
+      "Olivér",
+      "Tábita",
+      "Teobald",
+      "Teobalda",
+      "Tibold",
+      "Tivadar"
+    ]
+  },
+  "07-02": {
+    "primary": [
+      "Ottó"
+    ],
+    "secondary": [
+      "Jenő",
+      "Marcián",
+      "Mária",
+      "Mietta",
+      "Ottokár",
+      "Várkony"
+    ]
+  },
+  "07-03": {
+    "primary": [
+      "Kornél",
+      "Soma"
+    ],
+    "secondary": [
+      "Anatol",
+      "Bernát",
+      "Heliodor",
+      "Héliosz",
+      "Hiador",
+      "Iréneusz",
+      "Jácint",
+      "Jácinta",
+      "Leó",
+      "Leona",
+      "Napsugár",
+      "Oresztész",
+      "Tamás",
+      "Tomaj"
+    ]
+  },
+  "07-04": {
+    "primary": [
+      "Ulrik"
+    ],
+    "secondary": [
+      "Aggeus",
+      "Aliz",
+      "Babett",
+      "Berta",
+      "Betta",
+      "Eliána",
+      "Éliás",
+      "Elza",
+      "Erzsébet",
+      "Fédra",
+      "Ince",
+      "Izabel",
+      "Izabella",
+      "Kerény",
+      "Odó",
+      "Rajmund",
+      "Ramón",
+      "Szabella",
+      "Szvetlana",
+      "Ulla",
+      "Ulrika"
+    ]
+  },
+  "07-05": {
+    "primary": [
+      "Emese",
+      "Sarolta"
+    ],
+    "secondary": [
+      "Antal",
+      "Cipriána",
+      "Cirilla",
+      "Donát",
+      "Félix",
+      "Filoméla",
+      "Filoména",
+      "Kasztor",
+      "Kilián",
+      "Lőrinc",
+      "Metód",
+      "Mihály",
+      "Sarolt",
+      "Viátor",
+      "Vilibald",
+      "Vilmos",
+      "Zoé"
+    ]
+  },
+  "07-06": {
+    "primary": [
+      "Csaba"
+    ],
+    "secondary": [
+      "Atalanta",
+      "Dominika",
+      "Ézsaiás",
+      "Gyárfás",
+      "Izaiás",
+      "Járfás",
+      "Józsiás",
+      "Mária",
+      "Marietta",
+      "Marina",
+      "Matild",
+      "Metella",
+      "Miletta",
+      "Morella",
+      "Nedda",
+      "Romola",
+      "Romulusz",
+      "Tamás",
+      "Tankréd",
+      "Tilda",
+      "Tomaj"
+    ]
+  },
+  "07-07": {
+    "primary": [
+      "Apollónia"
+    ],
+    "secondary": [
+      "Bandó",
+      "Bene",
+      "Bódog",
+      "Cirill",
+      "Cirilla",
+      "Donald",
+      "Donát",
+      "Donáta",
+      "Eszter",
+      "Éva",
+      "Félix",
+      "Kasztor",
+      "Kira",
+      "Luca",
+      "Mária",
+      "Metód",
+      "Odó",
+      "Olinda",
+      "Polla",
+      "Sára",
+      "Vilibald"
+    ]
+  },
+  "07-08": {
+    "primary": [
+      "Ellák"
+    ],
+    "secondary": [
+      "Aladár",
+      "Aliz",
+      "Arnold",
+      "Arnolda",
+      "Arvid",
+      "Csatád",
+      "Csatár",
+      "Csató",
+      "Edgár",
+      "Elza",
+      "Eperke",
+      "Erzsébet",
+      "Estilla",
+      "Eszter",
+      "Eugén",
+      "Gellén",
+      "Iza",
+      "Izabel",
+      "Izabella",
+      "Karsa",
+      "Kartal",
+      "Kilián",
+      "Kiliána",
+      "Liza",
+      "Periklész",
+      "Priszcilla",
+      "Szabella",
+      "Teréz",
+      "Terézia",
+      "Tessza",
+      "Zsóka"
+    ]
+  },
+  "07-09": {
+    "primary": [
+      "Lukrécia"
+    ],
+    "secondary": [
+      "Bereniké",
+      "Detre",
+      "Eleonóra",
+      "Előd",
+      "Fausztina",
+      "Félix",
+      "Gotfrid",
+      "Hajna",
+      "Janka",
+      "Koppány",
+      "Lujza",
+      "Margit",
+      "Marina",
+      "Primusz",
+      "Réta",
+      "Vera",
+      "Verbéna",
+      "Veron",
+      "Veronika",
+      "Zelmira"
+    ]
+  },
+  "07-10": {
+    "primary": [
+      "Amália"
+    ],
+    "secondary": [
+      "Alma",
+      "Bekény",
+      "Emánuel",
+      "Engelbert",
+      "Január",
+      "Kanut",
+      "Kenese",
+      "Melina",
+      "Rovéna",
+      "Rubina",
+      "Rufina",
+      "Szilvána",
+      "Szilvánusz",
+      "Ulrik"
+    ]
+  },
+  "07-11": {
+    "primary": [
+      "Lili",
+      "Nóra"
+    ],
+    "secondary": [
+      "Amábel",
+      "Benedek",
+      "Csendike",
+      "Eleonóra",
+      "Félix",
+      "Helga",
+      "Holda",
+      "Ilma",
+      "Lilla",
+      "Nelli",
+      "Olga",
+      "Olivér",
+      "Piládész",
+      "Piusz",
+      "Placid",
+      "Placida",
+      "Ráhel",
+      "Szederke",
+      "Szendike",
+      "Ulrik",
+      "Ulrika"
+    ]
+  },
+  "07-12": {
+    "primary": [
+      "Dalma",
+      "Izabella"
+    ],
+    "secondary": [
+      "Abony",
+      "Eleonóra",
+      "Ernő",
+      "Fedor",
+      "Félix",
+      "Fortunát",
+      "Gerzson",
+      "Henrik",
+      "Izabel",
+      "János",
+      "Jázmin",
+      "Jázon",
+      "Klarissza",
+      "Paulina",
+      "Uzonka",
+      "Zelmira"
+    ]
+  },
+  "07-13": {
+    "primary": [
+      "Jenő"
+    ],
+    "secondary": [
+      "Arnó",
+      "Erneszta",
+      "Ernő",
+      "Eugén",
+      "Henrik",
+      "Herkules",
+      "Jákó",
+      "Joel",
+      "Kaplony",
+      "Margit",
+      "Milda",
+      "Petronella",
+      "Petrónia",
+      "Sára",
+      "Sarolta",
+      "Szilas",
+      "Szilvánusz",
+      "Szólát",
+      "Szórád",
+      "Szovát",
+      "Szultána",
+      "Üdvöske"
+    ]
+  },
+  "07-14": {
+    "primary": [
+      "Örs",
+      "Stella"
+    ],
+    "secondary": [
+      "Bonaventúra",
+      "Emánuel",
+      "Esztella",
+      "Ferenc",
+      "Henrik",
+      "Herkules",
+      "Jusztusz",
+      "Kamil",
+      "Kamill",
+      "Karolina",
+      "Ladomér",
+      "Örsi",
+      "Vladimir",
+      "Zalán"
+    ]
+  },
+  "07-15": {
+    "primary": [
+      "Henrik",
+      "Roland"
+    ],
+    "secondary": [
+      "Angelina",
+      "Antónia",
+      "Aurél",
+      "Baldvin",
+      "Barót",
+      "Bonaventúra",
+      "Bozsóka",
+      "Csegő",
+      "Egon",
+      "Estilla",
+      "Ferenc",
+      "Henriett",
+      "Jenő",
+      "Kardos",
+      "Ladomér",
+      "Leonóra",
+      "Lóránt",
+      "Manuéla",
+      "Opika",
+      "Örkény",
+      "Pompilla",
+      "Sára",
+      "Stella",
+      "Talamér",
+      "Vladimir"
+    ]
+  },
+  "07-16": {
+    "primary": [
+      "Valter"
+    ],
+    "secondary": [
+      "Aténé",
+      "Barót",
+      "Euszták",
+      "Fausztusz",
+      "Irma",
+      "Karméla",
+      "Karmelina",
+      "Kármen",
+      "Kont",
+      "Mária",
+      "Marléne",
+      "Rajnald",
+      "Ria"
+    ]
+  },
+  "07-17": {
+    "primary": [
+      "Elek",
+      "Endre"
+    ],
+    "secondary": [
+      "Ajándék",
+      "Ajna",
+      "Alexia",
+      "Andor",
+      "Andos",
+      "András",
+      "Andrea",
+      "Bánk",
+      "Benedek",
+      "Celina",
+      "Cirill",
+      "Donáta",
+      "Irma",
+      "Leó",
+      "Leon",
+      "Magdaléna",
+      "Magdolna",
+      "Marcellina",
+      "Mária",
+      "Ond",
+      "Róbert",
+      "Ruszlán",
+      "Ruszlána",
+      "Sarolta",
+      "Szabolcs",
+      "Szalárd",
+      "Szegfű",
+      "Szelemér",
+      "Szórád",
+      "Veszta",
+      "Veturia",
+      "Zoárd",
+      "Zobor"
+    ]
+  },
+  "07-18": {
+    "primary": [
+      "Frigyes"
+    ],
+    "secondary": [
+      "Arnó",
+      "Arnold",
+      "Arnolda",
+      "Arnót",
+      "Emilián",
+      "Friderika",
+      "Hedvig",
+      "Jusztin",
+      "Kámea",
+      "Kamill",
+      "Kamilla",
+      "Kamilló",
+      "Lantos",
+      "Milán",
+      "Milla",
+      "Mirkó",
+      "Róbert",
+      "Rozina",
+      "Simon",
+      "Szabolcs",
+      "Szemőke",
+      "Zomilla"
+    ]
+  },
+  "07-19": {
+    "primary": [
+      "Emília"
+    ],
+    "secondary": [
+      "Alfréd",
+      "Alfréda",
+      "Ambrus",
+      "Aranka",
+      "Arany",
+      "Arzén",
+      "Aura",
+      "Aurélia",
+      "Eperke",
+      "Estilla",
+      "Jeromos",
+      "Morella",
+      "Rovéna",
+      "Rubina",
+      "Rufina",
+      "Stella",
+      "Szederke",
+      "Varsány",
+      "Versény",
+      "Vince"
+    ]
+  },
+  "07-20": {
+    "primary": [
+      "Illés"
+    ],
+    "secondary": [
+      "Aurél",
+      "Eliána",
+      "Éliás",
+      "Folkus",
+      "Gyöngyi",
+      "Jeromos",
+      "Margaréta",
+      "Margit",
+      "Marina",
+      "Szörénke"
+    ]
+  },
+  "07-21": {
+    "primary": [
+      "Dániel",
+      "Daniella"
+    ],
+    "secondary": [
+      "Angéla",
+      "Angelina",
+      "Bogát",
+      "Bogáta",
+      "Dalida",
+      "Elina",
+      "Helén",
+      "Ilma",
+      "Ilona",
+      "Julietta",
+      "Léna",
+      "Lőrinc",
+      "Paulina",
+      "Zsüliet"
+    ]
+  },
+  "07-22": {
+    "primary": [
+      "Magdolna"
+    ],
+    "secondary": [
+      "Lenke",
+      "Levendula",
+      "Lipót",
+      "Magda",
+      "Magdaléna",
+      "Manda",
+      "Mária",
+      "Marica",
+      "Marietta",
+      "Verbéna",
+      "Veréna"
+    ]
+  },
+  "07-23": {
+    "primary": [
+      "Lenke"
+    ],
+    "secondary": [
+      "Anda",
+      "Apollinár",
+      "Apollinária",
+      "Apollónia",
+      "Borisz",
+      "Brigitta",
+      "Dalibor",
+      "Ila",
+      "Laborc",
+      "Libor",
+      "Polina",
+      "Polla",
+      "Rázsony",
+      "Romola"
+    ]
+  },
+  "07-24": {
+    "primary": [
+      "Kincső",
+      "Kinga"
+    ],
+    "secondary": [
+      "Bernát",
+      "Borisz",
+      "Csenge",
+      "Dániel",
+      "Jolán",
+      "Kaplony",
+      "Krisztina",
+      "Levendula",
+      "Lujza",
+      "Mirabella"
+    ]
+  },
+  "07-25": {
+    "primary": [
+      "Jakab",
+      "Kristóf"
+    ],
+    "secondary": [
+      "Dalibor",
+      "Jákob",
+      "Jakobina",
+      "Jakus",
+      "Talabor",
+      "Timur",
+      "Tomor",
+      "Valentin",
+      "Valentina",
+      "Zsaklin"
+    ]
+  },
+  "07-26": {
+    "primary": [
+      "Anikó",
+      "Anna"
+    ],
+    "secondary": [
+      "Anett",
+      "Aniella",
+      "Anina",
+      "Anita",
+      "Annamária",
+      "Berill",
+      "Grácia",
+      "Joakim",
+      "Kisanna",
+      "Mózes",
+      "Nanetta",
+      "Ninett",
+      "Ninon",
+      "Panna",
+      "Taddeus",
+      "Tádé"
+    ]
+  },
+  "07-27": {
+    "primary": [
+      "Liliána",
+      "Olga"
+    ],
+    "secondary": [
+      "Ajtony",
+      "Árvácska",
+      "Aurél",
+      "Bennó",
+      "Bertold",
+      "Bertolda",
+      "Celesztin",
+      "Celesztina",
+      "Gajána",
+      "György",
+      "Györk",
+      "Hugó",
+      "Jarmila",
+      "Jermák",
+      "Julitta",
+      "Kamilla",
+      "Keresztély",
+      "Konstantin",
+      "Liliom",
+      "Lilla",
+      "Malakiás",
+      "Natália",
+      "Natasa",
+      "Pantaleon",
+      "Pentele",
+      "Radiszló",
+      "Radomér",
+      "Radován",
+      "Rezső",
+      "Rudolf",
+      "Rudolfina",
+      "Ugor"
+    ]
+  },
+  "07-28": {
+    "primary": [
+      "Szabolcs"
+    ],
+    "secondary": [
+      "Ada",
+      "Adelina",
+      "Adina",
+      "Ákos",
+      "Alina",
+      "Bars",
+      "Beatrix",
+      "Botond",
+      "Győző",
+      "Ince",
+      "Irén",
+      "Leó",
+      "Nauzika",
+      "Salamon",
+      "Szeréna",
+      "Viktor"
+    ]
+  },
+  "07-29": {
+    "primary": [
+      "Flóra",
+      "Márta"
+    ],
+    "secondary": [
+      "Adelmár",
+      "Bea",
+      "Beatrix",
+      "Bolda",
+      "Csatár",
+      "Elmó",
+      "Farkas",
+      "Félix",
+      "Fiorella",
+      "Olaf",
+      "Orbán",
+      "Szerafina",
+      "Ulászló",
+      "Urbána",
+      "Virág"
+    ]
+  },
+  "07-30": {
+    "primary": [
+      "Judit",
+      "Xénia"
+    ],
+    "secondary": [
+      "Avenár",
+      "Azucséna",
+      "Donatella",
+      "Indira",
+      "Inge",
+      "János",
+      "Julietta",
+      "Jutta",
+      "Maximilla",
+      "Péter",
+      "Polixéna",
+      "Rovéna",
+      "Szemőke",
+      "Szénia"
+    ]
+  },
+  "07-31": {
+    "primary": [
+      "Oszkár"
+    ],
+    "secondary": [
+      "Bató",
+      "Dea",
+      "Fábiusz",
+      "Germán",
+      "Heléna",
+      "Ignác",
+      "Ignácia",
+      "Ilona",
+      "Kázmér"
+    ]
+  },
+  "08-01": {
+    "primary": [
+      "Boglárka"
+    ],
+    "secondary": [
+      "Alfonz",
+      "Alfonza",
+      "Ete",
+      "Fodor",
+      "Galatea",
+      "Gusztáv",
+      "Kleopátra",
+      "Levente",
+      "Mahália",
+      "Makabeus",
+      "Médea",
+      "Ménrót",
+      "Nadinka",
+      "Nádja",
+      "Orchidea",
+      "Pál",
+      "Pálma",
+      "Pénelopé",
+      "Peónia",
+      "Péter",
+      "Reményke",
+      "Szonja",
+      "Tulipán",
+      "Zsófia"
+    ]
+  },
+  "08-02": {
+    "primary": [
+      "Lehel"
+    ],
+    "secondary": [
+      "Alfonz",
+      "Alfonza",
+      "Alfonzina",
+      "Alfréda",
+      "Elfrida",
+      "Gusztáv",
+      "István",
+      "Lél",
+      "Mária",
+      "Mia",
+      "Özséb",
+      "Regő",
+      "Szerénusz"
+    ]
+  },
+  "08-03": {
+    "primary": [
+      "Hermina"
+    ],
+    "secondary": [
+      "Ágost",
+      "Ágoston",
+      "Bennó",
+      "Gusztáv",
+      "Harmatka",
+      "István",
+      "Kamélia",
+      "Kira",
+      "Lídia",
+      "Mirtill",
+      "Nikodémia",
+      "Nikodémusz",
+      "Tea",
+      "Teréz",
+      "Terézia",
+      "Tíria"
+    ]
+  },
+  "08-04": {
+    "primary": [
+      "Dominika",
+      "Domonkos"
+    ],
+    "secondary": [
+      "Döme",
+      "Domokos",
+      "Emőd",
+      "Jusztin",
+      "Kerubina",
+      "Nedda",
+      "Törtel"
+    ]
+  },
+  "08-05": {
+    "primary": [
+      "Krisztina"
+    ],
+    "secondary": [
+      "Ábel",
+      "Abélia",
+      "Afrodité",
+      "Havaska",
+      "Hófehérke",
+      "Izolda",
+      "Kriszta",
+      "Luciusz",
+      "Manon",
+      "Mária",
+      "Nóna",
+      "Osszián",
+      "Oszvald",
+      "Oszvalda",
+      "Őzike",
+      "Páris",
+      "Peregrina",
+      "Szalvátor",
+      "Viátor",
+      "Zebulon"
+    ]
+  },
+  "08-06": {
+    "primary": [
+      "Berta",
+      "Bettina"
+    ],
+    "secondary": [
+      "Csobán",
+      "Euridiké",
+      "Géza",
+      "Gusztáv",
+      "Jusztus",
+      "Oktávia",
+      "Oktávián",
+      "Pasztorella",
+      "Szixtusz",
+      "Ulrika"
+    ]
+  },
+  "08-07": {
+    "primary": [
+      "Ibolya"
+    ],
+    "secondary": [
+      "Afrodité",
+      "Albert",
+      "Alberta",
+      "Albertina",
+      "Arabella",
+      "Cseperke",
+      "Donát",
+      "Donatella",
+      "Emiliána",
+      "Hilária",
+      "Kajetán",
+      "Kötöny",
+      "Ulrik",
+      "Ulrika",
+      "Uránia",
+      "Vénusz"
+    ]
+  },
+  "08-08": {
+    "primary": [
+      "László"
+    ],
+    "secondary": [
+      "Ágost",
+      "Aladin",
+      "Cirjék",
+      "Domán",
+      "Domokos",
+      "Domonkos",
+      "Eszmeralda",
+      "Gusztáv",
+      "Hartvig",
+      "Herta",
+      "János",
+      "Miron",
+      "Zádor"
+    ]
+  },
+  "08-09": {
+    "primary": [
+      "Emőd"
+    ],
+    "secondary": [
+      "Hágár",
+      "János",
+      "Mária",
+      "Roland",
+      "Román"
+    ]
+  },
+  "08-10": {
+    "primary": [
+      "Lőrinc"
+    ],
+    "secondary": [
+      "Amadé",
+      "Amadea",
+      "Bianka",
+      "Blanka",
+      "Csilla",
+      "Csillag",
+      "Filoméla",
+      "Filoména",
+      "Loránd",
+      "Lóránt"
+    ]
+  },
+  "08-11": {
+    "primary": [
+      "Tiborc",
+      "Zsuzsanna"
+    ],
+    "secondary": [
+      "Dulcinea",
+      "Filoméla",
+      "Filomén",
+      "Filoména",
+      "Ince",
+      "János",
+      "Klára",
+      "Lilian",
+      "Liliána",
+      "Lujza",
+      "Tarján",
+      "Tibériusz",
+      "Tibor",
+      "Tícia",
+      "Trajánusz",
+      "Viktor",
+      "Zsuzsa"
+    ]
+  },
+  "08-12": {
+    "primary": [
+      "Klára"
+    ],
+    "secondary": [
+      "Dina",
+      "Hilária",
+      "Hiláriusz",
+      "Hilda",
+      "Larina",
+      "Letícia",
+      "Orália",
+      "Sugárka"
+    ]
+  },
+  "08-13": {
+    "primary": [
+      "Ipoly"
+    ],
+    "secondary": [
+      "Áldáska",
+      "Barakony",
+      "Benedikta",
+      "Ditmár",
+      "Életke",
+      "Emőd",
+      "Enid",
+      "Gertrúd",
+      "Hannó",
+      "Heléna",
+      "Hippia",
+      "Hippolit",
+      "Hippolita",
+      "Ibolya",
+      "Ince",
+      "János",
+      "Kasszián",
+      "Kászon",
+      "Maxim",
+      "Relinda",
+      "Vitália"
+    ]
+  },
+  "08-14": {
+    "primary": [
+      "Marcell"
+    ],
+    "secondary": [
+      "Atanáz",
+      "Atanázia",
+      "Bere",
+      "Celeszta",
+      "Menta",
+      "Menyhért",
+      "Mikeás",
+      "Montika",
+      "Özséb",
+      "Tanázia"
+    ]
+  },
+  "08-15": {
+    "primary": [
+      "Mária"
+    ],
+    "secondary": [
+      "Alfréd",
+      "Ali",
+      "Marietta",
+      "Masa",
+      "Napóleon",
+      "Tarzícia",
+      "Tarziciusz",
+      "Vladimir"
+    ]
+  },
+  "08-16": {
+    "primary": [
+      "Ábrahám"
+    ],
+    "secondary": [
+      "Áhim",
+      "Amelita",
+      "Cseke",
+      "Csépán",
+      "Dioméd",
+      "Izsák",
+      "Joakim",
+      "Mária",
+      "Marietta",
+      "Rókus",
+      "Szeréna",
+      "Szerénusz",
+      "Szironka",
+      "Teodor",
+      "Ugor"
+    ]
+  },
+  "08-17": {
+    "primary": [
+      "Jácint"
+    ],
+    "secondary": [
+      "Ágost",
+      "Aminta",
+      "Anasztáz",
+      "Arika",
+      "Arikán",
+      "Benedetta",
+      "Emiliána",
+      "Ete",
+      "Hetény",
+      "Jácinta",
+      "Kármán",
+      "Liberátusz",
+      "Réka"
+    ]
+  },
+  "08-18": {
+    "primary": [
+      "Ilona"
+    ],
+    "secondary": [
+      "Agenór",
+      "Bodor",
+      "Flóris",
+      "Fodor",
+      "Helén",
+      "Ila",
+      "Ilma",
+      "Joakim",
+      "Lenke",
+      "Rajnald"
+    ]
+  },
+  "08-19": {
+    "primary": [
+      "Huba"
+    ],
+    "secondary": [
+      "Bernát",
+      "Emília",
+      "János",
+      "Lajos",
+      "Marián",
+      "Mariann",
+      "Rókus",
+      "Szebáld",
+      "Tekla"
+    ]
+  },
+  "08-20": {
+    "primary": [
+      "István"
+    ],
+    "secondary": [
+      "Bernát",
+      "Éliás",
+      "Filibert",
+      "Ozmin",
+      "Periklész",
+      "Samu",
+      "Sámuel",
+      "Samuella",
+      "Stefánia",
+      "Vajk"
+    ]
+  },
+  "08-21": {
+    "primary": [
+      "Hajna",
+      "Sámuel"
+    ],
+    "secondary": [
+      "Abbás",
+      "Baldvin",
+      "Bernát",
+      "Eleonóra",
+      "Erik",
+      "Erika",
+      "Franciska",
+      "Grácia",
+      "Johanna",
+      "Kemenes",
+      "Maximilián",
+      "Miksa",
+      "Piusz",
+      "Samu",
+      "Samuella"
+    ]
+  },
+  "08-22": {
+    "primary": [
+      "Menyhért",
+      "Mirjam"
+    ],
+    "secondary": [
+      "Agaton",
+      "Alfonz",
+      "Arnold",
+      "Barakony",
+      "Boglár",
+      "Boglárka",
+      "Eutímia",
+      "János",
+      "Mária",
+      "Marietta",
+      "Merse",
+      "Szigfrid",
+      "Timót",
+      "Timótea",
+      "Zakeus",
+      "Zombor"
+    ]
+  },
+  "08-23": {
+    "primary": [
+      "Bence"
+    ],
+    "secondary": [
+      "Aszter",
+      "Farkas",
+      "Fülöp",
+      "Klaudia",
+      "Minerva",
+      "Róza",
+      "Rozália",
+      "Rózsa",
+      "Szidónia",
+      "Teónia",
+      "Vilja",
+      "Zágon",
+      "Zakeus",
+      "Zdenka",
+      "Zdenkó",
+      "Zekő",
+      "Zsadány"
+    ]
+  },
+  "08-24": {
+    "primary": [
+      "Bertalan"
+    ],
+    "secondary": [
+      "Albert",
+      "Alberta",
+      "Albertina",
+      "Aldó",
+      "Aliz",
+      "Bartal",
+      "Bartó",
+      "Detre",
+      "Elza",
+      "Erzsébet",
+      "Jonatán",
+      "Mihaéla",
+      "Nátán",
+      "Szilvánusz",
+      "Taksony"
+    ]
+  },
+  "08-25": {
+    "primary": [
+      "Lajos",
+      "Patrícia"
+    ],
+    "secondary": [
+      "Délibáb",
+      "Elemér",
+      "Elmira",
+      "Elvira",
+      "Harlám",
+      "József",
+      "Kadosa",
+      "Kleofás",
+      "Ludovika",
+      "Marinetta",
+      "Tamás",
+      "Tomázia"
+    ]
+  },
+  "08-26": {
+    "primary": [
+      "Izsó"
+    ],
+    "secondary": [
+      "Adolár",
+      "Cseke",
+      "Margit",
+      "Natália",
+      "Natasa",
+      "Rita",
+      "Szellőke",
+      "Tália",
+      "Zamfira"
+    ]
+  },
+  "08-27": {
+    "primary": [
+      "Gáspár"
+    ],
+    "secondary": [
+      "Cézár",
+      "Gazsó",
+      "Gibárt",
+      "József",
+      "Káldor",
+      "Mónika",
+      "Sámuel",
+      "Vilja"
+    ]
+  },
+  "08-28": {
+    "primary": [
+      "Ágoston"
+    ],
+    "secondary": [
+      "Adelina",
+      "Adelinda",
+      "Ágost",
+      "Alfréd",
+      "Bán",
+      "Elmár",
+      "Elmó",
+      "Gusztáv",
+      "Herman",
+      "Hermész",
+      "Hermiás",
+      "Hermina",
+      "Hermiusz",
+      "Jermák",
+      "László",
+      "Mimóza",
+      "Morgan",
+      "Mózes",
+      "Pelágia",
+      "Pelágiusz"
+    ]
+  },
+  "08-29": {
+    "primary": [
+      "Beatrix",
+      "Erna"
+    ],
+    "secondary": [
+      "Bolda",
+      "Cézár",
+      "Erneszta",
+      "Ernesztina",
+      "Huba",
+      "Iván",
+      "János",
+      "Kamilla",
+      "Kandida",
+      "Sebő",
+      "Szabina"
+    ]
+  },
+  "08-30": {
+    "primary": [
+      "Rózsa"
+    ],
+    "secondary": [
+      "Bodony",
+      "Félix",
+      "Letícia",
+      "Patrik",
+      "Pázmán",
+      "Rebeka",
+      "Róza",
+      "Rozália",
+      "Rozalinda",
+      "Rozita"
+    ]
+  },
+  "08-31": {
+    "primary": [
+      "Bella",
+      "Erika"
+    ],
+    "secondary": [
+      "Aida",
+      "Albertina",
+      "Aldán",
+      "Amina",
+      "Arisztid",
+      "Erik",
+      "Hanga",
+      "Izabel",
+      "Metella",
+      "Nimród",
+      "Pamina",
+      "Paulina",
+      "Rajmund",
+      "Rajmunda",
+      "Ramóna",
+      "Tilda"
+    ]
+  },
+  "09-01": {
+    "primary": [
+      "Egon",
+      "Egyed"
+    ],
+    "secondary": [
+      "Ágoston",
+      "Anikó",
+      "Áron",
+      "Artúr",
+      "Bella",
+      "Dagomér",
+      "Gedeon",
+      "Gedő",
+      "Gilda",
+      "Ignác",
+      "Izabel",
+      "Józsa",
+      "Józsua",
+      "Karion",
+      "Kende",
+      "Noémi",
+      "Rodion",
+      "Tamara",
+      "Veréna",
+      "Verita",
+      "Zádor"
+    ]
+  },
+  "09-02": {
+    "primary": [
+      "Dorina",
+      "Rebeka"
+    ],
+    "secondary": [
+      "Absa",
+      "Absolon",
+      "Apollinár",
+      "Apollinária",
+      "Axel",
+      "Bogdán",
+      "Csépán",
+      "Dóra",
+      "Dorottya",
+      "Ella",
+      "Euzébia",
+      "Fedor",
+      "Fédra",
+      "Fodor",
+      "Ingrid",
+      "István",
+      "Kalliszta",
+      "Leonidász",
+      "Margit",
+      "Renáta",
+      "Renátó",
+      "Teó",
+      "Teodor",
+      "Teodóra",
+      "Tóbiás",
+      "Töhötöm"
+    ]
+  },
+  "09-03": {
+    "primary": [
+      "Hilda"
+    ],
+    "secondary": [
+      "Csobán",
+      "Dóra",
+      "Dorina",
+      "Dorottya",
+      "Gergely",
+      "Gergő",
+      "Gerő",
+      "Manszvét",
+      "Piusz",
+      "Szerafina",
+      "Tíria"
+    ]
+  },
+  "09-04": {
+    "primary": [
+      "Rozália"
+    ],
+    "secondary": [
+      "Ida",
+      "Irma",
+      "Mór",
+      "Móric",
+      "Mózes",
+      "Muriel",
+      "Regina",
+      "Róza",
+      "Rózsa",
+      "Ruszalka",
+      "Tódor"
+    ]
+  },
+  "09-05": {
+    "primary": [
+      "Lőrinc",
+      "Viktor"
+    ],
+    "secondary": [
+      "Albert",
+      "Alpár",
+      "Bertina",
+      "Herkules",
+      "Jusztin",
+      "Larina",
+      "Odisszeusz",
+      "Ofélia",
+      "Romulusz",
+      "Tárkány",
+      "Ulisszesz",
+      "Viktorina",
+      "Zámor"
+    ]
+  },
+  "09-06": {
+    "primary": [
+      "Zakariás"
+    ],
+    "secondary": [
+      "Abiáta",
+      "Aldán",
+      "Beáta",
+      "Csanád",
+      "Harkány",
+      "Ida",
+      "Magnusz",
+      "Pamina",
+      "Zakária"
+    ]
+  },
+  "09-07": {
+    "primary": [
+      "Regina"
+    ],
+    "secondary": [
+      "Begónia",
+      "Böngér",
+      "Dusán",
+      "István",
+      "Ivor",
+      "Jávorka",
+      "Kósa",
+      "Lél",
+      "Lelle",
+      "Mabella",
+      "Márkus",
+      "Menyhért",
+      "Rea"
+    ]
+  },
+  "09-08": {
+    "primary": [
+      "Adrienn",
+      "Mária"
+    ],
+    "secondary": [
+      "Adorján",
+      "Adrián",
+      "Adriána",
+      "Alán",
+      "Csobán",
+      "Engelbert",
+      "Enna",
+      "Ibolya",
+      "Irma",
+      "Kilián",
+      "Koriolán",
+      "Letícia",
+      "Marietta",
+      "Nesztor",
+      "Szerafina",
+      "Szergiusz"
+    ]
+  },
+  "09-09": {
+    "primary": [
+      "Ádám"
+    ],
+    "secondary": [
+      "Dorottya",
+      "Gara",
+      "Gorgiás",
+      "Omár",
+      "Orgona",
+      "Péter",
+      "Petra",
+      "Polidor",
+      "Szerafina",
+      "Szergiusz",
+      "Tivadar",
+      "Vulfia"
+    ]
+  },
+  "09-10": {
+    "primary": [
+      "Hunor",
+      "Nikolett"
+    ],
+    "secondary": [
+      "Ciprián",
+      "Edgár",
+      "Erik",
+      "Erika",
+      "Honória",
+      "Ilmár",
+      "Menodóra",
+      "Miklós",
+      "Mikolt",
+      "Nikola",
+      "Tardos",
+      "Zalán"
+    ]
+  },
+  "09-11": {
+    "primary": [
+      "Teodóra"
+    ],
+    "secondary": [
+      "Dioméd",
+      "Emánuel",
+      "Emil",
+      "Emilián",
+      "Félix",
+      "Helga",
+      "Helka",
+      "Igor",
+      "Jácint",
+      "Jácinta",
+      "Károly",
+      "Milán"
+    ]
+  },
+  "09-12": {
+    "primary": [
+      "Mária"
+    ],
+    "secondary": [
+      "Gujdó",
+      "Ibolya",
+      "Irma",
+      "Marietta",
+      "Marion",
+      "Szelemér",
+      "Tóbiás"
+    ]
+  },
+  "09-13": {
+    "primary": [
+      "Kornél"
+    ],
+    "secondary": [
+      "Amadil",
+      "Amáta",
+      "János",
+      "Krizosztom",
+      "Lóránt",
+      "Ludovika",
+      "Lujza",
+      "Mór",
+      "Móric",
+      "Virgínia"
+    ]
+  },
+  "09-14": {
+    "primary": [
+      "Roxána",
+      "Szeréna"
+    ],
+    "secondary": [
+      "Armida",
+      "Armilla",
+      "Ciprián",
+      "Emerita",
+      "Ildikó",
+      "Irma",
+      "Rozanna",
+      "Rozita",
+      "Szerénusz",
+      "Szonóra"
+    ]
+  },
+  "09-15": {
+    "primary": [
+      "Enikő",
+      "Melitta"
+    ],
+    "secondary": [
+      "Ajád",
+      "Alpár",
+      "Bogáta",
+      "Borisz",
+      "Debóra",
+      "Dolóresz",
+      "Doloróza",
+      "Hetény",
+      "Imelda",
+      "Katalin",
+      "Kató",
+      "Lola",
+      "Lolita",
+      "Loránd",
+      "Lóránt",
+      "Mária",
+      "Melissza",
+      "Meliton",
+      "Meluzina",
+      "Nikodém",
+      "Niobé",
+      "Paméla",
+      "Roland",
+      "Tódor",
+      "Töhötöm"
+    ]
+  },
+  "09-16": {
+    "primary": [
+      "Edit"
+    ],
+    "secondary": [
+      "Cecília",
+      "Ciprián",
+      "Cipriána",
+      "Ditta",
+      "Edda",
+      "Eudoxia",
+      "Eufémia",
+      "Eugénia",
+      "Geminián",
+      "Imelda",
+      "Imogén",
+      "Innocencia",
+      "Jozafát",
+      "Kamélia",
+      "Kornél",
+      "Kornélia",
+      "Lúcia",
+      "Ludmilla",
+      "Milica",
+      "Soma"
+    ]
+  },
+  "09-17": {
+    "primary": [
+      "Zsófia"
+    ],
+    "secondary": [
+      "Ariadné",
+      "Belián",
+      "Emánuel",
+      "Ferenc",
+      "Galamb",
+      "Gerle",
+      "Ildikó",
+      "Lambert",
+      "Lamberta",
+      "Ludmilla",
+      "Oriána",
+      "Palóma",
+      "Róbert",
+      "Roberta",
+      "Szókratész",
+      "Upor"
+    ]
+  },
+  "09-18": {
+    "primary": [
+      "Diána"
+    ],
+    "secondary": [
+      "József",
+      "Metód",
+      "Richárd",
+      "Rikarda",
+      "Timur",
+      "Titusz",
+      "Zsófia"
+    ]
+  },
+  "09-19": {
+    "primary": [
+      "Vilhelmina"
+    ],
+    "secondary": [
+      "Alfréd",
+      "Dorián",
+      "Emília",
+      "Január",
+      "Jónás",
+      "Konstancia",
+      "Konstantina",
+      "Mária",
+      "Palóma",
+      "Pompónia",
+      "Sebő",
+      "Szabolcs",
+      "Szilárda",
+      "Tivadar",
+      "Tódor",
+      "Vilma"
+    ]
+  },
+  "09-20": {
+    "primary": [
+      "Friderika"
+    ],
+    "secondary": [
+      "Euszták",
+      "Fausztina",
+      "Filippa",
+      "Frida",
+      "Hannó",
+      "Zsuzsanna"
+    ]
+  },
+  "09-21": {
+    "primary": [
+      "Máté",
+      "Mirella"
+    ],
+    "secondary": [
+      "Ifigénia",
+      "Ilka",
+      "Jónás",
+      "Maura",
+      "Míra"
+    ]
+  },
+  "09-22": {
+    "primary": [
+      "Móric"
+    ],
+    "secondary": [
+      "Armida",
+      "Emerita",
+      "Írisz",
+      "Mária",
+      "Marót",
+      "Maurícia",
+      "Mór",
+      "Ottó",
+      "Tamás",
+      "Zelinda",
+      "Zella",
+      "Zöldike"
+    ]
+  },
+  "09-23": {
+    "primary": [
+      "Tekla"
+    ],
+    "secondary": [
+      "Helén",
+      "Ila",
+      "Ilona",
+      "Libériusz",
+      "Lina",
+      "Lívia",
+      "Líviusz",
+      "Őszike",
+      "Polixéna",
+      "Telma"
+    ]
+  },
+  "09-24": {
+    "primary": [
+      "Gellért",
+      "Mercédesz"
+    ],
+    "secondary": [
+      "Gerda",
+      "Giszmunda",
+      "Grizelda",
+      "Grizeldisz",
+      "Mária",
+      "Radomér",
+      "Rupert",
+      "Ruperta"
+    ]
+  },
+  "09-25": {
+    "primary": [
+      "Eufrozina",
+      "Kende"
+    ],
+    "secondary": [
+      "Cézár",
+      "Fruzsina",
+      "Gellért",
+      "Karola",
+      "Kleofás",
+      "Kleon",
+      "Klió",
+      "Miklós",
+      "Mikolt",
+      "Mór",
+      "Nikola",
+      "Rikarda",
+      "Sólyom"
+    ]
+  },
+  "09-26": {
+    "primary": [
+      "Jusztina"
+    ],
+    "secondary": [
+      "Ciprián",
+      "Cipriána",
+      "Damján",
+      "Kozima",
+      "Kozma",
+      "Özséb"
+    ]
+  },
+  "09-27": {
+    "primary": [
+      "Adalbert"
+    ],
+    "secondary": [
+      "Adolf",
+      "Damján",
+      "Damos",
+      "Demeter",
+      "Demjén",
+      "Döme",
+      "Dömötör",
+      "Florencia",
+      "Florentin",
+      "Florentina",
+      "Karola",
+      "Karolina",
+      "Károly",
+      "Kósa",
+      "Kozima",
+      "Kozma",
+      "Krisztián",
+      "Mirabella",
+      "Vince"
+    ]
+  },
+  "09-28": {
+    "primary": [
+      "Vencel"
+    ],
+    "secondary": [
+      "Bernát",
+      "Izméne",
+      "Jusztina",
+      "Pelbárt",
+      "Salamon",
+      "Szelim",
+      "Tárkány"
+    ]
+  },
+  "09-29": {
+    "primary": [
+      "Mihály"
+    ],
+    "secondary": [
+      "Alárd",
+      "Gábor",
+      "Gábriel",
+      "Gabriella",
+      "Kapolcs",
+      "Lotár",
+      "Mikes",
+      "Rafael",
+      "Szabin"
+    ]
+  },
+  "09-30": {
+    "primary": [
+      "Jeromos"
+    ],
+    "secondary": [
+      "Becse",
+      "Hieronima",
+      "Honória",
+      "Honóriusz",
+      "Hunor",
+      "Izméne",
+      "Laborc",
+      "Médea",
+      "Örs",
+      "Viktor",
+      "Zsófia"
+    ]
+  },
+  "10-01": {
+    "primary": [
+      "Malvin"
+    ],
+    "secondary": [
+      "Bazsó",
+      "Ludovika",
+      "Remig",
+      "Rémusz",
+      "Román",
+      "Rómeó",
+      "Teréz",
+      "Terézia"
+    ]
+  },
+  "10-02": {
+    "primary": [
+      "Petra"
+    ],
+    "secondary": [
+      "Berengár",
+      "Örs",
+      "Örsi",
+      "Tamás",
+      "Teofil",
+      "Tomaj"
+    ]
+  },
+  "10-03": {
+    "primary": [
+      "Helga"
+    ],
+    "secondary": [
+      "Évald",
+      "Gertrúd",
+      "Heliodor",
+      "Hubert",
+      "Ignác",
+      "Ilián",
+      "Jozefa",
+      "Kandid",
+      "Mária",
+      "Ménás",
+      "Rozália",
+      "Teréz",
+      "Terézia"
+    ]
+  },
+  "10-04": {
+    "primary": [
+      "Ferenc"
+    ],
+    "secondary": [
+      "Ámon",
+      "Aranka",
+      "Arany",
+      "Aurélia",
+      "Auróra",
+      "Bodor",
+      "Edvin",
+      "Edvina",
+      "Fanni",
+      "Fodor",
+      "Hajnal",
+      "Hajnalka",
+      "Petrónia",
+      "Petróniusz",
+      "Tirzusz",
+      "Zóra"
+    ]
+  },
+  "10-05": {
+    "primary": [
+      "Aurél"
+    ],
+    "secondary": [
+      "Apollinár",
+      "Atilla",
+      "Attila",
+      "Etele",
+      "Flávia",
+      "Fulvia",
+      "Galina",
+      "Pálma",
+      "Peregrina",
+      "Piládész",
+      "Placid",
+      "Szendike",
+      "Tulipán",
+      "Tullia"
+    ]
+  },
+  "10-06": {
+    "primary": [
+      "Brúnó",
+      "Renáta"
+    ],
+    "secondary": [
+      "Berény",
+      "Csaba",
+      "Franciska",
+      "Frigyes",
+      "Lénárd",
+      "Mária",
+      "Renátó",
+      "René"
+    ]
+  },
+  "10-07": {
+    "primary": [
+      "Amália"
+    ],
+    "secondary": [
+      "Baksa",
+      "Bekény",
+      "Engelbert",
+      "Etelka",
+      "Gerold",
+      "Girót",
+      "Gusztáv",
+      "Mária",
+      "Márk",
+      "Márkus",
+      "Rodion",
+      "Szergiusz",
+      "Vendelina"
+    ]
+  },
+  "10-08": {
+    "primary": [
+      "Koppány"
+    ],
+    "secondary": [
+      "Áldáska",
+      "Benedikta",
+      "Bettina",
+      "Brigitta",
+      "Demeter",
+      "Dömötör",
+      "Etel",
+      "Etelka",
+      "Gitta",
+      "János",
+      "Laurencia",
+      "Mária",
+      "Marietta",
+      "Pelágia",
+      "Pelágiusz",
+      "Semjén",
+      "Simeon",
+      "Simon",
+      "Szergiusz",
+      "Szimonetta"
+    ]
+  },
+  "10-09": {
+    "primary": [
+      "Dénes"
+    ],
+    "secondary": [
+      "Ábrahám",
+      "Ábris",
+      "Andor",
+      "András",
+      "Andrea",
+      "Dionízia",
+      "Dömös",
+      "Elemér",
+      "Endre",
+      "Gerjén",
+      "Godvin",
+      "Günter",
+      "Gusztáv",
+      "Ibrány",
+      "János",
+      "Lajos",
+      "Lénárd",
+      "Rusztem",
+      "Sára",
+      "Szibilla",
+      "Szultána",
+      "Velmira"
+    ]
+  },
+  "10-10": {
+    "primary": [
+      "Gedeon"
+    ],
+    "secondary": [
+      "Avenár",
+      "Bendegúz",
+      "Dániel",
+      "Daniella",
+      "Ferenc",
+      "Gerjén",
+      "Gerő",
+      "Hajna",
+      "Lajos",
+      "Leó",
+      "Leon",
+      "Leona",
+      "Samu",
+      "Sámuel",
+      "Samuella"
+    ]
+  },
+  "10-11": {
+    "primary": [
+      "Brigitta"
+    ],
+    "secondary": [
+      "Andor",
+      "Britta",
+      "Brúnó",
+      "Celina",
+      "Csák",
+      "Csanád",
+      "Etel",
+      "Galina",
+      "Germán",
+      "Hont",
+      "Jakab",
+      "Lajos",
+      "Mária",
+      "Pintyőke",
+      "Placida",
+      "Sándor",
+      "Szelina",
+      "Szendike",
+      "Tasziló",
+      "Tódor",
+      "Zenina"
+    ]
+  },
+  "10-12": {
+    "primary": [
+      "Miksa"
+    ],
+    "secondary": [
+      "Edvin",
+      "Edvina",
+      "Maximilián",
+      "Rezső",
+      "Szemere",
+      "Szeráf",
+      "Szerafina",
+      "Tirzusz"
+    ]
+  },
+  "10-13": {
+    "primary": [
+      "Ede",
+      "Kálmán"
+    ],
+    "secondary": [
+      "Edgár",
+      "Edvárd",
+      "Edvarda",
+      "Fatima",
+      "Fausztusz",
+      "Jakab",
+      "Jákó",
+      "Jákob",
+      "Jakus",
+      "Reginald",
+      "Rémusz",
+      "Romulusz",
+      "Teofil"
+    ]
+  },
+  "10-14": {
+    "primary": [
+      "Helén"
+    ],
+    "secondary": [
+      "Alán",
+      "Beatrix",
+      "Bocsárd",
+      "Buzád",
+      "Celeszta",
+      "Domos",
+      "Fortunát",
+      "Hasszán",
+      "Hella",
+      "Huba",
+      "Ila",
+      "Ilma",
+      "Ilona",
+      "Krizanta",
+      "Lívia"
+    ]
+  },
+  "10-15": {
+    "primary": [
+      "Teréz"
+    ],
+    "secondary": [
+      "Aranka",
+      "Aurélia",
+      "Auróra",
+      "Berény",
+      "Brúnó",
+      "Hedvig",
+      "Rella",
+      "Telma",
+      "Terézia",
+      "Vilma"
+    ]
+  },
+  "10-16": {
+    "primary": [
+      "Gál"
+    ],
+    "secondary": [
+      "Ambrus",
+      "Aranka",
+      "Aurélia",
+      "Auróra",
+      "Baldvin",
+      "Bedő",
+      "Bertram",
+      "Gálos",
+      "Gellért",
+      "Gerda",
+      "Hedvig",
+      "Lehel",
+      "Lél",
+      "Lelle",
+      "Margaréta",
+      "Margit"
+    ]
+  },
+  "10-17": {
+    "primary": [
+      "Hedvig"
+    ],
+    "secondary": [
+      "Alajos",
+      "Alojzia",
+      "Gabriella",
+      "Ignác",
+      "Ignácia",
+      "Kont",
+      "Leó",
+      "Leon",
+      "Luciusz",
+      "Mályva",
+      "Margaréta",
+      "Margit",
+      "Margitta",
+      "Radiszló",
+      "Radomér",
+      "Radován",
+      "Rezső",
+      "Rudolf",
+      "Rudolfina",
+      "Salamon",
+      "Szalóme",
+      "Szilamér",
+      "Zelinda",
+      "Zolna"
+    ]
+  },
+  "10-18": {
+    "primary": [
+      "Lukács"
+    ],
+    "secondary": [
+      "Ambrus",
+      "Jusztusz"
+    ]
+  },
+  "10-19": {
+    "primary": [
+      "Nándor"
+    ],
+    "secondary": [
+      "Alárd",
+      "Bere",
+      "Berény",
+      "Ferdinánd",
+      "Fernanda",
+      "Frida",
+      "Friderika",
+      "Izsák",
+      "Joel",
+      "Laura",
+      "Luciusz",
+      "Pál",
+      "Péter"
+    ]
+  },
+  "10-20": {
+    "primary": [
+      "Vendel"
+    ],
+    "secondary": [
+      "Artemíszia",
+      "Artemon",
+      "Artúr",
+      "Aurélián",
+      "Bendegúz",
+      "Cintia",
+      "Délia",
+      "Fülöp",
+      "Gyoma",
+      "Hont",
+      "Irén",
+      "Irina",
+      "Iringó",
+      "János",
+      "Kleopátra",
+      "Ödön",
+      "Saul",
+      "Vendelina",
+      "Vitális"
+    ]
+  },
+  "10-21": {
+    "primary": [
+      "Orsolya"
+    ],
+    "secondary": [
+      "Celina",
+      "Hiláriusz",
+      "Ilárion",
+      "Kende",
+      "Klementina",
+      "Kolombina",
+      "Orsika",
+      "Radiszló",
+      "Radomér",
+      "Radován",
+      "Urzula",
+      "Viátor",
+      "Zelinda",
+      "Zsolt"
+    ]
+  },
+  "10-22": {
+    "primary": [
+      "Előd"
+    ],
+    "secondary": [
+      "Inge",
+      "Kandida",
+      "Kordélia",
+      "Korinna",
+      "Mária",
+      "Mirabella",
+      "Mór",
+      "Szalóme",
+      "Szulamit",
+      "Várkony",
+      "Vilibald"
+    ]
+  },
+  "10-23": {
+    "primary": [
+      "Gyöngyi"
+    ],
+    "secondary": [
+      "Gyöngyvér",
+      "Ignác",
+      "Irén",
+      "Jagelló",
+      "János",
+      "Jozefina",
+      "Kapisztrán",
+      "Katapán",
+      "Koppány",
+      "Natália",
+      "Odett",
+      "Odília",
+      "Stefánia",
+      "Szeverin",
+      "Zaránd",
+      "Zerind"
+    ]
+  },
+  "10-24": {
+    "primary": [
+      "Salamon"
+    ],
+    "secondary": [
+      "Arétász",
+      "Arita",
+      "Armilla",
+      "Gilbert",
+      "Gilberta",
+      "Gilgames",
+      "Harald",
+      "Helén",
+      "Herold",
+      "Ila",
+      "Ilona",
+      "János",
+      "Mária",
+      "Marietta",
+      "Periklész",
+      "Rafael",
+      "Ráfis",
+      "Ráhel"
+    ]
+  },
+  "10-25": {
+    "primary": [
+      "Bianka",
+      "Blanka"
+    ],
+    "secondary": [
+      "Bonifác",
+      "Bónis",
+      "Cserjén",
+      "Dália",
+      "Dárius",
+      "Döme",
+      "Dömös",
+      "Fodor",
+      "Harlám",
+      "János",
+      "Jusztin",
+      "Kadosa",
+      "Krizanta",
+      "Marcián",
+      "Margit",
+      "Mór",
+      "Móric",
+      "Réta"
+    ]
+  },
+  "10-26": {
+    "primary": [
+      "Dömötör"
+    ],
+    "secondary": [
+      "Albin",
+      "Amand",
+      "Amanda",
+      "Ametiszt",
+      "Armand",
+      "Armanda",
+      "Baldvin",
+      "Demeter",
+      "Döme",
+      "Evariszt",
+      "Ödön"
+    ]
+  },
+  "10-27": {
+    "primary": [
+      "Szabina"
+    ],
+    "secondary": [
+      "Antonietta",
+      "Bese",
+      "Ellák",
+      "Polikárp"
+    ]
+  },
+  "10-28": {
+    "primary": [
+      "Simon",
+      "Szimonetta"
+    ],
+    "secondary": [
+      "Alfréd",
+      "Alfréda",
+      "Anasztázia",
+      "Cirilla",
+      "Szalvia",
+      "Szalviusz",
+      "Szilviusz",
+      "Szimóna",
+      "Taddeus",
+      "Tádé",
+      "Tömör"
+    ]
+  },
+  "10-29": {
+    "primary": [
+      "Nárcisz"
+    ],
+    "secondary": [
+      "Anilla",
+      "Ermelinda",
+      "Euzébia",
+      "Izsák",
+      "Melinda",
+      "Nándor",
+      "Narcisszusz",
+      "Őzike",
+      "Szalvia",
+      "Szalviusz",
+      "Teofil",
+      "Zénó"
+    ]
+  },
+  "10-30": {
+    "primary": [
+      "Alfonz"
+    ],
+    "secondary": [
+      "Alfonzina",
+      "Anasztázia",
+      "Arzén",
+      "Aszter",
+      "Éneás",
+      "Klaudia",
+      "Kolos",
+      "Norina",
+      "Pompónia",
+      "Rodrigó",
+      "Stefánia",
+      "Zenóbia",
+      "Zinajda"
+    ]
+  },
+  "10-31": {
+    "primary": [
+      "Farkas"
+    ],
+    "secondary": [
+      "Alfonz",
+      "Alfonza",
+      "Cseke",
+      "Kristóf",
+      "Rodrigó",
+      "Vulfia"
+    ]
+  },
+  "11-01": {
+    "primary": [
+      "Marianna"
+    ],
+    "secondary": [
+      "Benigna",
+      "Benignusz",
+      "Benke",
+      "Harald",
+      "Igor"
+    ]
+  },
+  "11-02": {
+    "primary": [
+      "Achilles"
+    ],
+    "secondary": [
+      "Bató",
+      "Bogdán",
+      "Rátold",
+      "Tóbiás",
+      "Tódor",
+      "Viktor",
+      "Viktorina",
+      "Vitéz"
+    ]
+  },
+  "11-03": {
+    "primary": [
+      "Győző"
+    ],
+    "secondary": [
+      "Bálint",
+      "Bertold",
+      "Hubert",
+      "Huberta",
+      "Ida",
+      "Ilka",
+      "Malakiás",
+      "Márton",
+      "Szilvia",
+      "Szilvió",
+      "Szilviusz"
+    ]
+  },
+  "11-04": {
+    "primary": [
+      "Károly"
+    ],
+    "secondary": [
+      "Berill",
+      "Blandina",
+      "Életke",
+      "Ellina",
+      "János",
+      "Karola",
+      "Karolina",
+      "Lina",
+      "Lotti",
+      "Modeszta",
+      "Mór",
+      "Mózes",
+      "Nina",
+      "Oguz",
+      "Rómeó",
+      "Sarolta",
+      "Vitális"
+    ]
+  },
+  "11-05": {
+    "primary": [
+      "Imre"
+    ],
+    "secondary": [
+      "Avarka",
+      "Bertilla",
+      "Bertolda",
+      "Erzsébet",
+      "Filotea",
+      "Szavéta",
+      "Tétény",
+      "Töhötöm",
+      "Zakária",
+      "Zakariás"
+    ]
+  },
+  "11-06": {
+    "primary": [
+      "Lénárd"
+    ],
+    "secondary": [
+      "Énok",
+      "Krisztina",
+      "Leonarda"
+    ]
+  },
+  "11-07": {
+    "primary": [
+      "Rezső"
+    ],
+    "secondary": [
+      "Adolf",
+      "Amaranta",
+      "Csenger",
+      "Éneás",
+      "Engelbert",
+      "Erneszta",
+      "Ernő",
+      "Florentin",
+      "Karina",
+      "Lázár",
+      "Rados",
+      "Radován",
+      "Radvány",
+      "Raul",
+      "Rolf",
+      "Rudolf"
+    ]
+  },
+  "11-08": {
+    "primary": [
+      "Zsombor"
+    ],
+    "secondary": [
+      "Adeodát",
+      "Bagamér",
+      "Gotfrid",
+      "Hódos",
+      "Kál",
+      "Karád",
+      "Kasztor",
+      "Kolos",
+      "Mihály"
+    ]
+  },
+  "11-09": {
+    "primary": [
+      "Tivadar"
+    ],
+    "secondary": [
+      "Bozsidár",
+      "Bozsóka",
+      "Fedor",
+      "Nátán",
+      "Oresztész",
+      "Teodor",
+      "Tihamér",
+      "Ugron"
+    ]
+  },
+  "11-10": {
+    "primary": [
+      "Réka"
+    ],
+    "secondary": [
+      "Andor",
+      "András",
+      "Andrea",
+      "Ariel",
+      "Ariella",
+      "Delinke",
+      "Endre",
+      "Florencia",
+      "Florentina",
+      "Jusztusz",
+      "Leó",
+      "Leona",
+      "Mátka",
+      "Meluzina",
+      "Nimfa",
+      "Rusztem",
+      "Tibériusz",
+      "Tibor",
+      "Tünde",
+      "Virgínia"
+    ]
+  },
+  "11-11": {
+    "primary": [
+      "Márton"
+    ],
+    "secondary": [
+      "Atád",
+      "Bartos",
+      "Bozsidár",
+      "Martin",
+      "Ménás",
+      "Ménrót",
+      "Nimród",
+      "Tódor"
+    ]
+  },
+  "11-12": {
+    "primary": [
+      "Jónás",
+      "Renátó"
+    ],
+    "secondary": [
+      "Aba",
+      "Abád",
+      "Abbás",
+      "Abod",
+      "Asztrid",
+      "Bács",
+      "Emánuel",
+      "Emil",
+      "Emilián",
+      "Hamilkár",
+      "Hümér",
+      "Jozafát",
+      "Keresztély",
+      "Krisztián",
+      "Kunó",
+      "Levente",
+      "Lívia",
+      "Líviusz",
+      "Márton",
+      "Martos",
+      "Renáta",
+      "Szilvánusz",
+      "Tihamér"
+    ]
+  },
+  "11-13": {
+    "primary": [
+      "Szilvia"
+    ],
+    "secondary": [
+      "Arkád",
+      "Bulcsú",
+      "Enna",
+      "Eugén",
+      "Jenő",
+      "Kilény",
+      "Kilián",
+      "Márton",
+      "Megyer",
+      "Miklós",
+      "Perenna",
+      "Szaniszló",
+      "Szolón"
+    ]
+  },
+  "11-14": {
+    "primary": [
+      "Aliz"
+    ],
+    "secondary": [
+      "Elza",
+      "Erzsébet",
+      "Huba",
+      "Jozafát",
+      "Jozefina",
+      "Józsa",
+      "Jukundusz",
+      "Jutas",
+      "Klementina",
+      "Szidónia",
+      "Vanda"
+    ]
+  },
+  "11-15": {
+    "primary": [
+      "Adalbert",
+      "Lipót"
+    ],
+    "secondary": [
+      "Ajnácska",
+      "Albert",
+      "Alberta",
+      "Albertina",
+      "Ányos",
+      "Artúr",
+      "Bogát",
+      "Csanád",
+      "Dezső",
+      "Gertrúd",
+      "Ladomér",
+      "Leopold",
+      "Leopoldina",
+      "Richárd",
+      "Vladimir"
+    ]
+  },
+  "11-16": {
+    "primary": [
+      "Ödön"
+    ],
+    "secondary": [
+      "Ágnes",
+      "Agnéta",
+      "Alfréd",
+      "Ede",
+      "Edmond",
+      "Gertrúd",
+      "Hilda",
+      "Margit",
+      "Olinda",
+      "Örs",
+      "Otmár",
+      "Pető"
+    ]
+  },
+  "11-17": {
+    "primary": [
+      "Gergő",
+      "Hortenzia"
+    ],
+    "secondary": [
+      "Dénes",
+      "Ede",
+      "Erzsébet",
+      "Gergely",
+      "György",
+      "Hilda",
+      "Hugó",
+      "Ildikó",
+      "Niké",
+      "Szalóme",
+      "Szulamit",
+      "Viktória",
+      "Zágon",
+      "Zakeus",
+      "Zekő"
+    ]
+  },
+  "11-18": {
+    "primary": [
+      "Jenő"
+    ],
+    "secondary": [
+      "Csendike",
+      "Jolán",
+      "Jónás",
+      "Noé",
+      "Odó",
+      "Ödön",
+      "Ottó",
+      "Pál",
+      "Péter",
+      "Petra",
+      "Román"
+    ]
+  },
+  "11-19": {
+    "primary": [
+      "Erzsébet"
+    ],
+    "secondary": [
+      "Abdiás",
+      "Alícia",
+      "Aliz",
+      "Barlám",
+      "Betti",
+      "Bodor",
+      "Bonifác",
+      "Bónis",
+      "Elza",
+      "Maxim",
+      "Örzse",
+      "Zobor",
+      "Zsóka"
+    ]
+  },
+  "11-20": {
+    "primary": [
+      "Jolán"
+    ],
+    "secondary": [
+      "Amália",
+      "Bódog",
+      "Bulcsú",
+      "Edmond",
+      "Emília",
+      "Emiliána",
+      "Felicián",
+      "Félix",
+      "Jónás",
+      "Koriolán",
+      "Lizander",
+      "Merse",
+      "Ödön",
+      "Piusz",
+      "Szilveszter",
+      "Zoltán",
+      "Zsolt"
+    ]
+  },
+  "11-21": {
+    "primary": [
+      "Olivér"
+    ],
+    "secondary": [
+      "Amália",
+      "Ilián",
+      "Kolumbán",
+      "Mária",
+      "Rufusz"
+    ]
+  },
+  "11-22": {
+    "primary": [
+      "Cecília"
+    ],
+    "secondary": [
+      "Appia",
+      "Csilla",
+      "Milemon",
+      "Milos"
+    ]
+  },
+  "11-23": {
+    "primary": [
+      "Kelemen"
+    ],
+    "secondary": [
+      "Dániel",
+      "Dános",
+      "Géza",
+      "Klemencia",
+      "Klementina",
+      "Kolumbán"
+    ]
+  },
+  "11-24": {
+    "primary": [
+      "Emma"
+    ],
+    "secondary": [
+      "Emília",
+      "Flóra",
+      "János",
+      "Kurszán",
+      "Szvetlana",
+      "Virág"
+    ]
+  },
+  "11-25": {
+    "primary": [
+      "Katalin"
+    ],
+    "secondary": [
+      "Alán",
+      "Aliz",
+      "Ányos",
+      "Elza",
+      "Emma",
+      "Erzsébet",
+      "Jarmila",
+      "Katinka",
+      "Kitti",
+      "Liza",
+      "Mózes"
+    ]
+  },
+  "11-26": {
+    "primary": [
+      "Virág"
+    ],
+    "secondary": [
+      "Atanáz",
+      "Berengár",
+      "Ciklámen",
+      "Konrád",
+      "Lénárd",
+      "Leonárd",
+      "Leonarda",
+      "Miklós",
+      "Milán",
+      "Milos",
+      "Péter",
+      "Szilveszter",
+      "Szíriusz",
+      "Viktória"
+    ]
+  },
+  "11-27": {
+    "primary": [
+      "Virgil"
+    ],
+    "secondary": [
+      "Amina",
+      "Barlám",
+      "Gergely",
+      "Gergő",
+      "Gerő",
+      "Gertrúd",
+      "Jakab",
+      "Jákob",
+      "Jakus",
+      "János",
+      "Lénárd",
+      "Leonárd",
+      "Leonarda",
+      "Mária",
+      "Virgília"
+    ]
+  },
+  "11-28": {
+    "primary": [
+      "Stefánia"
+    ],
+    "secondary": [
+      "Dezdemóna",
+      "Günter",
+      "Jakab",
+      "Jakus",
+      "Jenő",
+      "Rufusz",
+      "Szókratész",
+      "Terestyén",
+      "Trisztán"
+    ]
+  },
+  "11-29": {
+    "primary": [
+      "Taksony"
+    ],
+    "secondary": [
+      "Filoméla",
+      "Filomén",
+      "Filoména",
+      "Ilma",
+      "István",
+      "Noé",
+      "Rápolt"
+    ]
+  },
+  "11-30": {
+    "primary": [
+      "Andor",
+      "András"
+    ],
+    "secondary": [
+      "Amália",
+      "Andrea",
+      "Aszter",
+      "Dormán",
+      "Endre",
+      "Tarján",
+      "Trajánusz"
+    ]
+  },
+  "12-01": {
+    "primary": [
+      "Elza"
+    ],
+    "secondary": [
+      "Aliz",
+      "Arnó",
+      "Arnold",
+      "Arnót",
+      "Bianka",
+      "Blanka",
+      "Ede",
+      "Elek",
+      "Eligiusz",
+      "Enid",
+      "Erzsébet",
+      "Marián",
+      "Natália",
+      "Natasa",
+      "Oros",
+      "Oszkár"
+    ]
+  },
+  "12-02": {
+    "primary": [
+      "Melinda",
+      "Vivien"
+    ],
+    "secondary": [
+      "Aranka",
+      "Aurél",
+      "Aurélia",
+      "Bibiána",
+      "Dénes",
+      "Gyenes",
+      "Nónusz",
+      "Szilvána",
+      "Szilvánusz",
+      "Viviána",
+      "Zoárd"
+    ]
+  },
+  "12-03": {
+    "primary": [
+      "Ferenc",
+      "Olívia"
+    ],
+    "secondary": [
+      "Atala",
+      "Atália",
+      "Berény",
+      "Luciusz",
+      "Xavér",
+      "Xavéria",
+      "Zoárd"
+    ]
+  },
+  "12-04": {
+    "primary": [
+      "Barbara",
+      "Borbála"
+    ],
+    "secondary": [
+      "Ada",
+      "Adelina",
+      "Adelinda",
+      "Alinda",
+      "Armida",
+      "Babett",
+      "Bettina",
+      "Boriska",
+      "Boróka",
+      "Ciklámen",
+      "Emerita",
+      "Hágár",
+      "Hannó",
+      "Mór",
+      "Móric",
+      "Péter",
+      "Reginald"
+    ]
+  },
+  "12-05": {
+    "primary": [
+      "Vilma"
+    ],
+    "secondary": [
+      "Abigél",
+      "Anasztáz",
+      "Bács",
+      "Ciklámen",
+      "Csaba",
+      "Csanád",
+      "Csobád",
+      "Dalma",
+      "Fürtike",
+      "Herkules",
+      "Kerecsen",
+      "Krisztina",
+      "Mór",
+      "Péter",
+      "Reginald",
+      "Sába",
+      "Sebestyén",
+      "Sebő"
+    ]
+  },
+  "12-06": {
+    "primary": [
+      "Miklós"
+    ],
+    "secondary": [
+      "Azálea",
+      "Csinszka",
+      "Dionízia",
+      "Gyopárka",
+      "Leontina",
+      "Mikolt",
+      "Nikola"
+    ]
+  },
+  "12-07": {
+    "primary": [
+      "Ambrus"
+    ],
+    "secondary": [
+      "Agaton",
+      "Amaranta",
+      "Ambos",
+      "Ambró",
+      "Ambrózia",
+      "Amrita",
+      "Ányos",
+      "Kenéz",
+      "Szabin"
+    ]
+  },
+  "12-08": {
+    "primary": [
+      "Mária"
+    ],
+    "secondary": [
+      "Alfréda",
+      "Buzás",
+      "Emőke",
+      "Immakuláta",
+      "Marietta",
+      "Mátyás"
+    ]
+  },
+  "12-09": {
+    "primary": [
+      "Natália"
+    ],
+    "secondary": [
+      "Ábel",
+      "Balda",
+      "Delila",
+      "Filotea",
+      "Gardénia",
+      "Georgina",
+      "György",
+      "Györgyi",
+      "Leona",
+      "Natasa",
+      "Péter",
+      "Piládész",
+      "Üdvöske",
+      "Valéria"
+    ]
+  },
+  "12-10": {
+    "primary": [
+      "Judit"
+    ],
+    "secondary": [
+      "Eulália",
+      "Gemella",
+      "Lívia",
+      "Loretta",
+      "Miron"
+    ]
+  },
+  "12-11": {
+    "primary": [
+      "Árpád"
+    ],
+    "secondary": [
+      "Artúr",
+      "Damáz",
+      "Dániel",
+      "Detre",
+      "Enciána",
+      "Szabin",
+      "Tonuzóba",
+      "Zita"
+    ]
+  },
+  "12-12": {
+    "primary": [
+      "Gabriella"
+    ],
+    "secondary": [
+      "Bulcsú",
+      "Csepel",
+      "Ella",
+      "Franciska",
+      "Johanna",
+      "Karsa",
+      "Kolumbán",
+      "Kolumbusz",
+      "Otília"
+    ]
+  },
+  "12-13": {
+    "primary": [
+      "Luca",
+      "Otília"
+    ],
+    "secondary": [
+      "Bertold",
+      "Éda",
+      "Edda",
+      "Életke",
+      "Elza",
+      "Enid",
+      "Kenese",
+      "Lúcia",
+      "Odília",
+      "Oresztész",
+      "Vita",
+      "Vitália"
+    ]
+  },
+  "12-14": {
+    "primary": [
+      "Szilárda"
+    ],
+    "secondary": [
+      "Agnella",
+      "Beriszló",
+      "Bertold",
+      "Bertolda",
+      "Ders",
+      "Emerita",
+      "Konrád",
+      "Szilárd",
+      "Zdenkó"
+    ]
+  },
+  "12-15": {
+    "primary": [
+      "Valér"
+    ],
+    "secondary": [
+      "Detre",
+      "Dezsér",
+      "Dezső",
+      "Ignác",
+      "Irén",
+      "Mária"
+    ]
+  },
+  "12-16": {
+    "primary": [
+      "Aletta",
+      "Etelka"
+    ],
+    "secondary": [
+      "Adelaida",
+      "Aggeus",
+      "Alba",
+      "Albina",
+      "Alvina",
+      "Azár",
+      "Beáta",
+      "Etel",
+      "Euzébia",
+      "Fehérke",
+      "Hófehérke",
+      "Marcell",
+      "Nauzika",
+      "Otelló",
+      "Ottó",
+      "Özséb",
+      "Tihamér"
+    ]
+  },
+  "12-17": {
+    "primary": [
+      "Lázár",
+      "Olimpia"
+    ],
+    "secondary": [
+      "Adél",
+      "Begónia",
+      "Belizár"
+    ]
+  },
+  "12-18": {
+    "primary": [
+      "Auguszta"
+    ],
+    "secondary": [
+      "Ágosta",
+      "Ders",
+      "Dezső",
+      "Gertrúd",
+      "Gracián",
+      "Graciána",
+      "Graciella",
+      "Harmatka",
+      "Karácsony",
+      "Mária",
+      "Rufusz",
+      "Töhötöm",
+      "Zajzon"
+    ]
+  },
+  "12-19": {
+    "primary": [
+      "Viola"
+    ],
+    "secondary": [
+      "Anasztáz",
+      "Bonifác",
+      "Dárius",
+      "Nemere",
+      "Orbán",
+      "Oros",
+      "Pelágia",
+      "Tea",
+      "Tétisz",
+      "Urbán",
+      "Urbána"
+    ]
+  },
+  "12-20": {
+    "primary": [
+      "Teofil"
+    ],
+    "secondary": [
+      "Apor",
+      "Baján",
+      "Domokos",
+      "Eugén",
+      "Ignác",
+      "Kerecsen",
+      "Keresztély",
+      "Krisztián",
+      "Liberátusz",
+      "Timót"
+    ]
+  },
+  "12-21": {
+    "primary": [
+      "Tamás"
+    ],
+    "secondary": [
+      "Atanáz",
+      "Bodomér",
+      "Izidor",
+      "Julianna",
+      "Péter",
+      "Petra",
+      "Témisz"
+    ]
+  },
+  "12-22": {
+    "primary": [
+      "Zénó"
+    ],
+    "secondary": [
+      "Anikó",
+      "Beáta",
+      "Flavián",
+      "Franciska",
+      "Judit",
+      "Jutta",
+      "Nina",
+      "Teofánia",
+      "Xavéria"
+    ]
+  },
+  "12-23": {
+    "primary": [
+      "Viktória"
+    ],
+    "secondary": [
+      "Ancilla",
+      "Boáz",
+      "Dagobert",
+      "Dagomér",
+      "Niké",
+      "Zéta",
+      "Zétény"
+    ]
+  },
+  "12-24": {
+    "primary": [
+      "Ádám",
+      "Éva"
+    ],
+    "secondary": [
+      "Ada",
+      "Adél",
+      "Adelaida",
+      "Adélia",
+      "Alinka",
+      "Azálea",
+      "Délibáb",
+      "Ervin",
+      "Hermina",
+      "Iringó",
+      "Léda",
+      "Mínea",
+      "Noé",
+      "Noémi"
+    ]
+  },
+  "12-25": {
+    "primary": [
+      "Eugénia"
+    ],
+    "secondary": [
+      "Anasztáz",
+      "Anasztázia",
+      "Botond",
+      "Génia",
+      "Kabos",
+      "Karácson",
+      "Nerina",
+      "Neszta",
+      "Nikodémia",
+      "Nikodémusz",
+      "Noel",
+      "Nyeste",
+      "Zseni"
+    ]
+  },
+  "12-26": {
+    "primary": [
+      "István"
+    ],
+    "secondary": [
+      "Dénes",
+      "Előd",
+      "Stefánia",
+      "Zombor"
+    ]
+  },
+  "12-27": {
+    "primary": [
+      "János"
+    ],
+    "secondary": [
+      "Domán",
+      "Fabióla",
+      "Lázár",
+      "Teodor",
+      "Teofánia"
+    ]
+  },
+  "12-28": {
+    "primary": [
+      "Kamilla"
+    ],
+    "secondary": [
+      "Apor",
+      "Apród",
+      "Ármin",
+      "Gáspár",
+      "Gyula",
+      "Ince",
+      "Rufusz",
+      "Teodor",
+      "Teofila",
+      "Tódor"
+    ]
+  },
+  "12-29": {
+    "primary": [
+      "Tamara",
+      "Tamás"
+    ],
+    "secondary": [
+      "Áldáska",
+      "Amázia",
+      "Bekő",
+      "Benedikta",
+      "Bökény",
+      "Dávid",
+      "Dókus",
+      "Gáspár",
+      "Jonatán",
+      "Karsa",
+      "Tomaj"
+    ]
+  },
+  "12-30": {
+    "primary": [
+      "Dávid"
+    ],
+    "secondary": [
+      "Alfréda",
+      "Aniziusz",
+      "Dénes",
+      "Ervina",
+      "Hermina",
+      "Honóriusz",
+      "Hunor",
+      "Ignác",
+      "Kardos",
+      "Libériusz",
+      "Lotár",
+      "Margit",
+      "Szabin",
+      "Zalán",
+      "Zoárd"
+    ]
+  },
+  "12-31": {
+    "primary": [
+      "Szilveszter"
+    ],
+    "secondary": [
+      "Ajándék",
+      "Darinka",
+      "Donáta",
+      "Katalin",
+      "Kitti",
+      "Márió",
+      "Máriusz",
+      "Megyer",
+      "Melánia",
+      "Ubul"
+    ]
+  }
+}

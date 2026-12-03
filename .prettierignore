@@ -11,3 +11,6 @@ test-results/
 .references/
 .notes/
 .agents/
+
+# Accepted nameday data is verified and shipped byte-for-byte.
+apps/backend/services/calendar-service/src/namedays/data/namedays.hu.json

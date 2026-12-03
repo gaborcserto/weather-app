@@ -1,0 +1,21 @@
+import { InvalidGeocodingRequestError, validateGeocodingSearch } from '../index';
+
+describe('geocoding request validation', () => {
+  it('normalizes valid Unicode without changing other values', () => {
+    expect(validateGeocodingSearch({ query: 'Pe\u0301cs', language: 'hu', limit: 10 })).toEqual({
+      query: 'Pécs',
+      language: 'hu',
+      limit: 10,
+    });
+  });
+
+  it.each([
+    ['short query', { query: 'ab', language: 'en', limit: 10 }],
+    ['control character', { query: 'Ab\u0000c', language: 'en', limit: 10 }],
+    ['unsupported language', { query: 'Pécs', language: 'fr', limit: 10 }],
+    ['limit above maximum', { query: 'Pécs', language: 'hu', limit: 11 }],
+  ])('rejects %s with the public error type and message', (_name, input) => {
+    expect(() => validateGeocodingSearch(input)).toThrow(InvalidGeocodingRequestError);
+    expect(() => validateGeocodingSearch(input)).toThrow('Invalid geocoding request');
+  });
+});
