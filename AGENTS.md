@@ -4,7 +4,7 @@
 
 Build a bilingual Hungarian and English weather and news dashboard with an Angular frontend, NestJS REST API Gateway, and independent NestJS Weather, Geocoding, Calendar and News services over private TCP. Use npm workspaces and Turborepo; local development uses native Node.js processes. Docker is optional deployment work. Do not add a database, authentication, Redis or a message broker without explicit approval.
 
-`.notes/` is the planning baseline and optional local checkpoint location. `.references/` is reference material, never a production runtime dependency. Do not modify reference datasets without approval; `.references/namedays.hu.json` is the canonical name-day reference and must not be regenerated in foundation work.
+`docs/` contains maintained architecture documentation, accepted engineering decisions, technical documentation and operational guides. `.notes/` is the planning baseline and local location for investigation reports, audits, implementation plans, temporary findings, completion reports and optional checkpoints. `.references/` contains external reference materials and reference datasets, never production runtime dependencies. Both `.notes/` and `.references/` are Git-ignored and may be absent from a checkout. Do not modify reference datasets without approval; `.references/namedays.hu.json` is the canonical name-day reference and must not be regenerated in foundation work.
 
 ## Execution
 
@@ -12,9 +12,11 @@ Complete authorized work through its acceptance criteria. Inspect Git status and
 
 ## Engineering standards
 
+- Apply the [provider independence architecture](docs/contracts-organization.md#provider-independence) to all current and future external integrations; reference it in integration plans and reviews and address documented provider leaks.
+
 - Apply SOLID, DRY, KISS and YAGNI. Keep code explicit, cohesive and readable; avoid speculative abstractions, arbitrary file-length limits, unrelated refactors, unnecessary dependencies and barrel files. Respect app and package boundaries.
 - Use strict TypeScript; avoid unjustified `any`, unsafe assertions and non-null assertions. Validate external data at runtime and keep domain logic independent of presentation and transport where practical. Follow installed Angular and NestJS versions; prefer Angular Signals and RxJS where appropriate.
-- Apply the `readability` skill to maintained source, tests and tooling. Review complete affected files; formatting and lint do not substitute for manual review. Apply `testing` to test design and changes, preserving meaningful coverage and assertions.
+- Apply the `readability` skill to maintained source, tests and tooling. For every created or modified source and test file, review the entire file, including pre-existing code, and correct all confirmed readability violations. Run `node scripts/readability.mjs --verbose --files <paths...>` on every affected applicable file and rerun after corrections; document justified false positives. The checker is advisory at the tooling level, but review, checker execution and confirmed corrections are mandatory agent responsibilities. Perform semantic review even with zero findings, verify behavior and meaningful test coverage remain intact, and report reviewed files, findings, corrections and verification results. Apply `testing` to test design and changes.
 - Match verification to impact; use broader checks for shared contracts, infrastructure, security changes and release gates. Never claim a check passed unless it ran successfully. Do not run unrelated repository checks for isolated changes.
 - Treat API responses and RSS content as untrusted. Prevent SSRF, unsafe redirects, XXE, XSS and resource exhaustion. Validate input and configuration and review dependencies before adding them. Keep internal ports private, use secure defaults, bounded timeouts, retries, caches and concurrency, structured logs and correlation IDs; never commit secrets or expose sensitive data in logs.
 - Keep services independently recoverable and preserve valid cached data on refresh failure. Avoid needless requests, coalesce duplicates where useful, cancel obsolete requests, bound caches and avoid leaks. Do not fetch inactive optional modules; optimize based on measurement.
