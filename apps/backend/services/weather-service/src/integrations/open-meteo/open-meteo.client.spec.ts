@@ -1,6 +1,8 @@
 import { OpenMeteoClient, OpenMeteoProviderError } from './open-meteo.client';
 
 const validPayload = {
+  latitude: 47.5,
+  longitude: 19,
   timezone: 'Europe/Budapest',
   current: { time: 1796176800, temperature_2m: null, weather_code: 0 },
   hourly: { time: [1796176800], visibility: [null], dew_point_2m: [null] },
@@ -37,10 +39,32 @@ describe('OpenMeteoClient', () => {
     expect(url.searchParams.get('timezone')).toBe('auto');
     expect(url.searchParams.get('timeformat')).toBe('unixtime');
     expect(url.searchParams.get('temperature_unit')).toBe('celsius');
+    expect(url.searchParams.get('wind_speed_unit')).toBe('kmh');
+    expect(url.searchParams.get('precipitation_unit')).toBe('mm');
     expect(url.searchParams.get('current')).toContain('wind_gusts_10m');
     expect(url.searchParams.get('hourly')).toBe('visibility,dew_point_2m');
     expect(url.searchParams.get('daily')).toContain('sunrise');
-    expect(result.current.temperature_2m).toBeNull();
+    expect(result.current).toEqual(validPayload.current);
+  });
+
+  it('requests provider-native imperial units', async () => {
+    const fetchMock = jest
+      .fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>()
+      .mockResolvedValue(new Response(JSON.stringify(validPayload)));
+    global.fetch = fetchMock;
+
+    await new OpenMeteoClient().fetchForecast(47.5, 19, undefined, 'imperial');
+
+    const url = fetchMock.mock.calls[0]?.[0];
+    expect(url).toBeInstanceOf(URL);
+
+    if (!(url instanceof URL)) {
+      throw new Error('Expected a URL request');
+    }
+
+    expect(url.searchParams.get('temperature_unit')).toBe('fahrenheit');
+    expect(url.searchParams.get('wind_speed_unit')).toBe('mph');
+    expect(url.searchParams.get('precipitation_unit')).toBe('inch');
   });
 
   it.each([
@@ -106,6 +130,50 @@ describe('OpenMeteoClient', () => {
     global.fetch = jest.fn().mockResolvedValue(new Response('{}'));
     await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({
       code: 'INVALID_RESPONSE',
+    });
+  });
+
+  it.each([
+    null,
+    [],
+    'invalid',
+    {},
+    { ...validPayload, latitude: null },
+    { ...validPayload, latitude: 91 },
+    { ...validPayload, longitude: -181 },
+    { ...validPayload, longitude: '19' },
+    { ...validPayload, timezone: null },
+    { ...validPayload, timezone: '' },
+    { ...validPayload, timezone: '+01:00' },
+    { ...validPayload, timezone: 'Not/A_Zone' },
+    { ...validPayload, error: true, reason: 'private' },
+  ])('rejects invalid shared response metadata: %p', async (payload) => {
+    global.fetch = jest.fn().mockResolvedValue(new Response(JSON.stringify(payload)));
+
+    await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+      message: 'Weather provider response is incomplete or invalid',
+    });
+  });
+
+  it('passes malformed current and hourly sections to section validation', async () => {
+    const payload = { ...validPayload, current: null, hourly: null };
+    global.fetch = jest.fn().mockResolvedValue(new Response(JSON.stringify(payload)));
+
+    await expect(new OpenMeteoClient().fetchForecast(1, 2)).resolves.toMatchObject({
+      current: null,
+      hourly: null,
+      daily: validPayload.daily,
+    });
+  });
+
+  it('passes malformed daily data to forecast section validation', async () => {
+    const payload = { ...validPayload, daily: null };
+    global.fetch = jest.fn().mockResolvedValue(new Response(JSON.stringify(payload)));
+
+    await expect(new OpenMeteoClient().fetchForecast(1, 2)).resolves.toMatchObject({
+      current: validPayload.current,
+      daily: null,
     });
   });
 

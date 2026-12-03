@@ -9,10 +9,9 @@ export type {
   WeatherConditionInfo,
   CurrentWeather,
   DailyForecast,
-  WeatherFreshness,
+  WeatherSection,
+  WeatherUnavailableReason,
   WeatherResponse,
-  WeatherForecastOnlyResponse,
-  WeatherResult,
   CurrentWeatherSummary,
   WeatherLocationRequest,
   WeatherTcpRequest,
@@ -21,6 +20,12 @@ export type {
   WeatherBatchResponse,
 } from './weather/weather.contracts';
 export { weatherPatterns, WEATHER_BATCH_LIMIT } from './weather/weather.patterns';
+export {
+  DEFAULT_UNIT_SYSTEM,
+  WEATHER_UNIT_PROFILES,
+  normalizeUnitSystem,
+} from './weather/weather.units';
+export type { UnitSystem, WeatherUnitProfile } from './weather/weather.units';
 export type {
   GeocodingLanguage,
   GeocodingLocation,

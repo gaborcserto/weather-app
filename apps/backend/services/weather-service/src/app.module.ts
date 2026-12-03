@@ -2,6 +2,8 @@ import { Controller, Logger, Module } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 import { pingPatterns, type PingRequest, type PingResponse } from '@weather-news/contracts';
 import { OpenMeteoClient } from './integrations/open-meteo/open-meteo.client';
+import { OpenMeteoWeatherProvider } from './integrations/open-meteo/open-meteo.weather-provider';
+import { WEATHER_PROVIDER } from './weather/weather.provider';
 import { WeatherController } from './weather/weather.controller';
 import { WeatherService } from './weather/weather.service';
 
@@ -19,7 +21,12 @@ export class AppController {
 
 @Module({
   controllers: [AppController, WeatherController],
-  providers: [OpenMeteoClient, WeatherService],
+  providers: [
+    OpenMeteoClient,
+    OpenMeteoWeatherProvider,
+    { provide: WEATHER_PROVIDER, useExisting: OpenMeteoWeatherProvider },
+    WeatherService,
+  ],
   exports: [OpenMeteoClient, WeatherService],
 })
 export class AppModule {}

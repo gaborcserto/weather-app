@@ -1,5 +1,6 @@
 import type { DataFreshness } from '../common/freshness.contracts';
 import type { GeographicCoordinates } from '../common/geographic.contracts';
+import type { UnitSystem, WeatherUnitProfile } from './weather.units';
 
 export interface WeatherLocationContext extends GeographicCoordinates {
   name: string;
@@ -27,71 +28,77 @@ export type WeatherCondition =
 export interface WeatherConditionInfo {
   condition: WeatherCondition;
   isDay: boolean | null;
-  providerCode: number | null;
 }
 
 export interface CurrentWeather {
-  temperatureC: number | null;
-  apparentTemperatureC: number | null;
+  temperature: number | null;
+  apparentTemperature: number | null;
   relativeHumidityPercent: number | null;
-  dewPointC: number | null;
-  pressureHpa: number | null;
-  windSpeedKmh: number | null;
+  dewPoint: number | null;
+  pressure: number | null;
+  windSpeed: number | null;
   windDirectionDegrees: number | null;
-  windGustKmh: number | null;
+  windGust: number | null;
   cloudCoverPercent: number | null;
-  precipitationMm: number | null;
-  visibilityMeters: number | null;
+  /** Total accumulated during the interval ending at observedAt. */
+  precipitation: number | null;
+  /** Duration of the precipitation accumulation, or null when precipitation is unavailable. */
+  precipitationIntervalSeconds: number | null;
+  visibility: number | null;
   weather: WeatherConditionInfo;
   observedAt: string;
 }
 
 export interface DailyForecast {
+  /** Calendar date labeling the aggregation interval. */
   date: string;
-  minimumTemperatureC: number | null;
-  maximumTemperatureC: number | null;
-  precipitationMm: number | null;
-  precipitationProbabilityPercent: number | null;
+  /** Inclusive start and exclusive end of the aggregation as UTC instants. */
+  aggregationStart: string;
+  aggregationEnd: string;
+  minimumTemperature: number | null;
+  maximumTemperature: number | null;
+  /** Total precipitation for the forecast day. */
+  precipitation: number | null;
+  /** Maximum of the day's hourly precipitation probabilities. */
+  maximumHourlyPrecipitationProbabilityPercent: number | null;
   weather: WeatherConditionInfo;
+  /** Absolute instants in ISO 8601 UTC. */
   sunrise: string | null;
   sunset: string | null;
   maximumUvIndex: number | null;
 }
 
-// Keep an interface so existing consumers can augment WeatherFreshness.
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-export interface WeatherFreshness extends DataFreshness {}
+export type WeatherUnavailableReason =
+  | 'NO_DATA'
+  | 'PROVIDER_UNAVAILABLE'
+  | 'PROVIDER_TIMEOUT'
+  | 'PROVIDER_INVALID_RESPONSE'
+  | 'INTERNAL_ERROR';
+
+export type WeatherSection<T> =
+  | { status: 'available'; data: T; freshness: DataFreshness }
+  | { status: 'unavailable'; reason: WeatherUnavailableReason };
 
 export interface WeatherResponse {
+  unitSystem: UnitSystem;
+  units: WeatherUnitProfile;
   location: WeatherLocationContext;
-  current: CurrentWeather;
-  daily: DailyForecast[];
-  freshness: WeatherFreshness;
-  currentFreshness?: WeatherFreshness;
-  forecastFreshness?: WeatherFreshness;
-  forecastStatus?: 'unavailable';
+  current: WeatherSection<CurrentWeather>;
+  forecast: WeatherSection<DailyForecast[]>;
 }
-
-export interface WeatherForecastOnlyResponse {
-  location: WeatherLocationContext;
-  current: null;
-  daily: DailyForecast[];
-  freshness: WeatherFreshness;
-  forecastFreshness: WeatherFreshness;
-  currentStatus: 'unavailable';
-}
-
-export type WeatherResult = WeatherResponse | WeatherForecastOnlyResponse;
 
 export interface CurrentWeatherSummary {
+  unitSystem: UnitSystem;
+  units: WeatherUnitProfile;
   location: WeatherLocationContext;
-  temperatureC: number | null;
+  temperature: number | null;
   weather: WeatherConditionInfo;
   observedAt: string;
-  freshness: WeatherFreshness;
+  freshness: DataFreshness;
 }
 
 export interface WeatherLocationRequest extends GeographicCoordinates {
+  unitSystem?: UnitSystem;
   name: string;
   country: string;
   countryCode: string;
@@ -108,7 +115,8 @@ export interface WeatherBatchTcpRequest {
 }
 
 export type WeatherBatchItem =
-  { status: 'available'; data: CurrentWeatherSummary } | { status: 'unavailable' };
+  | { status: 'available'; data: CurrentWeatherSummary }
+  | { status: 'unavailable'; reason: WeatherUnavailableReason };
 
 export interface WeatherBatchResponse {
   results: WeatherBatchItem[];

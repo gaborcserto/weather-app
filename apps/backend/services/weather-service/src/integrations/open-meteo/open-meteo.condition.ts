@@ -1,6 +1,6 @@
 import type { WeatherConditionInfo } from '@weather-news/contracts';
 
-/** Maps WMO 4677 weather codes while retaining source diagnostics. */
+/** Maps WMO 4677 weather codes to application-owned conditions. */
 export function mapWmoWeatherCode(
   code: number | null,
   isDay: boolean | null,
@@ -66,5 +66,5 @@ export function mapWmoWeatherCode(
       condition = 'unknown';
   }
 
-  return { condition, isDay, providerCode: code };
+  return { condition, isDay };
 }

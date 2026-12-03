@@ -1,37 +1,5 @@
-import type { WeatherResponse } from '@weather-news/contracts';
+import { response } from './weather.test-fixture';
 import { WeatherCache } from './weather.cache';
-
-const response: WeatherResponse = {
-  location: {
-    name: 'Budapest',
-    country: 'Hungary',
-    countryCode: 'HU',
-    latitude: 47.5,
-    longitude: 19,
-    timezone: 'Europe/Budapest',
-  },
-  current: {
-    temperatureC: 12,
-    apparentTemperatureC: null,
-    relativeHumidityPercent: null,
-    dewPointC: null,
-    pressureHpa: null,
-    windSpeedKmh: null,
-    windDirectionDegrees: null,
-    windGustKmh: null,
-    cloudCoverPercent: null,
-    precipitationMm: null,
-    visibilityMeters: null,
-    weather: { condition: 'overcast', isDay: true, providerCode: 3 },
-    observedAt: '2026-01-01T00:00:00.000Z',
-  },
-  daily: [],
-  freshness: {
-    retrievedAt: '2026-01-01T00:00:00.000Z',
-    staleAt: '2026-01-01T00:15:00.000Z',
-    isStale: false,
-  },
-};
 
 describe('WeatherCache', () => {
   it('distinguishes missing, fresh and expired entries while retaining then cleaning expired data', () => {
@@ -62,5 +30,29 @@ describe('WeatherCache', () => {
     expect(cache.get('b').status).toBe('missing');
     expect(cache.get('a').status).toBe('fresh');
     expect(cache.get('c').status).toBe('fresh');
+  });
+
+  it('keeps section expiry and retention independent across repeated partial updates', () => {
+    let now = 100;
+    const cache = new WeatherCache(10, 30, 2, () => now);
+    const failedForecast = { status: 'unavailable', reason: 'PROVIDER_INVALID_RESPONSE' } as const;
+    cache.set('a', response);
+
+    now = 110;
+    cache.set('a', { ...response, forecast: failedForecast });
+    expect(cache.get('a')).toMatchObject({
+      status: 'expired',
+      value: { forecast: response.forecast },
+    });
+
+    now = 129;
+    cache.set('a', { ...response, forecast: failedForecast });
+    expect(cache.get('a')).toMatchObject({ value: { forecast: response.forecast } });
+
+    now = 130;
+    expect(cache.get('a')).toMatchObject({
+      status: 'expired',
+      value: { forecast: { status: 'unavailable' } },
+    });
   });
 });

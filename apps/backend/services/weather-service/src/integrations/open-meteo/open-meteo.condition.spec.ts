@@ -1,4 +1,4 @@
-import { mapWmoWeatherCode } from './weather.condition';
+import { mapWmoWeatherCode } from './open-meteo.condition';
 
 describe('mapWmoWeatherCode', () => {
   it.each([
@@ -15,19 +15,17 @@ describe('mapWmoWeatherCode', () => {
     [96, 'thunderstorm'],
     [99, 'thunderstorm-hail'],
   ] as const)('maps WMO code %i to %s', (code, condition) => {
-    expect(mapWmoWeatherCode(code, false)).toEqual({ condition, isDay: false, providerCode: code });
+    expect(mapWmoWeatherCode(code, false)).toEqual({ condition, isDay: false });
   });
 
-  it('preserves unknown and unavailable code and day state', () => {
+  it('maps unknown and unavailable codes while preserving day state', () => {
     expect(mapWmoWeatherCode(123, null)).toEqual({
       condition: 'unknown',
       isDay: null,
-      providerCode: 123,
     });
     expect(mapWmoWeatherCode(null, null)).toEqual({
       condition: 'unknown',
       isDay: null,
-      providerCode: null,
     });
   });
 });

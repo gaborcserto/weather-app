@@ -1,144 +1,140 @@
-import { Injectable, Logger } from '@nestjs/common';
-import type { WeatherLocationRequest, WeatherResult } from '@weather-news/contracts';
-import { ConcurrencyLimiter, RequestCoalescer, retry } from '@weather-news/backend-common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import {
+  normalizeUnitSystem,
+  type WeatherLocationRequest,
+  type WeatherResponse,
+  type WeatherSection,
+  type WeatherUnavailableReason,
+} from '@weather-news/contracts';
+import { RequestCoalescer } from '@weather-news/backend-common';
 import { weatherConfig } from '../config/weather.config';
 import {
-  OpenMeteoClient,
-  OpenMeteoProviderError,
-} from '../integrations/open-meteo/open-meteo.client';
-import { OpenMeteoBudget } from '../integrations/open-meteo/open-meteo.budget';
-import { normalizeWeather } from './weather.normalizer';
+  WEATHER_PROVIDER,
+  WeatherProviderFailure,
+  type WeatherProvider,
+  type WeatherProviderRequest,
+} from './weather.provider';
 import { WeatherCache, type CacheLookup } from './weather.cache';
 
 export type WeatherRequest = WeatherLocationRequest;
 
+export class WeatherUnavailableError extends Error {
+  constructor(readonly reason: WeatherUnavailableReason) {
+    super('Weather unavailable');
+  }
+}
+
 const MAX_IN_FLIGHT_REQUESTS = 500;
 const MAX_STALE_AGE_MS = 6 * 60 * 60_000;
-const RETRY_OPTIONS = { maxRetries: 1, baseDelayMs: 200, maxDelayMs: 1000, deadlineMs: 2800 };
 
 @Injectable()
 export class WeatherService {
   private readonly cache: WeatherCache;
-  private readonly inFlight = new RequestCoalescer<WeatherResult>(MAX_IN_FLIGHT_REQUESTS);
+  private readonly inFlight = new RequestCoalescer<WeatherResponse>(MAX_IN_FLIGHT_REQUESTS);
   private readonly config = weatherConfig();
-  private readonly limiter = new ConcurrencyLimiter(
-    this.config.concurrency,
-    this.config.pendingLimit,
-  );
-  private readonly budget = new OpenMeteoBudget(
-    this.config.minuteBudget,
-    this.config.hourBudget,
-    this.config.dayBudget,
-  );
   private readonly logger = new Logger(WeatherService.name);
 
-  constructor(private readonly provider: OpenMeteoClient) {
+  constructor(@Inject(WEATHER_PROVIDER) private readonly provider: WeatherProvider) {
     this.cache = new WeatherCache(this.config.ttlMs, this.config.retentionMs, this.config.capacity);
   }
 
-  async getWeather(request: WeatherRequest): Promise<WeatherResult> {
+  async getWeather(request: WeatherRequest, requestId?: string): Promise<WeatherResponse> {
     validateRequest(request);
-    const key = cacheKey(request);
+    const normalized = { ...request, unitSystem: normalizeUnitSystem(request.unitSystem) };
+    const key = cacheKey(normalized);
     const cached = this.cache.get(key);
 
     if (cached.status === 'fresh') {
       return cached.value;
     }
 
-    return this.inFlight.run(key, () => this.load(request, cached));
+    return this.inFlight.run(key, () => this.load(normalized, cached, requestId));
   }
 
-  private async load(request: WeatherRequest, stale: CacheLookup): Promise<WeatherResult> {
+  private async load(
+    request: WeatherProviderRequest,
+    stale: CacheLookup,
+    requestId?: string,
+  ): Promise<WeatherResponse> {
     try {
-      const provider = await retry(
-        (signal) =>
-          this.limiter.run(async () => {
-            this.budget.take();
-            try {
-              return await this.provider.fetchForecast(request.latitude, request.longitude, signal);
-            } catch (error) {
-              if (error instanceof OpenMeteoProviderError && error.status === 429) {
-                this.budget.cooldown(error.retryAfterMs ?? 60000);
-              }
-              throw error;
-            }
-          }, signal),
-        isRetryableProviderError,
-        { ...RETRY_OPTIONS, deadlineMs: this.config.deadlineMs },
-      );
-      const value = normalizeWeather({
-        provider,
-        location: request,
-        retrievedAt: new Date().toISOString(),
-        freshnessMs: this.config.ttlMs,
-      });
+      const value = await this.provider.getWeather(request);
+
       this.cache.set(cacheKey(request), value);
-      return value;
+
+      if (stale.status === 'missing') {
+        if (value.current.status === 'unavailable' && value.forecast.status === 'unavailable') {
+          throw new WeatherProviderFailure(value.current.reason);
+        }
+
+        return value;
+      }
+
+      const now = Date.now();
+
+      const merged: WeatherResponse = {
+        ...value,
+        current:
+          value.current.status === 'available'
+            ? value.current
+            : retainedSection(stale.value.current, now, MAX_STALE_AGE_MS, value.current.reason),
+        forecast:
+          value.forecast.status === 'available'
+            ? value.forecast
+            : retainedSection(stale.value.forecast, now, 24 * 60 * 60_000, value.forecast.reason),
+      };
+
+      if (merged.current.status === 'unavailable' && merged.forecast.status === 'unavailable') {
+        throw new WeatherProviderFailure(merged.current.reason);
+      }
+
+      return merged;
     } catch (error) {
+      const reason = error instanceof WeatherProviderFailure ? error.reason : 'INTERNAL_ERROR';
       this.logger.warn({
         event: 'weather-provider-failure',
-        code: error instanceof OpenMeteoProviderError ? error.code : 'UNKNOWN',
+        requestId:
+          typeof requestId === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(requestId)
+            ? requestId
+            : undefined,
+        reason,
       });
 
       if (stale.status === 'expired') {
         const value = stale.value;
-        const currentFreshness = value.currentFreshness ?? value.freshness;
-        const forecastFreshness = value.forecastFreshness ?? value.freshness;
         const now = Date.now();
-        const currentAge = now - Date.parse(currentFreshness.retrievedAt);
-        const forecastAge = now - Date.parse(forecastFreshness.retrievedAt);
-        const currentAvailable = currentAge >= 0 && currentAge < MAX_STALE_AGE_MS;
-        const forecastAvailable = forecastAge >= 0 && forecastAge < 24 * 60 * 60_000;
-        const currentState = {
-          ...currentFreshness,
-          isStale: now >= Date.parse(currentFreshness.staleAt),
-        };
-        const forecastState = {
-          ...forecastFreshness,
-          isStale: now >= Date.parse(forecastFreshness.staleAt),
-        };
+        const current = retainedSection(value.current, now, MAX_STALE_AGE_MS, reason);
+        const forecast = retainedSection(value.forecast, now, 24 * 60 * 60_000, reason);
 
-        if (currentAvailable && forecastAvailable) {
-          return {
-            ...value,
-            freshness: currentState,
-            currentFreshness: currentState,
-            forecastFreshness: forecastState,
-          };
-        }
-        if (forecastAvailable) {
-          const freshness = forecastState;
-          return {
-            location: value.location,
-            current: null,
-            currentStatus: 'unavailable',
-            daily: value.daily,
-            freshness,
-            forecastFreshness: freshness,
-          };
-        }
-        if (currentAvailable) {
-          return {
-            ...value,
-            daily: [],
-            forecastStatus: 'unavailable',
-            freshness: currentState,
-            currentFreshness: currentState,
-          };
+        if (current.status === 'available' || forecast.status === 'available') {
+          return { ...value, current, forecast };
         }
       }
 
-      throw error;
+      throw new WeatherUnavailableError(reason);
     }
   }
 }
 
-function isRetryableProviderError(error: unknown): boolean {
-  return (
-    error instanceof OpenMeteoProviderError &&
-    (['NETWORK_ERROR', 'TIMEOUT'].includes(error.code) ||
-      (error.code === 'HTTP_ERROR' && (error.status ?? 0) >= 500 && (error.status ?? 0) <= 599))
-  );
+function retainedSection<T>(
+  section: WeatherSection<T>,
+  now: number,
+  maxAgeMs: number,
+  reason: WeatherUnavailableReason,
+): WeatherSection<T> {
+  if (section.status === 'available') {
+    const age = now - Date.parse(section.freshness.retrievedAt);
+    if (age >= 0 && age < maxAgeMs) {
+      return {
+        ...section,
+        freshness: { ...section.freshness, isStale: now >= Date.parse(section.freshness.staleAt) },
+      };
+    }
+  }
+
+  return {
+    status: 'unavailable',
+    reason,
+  };
 }
 
 function validateRequest(request: WeatherRequest): void {
@@ -165,6 +161,7 @@ function cacheKey(request: WeatherRequest): string {
     request.name,
     request.countryCode,
     request.country,
+    normalizeUnitSystem(request.unitSystem),
     'forecast-14d-v1',
   ]);
 }

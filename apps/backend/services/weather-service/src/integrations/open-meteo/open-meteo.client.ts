@@ -1,5 +1,6 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
 import { providerJsonRequest, ProviderTransportError } from '@weather-news/backend-common';
+import type { UnitSystem } from '@weather-news/contracts';
 import { openMeteoConfig, type OpenMeteoClientOptions } from '../../config/weather.config';
 import type { OpenMeteoForecastResponse } from './open-meteo.types';
 
@@ -58,6 +59,7 @@ export class OpenMeteoClient {
     latitude: number,
     longitude: number,
     signal?: AbortSignal,
+    unitSystem: UnitSystem = 'metric',
   ): Promise<OpenMeteoForecastResponse> {
     if (
       !Number.isFinite(latitude) ||
@@ -79,9 +81,9 @@ export class OpenMeteoClient {
       daily: DAILY.join(','),
       forecast_days: '14',
       timezone: 'auto',
-      temperature_unit: 'celsius',
-      wind_speed_unit: 'kmh',
-      precipitation_unit: 'mm',
+      temperature_unit: unitSystem === 'metric' ? 'celsius' : 'fahrenheit',
+      wind_speed_unit: unitSystem === 'metric' ? 'kmh' : 'mph',
+      precipitation_unit: unitSystem === 'metric' ? 'mm' : 'inch',
       timeformat: 'unixtime',
     }).toString();
 
@@ -121,32 +123,34 @@ export class OpenMeteoClient {
 }
 
 function isForecastResponse(value: unknown): value is OpenMeteoForecastResponse {
-  if (!value || typeof value !== 'object') {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) {
     return false;
   }
 
   const data = value as Record<string, unknown>;
-  const current = data.current;
-  const hourly = data.hourly;
-  const daily = data.daily;
 
   if (
+    'error' in data ||
+    typeof data.latitude !== 'number' ||
+    !Number.isFinite(data.latitude) ||
+    data.latitude < -90 ||
+    data.latitude > 90 ||
+    typeof data.longitude !== 'number' ||
+    !Number.isFinite(data.longitude) ||
+    data.longitude < -180 ||
+    data.longitude > 180 ||
     typeof data.timezone !== 'string' ||
-    !isRecord(current) ||
-    !isRecord(hourly) ||
-    !isRecord(daily)
+    data.timezone.length === 0 ||
+    /^[+-]/.test(data.timezone)
   ) {
     return false;
   }
 
-  return (
-    typeof current.time === 'number' &&
-    Array.isArray(hourly.time) &&
-    Array.isArray(daily.time) &&
-    daily.time.length > 0
-  );
-}
+  try {
+    new Intl.DateTimeFormat('en', { timeZone: data.timezone });
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return value !== null && typeof value === 'object' && !Array.isArray(value);
+    return true;
+  } catch {
+    return false;
+  }
 }

@@ -1,9 +1,9 @@
-import { OpenMeteoBudget } from './open-meteo.budget';
+import { ProviderBudget } from '@weather-news/backend-common';
 
-describe('OpenMeteoBudget', () => {
+describe('ProviderBudget', () => {
   it('counts attempts, enforces cooldown and recovers after the rolling window', () => {
     let now = 0;
-    const budget = new OpenMeteoBudget(2, 3, 4, () => now);
+    const budget = new ProviderBudget(2, 3, 4, () => now);
     budget.take();
     budget.take();
     expect(() => budget.take()).toThrow('budget exhausted');
