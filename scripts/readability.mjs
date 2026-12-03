@@ -64,7 +64,7 @@ export function inspectFiles(
         for (const gap of gaps) {
           const line = text.slice(0, gap.end).split('\n').length;
           log(
-            `${file}:${line}: readability/spacing: Expected one blank line at this boundary. Run node scripts/readability.mjs --write --files "${file}" then Prettier.`,
+            `${file}:${line}: readability/spacing: Expected at least one blank line at this boundary. Run node scripts/readability.mjs --write --files "${file}" then Prettier.`,
           );
         }
       }

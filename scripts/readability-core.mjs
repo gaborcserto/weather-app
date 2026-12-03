@@ -120,6 +120,35 @@ function boundaries(text, filename = 'fixture.tsx') {
     return !ts.isCallExpression(completed) && isMultiline(completed) && ts.isCallExpression(next);
   }
 
+  // Look for an identifier matching a simple binding, without resolving scope.
+  // This is a spacing hint, not a judgment about ownership or correctness.
+  function referencesPreviousBinding(previous, expression) {
+    if (!ts.isVariableStatement(previous) || previous.declarationList.declarations.length !== 1) {
+      return false;
+    }
+
+    const declaration = previous.declarationList.declarations[0];
+    if (!ts.isIdentifier(declaration.name)) {
+      return false;
+    }
+
+    let found = false;
+    function visit(node) {
+      if (
+        ts.isIdentifier(node) &&
+        node.text === declaration.name.text &&
+        !(ts.isPropertyAccessExpression(node.parent) && node.parent.name === node) &&
+        !(ts.isPropertyAssignment(node.parent) && node.parent.name === node)
+      ) {
+        found = true;
+      } else if (!found) {
+        ts.forEachChild(node, visit);
+      }
+    }
+    visit(expression);
+    return found;
+  }
+
   function siblingBoundary(previous, node) {
     const end = node.getStart(source);
     const scanner = ts.createScanner(
@@ -180,6 +209,17 @@ function boundaries(text, filename = 'fixture.tsx') {
 
       const previous = nodes[index - 1];
 
+      const relatedGuard =
+        ts.isIfStatement(node) && referencesPreviousBinding(previous, node.expression);
+      const relatedCleanup =
+        ts.isTryStatement(node) &&
+        node.finallyBlock &&
+        referencesPreviousBinding(previous, node.finallyBlock);
+
+      if (relatedGuard || relatedCleanup) {
+        return;
+      }
+
       if (controlFlow(previous) || controlFlow(node) || requiresOperationGap(previous, node)) {
         const gap = siblingBoundary(previous, node);
 
@@ -202,6 +242,9 @@ function boundaries(text, filename = 'fixture.tsx') {
       const functionVariable =
         ts.isVariableStatement(node) &&
         node.declarationList.declarations.some(({ initializer }) => functionValue(initializer));
+      if (functionVariable && referencesPreviousBinding(previous, node)) {
+        return;
+      }
       const required =
         functionVariable ||
         (ts.isFunctionDeclaration(node) && !!node.body) ||
@@ -220,13 +263,14 @@ function boundaries(text, filename = 'fixture.tsx') {
       const end = node.getStart(source);
       const gap = text.slice(start, end);
 
-      // Comments and same-line statements need contextual review. Never move them.
-      if (!/^\s*$/.test(gap) || !gap.includes('\n')) {
+      // Same-line statements need contextual review; do not split them.
+      if (!gap.includes('\n')) {
         return;
       }
 
-      if (gap.split('\n').length !== 3) {
-        gaps.push({ start, end });
+      const boundary = siblingBoundary(previous, node);
+      if (boundary) {
+        gaps.push(boundary);
       }
     });
   }

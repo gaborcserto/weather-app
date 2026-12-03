@@ -19,6 +19,49 @@ Separate distinct stages with blank lines: guards, state setup, data preparation
 
 Apply the same judgment to tests and configuration: group related setup, action and assertions; keep configuration sections cohesive and entries readable. Formatting alone cannot establish appropriate decomposition or meaningful naming.
 
+Use consistent braces for conditional bodies. Break up dense expressions or calls when their arguments, conditions or effects are hard to follow; introduce a descriptive intermediate value when it explains a decision. Prefer an early return when it simplifies the remaining path without obscuring cleanup. Comments should explain intent or constraints that code cannot readily convey; update or remove misleading comments. Preserve explicit types and validated data boundaries rather than trading safety for brevity. These are contextual readability choices except where project rules mandate them; do not insert blank lines mechanically.
+
+For example, grouping and naming can expose a decision without changing it:
+
+```ts
+// Before
+if (u.active && u.expiresAt > now) send(u.email, render(u.name, items.filter(i => i.visible)));
+
+// After
+if (user.active && user.expiresAt > now) {
+  const visibleItems = items.filter((item) => item.visible);
+  const message = render(user.name, visibleItems);
+
+  send(user.email, message);
+}
+```
+
+Reuse an existing operation when its contract fits instead of duplicating its cache and fetch logic. Extract a helper when it names a meaningful operation or removes real duplication; avoid wrappers that merely rename a single call:
+
+```ts
+// Before: duplicates the existing getItem cache and fetch behavior.
+const cached = cache.get(id);
+const item = cached === undefined ? await fetchItem(id) : cached;
+if (cached === undefined && item !== null) cache.set(id, item);
+
+// After: reuse the existing contract directly, without a pass-through helper.
+const item = await getItem(id, fetchItem, cache);
+```
+
+For a cohesive transformation, a named helper can explain the result; splitting every step into a pass-through helper obscures it:
+
+```ts
+// Before
+const labels = items.map((item) => addLabelPrefix(readTitle(item)));
+
+// After
+const labels = items.map((item) => formatItemLabel(item));
+
+function formatItemLabel(item: Item): string {
+  return `Item: ${item.title}`;
+}
+```
+
 For example, name the configured lifetime and separate cache lookup, provider work and cache update:
 
 ```ts

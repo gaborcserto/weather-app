@@ -100,6 +100,14 @@ cause before changing a timeout. Budget cold application initialization separate
 from steady-state test work where the runner permits; justify each bound from
 observed startup and operation times rather than raising a whole-suite timeout.
 
+For network integration tests, bind a dynamic port where supported and obtain the
+actual assigned port from the listening server. Await readiness and message
+completion with bounded waits, handling errors and premature closure. A stream
+data event is not a message boundary: accumulate chunks until the protocol's
+length, delimiter or end condition is met, and exercise fragmentation when it
+matters. Use deterministic provider responses and await asynchronous assertions;
+remove listeners and close sockets, timers and owned processes on every path.
+
 For singleton rows and globally constrained entities, fixture isolation must
 account for every matching record that can affect the behavior, not just the first
 match. Restore each record's actual prior values even when intermediate setup or

@@ -23,6 +23,10 @@ Complete authorized work through its acceptance criteria. Inspect Git status and
 
 ## Skills and tooling
 
-Use project-local Angular skills for Angular scaffolding and implementation, Modern Web Guidance for relevant web platform work, and the most specific applicable engineering skills in `.agents/skills/`. Load only relevant supporting references. See [skill discovery and provenance](docs/agent-skills.md).
+Root instructions define project constraints, precedence and skill routing. Engineering workflow owns progression and recovery; readability owns source quality; testing owns behavioral and test lifecycle criteria; verification coordinates review, evidence and completion. References provide detailed conventions and procedures. Follow higher-priority instructions and explicit user requirements when guidance conflicts.
+
+Use project-local Angular skills for Angular scaffolding and implementation, Modern Web Guidance for relevant web platform work, and the most specific applicable engineering skills in `.agents/skills/`. Consult the [project skill registry](docs/agent-skills.md) to select applicable skills, including local skills absent from the runtime catalog. Load only relevant skills and supporting references.
+
+Identify applicable skills before implementation. If a required skill is absent from the runtime catalog, read its local `SKILL.md` directly; read its applicable mandatory references before relevant changes. Do not silently skip required guidance. Reading instructions is not evidence that the work satisfies them.
 
 Husky and lint-staged run focused formatting, linting, typechecking and affected backend tests before commits. CI uses the root lockfile with `npm ci --ignore-scripts` and does not depend on `.notes/` or `.references/`. The current npm audit reports 10 moderate development-only findings through Jest (glob/minimatch); production dependencies have no findings. Do not apply forced dependency upgrades or approve blocked install scripts without justification.
