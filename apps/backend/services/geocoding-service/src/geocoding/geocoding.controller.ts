@@ -7,25 +7,28 @@ import {
   type GeocodingSearchResponse,
 } from '@weather-news/contracts';
 import { GeocodingService } from './geocoding.service';
+import { GeocodingProviderFailure } from './geocoding.provider';
 
 @Controller()
 export class GeocodingController {
   constructor(private readonly geocoding: GeocodingService) {}
 
   @MessagePattern(geocodingPatterns.search)
-  search(@Payload() request: GeocodingSearchRequest): Promise<GeocodingSearchResponse> {
+  async search(@Payload() request: GeocodingSearchRequest): Promise<GeocodingSearchResponse> {
     if (typeof request?.requestId === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(request.requestId)) {
       Logger.log({ requestId: request.requestId, event: 'geocoding-request' }, 'geocoding-service');
     }
 
     try {
-      return this.geocoding.search(request);
+      return await this.geocoding.search(request);
     } catch (error) {
       if (error instanceof InvalidGeocodingRequestError) {
         throw new RpcException({ code: 'INVALID_GEOCODING_REQUEST' });
       }
 
-      throw error;
+      throw new RpcException({
+        code: error instanceof GeocodingProviderFailure ? error.reason : 'INTERNAL_ERROR',
+      });
     }
   }
 }

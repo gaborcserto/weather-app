@@ -6,7 +6,17 @@ import { GeocodingController } from './geocoding.controller';
 
 const send = jest.fn<Observable<GeocodingSearchResponse>, [string, GeocodingSearchRequest]>();
 const response: GeocodingSearchResponse = {
-  locations: [],
+  locations: [
+    {
+      name: 'Budapest',
+      latitude: 47.5,
+      longitude: 19,
+      country: 'Hungary',
+      countryCode: 'HU',
+      timezone: 'Europe/Budapest',
+      administrativeAreas: ['Budapest'],
+    },
+  ],
   freshness: {
     retrievedAt: '2026-01-01T00:00:00.000Z',
     staleAt: '2026-01-01T00:05:00.000Z',
@@ -148,6 +158,22 @@ describe('geocoding HTTP route', () => {
     });
 
     expect(result.status).toBe(400);
+  });
+
+  it.each([
+    ['PROVIDER_INVALID_RESPONSE', 502],
+    ['PROVIDER_TIMEOUT', 504],
+    ['PROVIDER_UNAVAILABLE', 503],
+    ['INTERNAL_ERROR', 500],
+  ])('maps %s to HTTP %i', async (code, status) => {
+    send.mockReturnValue(throwError(() => ({ code })));
+
+    const result = await fetch(`${url}?query=Budapest&language=en`, {
+      signal: AbortSignal.timeout(3000),
+    });
+
+    expect(result.status).toBe(status);
+    expect(await result.json()).toMatchObject({ code });
   });
 
   it('maps downstream failures to 503', async () => {

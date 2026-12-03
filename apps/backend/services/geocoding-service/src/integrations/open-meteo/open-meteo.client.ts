@@ -48,7 +48,6 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function normalizeLocation(value: unknown): GeocodingLocation {
   if (
     !isRecord(value) ||
-    !Number.isSafeInteger(value.id) ||
     typeof value.name !== 'string' ||
     !value.name ||
     typeof value.latitude !== 'number' ||
@@ -61,10 +60,10 @@ function normalizeLocation(value: unknown): GeocodingLocation {
     throw new ProviderTransportError('INVALID_RESPONSE');
   }
 
-  const optional = (key: string): string | null => {
+  const optional = (key: string, emptyIsMissing = false): string | null => {
     const item = value[key];
 
-    if (item === undefined || item === null) {
+    if (item === undefined || item === null || (emptyIsMissing && item === '')) {
       return null;
     }
 
@@ -83,6 +82,10 @@ function normalizeLocation(value: unknown): GeocodingLocation {
   }
 
   if (timezone !== null) {
+    if (/^[+-]/.test(timezone)) {
+      throw new ProviderTransportError('INVALID_RESPONSE');
+    }
+
     try {
       new Intl.DateTimeFormat('en', { timeZone: timezone });
     } catch {
@@ -91,16 +94,14 @@ function normalizeLocation(value: unknown): GeocodingLocation {
   }
 
   return {
-    id: String(value.id),
     name: value.name,
     latitude: value.latitude,
     longitude: value.longitude,
     country: optional('country'),
     countryCode,
     timezone,
-    admin1: optional('admin1'),
-    admin2: optional('admin2'),
-    admin3: optional('admin3'),
-    admin4: optional('admin4'),
+    administrativeAreas: ['admin1', 'admin2', 'admin3', 'admin4']
+      .map((key) => optional(key, true))
+      .filter((name): name is string => name !== null),
   };
 }

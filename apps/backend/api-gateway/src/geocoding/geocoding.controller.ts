@@ -1,12 +1,11 @@
 import {
   BadRequestException,
   Controller,
-  GatewayTimeoutException,
+  HttpException,
   Get,
   Inject,
   Query,
   Req,
-  ServiceUnavailableException,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import { tcpTimeout } from '@weather-news/backend-common';
@@ -79,9 +78,7 @@ export class GeocodingController {
           throwError(() =>
             isRecord(error) && error.code === 'INVALID_GEOCODING_REQUEST'
               ? new BadRequestException()
-              : error instanceof TimeoutError
-                ? new GatewayTimeoutException()
-                : new ServiceUnavailableException(),
+              : geocodingFailure(error),
           ),
         ),
       ),
@@ -91,4 +88,25 @@ export class GeocodingController {
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === 'object' && !Array.isArray(value);
+}
+
+function geocodingFailure(error: unknown): HttpException {
+  if (error instanceof TimeoutError) {
+    return new HttpException({ code: 'SERVICE_TIMEOUT' }, 504);
+  }
+
+  if (isRecord(error)) {
+    switch (error.code) {
+      case 'PROVIDER_INVALID_RESPONSE':
+        return new HttpException({ code: error.code }, 502);
+      case 'PROVIDER_TIMEOUT':
+        return new HttpException({ code: error.code }, 504);
+      case 'PROVIDER_UNAVAILABLE':
+        return new HttpException({ code: error.code }, 503);
+      case 'INTERNAL_ERROR':
+        return new HttpException({ code: error.code }, 500);
+    }
+  }
+
+  return new HttpException({ code: 'SERVICE_UNAVAILABLE' }, 503);
 }

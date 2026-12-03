@@ -1,6 +1,5 @@
-﻿import { ProviderTransportError } from '@weather-news/backend-common';
-import type { GeocodingLocation, GeocodingSearchRequest } from '@weather-news/contracts';
-import { OpenMeteoGeocodingClient } from '../integrations/open-meteo/open-meteo.client';
+﻿import type { GeocodingLocation, GeocodingSearchRequest } from '@weather-news/contracts';
+import { GeocodingProviderFailure, type GeocodingProvider } from './geocoding.provider';
 import { GeocodingService } from './geocoding.service';
 
 const request: GeocodingSearchRequest = {
@@ -10,26 +9,24 @@ const request: GeocodingSearchRequest = {
   limit: 10,
 };
 const location: GeocodingLocation = {
-  id: '1',
   name: 'Budapest',
   latitude: 47.5,
   longitude: 19,
   country: null,
   countryCode: 'HU',
   timezone: 'Europe/Budapest',
-  admin1: null,
-  admin2: null,
-  admin3: null,
-  admin4: null,
+  administrativeAreas: [],
 };
 const start = Date.parse('2026-01-01T00:00:00Z');
 const day = 24 * 60 * 60_000;
 
 function setup() {
-  const client = new OpenMeteoGeocodingClient();
-  const search = jest.spyOn(client, 'search');
+  const search = jest.fn<
+    ReturnType<GeocodingProvider['search']>,
+    Parameters<GeocodingProvider['search']>
+  >();
 
-  return { search, service: new GeocodingService(client) };
+  return { search, service: new GeocodingService({ search }) };
 }
 
 describe('GeocodingService', () => {
@@ -56,6 +53,31 @@ describe('GeocodingService', () => {
     expect(search).toHaveBeenCalledTimes(1);
   });
 
+  it('shares an in-flight failure and releases the key for recovery', async () => {
+    const { service, search } = setup();
+
+    let rejectSearch: (error: Error) => void = () => {
+      throw new Error('Search did not start');
+    };
+    search
+      .mockImplementationOnce(
+        () =>
+          new Promise((_, reject) => {
+            rejectSearch = reject;
+          }),
+      )
+      .mockResolvedValueOnce([location]);
+
+    const first = service.search(request);
+    const second = service.search(request);
+    const firstFailure = expect(first).rejects.toMatchObject({ reason: 'PROVIDER_UNAVAILABLE' });
+    const secondFailure = expect(second).rejects.toMatchObject({ reason: 'PROVIDER_UNAVAILABLE' });
+    rejectSearch(new GeocodingProviderFailure('PROVIDER_UNAVAILABLE', true));
+    await Promise.all([firstFailure, secondFailure]);
+    await expect(service.search(request)).resolves.toMatchObject({ locations: [location] });
+    expect(search).toHaveBeenCalledTimes(2);
+  });
+
   it('keeps language in the cache key', async () => {
     const { service, search } = setup();
     search.mockResolvedValue([location]);
@@ -64,7 +86,7 @@ describe('GeocodingService', () => {
     await service.search({ ...request, language: 'hu' });
 
     expect(search).toHaveBeenCalledTimes(2);
-    expect(search).toHaveBeenLastCalledWith('Budapest', 'hu', 10, expect.any(AbortSignal));
+    expect(search).toHaveBeenLastCalledWith({ ...request, language: 'hu' });
   });
 
   it('normalizes equivalent Unicode queries before cache and provider use', async () => {
@@ -75,7 +97,63 @@ describe('GeocodingService', () => {
     await service.search({ ...request, query: 'P\u00e9cs' });
 
     expect(search).toHaveBeenCalledTimes(1);
-    expect(search).toHaveBeenCalledWith('P\u00e9cs', 'en', 10, expect.any(AbortSignal));
+    expect(search).toHaveBeenCalledWith({ ...request, query: 'P\u00e9cs' });
+  });
+
+  it('keeps accented and unaccented queries and different limits separate', async () => {
+    const { service, search } = setup();
+    search.mockResolvedValue([location]);
+
+    await service.search({ ...request, query: 'P\u00e9cs' });
+    await service.search({ ...request, query: 'Pecs' });
+    await service.search({ ...request, query: 'P\u00e9cs', limit: 5 });
+
+    expect(search).toHaveBeenCalledTimes(3);
+    expect(search).toHaveBeenNthCalledWith(1, { ...request, query: 'P\u00e9cs' });
+  });
+
+  it('refreshes positive results at expiry and caches the refreshed value', async () => {
+    const { service, search } = setup();
+    search.mockResolvedValueOnce([location]).mockResolvedValueOnce([]);
+
+    const original = await service.search(request);
+    jest.setSystemTime(start + day - 1);
+    expect(await service.search(request)).toEqual(original);
+    jest.setSystemTime(start + day);
+    const refreshed = await service.search(request);
+
+    expect(refreshed.locations).toEqual([]);
+    expect(refreshed.freshness.retrievedAt).toBe(new Date(start + day).toISOString());
+    expect(await service.search(request)).toEqual(refreshed);
+    expect(search).toHaveBeenCalledTimes(2);
+  });
+
+  it.each(['PROVIDER_INVALID_RESPONSE', 'PROVIDER_UNAVAILABLE', 'PROVIDER_TIMEOUT'] as const)(
+    'does not cache %s failures and recovers on the next search',
+    async (reason) => {
+      const { service, search } = setup();
+      search
+        .mockRejectedValueOnce(new GeocodingProviderFailure(reason, true))
+        .mockResolvedValueOnce([location]);
+
+      await expect(service.search(request)).rejects.toMatchObject({ reason });
+      await expect(service.search(request)).resolves.toMatchObject({ locations: [location] });
+      expect(search).toHaveBeenCalledTimes(2);
+    },
+  );
+
+  it('does not serve an expired empty result during provider failure', async () => {
+    const { service, search } = setup();
+    search
+      .mockResolvedValueOnce([])
+      .mockRejectedValueOnce(new GeocodingProviderFailure('PROVIDER_UNAVAILABLE', true))
+      .mockResolvedValueOnce([location]);
+
+    await service.search(request);
+    jest.setSystemTime(start + 5 * 60_000);
+    await expect(service.search(request)).rejects.toMatchObject({ reason: 'PROVIDER_UNAVAILABLE' });
+    await expect(service.search(request)).resolves.toMatchObject({ locations: [location] });
+    expect(search).toHaveBeenCalledTimes(3);
   });
 
   it('keeps differently cased provider queries separate', async () => {
@@ -92,7 +170,7 @@ describe('GeocodingService', () => {
     const { service, search } = setup();
     search
       .mockResolvedValueOnce([location])
-      .mockRejectedValue(new ProviderTransportError('HTTP_ERROR', 429));
+      .mockRejectedValue(new GeocodingProviderFailure('PROVIDER_UNAVAILABLE', true));
 
     const original = await service.search(request);
     jest.setSystemTime(start + day);
@@ -105,6 +183,7 @@ describe('GeocodingService', () => {
 
   it('does not return data that expires while a refresh is in flight', async () => {
     const { service, search } = setup();
+
     let rejectRefresh: (reason: Error) => void = () => {
       throw new Error('Refresh did not start');
     };
@@ -121,23 +200,23 @@ describe('GeocodingService', () => {
     const result = service.search(request);
 
     jest.setSystemTime(start + 7 * day);
-    rejectRefresh(new ProviderTransportError('HTTP_ERROR', 429));
+    rejectRefresh(new GeocodingProviderFailure('PROVIDER_UNAVAILABLE', true));
 
-    await expect(result).rejects.toMatchObject({ code: 'HTTP_ERROR', status: 429 });
+    await expect(result).rejects.toMatchObject({ reason: 'PROVIDER_UNAVAILABLE' });
   });
 
-  it.each([new Error('programming error'), new ProviderTransportError('HTTP_ERROR', 400)])(
-    'does not hide non-recoverable failures behind stale data',
-    async (failure) => {
-      const { service, search } = setup();
-      search.mockResolvedValueOnce([location]).mockRejectedValueOnce(failure);
+  it.each([
+    new Error('programming error'),
+    new GeocodingProviderFailure('PROVIDER_UNAVAILABLE', false),
+  ])('does not hide non-recoverable failures behind stale data', async (failure) => {
+    const { service, search } = setup();
+    search.mockResolvedValueOnce([location]).mockRejectedValueOnce(failure);
 
-      await service.search(request);
-      jest.setSystemTime(start + day);
+    await service.search(request);
+    jest.setSystemTime(start + day);
 
-      await expect(service.search(request)).rejects.toBe(failure);
-    },
-  );
+    await expect(service.search(request)).rejects.toBe(failure);
+  });
 
   it('rejects invalid requests before contacting the provider', () => {
     const { service, search } = setup();
@@ -164,26 +243,6 @@ describe('GeocodingService', () => {
 
     jest.setSystemTime(start + 5 * 60_000);
     await service.search(request);
-
-    expect(search).toHaveBeenCalledTimes(2);
-  });
-
-  it('honors a rate-limit cooldown before contacting the provider again', async () => {
-    const { service, search } = setup();
-    search
-      .mockRejectedValueOnce(new ProviderTransportError('HTTP_ERROR', 429, 120_000))
-      .mockResolvedValue([]);
-
-    await expect(service.search(request)).rejects.toMatchObject({ status: 429 });
-
-    jest.setSystemTime(start + 60_000);
-    await expect(service.search({ ...request, query: 'Debrecen' })).rejects.toThrow(
-      'budget exhausted',
-    );
-    expect(search).toHaveBeenCalledTimes(1);
-
-    jest.setSystemTime(start + 120_000);
-    await service.search({ ...request, query: 'Debrecen' });
 
     expect(search).toHaveBeenCalledTimes(2);
   });

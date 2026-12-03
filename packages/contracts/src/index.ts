@@ -27,6 +27,7 @@ export {
 } from './weather/weather.units';
 export type { UnitSystem, WeatherUnitProfile } from './weather/weather.units';
 export type {
+  GeocodingUnavailableReason,
   GeocodingLanguage,
   GeocodingLocation,
   GeocodingSearchRequest,

@@ -21,6 +21,9 @@ describe('OpenMeteoGeocodingClient', () => {
                 longitude: 19,
                 country_code: 'HU',
                 timezone: 'Europe/Budapest',
+                admin1: 'Budapest',
+                admin2: '',
+                admin3: 'District',
               },
             ],
           }),
@@ -30,13 +33,17 @@ describe('OpenMeteoGeocodingClient', () => {
 
     const result = await new OpenMeteoGeocodingClient().search('Budapest', 'hu', 10);
 
-    expect(result[0]).toMatchObject({
-      id: '1',
-      name: 'Budapest',
-      countryCode: 'HU',
-      timezone: 'Europe/Budapest',
-      country: null,
-    });
+    expect(result).toEqual([
+      {
+        latitude: 47.5,
+        longitude: 19,
+        administrativeAreas: ['Budapest', 'District'],
+        name: 'Budapest',
+        countryCode: 'HU',
+        timezone: 'Europe/Budapest',
+        country: null,
+      },
+    ]);
 
     const url = fetchMock.mock.calls[0]?.[0];
 
@@ -44,7 +51,18 @@ describe('OpenMeteoGeocodingClient', () => {
     expect(String(url)).toContain('language=hu');
   });
 
+  it('treats omitted results as an empty search', async () => {
+    global.fetch = jest
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ generationtime_ms: 1 })));
+
+    await expect(new OpenMeteoGeocodingClient().search('unknown', 'en', 10)).resolves.toEqual([]);
+  });
+
   it.each([
+    JSON.stringify({ results: null }),
+    JSON.stringify({ results: [{ name: 'Bad', latitude: 0, longitude: 0, timezone: '+01:00' }] }),
+    JSON.stringify({ results: [{ name: 'Bad', latitude: 0, longitude: 0, admin1: 42 }] }),
     JSON.stringify({ error: true, reason: 'invalid' }),
     JSON.stringify({ results: [{ id: 1, name: 'Bad', latitude: 91, longitude: 0 }] }),
     JSON.stringify({

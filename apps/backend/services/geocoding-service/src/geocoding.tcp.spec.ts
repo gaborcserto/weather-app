@@ -4,9 +4,12 @@ import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ClientProxyFactory, Transport, type MicroserviceOptions } from '@nestjs/microservices';
 import { firstValueFrom, timeout } from 'rxjs';
+import { ProviderTransportError } from '@weather-news/backend-common';
 import type { GeocodingLocation, GeocodingSearchRequest } from '@weather-news/contracts';
 import { GeocodingController } from './geocoding/geocoding.controller';
 import { GeocodingService } from './geocoding/geocoding.service';
+import { GEOCODING_PROVIDER } from './geocoding/geocoding.provider';
+import { OpenMeteoGeocodingProvider } from './integrations/open-meteo/open-meteo.geocoding-provider';
 import { OpenMeteoGeocodingClient } from './integrations/open-meteo/open-meteo.client';
 
 const search = jest.fn<
@@ -16,7 +19,12 @@ const search = jest.fn<
 
 @Module({
   controllers: [GeocodingController],
-  providers: [GeocodingService, { provide: OpenMeteoGeocodingClient, useValue: { search } }],
+  providers: [
+    GeocodingService,
+    OpenMeteoGeocodingProvider,
+    { provide: GEOCODING_PROVIDER, useExisting: OpenMeteoGeocodingProvider },
+    { provide: OpenMeteoGeocodingClient, useValue: { search } },
+  ],
 })
 class TestModule {}
 
@@ -179,11 +187,13 @@ it('serves geocoding over TCP and recovers after a provider failure', async () =
       limit: 10,
     };
 
-    search.mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce([]);
+    search
+      .mockRejectedValueOnce(new ProviderTransportError('INVALID_RESPONSE'))
+      .mockResolvedValueOnce([]);
 
     await expect(
       firstValueFrom(client.send('geocoding.search', request).pipe(timeout(requestTimeoutMs))),
-    ).rejects.toMatchObject({ status: 'error' });
+    ).rejects.toMatchObject({ code: 'PROVIDER_INVALID_RESPONSE' });
 
     await expect(
       firstValueFrom(client.send('geocoding.search', request).pipe(timeout(requestTimeoutMs))),

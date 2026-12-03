@@ -1,4 +1,4 @@
-import { Injectable, Logger } from '@nestjs/common';
+import { Inject, Injectable, Logger } from '@nestjs/common';
 import { RequestCoalescer } from '@weather-news/backend-common';
 import {
   validateGeocodingSearch,
@@ -6,8 +6,11 @@ import {
   type GeocodingSearchResponse,
 } from '@weather-news/contracts';
 import { geocodingConfig } from '../config/geocoding.config';
-import { OpenMeteoGeocodingClient } from '../integrations/open-meteo/open-meteo.client';
-import { GeocodingProvider, isRecoverable } from './geocoding.provider';
+import {
+  GEOCODING_PROVIDER,
+  GeocodingProviderFailure,
+  type GeocodingProvider,
+} from './geocoding.provider';
 import { GeocodingCache } from './geocoding.cache';
 
 @Injectable()
@@ -17,12 +20,9 @@ export class GeocodingService {
   private readonly pending = new RequestCoalescer<GeocodingSearchResponse>(
     this.config.inFlightLimit,
   );
-  private readonly provider: GeocodingProvider;
   private readonly logger = new Logger(GeocodingService.name);
 
-  constructor(client: OpenMeteoGeocodingClient) {
-    this.provider = new GeocodingProvider(client, this.config);
-  }
+  constructor(@Inject(GEOCODING_PROVIDER) private readonly provider: GeocodingProvider) {}
 
   search(request: GeocodingSearchRequest): Promise<GeocodingSearchResponse> {
     const normalized = { ...validateGeocodingSearch(request), requestId: request.requestId };
@@ -45,13 +45,13 @@ export class GeocodingService {
 
       return this.cache.store(key, locations);
     } catch (error) {
-      if (!isRecoverable(error)) {
+      if (!(error instanceof GeocodingProviderFailure) || !error.recoverable) {
         throw error;
       }
 
       this.logger.warn({
         event: 'geocoding-provider-failure',
-        code: error instanceof Error ? error.name : 'UNKNOWN',
+        code: error.reason,
       });
 
       const retained = this.cache.lookup(key);
