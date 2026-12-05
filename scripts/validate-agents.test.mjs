@@ -32,8 +32,10 @@ test('validates agent instructions and skill metadata', async (t) => {
   );
 
   assert.deepEqual(await validateAgents(root), []);
+
   await writeFile(path.join(skill, 'SKILL.md'), '---\nname: wrong\n---\n');
   const errors = await validateAgents(root);
+
   assert.ok(errors.some((error) => error.includes('invalid skill name')));
   assert.ok(errors.some((error) => error.includes('empty description')));
 });
@@ -51,6 +53,7 @@ test('reports empty blocks, duplicate keys and literal directory name mismatches
   );
 
   const errors = await validateAgents(root);
+
   assert.ok(errors.some((error) => error.includes('duplicate metadata key')));
   assert.ok(errors.some((error) => error.includes('invalid skill name')));
   assert.ok(errors.some((error) => error.includes('empty description')));
@@ -62,15 +65,19 @@ test('accepts BOM and CRLF and reports missing required resources', async (t) =>
   assert.ok(
     (await validateAgents(root)).some((error) => error.includes('missing required directory')),
   );
+
   const skill = path.join(root, '.agents', 'skills', 'example');
   await mkdir(skill, { recursive: true });
   await writeFile(path.join(root, 'AGENTS.md'), 'Instructions');
   await writeRegistry(root, [path.basename(skill)]);
+
   assert.ok((await validateAgents(root)).some((error) => error.includes('missing required file')));
+
   await writeFile(
     path.join(skill, 'SKILL.md'),
     '\uFEFF---\r\nname: "example"\r\ndescription: >\r\n  A description.\r\n---\r\n',
   );
+
   assert.deepEqual(await validateAgents(root), []);
 });
 
@@ -89,6 +96,7 @@ test('reports registry coverage, duplicate entries and invalid fields and paths'
   );
 
   const errors = await validateAgents(root);
+
   assert.ok(errors.some((error) => error.includes("missing registry entry for 'example'")));
   assert.ok(errors.some((error) => error.includes("duplicate registry entry 'other'")));
   assert.ok(errors.some((error) => error.includes("'other' has no installed")));
@@ -112,6 +120,7 @@ test('checks nested local references and ignores examples and external links', a
   );
 
   const errors = await validateAgents(root);
+
   assert.equal(errors.filter((error) => error.includes('broken local reference')).length, 1);
   assert.ok(errors.some((error) => error.includes('nested') && error.includes('../missing.md')));
 });
@@ -130,6 +139,7 @@ test('reports malformed frontmatter and incorrect registry entrypoint', async (t
   await writeFile(path.join(skill, 'SKILL.md'), 'name: example\n');
 
   const errors = await validateAgents(root);
+
   assert.ok(errors.some((error) => error.includes('malformed frontmatter')));
   assert.ok(errors.some((error) => error.includes('entrypoint must be')));
 });
@@ -142,6 +152,7 @@ test('reports an empty skill collection', async (t) => {
   await writeRegistry(root, []);
 
   const errors = await validateAgents(root);
+
   assert.ok(errors.some((error) => error.includes('no skill directories')));
 });
 
@@ -158,14 +169,17 @@ test('does not follow symlinked skill directories or reference targets', async (
     path.join(skill, 'SKILL.md'),
     '---\nname: example\ndescription: Example\n---\n[ignored](linked/missing.md)\n',
   );
+
   try {
     await symlink(outside, path.join(skill, 'linked'), 'junction');
     await symlink(outside, path.join(root, '.agents', 'skills', 'linked'), 'junction');
   } catch (error) {
     if (error.code === 'EPERM' || error.code === 'EACCES' || error.code === 'ENOSYS') {
       t.skip('Directory symlinks are unavailable');
+
       return;
     }
+
     throw error;
   }
 

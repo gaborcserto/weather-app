@@ -30,9 +30,13 @@ test('staged ESLint ignores excluded files and still fails for real errors', (t)
       cwd: root,
       encoding: 'utf8',
     });
+
   const ignoredResult = check(ignoredFile);
+
   assert.equal(ignoredResult.status, 0, ignoredResult.stderr);
+
   const includedResult = check(includedFile);
+
   assert.notEqual(includedResult.status, 0);
   assert.match(includedResult.stdout + includedResult.stderr, /missingVariable/);
 });

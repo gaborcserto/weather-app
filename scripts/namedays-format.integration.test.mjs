@@ -44,6 +44,7 @@ test('lint-staged preserves the accepted nameday bytes and formats other JSON', 
   writeFileSync(join(dir, 'unrelated.txt'), 'staged\nunstaged\n');
 
   const bin = resolve('node_modules/.bin');
+
   const runLintStaged = () =>
     spawnSync(process.execPath, [lintStaged, '--max-arg-length', '2048'], {
       cwd: dir,

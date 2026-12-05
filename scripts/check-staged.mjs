@@ -51,14 +51,17 @@ function run() {
   if (agents) {
     execFileSync(process.execPath, ['scripts/validate-agents.mjs'], { stdio: 'inherit' });
   }
+
   if (tooling) {
     execFileSync('npm', ['run', 'tooling:test'], {
       stdio: 'inherit',
       shell: process.platform === 'win32',
     });
   }
+
   if (filters.length === 0) {
     process.stdout.write('No application or package files selected; skipping workspace checks.\n');
+
     return;
   }
 

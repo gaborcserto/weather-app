@@ -4,7 +4,7 @@ Project requirements and `AGENTS.md` take precedence over generic guidance. Inst
 
 ## Skill registry
 
-Consult this index when selecting applicable project skills, including when a runtime catalog omits a local skill. Read the applicable entrypoints and their mandatory references; this index does not establish runtime exposure or activation.
+Consult this index when selecting applicable project skills, including when a runtime catalog omits a local skill. Read the applicable entrypoints and their mandatory references; this index does not establish runtime exposure or activation. Apply testing and readability to test creation, modification, refactoring and test-quality review, including review-only work. Project requirements and higher-priority instructions govern; generic skills supply shared principles, framework skills supply applicable framework details, and supporting references elaborate their owning skills. Resolve conflicts in favor of higher-priority requirements. Select language and framework skills by their actual scope, not merely because a test is written in TypeScript.
 
 | Skill                     | Entrypoint                                                       | Applicability and activation                                                    | Primary responsibility                                                         |
 | ------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------ |

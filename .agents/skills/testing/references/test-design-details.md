@@ -24,12 +24,9 @@ be able to identify the failed scenario from the test name and assertion. Keep
 happy paths, validation failures, authorization decisions, and persistence
 outcomes separate when they represent independently diagnosable behavior.
 
-Use an Arrange-Act-Assert structure where it fits: group related declarations,
-mock configuration and fixture preparation, then separate execution and related
-assertions with blank lines at meaningful boundaries. Avoid interleaving unrelated
-setup and execution or adding excessive spacing. Name operation results when that
-clarifies the action and outcome; separate successive action and assertion phases
-in a multi-step journey. Do not require phase comments when spacing is clear.
+Group related setup, operations and assertions as described in the test conventions.
+Use Arrange-Act-Assert when it fits and keep lifecycle observations beside their
+operations when that clarifies the sequence. Do not require phase comments.
 Use `describe` groups when they improve behavioral organization. Keep setup close
 to the test. Extract focused local helpers when they remove real duplication and
 leave the action and expected result visible, not merely to shorten the test.

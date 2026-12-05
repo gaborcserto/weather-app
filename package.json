@@ -26,7 +26,8 @@
     "prepare": "husky",
     "check:staged": "node scripts/check-staged.mjs",
     "agents:validate": "node scripts/validate-agents.mjs",
-    "tooling:test": "node --test scripts/*.test.mjs"
+    "tooling:test": "node --test scripts/*.test.mjs",
+    "readability:staged": "node scripts/readability-staged.mjs"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

@@ -6,6 +6,20 @@ import { pathToFileURL } from 'node:url';
 
 import { boundaries, format } from './readability-core.mjs';
 
+export function isApplicable(file, cwd = process.cwd()) {
+  const normalized = file.replaceAll('\\', '/');
+  const absolute = path.resolve(cwd, file);
+
+  return (
+    /\.[cm]?[jt]sx?$/.test(normalized) &&
+    !/(^|\/)(node_modules|\.next(?:-e2e)?|dist|build|coverage|generated|vendor|migrations|\.notes|\.references)\//.test(
+      normalized,
+    ) &&
+    !/\/apps\/[^/]+\/public\//.test(absolute.replaceAll('\\', '/')) &&
+    !/\.min\.[^.]+$/.test(normalized)
+  );
+}
+
 export function inspectFiles(
   files,
   {
@@ -13,30 +27,31 @@ export function inspectFiles(
     write = false,
     verbose = false,
     log = (line) => process.stdout.write(`${line}\n`),
+    readContent,
+    displayFile = (file) => file,
   } = {},
 ) {
+  if (readContent && write) {
+    throw new Error('Cannot write content supplied by a reader.');
+  }
+
   let inspected = 0;
   let violations = 0;
   let filesWithViolations = 0;
   let errors = 0;
+  let operationalErrors = 0;
+  let unfixed = 0;
 
   for (const file of [...new Set(files)]) {
-    const normalized = file.replaceAll('\\', '/');
     const absolute = path.resolve(cwd, file);
+    const label = displayFile(file);
 
-    if (
-      !/\.[cm]?[jt]sx?$/.test(normalized) ||
-      /(^|\/)(node_modules|\.next(?:-e2e)?|dist|build|coverage|generated|vendor|migrations|\.notes|\.references)\//.test(
-        normalized,
-      ) ||
-      /\/apps\/[^/]+\/public\//.test(absolute.replaceAll('\\', '/')) ||
-      /\.min\.[^.]+$/.test(normalized)
-    ) {
+    if (!isApplicable(file, cwd)) {
       continue;
     }
 
     try {
-      if (!statSync(absolute).isFile()) {
+      if (!readContent && !statSync(absolute).isFile()) {
         continue;
       }
     } catch (error) {
@@ -44,13 +59,15 @@ export function inspectFiles(
         continue;
       }
 
-      throw error;
+      operationalErrors++;
+      log(`${label}: readability/operational: ${error.message}`);
+      continue;
     }
 
     inspected++;
-    const text = readFileSync(absolute, 'utf8');
 
     try {
+      const text = readContent ? readContent(file) : readFileSync(absolute, 'utf8');
       const gaps = boundaries(text, file);
       violations += gaps.length;
 
@@ -59,32 +76,61 @@ export function inspectFiles(
       }
 
       if (write && gaps.length) {
-        writeFileSync(absolute, format(text, file));
-      } else if (verbose) {
-        for (const gap of gaps) {
-          const line = text.slice(0, gap.end).split('\n').length;
+        const fixed = format(text, file);
+        if (fixed !== text) {
+          writeFileSync(absolute, fixed);
+        }
+
+        const remaining = boundaries(fixed, file);
+        if (remaining.length) {
+          unfixed += remaining.length;
           log(
-            `${file}:${line}: readability/spacing: Expected at least one blank line at this boundary. Run node scripts/readability.mjs --write --files "${file}" then Prettier.`,
+            `${label}: readability/unfixed: ${remaining.length} boundaries require manual correction.`,
           );
         }
       }
+
+      if (verbose && !write) {
+        for (const gap of gaps) {
+          const before = text.slice(0, gap.end);
+          const line = before.split('\n').length;
+          const column = before.length - before.lastIndexOf('\n');
+          const message = `Expected at least one blank line at this boundary${gap.fixable === false ? ' (manual correction required)' : '.'}`;
+
+          log(`${label}:${line}:${column}: readability/function-spacing: ${message}`);
+        }
+      }
     } catch (error) {
-      errors++;
-      log(`${file}:${error.line ?? 1}:${error.column ?? 1}: readability/parse: ${error.message}`);
+      if (error instanceof SyntaxError) {
+        errors++;
+        log(
+          `${label}:${error.line ?? 1}:${error.column ?? 1}: readability/parse: ${error.message}`,
+        );
+      } else {
+        operationalErrors++;
+        log(`${label}: readability/operational: ${error.message}`);
+      }
     }
   }
 
   log(
-    `Inspected ${inspected} source files; ${violations} readability violations in ${filesWithViolations} files${write ? ' repaired' : ''}; ${errors} parse errors.`,
+    `Inspected ${inspected} source files; ${violations} readability violations in ${filesWithViolations} files${write ? `; ${unfixed} boundaries not fixed` : ''}; ${errors} parse errors; ${operationalErrors} operational errors.`,
   );
 
-  if (violations && !write) {
+  if (violations && !write && !readContent) {
     log(
       'Autofix: node scripts/readability.mjs --write --files <paths...> (then run Prettier). Details: node scripts/readability.mjs --verbose',
     );
   }
 
-  return { inspected, filesWithViolations, violations, errors };
+  return {
+    inspected,
+    filesWithViolations,
+    violations,
+    errors,
+    operationalErrors,
+    unfixed,
+  };
 }
 
 function main() {
@@ -126,9 +172,21 @@ function main() {
     write: options.includes('--write'),
     verbose: options.includes('--verbose'),
   });
-  process.exitCode = result.errors || (!options.includes('--write') && result.violations) ? 1 : 0;
+
+  process.exitCode =
+    result.errors ||
+    result.operationalErrors ||
+    result.unfixed ||
+    (!options.includes('--write') && result.violations)
+      ? 1
+      : 0;
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  main();
+  try {
+    main();
+  } catch (error) {
+    process.stderr.write(`readability/operational: ${error.message}\n`);
+    process.exitCode = 1;
+  }
 }

@@ -1,4 +1,4 @@
-# Agent instructions
+﻿# Agent instructions
 
 ## Project context
 
@@ -14,9 +14,9 @@ Complete authorized work through its acceptance criteria. Inspect Git status and
 
 - Apply the [provider independence architecture](docs/contracts-organization.md#provider-independence) to all current and future external integrations; reference it in integration plans and reviews and address documented provider leaks.
 
-- Apply SOLID, DRY, KISS and YAGNI. Keep code explicit, cohesive and readable; avoid speculative abstractions, arbitrary file-length limits, unrelated refactors, unnecessary dependencies and barrel files. Respect app and package boundaries.
+- Respect app and package boundaries; follow the `readability` skill for implementation quality and modularity. Avoid unrelated refactors and unnecessary dependencies.
 - Use strict TypeScript; avoid unjustified `any`, unsafe assertions and non-null assertions. Validate external data at runtime and keep domain logic independent of presentation and transport where practical. Follow installed Angular and NestJS versions; prefer Angular Signals and RxJS where appropriate.
-- Apply the `readability` skill to maintained source, tests and tooling. For every created or modified source and test file, review the entire file, including pre-existing code, and correct all confirmed readability violations. Run `node scripts/readability.mjs --verbose --files <paths...>` on every affected applicable file and rerun after corrections; document justified false positives. The checker is advisory at the tooling level, but review, checker execution and confirmed corrections are mandatory agent responsibilities. Perform semantic review even with zero findings, verify behavior and meaningful test coverage remain intact, and report reviewed files, findings, corrections and verification results. Apply `testing` to test design and changes.
+- Apply `readability` to maintained source, tests and tooling, and `testing` to test design, changes and quality review. Review complete modified implementation and test files in context, correct confirmed in-scope issues, and verify behavior and meaningful coverage. Run the project readability checker on affected applicable files and address findings, parse errors and operational failures. Follow `verification` for evidence and reporting.
 - Match verification to impact; use broader checks for shared contracts, infrastructure, security changes and release gates. Never claim a check passed unless it ran successfully. Do not run unrelated repository checks for isolated changes.
 - Treat API responses and RSS content as untrusted. Prevent SSRF, unsafe redirects, XXE, XSS and resource exhaustion. Validate input and configuration and review dependencies before adding them. Keep internal ports private, use secure defaults, bounded timeouts, retries, caches and concurrency, structured logs and correlation IDs; never commit secrets or expose sensitive data in logs.
 - Keep services independently recoverable and preserve valid cached data on refresh failure. Avoid needless requests, coalesce duplicates where useful, cancel obsolete requests, bound caches and avoid leaks. Do not fetch inactive optional modules; optimize based on measurement.

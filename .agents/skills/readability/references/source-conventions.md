@@ -11,11 +11,13 @@ Prefer a feature or component directory when multiple related implementation, te
 - Colocate specific tests and styles where that fits ownership. Preserve feature-level integration tests and shared styles at their proper level.
 - Use explicit public entry points where they define an actual consumed interface. Avoid unnecessary barrels, wildcard exports, cycles and re-export chains.
 
-Choose the narrowest feature or module that owns shared implementation. Preserve Angular, gateway, service and package boundaries. Avoid cross-feature leakage, generic dumping grounds, premature sharing, duplicated implementations, mechanical directory creation, arbitrary file-length targets and unnecessary migrations. When substantially modifying existing code, assess directly related structure without turning ordinary feature work into unrelated restructuring.
+Choose the narrowest feature or module that owns shared implementation. Preserve Angular, gateway, service and package boundaries. Avoid cross-feature leakage, generic dumping grounds, premature sharing, duplicated implementations, mechanical directory creation and unnecessary migrations. When substantially modifying existing code, assess directly related structure without turning ordinary feature work into unrelated restructuring.
+
+Prefer cohesive authored production, test and tooling files below 500 lines whenever reasonably practical. Assess responsibility boundaries as the file grows. When it approaches or exceeds 500 lines, consider whether independently understandable and testable responsibilities can be separated to improve maintainability. Keep related behavior together when decomposition would reduce clarity, and record a concise justification for substantially larger files. This is a review threshold, not a blocking maximum or a target to fill. Do not split mechanically, add needless helpers, wrappers or barrels, compress formatting, or move complexity without improving the design. Generated artifacts, datasets and lockfiles are excluded.
 
 ## Logical grouping
 
-Separate distinct stages with blank lines: guards, state setup, data preparation, requests, validation, processing, errors and returns where separation helps. Keep leading comments attached to the next statement and trailing comments attached to the preceding statement. Keep tightly related declarations together; separate independent operations without excessive whitespace. Separate independent functions and adjacent multiline class or object methods. Use descriptive names, early returns, clear control flow and braces where appropriate. Preserve evaluation order, side-effect imports and cleanup.
+Use blank lines to show meaningful transitions. Keep related declarations and operations together and place derived values close to their use. Keep independent inputs near their initial setup. A multiline declaration, callback or awaited operation does not itself establish a logical boundary. Keep leading comments attached to the next statement and trailing comments attached to the preceding statement. Use descriptive names, clear control flow and braces where appropriate. Preserve evaluation order, side-effect imports and cleanup.
 
 Apply the same judgment to tests and configuration: group related setup, action and assertions; keep configuration sections cohesive and entries readable. Formatting alone cannot establish appropriate decomposition or meaningful naming.
 
@@ -83,4 +85,4 @@ Use relative imports within a feature where they clarify ownership. Across bound
 
 ## Structural review
 
-For a requested structural review, inspect actual responsibilities, naming, types, constants, utilities, private components, test colocation, imports, repeated logic, configuration, and unnecessary abstractions. Distinguish review-only requests from review-and-fix requests. Treat file length and complexity as review signals, not arbitrary limits.
+For a requested structural review, inspect actual responsibilities, naming, types, constants, utilities, private components, test colocation, imports, repeated logic, configuration, and unnecessary abstractions. Distinguish review-only requests from review-and-fix requests.
