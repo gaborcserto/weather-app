@@ -9,7 +9,6 @@ describe('WeatherCache', () => {
     expect(cache.get('budapest').status).toBe('missing');
 
     cache.set('budapest', response);
-
     expect(cache.get('budapest')).toMatchObject({ status: 'fresh', value: response });
 
     now = 110;

@@ -3,8 +3,8 @@ import { openMeteoConfig, weatherConfig } from './weather.config';
 describe('weatherConfig', () => {
   it('uses the existing defaults and permits a zero-length pending queue', () => {
     expect(weatherConfig({ WEATHER_PROVIDER_PENDING: '0' })).toEqual({
-      ttlMs: 900000,
-      retentionMs: 86400000,
+      ttlMs: 900_000,
+      retentionMs: 86_400_000,
       capacity: 500,
       concurrency: 4,
       pendingLimit: 0,

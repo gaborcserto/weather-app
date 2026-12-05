@@ -9,6 +9,7 @@ describe('retry', () => {
       .fn()
       .mockRejectedValueOnce(new Error('transient'))
       .mockResolvedValue('ok');
+
     const result = retry(operation, () => true, {
       maxRetries: 1,
       baseDelayMs: 100,
@@ -16,7 +17,9 @@ describe('retry', () => {
       deadlineMs: 1000,
       random: () => 0.5,
     });
+
     await jest.advanceTimersByTimeAsync(100);
+
     await expect(result).resolves.toBe('ok');
     expect(operation).toHaveBeenCalledTimes(2);
   });
@@ -24,6 +27,7 @@ describe('retry', () => {
   it('aborts work at the deadline', async () => {
     jest.useFakeTimers();
     let received: AbortSignal | undefined;
+
     const result = retry(
       (signal) =>
         new Promise((_resolve, reject) => {
@@ -33,14 +37,17 @@ describe('retry', () => {
       () => true,
       { maxRetries: 1, baseDelayMs: 100, maxDelayMs: 100, deadlineMs: 200 },
     );
+
     const assertion = expect(result).rejects.toThrow('Request deadline exceeded');
     await jest.advanceTimersByTimeAsync(200);
     await assertion;
+
     expect(received?.aborted).toBe(true);
   });
 
   it('does not retry a permanent failure', async () => {
     const operation = jest.fn().mockRejectedValue(new Error('permanent'));
+
     await expect(
       retry(operation, () => false, {
         maxRetries: 1,

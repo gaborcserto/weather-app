@@ -1,6 +1,7 @@
 ﻿import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LanguageService } from './language.service';
+
 @Component({
   selector: 'app-error-page',
   imports: [RouterLink],
@@ -36,6 +37,7 @@ import { LanguageService } from './language.service';
 export class ErrorPage {
   readonly locale = inject(LanguageService);
   private readonly route = inject(ActivatedRoute);
+
   get illustration(): string {
     switch (this.route.snapshot.paramMap.get('kind')) {
       case '500':
@@ -48,6 +50,7 @@ export class ErrorPage {
         return '/weather-icons/fog.svg';
     }
   }
+
   get heading(): string {
     switch (this.route.snapshot.paramMap.get('kind')) {
       case '500':

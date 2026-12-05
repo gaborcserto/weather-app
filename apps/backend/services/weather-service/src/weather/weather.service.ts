@@ -26,6 +26,7 @@ export class WeatherUnavailableError extends Error {
 
 const MAX_IN_FLIGHT_REQUESTS = 500;
 const MAX_STALE_AGE_MS = 6 * 60 * 60_000;
+const MAX_FORECAST_STALE_AGE_MS = 24 * 60 * 60_000;
 
 @Injectable()
 export class WeatherService {
@@ -80,7 +81,12 @@ export class WeatherService {
         forecast:
           value.forecast.status === 'available'
             ? value.forecast
-            : retainedSection(stale.value.forecast, now, 24 * 60 * 60_000, value.forecast.reason),
+            : retainedSection(
+                stale.value.forecast,
+                now,
+                MAX_FORECAST_STALE_AGE_MS,
+                value.forecast.reason,
+              ),
       };
 
       if (merged.current.status === 'unavailable' && merged.forecast.status === 'unavailable') {
@@ -103,7 +109,7 @@ export class WeatherService {
         const value = stale.value;
         const now = Date.now();
         const current = retainedSection(value.current, now, MAX_STALE_AGE_MS, reason);
-        const forecast = retainedSection(value.forecast, now, 24 * 60 * 60_000, reason);
+        const forecast = retainedSection(value.forecast, now, MAX_FORECAST_STALE_AGE_MS, reason);
 
         if (current.status === 'available' || forecast.status === 'available') {
           return { ...value, current, forecast };

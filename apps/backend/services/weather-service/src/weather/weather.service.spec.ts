@@ -12,14 +12,17 @@ describe('WeatherService provider boundary', () => {
 
   it('coalesces and caches within a unit system but isolates metric from imperial', async () => {
     let release = (_value: WeatherResponse) => {};
+
     const pending = new Promise<WeatherResponse>((resolve) => {
       release = resolve;
     });
+
     const imperial = {
       ...response,
       unitSystem: 'imperial' as const,
       units: WEATHER_UNIT_PROFILES.imperial,
     };
+
     const getWeather = jest
       .fn<Promise<WeatherResponse>, [typeof request]>()
       .mockReturnValueOnce(pending)
@@ -28,9 +31,12 @@ describe('WeatherService provider boundary', () => {
     const metric = service.getWeather(request);
     const explicit = service.getWeather({ ...request, unitSystem: 'metric' });
     const other = service.getWeather({ ...request, unitSystem: 'imperial' });
+
     expect(getWeather).toHaveBeenCalledTimes(2);
+
     release(response);
     const [first, shared, separate] = await Promise.all([metric, explicit, other]);
+
     expect(shared).toBe(first);
     expect(separate).toBe(imperial);
     expect(await service.getWeather(request)).toBe(first);
@@ -48,6 +54,7 @@ describe('WeatherService provider boundary', () => {
     const service = new WeatherService({ getWeather });
     await service.getWeather(request);
     jest.setSystemTime(new Date('2026-01-01T00:15:00Z'));
+
     await expect(service.getWeather({ ...request, unitSystem: 'imperial' })).rejects.toMatchObject({
       reason: 'PROVIDER_UNAVAILABLE',
     });
@@ -56,18 +63,23 @@ describe('WeatherService provider boundary', () => {
 
   it('coalesces concurrent requests and preserves cache identity', async () => {
     let release = (_value: WeatherResponse) => {};
+
     const pending = new Promise<WeatherResponse>((resolve) => {
       release = resolve;
     });
+
     const getWeather = jest
       .fn<Promise<WeatherResponse>, [typeof request]>()
       .mockReturnValue(pending);
     const service = new WeatherService({ getWeather });
     const first = service.getWeather(request);
     const second = service.getWeather(request);
+
     expect(getWeather).toHaveBeenCalledTimes(1);
+
     release(response);
     const [result, shared] = await Promise.all([first, second]);
+
     expect(shared).toBe(result);
     expect(await service.getWeather(request)).toBe(result);
     expect(getWeather).toHaveBeenCalledTimes(1);
@@ -84,6 +96,7 @@ describe('WeatherService provider boundary', () => {
     const service = new WeatherService({ getWeather });
     const first = await service.getWeather(request);
     const second = await service.getWeather(other);
+
     expect(first).toBe(response);
     expect(second).toBe(otherResponse);
     expect(await service.getWeather(request)).toBe(first);
@@ -99,6 +112,7 @@ describe('WeatherService provider boundary', () => {
       .mockRejectedValueOnce(new WeatherProviderFailure('PROVIDER_UNAVAILABLE'))
       .mockResolvedValue(response);
     const service = new WeatherService({ getWeather });
+
     await expect(service.getWeather(request)).rejects.toMatchObject({
       reason: 'PROVIDER_UNAVAILABLE',
     });
@@ -109,6 +123,7 @@ describe('WeatherService provider boundary', () => {
   it('recovers immediately at the six-hour stale-current boundary', async () => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+
     const recovered = {
       ...response,
       current:
@@ -123,6 +138,7 @@ describe('WeatherService provider boundary', () => {
             }
           : response.current,
     };
+
     const getWeather = jest
       .fn<Promise<WeatherResponse>, [typeof request]>()
       .mockResolvedValueOnce(response)
@@ -132,9 +148,12 @@ describe('WeatherService provider boundary', () => {
     await service.getWeather(request);
     jest.setSystemTime(new Date('2026-01-01T06:00:00Z'));
     const stale = await service.getWeather(request);
+
     expect(stale.current).toEqual({ status: 'unavailable', reason: 'PROVIDER_UNAVAILABLE' });
     expect(stale.forecast).toMatchObject({ status: 'available', freshness: { isStale: true } });
+
     const result = await service.getWeather(request);
+
     expect(result.current).toEqual(recovered.current);
     expect(result.current).toMatchObject({
       status: 'available',

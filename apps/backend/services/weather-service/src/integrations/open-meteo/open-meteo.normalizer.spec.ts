@@ -58,6 +58,7 @@ const providerForecast = {
     uv_index_max: [3, 4],
   },
 } satisfies OpenMeteoForecastResponse;
+
 const location = {
   name: 'Budapest',
   country: 'Hungary',
@@ -73,6 +74,7 @@ describe('normalizeWeather', () => {
     ['America/New_York', -18000, '2026-01-02T05:00:00Z'],
   ])('uses the fixed offset for the forecast boundary in %s', (timezone, offset, start) => {
     const time = Date.parse(start) / 1000;
+
     const result = normalizeWeather({
       provider: {
         ...providerForecast,
@@ -102,6 +104,7 @@ describe('normalizeWeather', () => {
     ['2026-10-24T23:00:00Z', '2026-10-25', '2026-10-26'],
   ])('retains fixed 24-hour boundaries across DST from %s', (start, firstDate, secondDate) => {
     const time = Date.parse(start) / 1000;
+
     const result = normalizeWeather({
       provider: { ...providerForecast, daily: { time: [time, time + 86400] } },
       location,
@@ -301,6 +304,7 @@ describe('normalizeWeather', () => {
         precipitation_sum: 'inch',
       },
     };
+
     const result = normalizeWeather({
       provider: imperial,
       location,
@@ -308,6 +312,7 @@ describe('normalizeWeather', () => {
       retrievedAt: '2026-03-28T12:00:00Z',
       freshnessMs: 0,
     });
+
     expect(result.unitSystem).toBe('imperial');
     expect(result.units).toMatchObject({
       temperature: 'fahrenheit',
@@ -343,6 +348,7 @@ describe('normalizeWeather', () => {
         retrievedAt: '2026-03-28T12:00:00Z',
         freshnessMs: 0,
       });
+
       expect(rejected.current).toEqual({
         status: 'unavailable',
         reason: 'PROVIDER_INVALID_RESPONSE',
@@ -356,6 +362,7 @@ describe('normalizeWeather', () => {
       retrievedAt: '2026-03-28T12:00:00Z',
       freshnessMs: 0,
     });
+
     if (metric.forecast.status !== 'available' || result.forecast.status !== 'available') {
       throw new Error('Expected available forecasts');
     }
@@ -385,6 +392,7 @@ describe('normalizeWeather', () => {
       retrievedAt: '2026-03-28T12:00:00Z',
       freshnessMs: 0,
     });
+
     expect(betweenHours.current).toMatchObject({
       status: 'available',
       data: { dewPoint: null, visibility: null },
@@ -400,6 +408,7 @@ describe('normalizeWeather', () => {
         retrievedAt: '2026-03-28T12:00:00Z',
         freshnessMs: 0,
       });
+
       expect(result.current.status).toBe(field === 'daily_units' ? 'available' : 'unavailable');
       expect(result.forecast.status).toBe(field === 'daily_units' ? 'unavailable' : 'available');
     },
@@ -415,6 +424,7 @@ describe('normalizeWeather', () => {
       retrievedAt: '2026-03-28T12:00:00Z',
       freshnessMs: 0,
     });
+
     expect(result.current).toEqual({ status: 'unavailable', reason: 'PROVIDER_INVALID_RESPONSE' });
     expect(result.forecast.status).toBe('available');
   });
@@ -431,9 +441,11 @@ describe('normalizeWeather', () => {
       retrievedAt: '2026-03-28T12:00:00Z',
       freshnessMs: 0,
     });
+
     expect(result[section]).toEqual({ status: 'unavailable', reason: 'PROVIDER_INVALID_RESPONSE' });
     expect(result[section === 'current' ? 'forecast' : 'current'].status).toBe('available');
   });
+
   it.each([
     undefined,
     null,
@@ -461,17 +473,21 @@ describe('normalizeWeather', () => {
       retrievedAt: '2026-03-28T12:00:00Z',
       freshnessMs: 0,
     });
+
     expect(result.forecast).toEqual({ status: 'unavailable', reason: 'PROVIDER_INVALID_RESPONSE' });
     expect(result.current.status).toBe('available');
   });
 
   it('accepts empty forecasts and optional null values with unknown weather codes', () => {
     const input = { location, retrievedAt: '2026-03-28T12:00:00Z', freshnessMs: 0 };
+
     const empty = normalizeWeather({
       ...input,
       provider: { ...providerForecast, daily: { time: [] } },
     });
+
     expect(empty.forecast).toMatchObject({ status: 'available', data: [] });
+
     const unknown = normalizeWeather({
       ...input,
       provider: {
@@ -479,6 +495,7 @@ describe('normalizeWeather', () => {
         daily: { time: [1774652400], weather_code: [999], sunrise: [null] },
       },
     });
+
     expect(unknown.forecast).toMatchObject({
       status: 'available',
       data: [
@@ -486,6 +503,7 @@ describe('normalizeWeather', () => {
       ],
     });
   });
+
   it.each([
     undefined,
     null,
@@ -528,9 +546,11 @@ describe('normalizeWeather', () => {
       retrievedAt: '2026-03-28T12:00:00Z',
       freshnessMs: 0,
     });
+
     expect(result.current).toEqual({ status: 'unavailable', reason: 'PROVIDER_INVALID_RESPONSE' });
     expect(result.forecast.status).toBe('available');
   });
+
   it('normalizes current values, complete daily forecasts, local dates and solar times', () => {
     const result = normalizeWeather({
       provider: providerForecast,
@@ -610,6 +630,7 @@ describe('normalizeWeather', () => {
       retrievedAt: '2026-03-28T12:00:00Z',
       freshnessMs: 0,
     });
+
     expect(result.forecast).toEqual({ status: 'unavailable', reason: 'PROVIDER_INVALID_RESPONSE' });
     expect(result.current.status).toBe('available');
   });
@@ -621,6 +642,7 @@ describe('normalizeWeather', () => {
       retrievedAt: '2026-03-28T12:00:00Z',
       freshnessMs: 0,
     });
+
     const tokyo = normalizeWeather({
       provider: { ...providerForecast, timezone: 'Asia/Tokyo' },
       location: { ...location, name: 'Tokyo', country: 'Japan', countryCode: 'JP' },

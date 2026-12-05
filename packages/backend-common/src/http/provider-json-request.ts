@@ -20,9 +20,11 @@ export async function providerJsonRequest(
 ): Promise<unknown> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
+
   const abort = () => controller.abort(signal?.reason);
 
   signal?.addEventListener('abort', abort, { once: true });
+
   if (signal?.aborted) {
     abort();
   }

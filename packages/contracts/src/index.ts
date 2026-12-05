@@ -49,3 +49,26 @@ export {
   isGregorianLeapYear,
   validateNamedaysRequest,
 } from './calendar/namedays.validation';
+
+export type {
+  PublicHolidaysRequest,
+  PublicHolidaysTcpRequest,
+  NationalPublicHoliday,
+  PublicHolidaysUnavailableReason,
+  PublicHolidaysResponse,
+} from './calendar/public-holidays.contracts';
+export {
+  InvalidPublicHolidaysRequestError,
+  validatePublicHolidaysRequest,
+} from './calendar/public-holidays.validation';
+export type {
+  DailyCalendarRequest,
+  DailyCalendarTcpRequest,
+  DailyNamedaysSection,
+  DailyHolidaysSection,
+  DailyCalendarResponse,
+} from './calendar/daily-calendar.contracts';
+export {
+  InvalidDailyCalendarRequestError,
+  validateDailyCalendarRequest,
+} from './calendar/daily-calendar.validation';

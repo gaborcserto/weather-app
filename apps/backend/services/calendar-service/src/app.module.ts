@@ -1,7 +1,10 @@
 import { Controller, Logger, Module } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
 import { pingPatterns, type PingRequest, type PingResponse } from '@weather-news/contracts';
+import { HolidaysModule } from './holidays/holidays.module';
 import { NamedaysModule } from './namedays/namedays.module';
+import { DailyCalendarService } from './daily-calendar/daily-calendar.service';
+import { DailyCalendarController } from './daily-calendar/daily-calendar.controller';
 
 @Controller()
 export class AppController {
@@ -15,5 +18,9 @@ export class AppController {
   }
 }
 
-@Module({ imports: [NamedaysModule], controllers: [AppController] })
+@Module({
+  imports: [NamedaysModule, HolidaysModule],
+  controllers: [AppController, DailyCalendarController],
+  providers: [DailyCalendarService],
+})
 export class AppModule {}

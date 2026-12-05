@@ -10,6 +10,7 @@ const location: GeocodingLocation = {
   timezone: 'Europe/Budapest',
   administrativeAreas: [],
 };
+
 const start = Date.parse('2026-01-01T00:00:00Z');
 
 describe('GeocodingCache', () => {
@@ -27,6 +28,7 @@ describe('GeocodingCache', () => {
       retentionMs: 300,
       negativeTtlMs: 20,
     });
+
     const positive = cache.store('positive', [location]);
     const negative = cache.store('negative', []);
 
@@ -36,12 +38,18 @@ describe('GeocodingCache', () => {
       isStale: false,
     });
     expect(negative.freshness.staleAt).toBe(new Date(start + 20).toISOString());
+
     jest.setSystemTime(start + 20);
+
     expect(cache.lookup('negative').status).toBe('missing');
     expect(cache.lookup('positive').status).toBe('fresh');
+
     jest.setSystemTime(start + 100);
+
     expect(cache.lookup('positive')).toMatchObject({ status: 'expired', value: positive });
+
     jest.setSystemTime(start + 300);
+
     expect(cache.lookup('positive').status).toBe('missing');
   });
 
@@ -52,6 +60,7 @@ describe('GeocodingCache', () => {
       retentionMs: 300,
       negativeTtlMs: 20,
     });
+
     cache.store('first', [location]);
     cache.store('second', []);
     cache.lookup('first');

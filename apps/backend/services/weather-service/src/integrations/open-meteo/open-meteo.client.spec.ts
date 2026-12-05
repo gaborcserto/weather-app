@@ -27,23 +27,22 @@ describe('OpenMeteoClient', () => {
       timeoutMs: 1000,
     }).fetchForecast(47.5, 19.0);
     const request = fetchMock.mock.calls[0]?.[0];
+
     expect(request).toBeInstanceOf(URL);
 
     if (!(request instanceof URL)) {
       throw new Error('Expected a URL request');
     }
 
-    const url = request;
-
-    expect(url.searchParams.get('forecast_days')).toBe('14');
-    expect(url.searchParams.get('timezone')).toBe('auto');
-    expect(url.searchParams.get('timeformat')).toBe('unixtime');
-    expect(url.searchParams.get('temperature_unit')).toBe('celsius');
-    expect(url.searchParams.get('wind_speed_unit')).toBe('kmh');
-    expect(url.searchParams.get('precipitation_unit')).toBe('mm');
-    expect(url.searchParams.get('current')).toContain('wind_gusts_10m');
-    expect(url.searchParams.get('hourly')).toBe('visibility,dew_point_2m');
-    expect(url.searchParams.get('daily')).toContain('sunrise');
+    expect(request.searchParams.get('forecast_days')).toBe('14');
+    expect(request.searchParams.get('timezone')).toBe('auto');
+    expect(request.searchParams.get('timeformat')).toBe('unixtime');
+    expect(request.searchParams.get('temperature_unit')).toBe('celsius');
+    expect(request.searchParams.get('wind_speed_unit')).toBe('kmh');
+    expect(request.searchParams.get('precipitation_unit')).toBe('mm');
+    expect(request.searchParams.get('current')).toContain('wind_gusts_10m');
+    expect(request.searchParams.get('hourly')).toBe('visibility,dew_point_2m');
+    expect(request.searchParams.get('daily')).toContain('sunrise');
     expect(result.current).toEqual(validPayload.current);
   });
 
@@ -56,6 +55,7 @@ describe('OpenMeteoClient', () => {
     await new OpenMeteoClient().fetchForecast(47.5, 19, undefined, 'imperial');
 
     const url = fetchMock.mock.calls[0]?.[0];
+
     expect(url).toBeInstanceOf(URL);
 
     if (!(url instanceof URL)) {
@@ -74,6 +74,7 @@ describe('OpenMeteoClient', () => {
   ])('rejects invalid coordinates before fetch (%s, %s)', async (lat, lon) => {
     const fetchMock = jest.fn();
     global.fetch = fetchMock;
+
     await expect(new OpenMeteoClient().fetchForecast(lat, lon)).rejects.toBeInstanceOf(
       OpenMeteoProviderError,
     );
@@ -84,15 +85,19 @@ describe('OpenMeteoClient', () => {
     const fetchMock = jest
       .fn()
       .mockResolvedValue(new Response(null, { status: 429, headers: { 'Retry-After': '60' } }));
+
     global.fetch = fetchMock;
+
     await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({
       status: 429,
-      retryAfterMs: 60000,
+      retryAfterMs: 60_000,
     });
     expect(fetchMock.mock.calls[0][1].redirect).toBe('manual');
+
     fetchMock.mockResolvedValue(
       new Response(null, { status: 302, headers: { Location: 'https://other.test' } }),
     );
+
     await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({ status: 302 });
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -109,12 +114,14 @@ describe('OpenMeteoClient', () => {
     );
     const request = new OpenMeteoClient().fetchForecast(1, 2, controller.signal);
     controller.abort();
+
     await expect(request).rejects.toMatchObject({ code: 'TIMEOUT' });
     expect(fetchSignal?.aborted).toBe(true);
   });
 
   it.each([400, 429, 503])('maps HTTP %i to a safe provider error', async (status) => {
     global.fetch = jest.fn().mockResolvedValue(new Response('secret provider detail', { status }));
+
     await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({
       code: 'HTTP_ERROR',
       status,
@@ -124,10 +131,13 @@ describe('OpenMeteoClient', () => {
 
   it('handles malformed JSON and incomplete structures', async () => {
     global.fetch = jest.fn().mockResolvedValue(new Response('{bad'));
+
     await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({
       code: 'INVALID_RESPONSE',
     });
+
     global.fetch = jest.fn().mockResolvedValue(new Response('{}'));
+
     await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({
       code: 'INVALID_RESPONSE',
     });
@@ -187,6 +197,7 @@ describe('OpenMeteoClient', () => {
 
   it('maps network failures and aborts timed out requests', async () => {
     global.fetch = jest.fn().mockRejectedValue(new Error('private network detail'));
+
     await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({
       code: 'NETWORK_ERROR',
       message: 'Weather provider request failed',
@@ -198,6 +209,7 @@ describe('OpenMeteoClient', () => {
           init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
         }),
     );
+
     await expect(new OpenMeteoClient({ timeoutMs: 5 }).fetchForecast(1, 2)).rejects.toMatchObject({
       code: 'TIMEOUT',
     });

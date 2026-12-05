@@ -10,6 +10,7 @@ describe('WeatherService section cache', () => {
     jest.useFakeTimers();
     jest.setSystemTime(new Date('2026-01-01T00:00:00Z'));
   });
+
   afterEach(() => {
     jest.useRealTimers();
   });
@@ -24,7 +25,9 @@ describe('WeatherService section cache', () => {
       .mockResolvedValueOnce(response);
     const provider: WeatherProvider = { getWeather };
     const service = new WeatherService(provider);
+
     expect(await service.getWeather(request)).toEqual(response);
+
     jest.setSystemTime(new Date('2026-01-01T00:15:00Z'));
     const partial = await service.getWeather(request);
     expect(partial.forecast).toEqual({
@@ -35,9 +38,13 @@ describe('WeatherService section cache', () => {
         isStale: true,
       },
     });
+
     jest.setSystemTime(new Date('2026-01-01T23:59:00Z'));
+
     expect((await service.getWeather(request)).forecast.status).toBe('available');
+
     jest.setSystemTime(new Date('2026-01-02T00:00:00Z'));
+
     expect((await service.getWeather(request)).forecast).toEqual(unavailable);
     expect((await service.getWeather(request)).forecast).toEqual(response.forecast);
     expect(getWeather).toHaveBeenCalledTimes(5);
@@ -49,6 +56,7 @@ describe('WeatherService section cache', () => {
       .mockResolvedValueOnce({ ...response, current: unavailable })
       .mockResolvedValueOnce(response);
     const service = new WeatherService({ getWeather });
+
     expect((await service.getWeather(request)).current).toEqual(unavailable);
     expect((await service.getWeather(request)).current).toEqual(response.current);
     expect(getWeather).toHaveBeenCalledTimes(2);
@@ -59,12 +67,16 @@ describe('WeatherService section cache', () => {
       .fn<Promise<WeatherResponse>, [typeof request]>()
       .mockResolvedValueOnce(response)
       .mockResolvedValue({ ...response, current: unavailable, forecast: unavailable });
+
     const service = new WeatherService({ getWeather });
+
     await service.getWeather(request);
     jest.setSystemTime(new Date('2026-01-01T00:15:00Z'));
     const stale = await service.getWeather(request);
+
     expect(stale.current).toMatchObject({ status: 'available', freshness: { isStale: true } });
     expect(stale.forecast).toMatchObject({ status: 'available', freshness: { isStale: true } });
+
     jest.setSystemTime(new Date('2026-01-01T06:00:00Z'));
     const partial = await service.getWeather(request);
     expect(partial.current).toEqual(unavailable);
@@ -76,7 +88,9 @@ describe('WeatherService section cache', () => {
       .fn<Promise<WeatherResponse>, [typeof request]>()
       .mockResolvedValueOnce(response)
       .mockResolvedValue({ ...response, current: unavailable });
+
     const service = new WeatherService({ getWeather });
+
     await service.getWeather(request);
 
     jest.setSystemTime(new Date('2026-01-01T00:15:00Z'));
@@ -107,11 +121,13 @@ describe('WeatherService section cache', () => {
       },
       forecast: unavailable,
     };
+
     const getWeather = jest
       .fn<Promise<WeatherResponse>, [typeof request]>()
       .mockResolvedValueOnce(response)
       .mockResolvedValueOnce(refreshed);
     const service = new WeatherService({ getWeather });
+
     await service.getWeather(request);
     jest.setSystemTime(new Date('2026-01-01T00:15:00Z'));
 

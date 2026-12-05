@@ -13,6 +13,7 @@ async function bootstrap(): Promise<void> {
     options: address,
     logger: new ConsoleLogger({ json: true }),
   });
+
   app.enableShutdownHooks();
   await app.listen();
 }

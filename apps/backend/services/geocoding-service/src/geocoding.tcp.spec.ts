@@ -161,6 +161,7 @@ it('serves geocoding over TCP and recovers after a provider failure', async () =
       options: { host: '127.0.0.1', port: 0 },
       logger: false,
     });
+
     register(() => app.close());
 
     const server = app.unwrap<Server>();
@@ -178,6 +179,7 @@ it('serves geocoding over TCP and recovers after a provider failure', async () =
       transport: Transport.TCP,
       options: { host: '127.0.0.1', port: address.port },
     });
+
     register(() => client.close());
 
     const request: GeocodingSearchRequest = {
@@ -236,6 +238,7 @@ it('continues cleanup and retains errors after a cleanup fails', async () => {
       register(async () => {
         events.push('app');
       });
+
       register(() => {
         events.push('client');
 

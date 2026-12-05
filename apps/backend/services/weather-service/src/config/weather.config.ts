@@ -36,8 +36,9 @@ function integerSetting(
   minimum: number,
 ): number {
   if (value !== undefined && !/^\d+$/.test(value)) {
-    throw new Error('Invalid ' + name);
+    throw new Error(`Invalid ${name}`);
   }
+
   const parsed = Number(value ?? fallback);
 
   if (!Number.isSafeInteger(parsed) || parsed < minimum) {
@@ -48,10 +49,10 @@ function integerSetting(
 }
 
 export function weatherConfig(env: NodeJS.ProcessEnv = process.env) {
-  const ttlMs = integerSetting(env.WEATHER_CACHE_TTL_MS, 900000, 'WEATHER_CACHE_TTL_MS', 1);
+  const ttlMs = integerSetting(env.WEATHER_CACHE_TTL_MS, 900_000, 'WEATHER_CACHE_TTL_MS', 1);
   const retentionMs = integerSetting(
     env.WEATHER_CACHE_RETENTION_MS,
-    86400000,
+    86_400_000,
     'WEATHER_CACHE_RETENTION_MS',
     1,
   );
@@ -83,6 +84,7 @@ export function weatherConfig(env: NodeJS.ProcessEnv = process.env) {
   if (deadlineMs >= tcpTimeout(env)) {
     throw new Error('Weather deadline must be shorter than gateway timeout');
   }
+
   const minuteBudget = integerSetting(
     env.WEATHER_PROVIDER_BUDGET_MINUTE,
     60,
@@ -108,8 +110,8 @@ export function weatherConfig(env: NodeJS.ProcessEnv = process.env) {
     concurrency > 100 ||
     pendingLimit > 1000 ||
     capacity > 10000 ||
-    retentionMs > 604800000 ||
-    ttlMs > 900000
+    retentionMs > 604_800_000 ||
+    ttlMs > 900_000
   ) {
     throw new Error('Invalid weather service limits');
   }
@@ -118,7 +120,7 @@ export function weatherConfig(env: NodeJS.ProcessEnv = process.env) {
     throw new Error('Invalid weather cache configuration');
   }
 
-  if (retentionMs < 86400000) {
+  if (retentionMs < 86_400_000) {
     throw new Error('Invalid weather cache retention');
   }
 

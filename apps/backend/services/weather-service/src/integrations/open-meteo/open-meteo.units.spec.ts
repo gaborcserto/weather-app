@@ -2,9 +2,9 @@ import { convertPressure, convertVisibility } from './open-meteo.units';
 
 describe('Open-Meteo source unit conversion', () => {
   it('converts meter visibility to kilometers and feet to statute miles without rounding', () => {
-    expect(convertVisibility(10000, 'metric')).toBe(10);
+    expect(convertVisibility(10_000, 'metric')).toBe(10);
     expect(convertVisibility(5280, 'imperial')).toBe(1);
-    expect(convertVisibility(10000, 'imperial')).toBeCloseTo(1.893939394, 9);
+    expect(convertVisibility(10_000, 'imperial')).toBeCloseTo(1.893939394, 9);
     expect(convertVisibility(null, 'metric')).toBeNull();
   });
 

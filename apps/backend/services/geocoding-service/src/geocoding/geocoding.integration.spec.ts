@@ -34,6 +34,7 @@ it('does not cache malformed provider data and caches the normalized recovery', 
     await expect(service.search(request)).rejects.toMatchObject({
       reason: 'PROVIDER_INVALID_RESPONSE',
     });
+
     const result = await service.search(request);
     expect(result.locations).toEqual([
       {

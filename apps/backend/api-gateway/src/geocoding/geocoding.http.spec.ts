@@ -5,6 +5,7 @@ import { of, throwError, type Observable } from 'rxjs';
 import { GeocodingController } from './geocoding.controller';
 
 const send = jest.fn<Observable<GeocodingSearchResponse>, [string, GeocodingSearchRequest]>();
+
 const response: GeocodingSearchResponse = {
   locations: [
     {
@@ -54,6 +55,7 @@ it('retains both HTTP cleanup failures', async () => {
   const connectionError = new Error('connections');
   const appError = new Error('app');
   const close = jest.fn().mockRejectedValue(appError);
+
   const app = {
     getHttpServer: () => ({
       closeAllConnections: () => {

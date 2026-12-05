@@ -29,6 +29,8 @@ import type { Request } from 'express';
 import { WeatherController } from './weather/weather.controller';
 import { GeocodingController } from './geocoding/geocoding.controller';
 import { NamedaysController } from './calendar/namedays.controller';
+import { HolidaysController } from './calendar/holidays.controller';
+import { DailyCalendarController } from './calendar/daily-calendar.controller';
 
 type CorrelatedRequest = Request & { requestId: string };
 const limit = tcpTimeout();
@@ -118,6 +120,13 @@ export class AppController {
       })),
     ),
   ],
-  controllers: [AppController, WeatherController, GeocodingController, NamedaysController],
+  controllers: [
+    AppController,
+    WeatherController,
+    GeocodingController,
+    NamedaysController,
+    HolidaysController,
+    DailyCalendarController,
+  ],
 })
 export class AppModule {}

@@ -1,22 +1,32 @@
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { WEATHER_UNIT_PROFILES, type WeatherResponse } from '@weather-news/contracts';
 import { of, throwError } from 'rxjs';
 import { WeatherController } from './weather.controller';
 
-const send = jest.fn().mockReturnValue(
-  of({
-    current: { status: 'unavailable', reason: 'NO_DATA' },
-    forecast: {
-      status: 'available',
-      data: [],
-      freshness: {
-        retrievedAt: '2026-01-01T00:00:00Z',
-        staleAt: '2026-01-01T00:15:00Z',
-        isStale: false,
-      },
+const response: WeatherResponse = {
+  unitSystem: 'metric',
+  units: WEATHER_UNIT_PROFILES.metric,
+  location: {
+    latitude: 47.5,
+    longitude: 19,
+    name: 'Budapest',
+    country: 'Hungary',
+    countryCode: 'HU',
+    timezone: 'Europe/Budapest',
+  },
+  current: { status: 'unavailable', reason: 'NO_DATA' },
+  forecast: {
+    status: 'available',
+    data: [],
+    freshness: {
+      retrievedAt: '2026-01-01T00:00:00Z',
+      staleAt: '2026-01-01T00:15:00Z',
+      isStale: false,
     },
-  }),
-);
+  },
+};
+const send = jest.fn().mockReturnValue(of(response));
 
 @Module({
   controllers: [WeatherController],
@@ -57,6 +67,7 @@ describe('weather HTTP routes', () => {
       expect(send).toHaveBeenCalledTimes(1);
 
       send.mockReturnValueOnce(throwError(() => new Error('provider unavailable')));
+
       const unavailable = await fetch(
         `${url}?latitude=47.5&longitude=19&name=Budapest&country=Hungary&countryCode=HU`,
         { signal: AbortSignal.timeout(3000) },

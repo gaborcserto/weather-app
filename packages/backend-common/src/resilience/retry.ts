@@ -14,9 +14,11 @@ export async function retry<T>(
 ): Promise<T> {
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(new RetryDeadlineError()), options.deadlineMs);
+
   const abort = () => controller.abort(options.signal?.reason);
 
   options.signal?.addEventListener('abort', abort, { once: true });
+
   if (options.signal?.aborted) {
     abort();
   }
@@ -44,12 +46,14 @@ export async function retry<T>(
             controller.signal.removeEventListener('abort', cancel);
             resolve();
           }, delay);
+
           const cancel = () => {
             clearTimeout(timeout);
             reject(controller.signal.reason);
           };
 
           controller.signal.addEventListener('abort', cancel, { once: true });
+
           if (controller.signal.aborted) {
             cancel();
           }
@@ -70,6 +74,7 @@ function abortable<T>(operation: Promise<T>, signal: AbortSignal): Promise<T> {
     };
 
     signal.addEventListener('abort', abort, { once: true });
+
     if (signal.aborted) {
       abort();
     }

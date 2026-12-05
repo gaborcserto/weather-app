@@ -67,6 +67,7 @@ describe('OpenMeteoGeocodingProvider', () => {
       reason: 'PROVIDER_TIMEOUT',
       recoverable: true,
     });
+
     await jest.advanceTimersByTimeAsync(2800);
     await assertion;
   });
@@ -79,12 +80,15 @@ describe('OpenMeteoGeocodingProvider', () => {
       const { provider, search } = setup();
       search.mockResolvedValue([]);
       await provider.search(request);
+
       await expect(provider.search(request)).rejects.toMatchObject({
         reason: 'PROVIDER_UNAVAILABLE',
         recoverable: true,
       });
       expect(search).toHaveBeenCalledTimes(1);
+
       jest.advanceTimersByTime(60_000);
+
       await expect(provider.search(request)).resolves.toEqual([]);
       expect(search).toHaveBeenCalledTimes(2);
     } finally {
@@ -106,6 +110,7 @@ describe('OpenMeteoGeocodingProvider', () => {
       let release: (locations: []) => void = () => {
         throw new Error('Search did not start');
       };
+
       search
         .mockImplementationOnce(
           () =>
@@ -114,10 +119,14 @@ describe('OpenMeteoGeocodingProvider', () => {
             }),
         )
         .mockResolvedValueOnce([]);
+
       const first = provider.search(request);
       const second = provider.search({ ...request, query: 'Debrecen' });
+
       expect(search).toHaveBeenCalledTimes(1);
+
       release([]);
+
       await expect(first).resolves.toEqual([]);
       await expect(second).resolves.toEqual([]);
       expect(search).toHaveBeenCalledTimes(2);
@@ -140,7 +149,9 @@ describe('OpenMeteoGeocodingProvider', () => {
       reason: 'PROVIDER_UNAVAILABLE',
       recoverable: true,
     });
+
     jest.advanceTimersByTime(60_000);
+
     await expect(provider.search(request)).rejects.toMatchObject({
       reason: 'PROVIDER_UNAVAILABLE',
       recoverable: true,
@@ -148,6 +159,7 @@ describe('OpenMeteoGeocodingProvider', () => {
     expect(search).toHaveBeenCalledTimes(1);
 
     jest.advanceTimersByTime(60_000);
+
     await expect(provider.search(request)).resolves.toEqual([]);
     expect(search).toHaveBeenCalledTimes(2);
   });

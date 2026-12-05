@@ -23,9 +23,11 @@ describe('BoundedTtlCache', () => {
     cache.set('a', 'A', 5, 20);
 
     now = 5;
+
     expect(cache.lookup('a')).toMatchObject({ status: 'expired', value: 'A' });
 
     now = 20;
+
     expect(cache.lookup('a').status).toBe('missing');
   });
 });

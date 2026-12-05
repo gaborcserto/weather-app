@@ -19,8 +19,10 @@ const CURRENT = [
   'cloud_cover',
   'precipitation',
 ];
+
 const HOURLY = ['visibility', 'dew_point_2m'];
 const MAX_RESPONSE_BYTES = 1024 * 1024;
+
 const DAILY = [
   'temperature_2m_min',
   'temperature_2m_max',

@@ -29,10 +29,10 @@ describe('OpenMeteoGeocodingClient', () => {
           }),
         ),
       );
+
     global.fetch = fetchMock;
 
     const result = await new OpenMeteoGeocodingClient().search('Budapest', 'hu', 10);
-
     expect(result).toEqual([
       {
         latitude: 47.5,
@@ -46,7 +46,6 @@ describe('OpenMeteoGeocodingClient', () => {
     ]);
 
     const url = fetchMock.mock.calls[0]?.[0];
-
     expect(url).toBeInstanceOf(URL);
     expect(String(url)).toContain('language=hu');
   });
@@ -83,6 +82,7 @@ describe('OpenMeteoGeocodingClient', () => {
       .mockResolvedValue(
         new Response(null, { status: 302, headers: { location: 'https://example.com' } }),
       );
+
     global.fetch = fetchMock;
 
     await expect(new OpenMeteoGeocodingClient().search('abc', 'en', 10)).rejects.toMatchObject({

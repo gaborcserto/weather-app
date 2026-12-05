@@ -59,10 +59,9 @@ export class OpenMeteoWeatherProvider implements WeatherProvider {
         isRetryableProviderError,
         { ...RETRY_OPTIONS, deadlineMs: this.config.deadlineMs },
       );
-      let value: WeatherResponse;
 
       try {
-        value = normalizeWeather({
+        return normalizeWeather({
           provider,
           unitSystem: request.unitSystem,
           location: request,
@@ -76,8 +75,6 @@ export class OpenMeteoWeatherProvider implements WeatherProvider {
 
         throw error;
       }
-
-      return value;
     } catch (error) {
       const reason = weatherFailureReason(error);
       this.logger.warn({

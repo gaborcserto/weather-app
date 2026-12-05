@@ -1,4 +1,9 @@
-import { createServer } from 'node:net';
+import {
+  startTcpService,
+  startControlledPeer,
+  startGateway,
+} from '../test-support/gateway-transport';
+import { withCleanup, type Cleanup } from '../test-support/transport-lifecycle';
 import type { Type, INestMicroservice } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { Transport } from '@nestjs/microservices';
@@ -9,25 +14,6 @@ import {
   type UnitSystem,
   type WeatherUnavailableReason,
 } from '@weather-news/contracts';
-
-async function availablePort(): Promise<number> {
-  const server = createServer();
-  await new Promise<void>((resolve, reject) => {
-    server.once('error', reject);
-    server.listen(0, '127.0.0.1', resolve);
-  });
-  const address = server.address();
-
-  if (!address || typeof address === 'string') {
-    throw new Error('Missing loopback address');
-  }
-
-  await new Promise<void>((resolve, reject) =>
-    server.close((error) => (error ? reject(error) : resolve())),
-  );
-
-  return address.port;
-}
 
 const { AppModule: WeatherModule } = jest.requireActual<{ AppModule: Type<unknown> }>(
   '../../../services/weather-service/src/app.module',
@@ -51,6 +37,7 @@ const currentFreshness = {
   staleAt: '2026-01-02T00:15:00.000Z',
   isStale: false,
 };
+
 const forecastFreshness = {
   retrievedAt: '2026-01-03T00:00:00.000Z',
   staleAt: '2026-01-03T01:00:00.000Z',
@@ -75,9 +62,7 @@ function query(name: string, unitSystem?: string): URLSearchParams {
 
 describe('Weather HTTP to TCP integration', () => {
   let weather: INestMicroservice | undefined;
-  let gateway: Awaited<ReturnType<typeof import('../main').bootstrap>> | undefined;
   let gatewayPort: number;
-  let weatherPort: number;
   let provider: {
     getWeather: (
       request: WeatherLocationRequest & { unitSystem: UnitSystem },
@@ -86,65 +71,85 @@ describe('Weather HTTP to TCP integration', () => {
   let service: {
     getWeather: (request: WeatherLocationRequest, requestId?: string) => Promise<WeatherResponse>;
   };
-  const previousEnv = { ...process.env };
+  const cleanups: Cleanup[] = [];
+  const register = (cleanup: Cleanup) => cleanups.push(cleanup);
+  const cleanup = () =>
+    withCleanup(async (add) => {
+      for (const action of cleanups.splice(0)) {
+        add(action);
+      }
+    });
   const realNow = Date.now;
 
   beforeAll(async () => {
-    weatherPort = await availablePort();
-    gatewayPort = await availablePort();
-
-    while (gatewayPort === weatherPort) {
-      gatewayPort = await availablePort();
+    try {
+      const env = {
+        TCP_TIMEOUT_MS: '1000',
+        WEATHER_PROVIDER_DEADLINE_MS: '500',
+        WEATHER_CACHE_TTL_MS: '900000',
+        WEATHER_CACHE_RETENTION_MS: '86400000',
+      };
+      const previous = new Map(Object.keys(env).map((key) => [key, process.env[key]]));
+      register(() => {
+        for (const [key, value] of previous) {
+          if (value === undefined) {
+            delete process.env[key];
+          } else {
+            process.env[key] = value;
+          }
+        }
+      });
+      Object.assign(process.env, env);
+      const clock = jest.spyOn(Date, 'now').mockImplementation(() => realNow());
+      register(() => clock.mockRestore());
+      const peer = await startControlledPeer('destroy', register);
+      const started = await startTcpService(
+        () =>
+          NestFactory.createMicroservice(WeatherModule, {
+            transport: Transport.TCP,
+            options: { host: '127.0.0.1', port: 0 },
+            logger: false,
+          }),
+        register,
+      );
+      weather = started.service;
+      provider = weather.get(WEATHER_PROVIDER);
+      service = weather.get(WeatherService);
+      const providerSpy = jest
+        .spyOn(provider, 'getWeather')
+        .mockRejectedValue(new Error('Unexpected provider request'));
+      const serviceSpy = jest.spyOn(service, 'getWeather');
+      register(() => {
+        providerSpy.mockRestore();
+        serviceSpy.mockRestore();
+      });
+      gatewayPort = await startGateway(
+        {
+          ...env,
+          WEATHER_HOST: '127.0.0.1',
+          WEATHER_PORT: String(started.port),
+          GEOCODING_HOST: '127.0.0.1',
+          GEOCODING_PORT: String(peer.port),
+          CALENDAR_HOST: '127.0.0.1',
+          CALENDAR_PORT: String(peer.port),
+          NEWS_HOST: '127.0.0.1',
+          NEWS_PORT: String(peer.port),
+        },
+        register,
+      );
+    } catch (error) {
+      try {
+        await cleanup();
+      } catch (cleanupError) {
+        throw new AggregateError([error, cleanupError], 'Setup and cleanup failed', {
+          cause: cleanupError,
+        });
+      }
+      throw error;
     }
-
-    let offlinePort = await availablePort();
-
-    while (offlinePort === weatherPort || offlinePort === gatewayPort) {
-      offlinePort = await availablePort();
-    }
-
-    process.env.TCP_TIMEOUT_MS = '1000';
-    process.env.WEATHER_PROVIDER_DEADLINE_MS = '500';
-    process.env.WEATHER_CACHE_TTL_MS = '900000';
-    process.env.WEATHER_CACHE_RETENTION_MS = '86400000';
-    process.env.GEOCODING_PORT = String(offlinePort);
-    process.env.CALENDAR_PORT = String(offlinePort);
-    process.env.NEWS_PORT = String(offlinePort);
-    process.env.GEOCODING_HOST = '127.0.0.1';
-    process.env.CALENDAR_HOST = '127.0.0.1';
-    process.env.NEWS_HOST = '127.0.0.1';
-    jest.spyOn(Date, 'now').mockImplementation(() => realNow());
-    weather = await NestFactory.createMicroservice(WeatherModule, {
-      transport: Transport.TCP,
-      options: { host: '127.0.0.1', port: weatherPort },
-      logger: false,
-    });
-    provider = weather.get(WEATHER_PROVIDER);
-    service = weather.get(WeatherService);
-    jest.spyOn(provider, 'getWeather').mockRejectedValue(new Error('Unexpected provider request'));
-    jest.spyOn(service, 'getWeather');
-    process.env.WEATHER_PORT = String(weatherPort);
-    process.env.PORT = String(gatewayPort);
-    process.env.HOST = '127.0.0.1';
-    process.env.WEATHER_HOST = '127.0.0.1';
-    await weather.listen();
-    const { bootstrap } = await import('../main');
-    gateway = await bootstrap();
   }, 15000);
 
-  afterAll(async () => {
-    try {
-      await gateway?.close();
-    } finally {
-      try {
-        await weather?.close();
-      } finally {
-        jest.restoreAllMocks();
-        process.env = previousEnv;
-      }
-    }
-  });
-
+  afterAll(cleanup);
   beforeEach(() => {
     jest.clearAllMocks();
     jest.mocked(Date.now).mockImplementation(() => realNow());
@@ -208,6 +213,7 @@ describe('Weather HTTP to TCP integration', () => {
       { ...request, name: 'Batch-A' },
       { ...request, name: 'Batch-B' },
     ];
+
     const result = await fetch(`http://127.0.0.1:${gatewayPort}/api/v1/weather/current/batch`, {
       method: 'POST',
       headers: {
@@ -269,6 +275,7 @@ describe('Weather HTTP to TCP integration', () => {
       current,
       forecast: { status: 'unavailable', reason: 'PROVIDER_UNAVAILABLE' },
     });
+
     const result = await get('/api/v1/weather', query('Current-only'));
 
     expect(result.status).toBe(200);
@@ -298,11 +305,13 @@ describe('Weather HTTP to TCP integration', () => {
         },
       ],
     };
+
     jest.mocked(provider.getWeather).mockResolvedValueOnce({
       ...response,
       current: { status: 'unavailable', reason: 'PROVIDER_INVALID_RESPONSE' },
       forecast,
     });
+
     const result = await get('/api/v1/weather', query('Forecast-only'));
 
     expect(result.status).toBe(200);
@@ -328,6 +337,7 @@ describe('Weather HTTP to TCP integration', () => {
       address: '127.0.0.1:12345',
     });
     jest.mocked(provider.getWeather).mockRejectedValueOnce(failure);
+
     const result = await get('/api/v1/weather', query(`Failure-${code}`));
 
     expect(result.status).toBe(status);
@@ -344,12 +354,14 @@ describe('Weather HTTP to TCP integration', () => {
   it('retains cached measurements and retrieval time after a provider failure', async () => {
     const now = Date.parse('2026-01-01T00:01:00.000Z');
     jest.mocked(Date.now).mockReturnValue(now);
+
     const first = await get('/api/v1/weather', query('Stale-fallback'));
     const original: unknown = await first.json();
     jest.mocked(Date.now).mockReturnValue(now + 900001);
     jest
       .mocked(provider.getWeather)
       .mockRejectedValueOnce(new WeatherProviderFailure('PROVIDER_UNAVAILABLE'));
+
     const second = await get('/api/v1/weather', query('Stale-fallback'));
 
     expect(first.status).toBe(200);
@@ -391,9 +403,11 @@ describe('Weather HTTP to TCP integration', () => {
 
   it('returns a safe timeout when Weather TCP does not respond', async () => {
     let release: (value: WeatherResponse) => void = () => {};
+
     const pending = new Promise<WeatherResponse>((resolve) => {
       release = resolve;
     });
+
     jest.mocked(provider.getWeather).mockReturnValueOnce(pending);
 
     try {
@@ -410,6 +424,11 @@ describe('Weather HTTP to TCP integration', () => {
       });
     } finally {
       release(response);
+      await pending;
+      const operation = jest.mocked(service.getWeather).mock.results[0]?.value;
+      if (operation) {
+        await operation;
+      }
     }
   });
 
@@ -417,31 +436,16 @@ describe('Weather HTTP to TCP integration', () => {
     await weather?.close();
     weather = undefined;
 
-    try {
-      const result = await get('/api/v1/weather', query('Offline'));
+    const result = await get('/api/v1/weather', query('Offline'));
 
-      expect(result.status).toBe(503);
-      expect(result.headers.get('x-request-id')).toBe('integration-123');
-      expect(await result.json()).toEqual({
-        statusCode: 503,
-        code: 'SERVICE_UNAVAILABLE',
-        message: 'Service unavailable',
-        requestId: 'integration-123',
-        retryable: true,
-      });
-    } finally {
-      weather = await NestFactory.createMicroservice(WeatherModule, {
-        transport: Transport.TCP,
-        options: { host: '127.0.0.1', port: weatherPort },
-        logger: false,
-      });
-      provider = weather.get(WEATHER_PROVIDER);
-      service = weather.get(WeatherService);
-      jest
-        .spyOn(provider, 'getWeather')
-        .mockRejectedValue(new Error('Unexpected provider request'));
-      jest.spyOn(service, 'getWeather');
-      await weather.listen();
-    }
+    expect(result.status).toBe(503);
+    expect(result.headers.get('x-request-id')).toBe('integration-123');
+    expect(await result.json()).toEqual({
+      statusCode: 503,
+      code: 'SERVICE_UNAVAILABLE',
+      message: 'Service unavailable',
+      requestId: 'integration-123',
+      retryable: true,
+    });
   });
 });

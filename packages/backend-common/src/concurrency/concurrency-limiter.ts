@@ -18,6 +18,7 @@ export class ConcurrencyLimiter {
 
   async run<T>(operation: () => Promise<T>, signal?: AbortSignal): Promise<T> {
     signal?.throwIfAborted();
+
     if (this.active >= this.concurrency) {
       if (this.queue.length >= this.pendingLimit) {
         throw new Error('Provider capacity reached');
@@ -28,15 +29,19 @@ export class ConcurrencyLimiter {
           signal?.removeEventListener('abort', abort);
           resolve();
         };
+
         const abort = () => {
           const index = this.queue.indexOf(acquire);
           if (index >= 0) {
             this.queue.splice(index, 1);
           }
+
           reject(signal?.reason);
         };
+
         this.queue.push(acquire);
         signal?.addEventListener('abort', abort, { once: true });
+
         if (signal?.aborted) {
           abort();
         }
@@ -47,6 +52,7 @@ export class ConcurrencyLimiter {
 
     try {
       signal?.throwIfAborted();
+
       return await operation();
     } finally {
       const next = this.queue.shift();

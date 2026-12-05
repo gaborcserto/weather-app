@@ -1,4 +1,4 @@
-import 'reflect-metadata';
+﻿import 'reflect-metadata';
 import { randomUUID } from 'node:crypto';
 import {
   ArgumentsHost,
@@ -7,6 +7,7 @@ import {
   ExceptionFilter,
   HttpException,
   Logger,
+  type INestApplication,
 } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { gatewayAddress } from '@weather-news/backend-common';
@@ -44,6 +45,7 @@ class SafeExceptionFilter implements ExceptionFilter {
       message: 'Request failed',
     };
     const retryable = statusCode === 503 || statusCode === 504;
+
     const body: ApiErrorResponse = {
       statusCode,
       code:
@@ -59,29 +61,38 @@ class SafeExceptionFilter implements ExceptionFilter {
   }
 }
 
-export async function bootstrap() {
+export async function bootstrap(onAcquired?: (app: INestApplication) => void) {
   const address = gatewayAddress();
   const app = await NestFactory.create(AppModule, { logger: new ConsoleLogger({ json: true }) });
-  const logger = new Logger('HTTP');
-
-  app.use((req: CorrelatedRequest, res: Response, next: NextFunction) => {
-    const incoming = req.header('x-request-id');
-
-    req.requestId = incoming && /^[a-zA-Z0-9_-]{1,64}$/.test(incoming) ? incoming : randomUUID();
-    res.setHeader('x-request-id', req.requestId);
-    res.on('finish', () =>
-      logger.log({ requestId: req.requestId, method: req.method, statusCode: res.statusCode }),
-    );
-    next();
-  });
-
-  app.useGlobalFilters(new SafeExceptionFilter());
-  app.enableShutdownHooks();
 
   try {
+    onAcquired?.(app);
+    const logger = new Logger('HTTP');
+
+    app.use((req: CorrelatedRequest, res: Response, next: NextFunction) => {
+      const incoming = req.header('x-request-id');
+
+      req.requestId = incoming && /^[a-zA-Z0-9_-]{1,64}$/.test(incoming) ? incoming : randomUUID();
+      res.setHeader('x-request-id', req.requestId);
+      res.on('finish', () =>
+        logger.log({ requestId: req.requestId, method: req.method, statusCode: res.statusCode }),
+      );
+      next();
+    });
+
+    app.useGlobalFilters(new SafeExceptionFilter());
+    app.enableShutdownHooks();
+
     await app.listen(address.port, address.host);
   } catch (error) {
-    await app.close();
+    try {
+      await app.close();
+    } catch (cleanupError) {
+      throw new AggregateError([error, cleanupError], 'Gateway startup and cleanup failed', {
+        cause: cleanupError,
+      });
+    }
+
     throw error;
   }
 

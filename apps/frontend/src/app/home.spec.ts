@@ -32,6 +32,7 @@ describe('dashboard optional sections', () => {
     );
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
+
     expect(!!element.querySelector('#favorites-heading')).toBe(favorites);
     expect(!!element.querySelector('#news-heading')).toBe(news);
   });
@@ -40,6 +41,7 @@ describe('dashboard optional sections', () => {
     const fixture = TestBed.createComponent(Home);
     fixture.componentRef.setInput('newsEnabled', true);
     await fixture.whenStable();
+
     expect((fixture.nativeElement as HTMLElement).querySelector('#news-heading')).toBeNull();
   });
 });
@@ -60,6 +62,7 @@ it('displays supplied weather measurements and calendar information', async () =
   });
   await fixture.whenStable();
   const text = (fixture.nativeElement as HTMLElement).textContent;
+
   expect(text).toContain('Example city');
   expect(text).toContain('18 °C');
   expect(text).toContain('65%');
@@ -81,6 +84,7 @@ it('keeps cached weather visible while showing a stale warning', async () => {
   fixture.componentRef.setInput('weatherState', 'stale');
   await fixture.whenStable();
   const text = (fixture.nativeElement as HTMLElement).textContent;
+
   expect(text).toContain('Example city');
   expect(text).toContain('previously saved weather');
 });
@@ -90,6 +94,7 @@ it('shows a loading message without inventing weather', async () => {
   fixture.componentRef.setInput('weatherState', 'loading');
   await fixture.whenStable();
   const element = fixture.nativeElement as HTMLElement;
+
   expect(element.textContent).toContain('Loading weather');
   expect(element.querySelector('.skeleton')).not.toBeNull();
 });
@@ -113,6 +118,7 @@ it.each([
   fixture.componentRef.setInput('weatherState', state);
   await fixture.whenStable();
   const text = (fixture.nativeElement as HTMLElement).textContent;
+
   expect(text).toContain('Example city');
   expect(text).toContain(message);
 });
@@ -121,6 +127,7 @@ it('shows a current-weather empty message when no observation is available', asy
   const fixture = TestBed.createComponent(Home);
   fixture.componentRef.setInput('weatherState', 'empty');
   await fixture.whenStable();
+
   expect((fixture.nativeElement as HTMLElement).querySelector('.hero')?.textContent).toContain(
     'No current weather is available.',
   );
@@ -142,6 +149,7 @@ it('isolates a forecast failure from current weather', async () => {
   fixture.componentRef.setInput('forecastState', 'error');
   await fixture.whenStable();
   const element = fixture.nativeElement as HTMLElement;
+
   expect(element.querySelector('.hero')?.textContent).toContain('Example city');
   expect(element.querySelector('.forecast [role="alert"]')?.textContent).toContain(
     'The forecast could not be updated.',

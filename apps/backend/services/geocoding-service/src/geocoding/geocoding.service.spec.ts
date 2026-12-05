@@ -8,6 +8,7 @@ const request: GeocodingSearchRequest = {
   language: 'en',
   limit: 10,
 };
+
 const location: GeocodingLocation = {
   name: 'Budapest',
   latitude: 47.5,
@@ -17,6 +18,7 @@ const location: GeocodingLocation = {
   timezone: 'Europe/Budapest',
   administrativeAreas: [],
 };
+
 const start = Date.parse('2026-01-01T00:00:00Z');
 const day = 24 * 60 * 60_000;
 
@@ -59,6 +61,7 @@ describe('GeocodingService', () => {
     let rejectSearch: (error: Error) => void = () => {
       throw new Error('Search did not start');
     };
+
     search
       .mockImplementationOnce(
         () =>
@@ -74,6 +77,7 @@ describe('GeocodingService', () => {
     const secondFailure = expect(second).rejects.toMatchObject({ reason: 'PROVIDER_UNAVAILABLE' });
     rejectSearch(new GeocodingProviderFailure('PROVIDER_UNAVAILABLE', true));
     await Promise.all([firstFailure, secondFailure]);
+
     await expect(service.search(request)).resolves.toMatchObject({ locations: [location] });
     expect(search).toHaveBeenCalledTimes(2);
   });
@@ -118,7 +122,9 @@ describe('GeocodingService', () => {
 
     const original = await service.search(request);
     jest.setSystemTime(start + day - 1);
+
     expect(await service.search(request)).toEqual(original);
+
     jest.setSystemTime(start + day);
     const refreshed = await service.search(request);
 
@@ -151,6 +157,7 @@ describe('GeocodingService', () => {
 
     await service.search(request);
     jest.setSystemTime(start + 5 * 60_000);
+
     await expect(service.search(request)).rejects.toMatchObject({ reason: 'PROVIDER_UNAVAILABLE' });
     await expect(service.search(request)).resolves.toMatchObject({ locations: [location] });
     expect(search).toHaveBeenCalledTimes(3);

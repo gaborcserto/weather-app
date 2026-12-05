@@ -152,6 +152,7 @@ function parseLocation(value: unknown, query: boolean): WeatherLocationRequest {
 
     return typeof input === 'number' ? input : NaN;
   };
+
   const latitude = coordinate(value.latitude);
   const longitude = coordinate(value.longitude);
   if (

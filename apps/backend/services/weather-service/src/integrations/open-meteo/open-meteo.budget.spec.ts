@@ -6,15 +6,21 @@ describe('ProviderBudget', () => {
     const budget = new ProviderBudget(2, 3, 4, () => now);
     budget.take();
     budget.take();
+
     expect(() => budget.take()).toThrow('budget exhausted');
-    now = 60000;
+
+    now = 60_000;
     budget.take();
-    budget.cooldown(1000);
+    budget.cooldown(1_000);
+
     expect(() => budget.take()).toThrow('budget exhausted');
-    now = 3600000;
+
+    now = 3_600_000;
     budget.take();
+
     expect(() => budget.take()).toThrow('budget exhausted');
-    now = 86400000;
+
+    now = 86_400_000;
     budget.take();
   });
 });

@@ -21,8 +21,8 @@ export class WeatherCache {
   private readonly cache: BoundedTtlCache<Entry>;
 
   constructor(
-    private readonly ttlMs = 900000,
-    private readonly retentionMs = 86400000,
+    private readonly ttlMs = 900_000,
+    private readonly retentionMs = 86_400_000,
     capacity = 500,
     private readonly now: () => number = Date.now,
   ) {
@@ -40,6 +40,7 @@ export class WeatherCache {
 
   get(key: string): CacheLookup {
     const result = this.cache.lookup(key);
+
     if (result.status === 'missing') {
       return result;
     }
@@ -49,11 +50,11 @@ export class WeatherCache {
     const current = retained(entry.current, now);
     const forecast = retained(entry.forecast, now);
     const expiresAt = Math.min(entry.current.expiresAt, entry.forecast.expiresAt);
+    const fresh = !entry.incomplete && now < expiresAt;
 
     return {
-      status: !entry.incomplete && now < expiresAt ? 'fresh' : 'expired',
-      value:
-        !entry.incomplete && now < expiresAt ? entry.value : { ...entry.value, current, forecast },
+      status: fresh ? 'fresh' : 'expired',
+      value: fresh ? entry.value : { ...entry.value, current, forecast },
     };
   }
 
@@ -64,6 +65,7 @@ export class WeatherCache {
     const current = update(value.current, old?.current, now, this.ttlMs, this.retentionMs);
     const forecast = update(value.forecast, old?.forecast, now, this.ttlMs, this.retentionMs);
     const retention = Math.max(current.retainedUntil, forecast.retainedUntil) - now;
+
     if (retention <= 0) {
       return;
     }

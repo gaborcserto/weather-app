@@ -107,14 +107,15 @@ function translateFailure(error: unknown): GeocodingProviderFailure {
   }
 
   if (error instanceof ProviderTransportError) {
-    const reason =
-      error.code === 'INVALID_RESPONSE'
-        ? 'PROVIDER_INVALID_RESPONSE'
-        : error.code === 'TIMEOUT'
-          ? 'PROVIDER_TIMEOUT'
-          : 'PROVIDER_UNAVAILABLE';
+    if (error.code === 'INVALID_RESPONSE') {
+      return new GeocodingProviderFailure('PROVIDER_INVALID_RESPONSE', isRecoverable(error));
+    }
 
-    return new GeocodingProviderFailure(reason, isRecoverable(error));
+    if (error.code === 'TIMEOUT') {
+      return new GeocodingProviderFailure('PROVIDER_TIMEOUT', isRecoverable(error));
+    }
+
+    return new GeocodingProviderFailure('PROVIDER_UNAVAILABLE', isRecoverable(error));
   }
 
   return new GeocodingProviderFailure('INTERNAL_ERROR', false);

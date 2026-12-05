@@ -22,6 +22,7 @@ export class GeocodingCache {
     const now = Date.now();
     const ttl = locations.length ? this.config.ttlMs : this.config.negativeTtlMs;
     const retention = locations.length ? this.config.retentionMs : ttl;
+
     const value: GeocodingSearchResponse = {
       locations,
       freshness: {

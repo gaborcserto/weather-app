@@ -77,6 +77,7 @@ export function normalizeWeather(input: NormalizeWeatherInput): WeatherResponse 
   const unitSystem = input.unitSystem ?? 'metric';
   const timezone = validTimezone(provider.timezone);
   const { latitude, longitude, name, country, countryCode } = input.location;
+
   const location: WeatherLocationContext = {
     latitude,
     longitude,
@@ -85,6 +86,7 @@ export function normalizeWeather(input: NormalizeWeatherInput): WeatherResponse 
     countryCode,
     timezone,
   };
+
   let current: WeatherSection<CurrentWeather>;
 
   try {
@@ -97,6 +99,7 @@ export function normalizeWeather(input: NormalizeWeatherInput): WeatherResponse 
     const currentTime = numberAt(currentData, 'time');
     const precipitation = numberAt(currentData, 'precipitation');
     const precipitationIntervalSeconds = precipitationInterval(currentData, provider.current_units);
+
     const currentWeather: CurrentWeather = {
       temperature: numberAt(currentData, 'temperature_2m'),
       apparentTemperature: numberAt(currentData, 'apparent_temperature'),
@@ -119,6 +122,7 @@ export function normalizeWeather(input: NormalizeWeatherInput): WeatherResponse 
       ),
       observedAt: isoInstant(currentTime),
     };
+
     current = { status: 'available', data: currentWeather, freshness: createFreshness(input) };
   } catch (error) {
     if (!(error instanceof InvalidWeatherDataError)) {

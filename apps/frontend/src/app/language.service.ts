@@ -89,6 +89,7 @@ const messages = {
     retry: 'Újrapróbálás',
   },
 } as const;
+
 export type Language = keyof typeof messages;
 
 @Injectable({ providedIn: 'root' })

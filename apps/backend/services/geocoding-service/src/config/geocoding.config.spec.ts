@@ -5,8 +5,8 @@ describe('geocodingConfig', () => {
     const config = geocodingConfig({});
 
     expect(config).toMatchObject({
-      ttlMs: 86400000,
-      retentionMs: 604800000,
+      ttlMs: 86_400_000,
+      retentionMs: 604_800_000,
       minuteBudget: 60,
       hourBudget: 1000,
       dayBudget: 4000,
