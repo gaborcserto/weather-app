@@ -15,6 +15,8 @@
     "@nestjs/microservices": "^12.6.3",
     "@weather-news/backend-common": "*",
     "@weather-news/contracts": "*",
+    "fast-xml-parser": "^5.12.1",
+    "fast-xml-validator": "1.4.4",
     "reflect-metadata": "^0.2.2",
     "rxjs": "^7.8.2"
   }

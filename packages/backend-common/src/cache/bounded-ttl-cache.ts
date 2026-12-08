@@ -37,6 +37,10 @@ export class BoundedTtlCache<T> {
     }
   }
 
+  delete(key: string): void {
+    this.entries.delete(key);
+  }
+
   private cleanup(): void {
     const now = this.now();
 

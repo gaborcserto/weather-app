@@ -30,4 +30,15 @@ describe('BoundedTtlCache', () => {
 
     expect(cache.lookup('a').status).toBe('missing');
   });
+
+  it('removes one entry without disturbing other retained entries', () => {
+    const cache = new BoundedTtlCache<string>(2, () => 0);
+    cache.set('a', 'A', 5, 20);
+    cache.set('b', 'B', 5, 20);
+
+    cache.delete('a');
+
+    expect(cache.lookup('a').status).toBe('missing');
+    expect(cache.lookup('b')).toMatchObject({ status: 'fresh', value: 'B' });
+  });
 });
