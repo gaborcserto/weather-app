@@ -72,3 +72,32 @@ export {
   InvalidDailyCalendarRequestError,
   validateDailyCalendarRequest,
 } from './calendar/daily-calendar.validation';
+export type {
+  NewsSource,
+  NewsSourceRegion,
+  NewsSourceCatalog,
+  NewsArticle,
+  NewsRequest,
+  NewsTcpRequest,
+  NewsCatalogTcpRequest,
+  NewsUnavailableReason,
+  NewsSourceOutcome,
+  NewsResponse,
+} from './news/news.contracts';
+export {
+  newsPatterns,
+  NEWS_SOURCE_SELECTION_LIMIT,
+  NEWS_ARTICLES_PER_SOURCE_LIMIT,
+  NEWS_ARTICLES_LIMIT,
+  NEWS_SOURCE_ID_MAX_LENGTH,
+  NEWS_ARTICLE_ID_MAX_LENGTH,
+  NEWS_HEADLINE_MAX_LENGTH,
+  NEWS_ARTICLE_URL_MAX_LENGTH,
+} from './news/news.patterns';
+export {
+  InvalidNewsRequestError,
+  InvalidNewsArticleError,
+  isNewsSourceId,
+  validateNewsRequest,
+  validateNewsArticle,
+} from './news/news.validation';

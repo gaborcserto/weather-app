@@ -3,6 +3,8 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 
 import { pingPatterns, type PingRequest, type PingResponse } from '@weather-news/contracts';
 
+import { NewsSourcesModule } from './sources/news-sources.module';
+
 @Controller()
 export class AppController {
   @MessagePattern(pingPatterns.news)
@@ -15,5 +17,8 @@ export class AppController {
   }
 }
 
-@Module({ controllers: [AppController] })
+@Module({
+  imports: [NewsSourcesModule],
+  controllers: [AppController],
+})
 export class AppModule {}
