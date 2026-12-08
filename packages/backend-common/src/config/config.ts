@@ -4,6 +4,8 @@ import {
   DEFAULT_SERVICE_PORTS,
   DEFAULT_GATEWAY_PORT,
   DEFAULT_TCP_TIMEOUT_MS,
+  DEFAULT_NEWS_TCP_TIMEOUT_MS,
+  NEWS_TCP_MIN_TIMEOUT_MS,
   MAX_PORT,
   MAX_TCP_TIMEOUT_MS,
   LOOPBACK_HOST,
@@ -73,4 +75,18 @@ export function tcpTimeout(env: NodeJS.ProcessEnv = process.env): number {
     'TCP_TIMEOUT_MS',
     MAX_TCP_TIMEOUT_MS,
   );
+}
+
+export function newsTcpTimeout(env: NodeJS.ProcessEnv = process.env): number {
+  const timeout = numberSetting(
+    env.NEWS_TCP_TIMEOUT_MS,
+    DEFAULT_NEWS_TCP_TIMEOUT_MS,
+    'NEWS_TCP_TIMEOUT_MS',
+    MAX_TCP_TIMEOUT_MS,
+  );
+  if (timeout < NEWS_TCP_MIN_TIMEOUT_MS) {
+    throw new Error('Invalid NEWS_TCP_TIMEOUT_MS');
+  }
+
+  return timeout;
 }

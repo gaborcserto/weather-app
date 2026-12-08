@@ -1,4 +1,5 @@
-export { serviceAddress, gatewayAddress, tcpTimeout } from './config/config';
+export { serviceAddress, gatewayAddress, tcpTimeout, newsTcpTimeout } from './config/config';
+export { NEWS_AGGREGATE_DEADLINE_MS } from './config/config.constants';
 export type { Address } from './config/config.types';
 export { BoundedTtlCache } from './cache/bounded-ttl-cache';
 export { RequestCoalescer } from './concurrency/request-coalescer';

@@ -3,8 +3,10 @@ import { MessagePattern, Payload } from '@nestjs/microservices';
 
 import { pingPatterns, type PingRequest, type PingResponse } from '@weather-news/contracts';
 
+import { NewsAggregationService } from './aggregation/news-aggregation.service';
 import { NewsFeedService } from './feed/news-feed.service';
 import { NewsFeedClient } from './feed/transport/news-feed.client';
+import { NewsController } from './news.controller';
 import { NewsSourceRegistry } from './sources/news-source.registry';
 import { NewsSourcesModule } from './sources/news-sources.module';
 
@@ -22,7 +24,7 @@ export class AppController {
 
 @Module({
   imports: [NewsSourcesModule],
-  controllers: [AppController],
+  controllers: [AppController, NewsController],
   providers: [
     {
       provide: NewsFeedClient,
@@ -30,6 +32,7 @@ export class AppController {
       inject: [NewsSourceRegistry],
     },
     NewsFeedService,
+    NewsAggregationService,
   ],
 })
 export class AppModule {}

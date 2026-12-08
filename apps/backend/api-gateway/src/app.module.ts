@@ -32,6 +32,7 @@ import { DailyCalendarController } from './calendar/daily-calendar.controller';
 import { HolidaysController } from './calendar/holidays.controller';
 import { NamedaysController } from './calendar/namedays.controller';
 import { GeocodingController } from './geocoding/geocoding.controller';
+import { NewsController } from './news.controller';
 import { WeatherController } from './weather/weather.controller';
 
 type CorrelatedRequest = Request & { requestId: string };
@@ -129,6 +130,7 @@ export class AppController {
     NamedaysController,
     HolidaysController,
     DailyCalendarController,
+    NewsController,
   ],
 })
 export class AppModule {}
