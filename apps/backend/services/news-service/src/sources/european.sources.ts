@@ -18,7 +18,7 @@ export const europeanNewsSources = [
     category: null,
     region: 'european',
     feedUrl: 'https://www.euronews.com/rss?format=mrss&level=theme&name=news',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -28,7 +28,7 @@ export const europeanNewsSources = [
     category: 'world',
     region: 'european',
     feedUrl: 'https://feeds.bbci.co.uk/news/world/rss.xml',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -48,7 +48,7 @@ export const europeanNewsSources = [
     category: 'world',
     region: 'european',
     feedUrl: 'https://www.lemonde.fr/en/international/rss_full.xml',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -58,7 +58,7 @@ export const europeanNewsSources = [
     category: null,
     region: 'european',
     feedUrl: 'https://www.ft.com/rss/home/international',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -68,7 +68,7 @@ export const europeanNewsSources = [
     category: null,
     region: 'european',
     feedUrl: 'https://www.economist.com/the-world-this-week/rss.xml',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
 ] satisfies readonly (NewsSourceDefinition & { readonly region: 'european' })[];

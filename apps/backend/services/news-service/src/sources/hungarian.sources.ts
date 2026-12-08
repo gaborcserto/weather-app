@@ -8,7 +8,7 @@ export const hungarianNewsSources = [
     category: null,
     region: 'domestic',
     feedUrl: 'https://rss.rtl.hu/',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -18,7 +18,7 @@ export const hungarianNewsSources = [
     category: null,
     region: 'domestic',
     feedUrl: 'https://hvg.hu/rss',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -38,7 +38,7 @@ export const hungarianNewsSources = [
     category: null,
     region: 'domestic',
     feedUrl: 'https://telex.hu/rss',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -48,7 +48,7 @@ export const hungarianNewsSources = [
     category: null,
     region: 'domestic',
     feedUrl: 'https://index.hu/24ora/rss/',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -58,7 +58,7 @@ export const hungarianNewsSources = [
     category: null,
     region: 'domestic',
     feedUrl: 'https://www.portfolio.hu/rss/all.xml',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -68,7 +68,7 @@ export const hungarianNewsSources = [
     category: null,
     region: 'domestic',
     feedUrl: 'https://24.hu/feed/',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -78,7 +78,7 @@ export const hungarianNewsSources = [
     category: null,
     region: 'domestic',
     feedUrl: 'https://nepszava.hu/feed',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
 ] satisfies readonly (NewsSourceDefinition & { readonly region: 'domestic' })[];

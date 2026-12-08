@@ -16,33 +16,11 @@ const enabledSource: NewsSourceDefinition = {
 };
 
 describe('NewsSourceRegistry', () => {
-  it('keeps the configured inventory and enables only selected sources', () => {
+  it('keeps the configured inventory and enables all configured sources', () => {
     const registry = new NewsSourceRegistry(configuredNewsSources);
 
-    expect(registry.list().map(({ id }) => id)).toEqual(
-      expect.arrayContaining([
-        '24-hu',
-        '444',
-        'al-jazeera',
-        'bbc-world',
-        'euronews-en',
-        'guardian-world',
-        'index',
-        'nepszava',
-        'npr-news',
-        'portfolio',
-        'telex',
-        'financial-times',
-        'economist',
-        'washington-post',
-        'nbc-news',
-        'abc-news-us',
-        'cbc-news',
-        'abc-news-au',
-        'scmp',
-        'time',
-      ]),
-    );
+    expect(registry.list()).toHaveLength(25);
+    expect(registry.list().every((source) => source.enabled)).toBe(true);
     expect(
       registry
         .list()
@@ -53,7 +31,7 @@ describe('NewsSourceRegistry', () => {
       language: 'hu',
       region: 'domestic',
       feedUrl: 'https://rss.rtl.hu/',
-      enabled: false,
+      enabled: true,
       cachePolicy: 'no-store',
     });
     expect(registry.find('dw-en')).toMatchObject({
@@ -67,14 +45,14 @@ describe('NewsSourceRegistry', () => {
       language: 'hu',
       region: 'domestic',
       feedUrl: 'https://hvg.hu/rss',
-      enabled: false,
+      enabled: true,
       cachePolicy: 'no-store',
     });
     expect(registry.find('nyt-world')).toMatchObject({
       language: 'en',
       region: 'global',
       feedUrl: 'https://rss.nytimes.com/services/xml/rss/nyt/World.xml',
-      enabled: false,
+      enabled: true,
       cachePolicy: 'no-store',
     });
     expect(registry.find('abc-news-us')?.name).toBe('ABC News (US)');
@@ -83,7 +61,12 @@ describe('NewsSourceRegistry', () => {
     expect(registry.find('nbc-news')?.feedUrl).toBe(
       'https://feeds.nbcnews.com/nbcnews/public/news',
     );
-    expect(registry.catalog().map(({ id }) => id)).toEqual(['444', 'dw-en', 'guardian-world']);
+    expect(
+      registry
+        .catalog()
+        .map(({ id }) => id)
+        .sort(),
+    ).toEqual(configuredNewsSources.map(({ id }) => id).sort());
     expect(registry.select({ sourceIds: [] })).toEqual([]);
     expect(registry.select({ sourceIds: ['444'] })[0]?.id).toBe('444');
   });
@@ -113,7 +96,7 @@ describe('NewsSourceRegistry', () => {
     expect(registry.find('le-monde-world')).toMatchObject({
       feedUrl: 'https://www.lemonde.fr/en/international/rss_full.xml',
       region: 'european',
-      enabled: false,
+      enabled: true,
       cachePolicy: 'no-store',
     });
     expect(registry.list().map(({ id }) => id)).toEqual([...ids].sort());

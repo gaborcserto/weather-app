@@ -8,7 +8,7 @@ export const internationalNewsSources = [
     category: 'world',
     region: 'global',
     feedUrl: 'https://rss.nytimes.com/services/xml/rss/nyt/World.xml',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -18,7 +18,7 @@ export const internationalNewsSources = [
     category: null,
     region: 'global',
     feedUrl: 'https://www.aljazeera.com/xml/rss/all.xml',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -28,7 +28,7 @@ export const internationalNewsSources = [
     category: null,
     region: 'global',
     feedUrl: 'https://feeds.npr.org/1001/rss.xml',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -38,7 +38,7 @@ export const internationalNewsSources = [
     category: null,
     region: 'global',
     feedUrl: 'https://feeds.washingtonpost.com/rss/world',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -48,7 +48,7 @@ export const internationalNewsSources = [
     category: null,
     region: 'global',
     feedUrl: 'https://feeds.nbcnews.com/nbcnews/public/news',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -58,7 +58,7 @@ export const internationalNewsSources = [
     category: null,
     region: 'global',
     feedUrl: 'https://abcnews.com/abcnews/topstories',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -68,7 +68,7 @@ export const internationalNewsSources = [
     category: null,
     region: 'global',
     feedUrl: 'https://www.cbc.ca/webfeed/rss/rss-topstories',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -78,7 +78,7 @@ export const internationalNewsSources = [
     category: null,
     region: 'global',
     feedUrl: 'https://www.abc.net.au/news/feed/46182/rss.xml',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -88,7 +88,7 @@ export const internationalNewsSources = [
     category: null,
     region: 'global',
     feedUrl: 'https://www.scmp.com/rss/91/feed/',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
   {
@@ -98,7 +98,7 @@ export const internationalNewsSources = [
     category: null,
     region: 'global',
     feedUrl: 'https://time.com/feed/',
-    enabled: false,
+    enabled: true,
     cachePolicy: 'no-store',
   },
 ] satisfies readonly (NewsSourceDefinition & { readonly region: 'global' })[];

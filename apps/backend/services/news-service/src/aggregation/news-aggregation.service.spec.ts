@@ -25,7 +25,7 @@ describe('NewsAggregationService', () => {
       {},
       { sourceIds: ['444', 'missing'] },
       { sourceIds: ['444', '444'] },
-      { sourceIds: ['hvg'] },
+      { sourceIds: ['disabled-source'] },
       { sourceIds: ['BAD'] },
       { sourceIds: Array.from({ length: 11 }, (_, i) => 'source-' + i) },
       { sourceIds: [], limit: 1 },
