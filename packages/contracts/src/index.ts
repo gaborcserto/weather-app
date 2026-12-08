@@ -22,6 +22,7 @@ export type {
 export { weatherPatterns, WEATHER_BATCH_LIMIT } from './weather/weather.patterns';
 export {
   DEFAULT_UNIT_SYSTEM,
+  UNIT_SYSTEMS,
   WEATHER_UNIT_PROFILES,
   normalizeUnitSystem,
 } from './weather/weather.units';
@@ -84,6 +85,7 @@ export type {
   NewsSourceOutcome,
   NewsResponse,
 } from './news/news.contracts';
+export { NEWS_SOURCE_REGIONS, NEWS_UNAVAILABLE_REASONS } from './news/news.contracts';
 export {
   newsPatterns,
   NEWS_SOURCE_SELECTION_LIMIT,

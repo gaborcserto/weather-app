@@ -30,70 +30,60 @@ describe('News feed retrieval and normalization', () => {
 
     const result = await service.retrieve('test');
 
-    expect(result.source).toMatchObject({ id: 'test', name: 'Test' });
     expect(result.articles).toHaveLength(1);
     expect(result.articles[0]).toMatchObject({ sourceId: 'test', url: 'https://feed.test/story' });
     expect(fixture.server.requests).toHaveLength(1);
     expect(fixture.server.serverNames).toEqual(['feed.test']);
   });
 
-  it.each([
-    [
-      'RSS',
-      '<rss version="2.0"><channel><item><title>Example</title><link>https://feed.test/story</link></item></channel></rss>',
-    ],
-    [
-      'Atom',
-      '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Example</title><link href="https://feed.test/story"/></entry></feed>',
-    ],
-  ])('revalidates cached %s through the pinned HTTPS client', async (_format, body) => {
+  it('fetches overlapping requests independently after a failed retrieval', async () => {
     fixture.server.respond((response, number) => {
       if (number === 1) {
-        response.writeHead(200, { 'cache-control': 'max-age=0', etag: '"version"' }).end(body);
-      } else {
-        response.writeHead(304, { 'cache-control': 'max-age=60' }).end();
+        response.writeHead(304).end();
+
+        return;
       }
+
+      response
+        .writeHead(200, {
+          'cache-control': 'max-age=60',
+          etag: '"version"',
+          'last-modified': 'Sun, 06 Dec 2026 12:00:00 GMT',
+        })
+        .end('<rss version="2.0"><channel/></rss>');
     });
-    const sources = fixtureRegistry({ cachePolicy: 'revalidate' });
+    const sources = fixtureRegistry();
     const service = new NewsFeedService(sources, new NewsFeedClient(sources));
 
-    try {
-      const first = await service.retrieve('test');
-      const refreshed = await service.retrieve('test');
-      const hit = await service.retrieve('test');
+    await expect(service.retrieve('test')).rejects.toMatchObject({ code: 'HTTP_ERROR' });
+    await Promise.all([service.retrieve('test'), service.retrieve('test')]);
+    await service.retrieve('test');
 
-      expect(first.articles).toHaveLength(1);
-      expect(refreshed.articles).toEqual(first.articles);
-      expect(hit.articles).toEqual(first.articles);
-      expect(refreshed.freshness.retrievedAt).toBe(first.freshness.retrievedAt);
-      expect(fixture.server.requests).toHaveLength(2);
-      expect(fixture.server.requests[1]?.['if-none-match']).toBe('"version"');
-    } finally {
-      service.onModuleDestroy();
+    expect(fixture.server.requests).toHaveLength(4);
+    for (const headers of fixture.server.requests) {
+      expect(headers['if-none-match']).toBeUndefined();
+      expect(headers['if-modified-since']).toBeUndefined();
     }
   });
 
-  it('revalidates using Last-Modified when no ETag is supplied', async () => {
-    const modified = 'Sun, 06 Dec 2026 12:00:00 GMT';
-    fixture.server.respond((response, number) => {
-      if (number === 1) {
-        response
-          .writeHead(200, { 'cache-control': 'max-age=0', 'last-modified': modified })
-          .end('<rss version="2.0"><channel/></rss>');
-      } else {
-        response.writeHead(304, { 'cache-control': 'max-age=60' }).end();
-      }
-    });
-    const sources = fixtureRegistry({ cachePolicy: 'revalidate' });
+  it('cancels an active retrieval and closes its socket on service shutdown', async () => {
+    fixture.server.respond((response) => response.writeHead(200).write('x'));
+    const closed = fixture.server.nextClosedConnection();
+    const sources = fixtureRegistry();
     const service = new NewsFeedService(sources, new NewsFeedClient(sources));
+    const cancelled = expect(service.retrieve('test')).rejects.toMatchObject({ code: 'CANCELLED' });
 
     try {
-      expect((await service.retrieve('test')).articles).toEqual([]);
-      expect((await service.retrieve('test')).articles).toEqual([]);
-      expect(fixture.server.requests[1]?.['if-modified-since']).toBe(modified);
-      expect(fixture.server.requests[1]?.['if-none-match']).toBeUndefined();
+      await fixture.server.waitForRequests(1);
+      service.onModuleDestroy();
+      const [socket] = await Promise.all([closed, cancelled]);
+
+      expect(socket.destroyed).toBe(true);
+      await expect(service.retrieve('test')).rejects.toMatchObject({ code: 'CANCELLED' });
+      expect(fixture.server.requests).toHaveLength(1);
     } finally {
       service.onModuleDestroy();
+      await Promise.allSettled([closed, cancelled]);
     }
   });
 });

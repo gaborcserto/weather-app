@@ -88,6 +88,18 @@ function assertPublicRouteCoverage(document: GatewayOpenApiDocument): void {
 
 function assertWeatherSchemas(document: GatewayOpenApiDocument): void {
   const schemas = document.components.schemas;
+
+  expect(schemas.WeatherUnitsModel.properties).toMatchObject({
+    temperature: { enum: ['celsius', 'fahrenheit'], type: 'string' },
+    windSpeed: { enum: ['kilometers-per-hour', 'miles-per-hour'], type: 'string' },
+    precipitation: { enum: ['millimeters', 'inches'], type: 'string' },
+    pressure: { enum: ['hectopascals', 'inches-of-mercury'], type: 'string' },
+    visibility: { enum: ['kilometers', 'miles'], type: 'string' },
+    percentage: { enum: ['percent'], type: 'string' },
+    windDirection: { enum: ['degrees'], type: 'string' },
+    uvIndex: { enum: ['uv-index'], type: 'string' },
+  });
+
   expect(Object.keys(document.paths['/api/v1/weather'].get.responses)).toEqual(
     expect.arrayContaining(['200', '400', '404', '500', '502', '503', '504']),
   );
@@ -165,6 +177,16 @@ function assertNewsSchemas(document: GatewayOpenApiDocument): void {
   const response = document.components.schemas.NewsResponseModel;
   const catalog = document.paths['/api/v1/news/sources'].get;
   const articles = document.paths['/api/v1/news/articles'].get;
+
+  expect(document.components.schemas.NewsSourceModel.properties?.region).toMatchObject({
+    type: 'string',
+    enum: ['domestic', 'european', 'global'],
+  });
+  expect(document.components.schemas.UnavailableNewsSourceModel.properties?.reason).toMatchObject({
+    type: 'string',
+    enum: ['timeout', 'provider_error', 'invalid_data', 'capacity'],
+  });
+
   expect(catalog.responses['200'].content).toMatchObject({
     'application/json': {
       example: {
@@ -197,14 +219,45 @@ function assertNewsSchemas(document: GatewayOpenApiDocument): void {
   expect(articles.responses['200'].content).toMatchObject({
     'application/json': {
       examples: {
-        partial: expect.any(Object),
+        partial: {
+          value: {
+            sources: [
+              {
+                sourceId: 'dw-en',
+                status: 'available',
+                freshness: {
+                  retrievedAt: '2026-01-01T10:00:00.000Z',
+                  staleAt: '2026-01-01T10:00:00.000Z',
+                  isStale: false,
+                },
+              },
+              { sourceId: 'guardian-world', status: 'unavailable', reason: 'provider_error' },
+            ],
+          },
+        },
         allUnavailable: expect.any(Object),
-        emptyFeed: expect.any(Object),
-        stale: expect.any(Object),
+        emptyFeed: {
+          value: {
+            sources: [
+              {
+                sourceId: 'dw-en',
+                status: 'available',
+                freshness: {
+                  retrievedAt: '2026-01-01T10:00:00.000Z',
+                  staleAt: '2026-01-01T10:00:00.000Z',
+                  isStale: false,
+                },
+              },
+            ],
+          },
+        },
         emptySelection: expect.any(Object),
       },
     },
   });
+  expect(articles.responses['200'].content?.['application/json']?.examples).not.toHaveProperty(
+    'stale',
+  );
 }
 
 it('serves complete public API documentation from the production Gateway application', async () => {

@@ -12,7 +12,6 @@ const enabledSource: NewsSourceDefinition = {
   region: 'global',
   feedUrl: 'https://example.com/feed',
   enabled: true,
-  cachePolicy: 'no-store',
 };
 
 describe('NewsSourceRegistry', () => {
@@ -21,39 +20,31 @@ describe('NewsSourceRegistry', () => {
 
     expect(registry.list()).toHaveLength(25);
     expect(registry.list().every((source) => source.enabled)).toBe(true);
-    expect(
-      registry
-        .list()
-        .every((source) => source.cachePolicy === 'no-store' && source.redirectHosts?.length === 0),
-    ).toBe(true);
+    expect(registry.list().every((source) => source.redirectHosts?.length === 0)).toBe(true);
     expect(registry.find('444')?.feedUrl).toBe('https://444.hu/feed');
     expect(registry.find('rtl-hu')).toMatchObject({
       language: 'hu',
       region: 'domestic',
       feedUrl: 'https://rss.rtl.hu/',
       enabled: true,
-      cachePolicy: 'no-store',
     });
     expect(registry.find('dw-en')).toMatchObject({
       language: 'en',
       region: 'european',
       feedUrl: 'https://rss.dw.com/atom/rss-en-all',
       enabled: true,
-      cachePolicy: 'no-store',
     });
     expect(registry.find('hvg')).toMatchObject({
       language: 'hu',
       region: 'domestic',
       feedUrl: 'https://hvg.hu/rss',
       enabled: true,
-      cachePolicy: 'no-store',
     });
     expect(registry.find('nyt-world')).toMatchObject({
       language: 'en',
       region: 'global',
       feedUrl: 'https://rss.nytimes.com/services/xml/rss/nyt/World.xml',
       enabled: true,
-      cachePolicy: 'no-store',
     });
     expect(registry.find('abc-news-us')?.name).toBe('ABC News (US)');
     expect(registry.find('abc-news-au')?.name).toBe('ABC News (Australia)');
@@ -97,7 +88,6 @@ describe('NewsSourceRegistry', () => {
       feedUrl: 'https://www.lemonde.fr/en/international/rss_full.xml',
       region: 'european',
       enabled: true,
-      cachePolicy: 'no-store',
     });
     expect(registry.list().map(({ id }) => id)).toEqual([...ids].sort());
   });

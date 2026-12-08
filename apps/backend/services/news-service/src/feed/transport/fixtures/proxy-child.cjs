@@ -46,13 +46,12 @@ async function retrieveFeed(port) {
       region: 'global',
       feedUrl: 'https://feed.test/',
       enabled: true,
-      cachePolicy: 'no-store',
     },
   ]);
 
   const result = await new NewsFeedClient(registry).get('test');
 
-  if (Buffer.from(result.body).toString() !== 'ok') {
+  if (Buffer.from(result).toString() !== 'ok') {
     throw new Error('Unexpected feed response in proxy child');
   }
 }

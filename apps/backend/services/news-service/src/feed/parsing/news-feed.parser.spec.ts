@@ -10,7 +10,6 @@ const source: NewsSourceDefinition = {
   region: 'global',
   feedUrl: 'https://example.com/feed',
   enabled: false,
-  cachePolicy: 'no-store',
 };
 const bytes = (value: string): Uint8Array => Buffer.from(value);
 const rss = (items: string): Uint8Array =>

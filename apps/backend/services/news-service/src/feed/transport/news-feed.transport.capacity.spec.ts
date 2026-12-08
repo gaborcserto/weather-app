@@ -46,7 +46,7 @@ describe('News transport capacity and recovery', () => {
     fixture.server.respond((response) => response.end('ok'));
     const recovered = await client.get('test');
 
-    expect(Buffer.from(recovered.body).toString()).toBe('ok');
+    expect(Buffer.from(recovered).toString()).toBe('ok');
   });
 
   it('retains DNS capacity after cancellation until outstanding lookups settle', async () => {
@@ -87,7 +87,7 @@ describe('News transport capacity and recovery', () => {
 
     const recovered = await client.get('test');
 
-    expect(Buffer.from(recovered.body).toString()).toBe('ok');
+    expect(Buffer.from(recovered).toString()).toBe('ok');
   });
 
   it('expires queued operations without connecting and recovers after late DNS', async () => {
@@ -107,7 +107,7 @@ describe('News transport capacity and recovery', () => {
 
     const recovered = await client.get('test');
 
-    expect(Buffer.from(recovered.body).toString()).toBe('ok');
+    expect(Buffer.from(recovered).toString()).toBe('ok');
   }, 7000);
 
   it('handles a late DNS rejection after cancellation and recovers', async () => {
@@ -132,6 +132,6 @@ describe('News transport capacity and recovery', () => {
 
     const recovered = await client.get('test');
 
-    expect(Buffer.from(recovered.body).toString()).toBe('ok');
+    expect(Buffer.from(recovered).toString()).toBe('ok');
   });
 });

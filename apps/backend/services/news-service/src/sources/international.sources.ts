@@ -9,7 +9,6 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://rss.nytimes.com/services/xml/rss/nyt/World.xml',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'al-jazeera',
@@ -19,7 +18,6 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://www.aljazeera.com/xml/rss/all.xml',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'npr-news',
@@ -29,7 +27,6 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://feeds.npr.org/1001/rss.xml',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'washington-post',
@@ -39,7 +36,6 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://feeds.washingtonpost.com/rss/world',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'nbc-news',
@@ -49,7 +45,6 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://feeds.nbcnews.com/nbcnews/public/news',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'abc-news-us',
@@ -59,7 +54,6 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://abcnews.com/abcnews/topstories',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'cbc-news',
@@ -69,7 +63,6 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://www.cbc.ca/webfeed/rss/rss-topstories',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'abc-news-au',
@@ -79,7 +72,6 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://www.abc.net.au/news/feed/46182/rss.xml',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'scmp',
@@ -89,7 +81,6 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://www.scmp.com/rss/91/feed/',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'time',
@@ -99,6 +90,5 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://time.com/feed/',
     enabled: true,
-    cachePolicy: 'no-store',
   },
 ] satisfies readonly (NewsSourceDefinition & { readonly region: 'global' })[];

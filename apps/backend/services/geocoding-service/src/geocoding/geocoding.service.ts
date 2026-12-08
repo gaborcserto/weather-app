@@ -7,7 +7,7 @@ import {
   type GeocodingSearchResponse,
 } from '@weather-news/contracts';
 
-import { geocodingConfig } from '../config/geocoding.config';
+import { geocodingCacheConfig } from '../config/geocoding.config';
 import { GeocodingCache } from './geocoding.cache';
 import {
   GEOCODING_PROVIDER,
@@ -17,7 +17,7 @@ import {
 
 @Injectable()
 export class GeocodingService {
-  private readonly config = geocodingConfig();
+  private readonly config = geocodingCacheConfig();
   private readonly cache = new GeocodingCache(this.config);
   private readonly pending = new RequestCoalescer<GeocodingSearchResponse>(
     this.config.inFlightLimit,

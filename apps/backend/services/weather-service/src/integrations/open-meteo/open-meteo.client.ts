@@ -51,7 +51,7 @@ export class OpenMeteoProviderError extends Error {
 @Injectable()
 export class OpenMeteoClient {
   private readonly baseUrl: string;
-  private readonly timeoutMs: number;
+  private readonly timeoutMs: number | undefined;
 
   constructor(@Optional() @Inject('OPEN_METEO_OPTIONS') options: OpenMeteoClientOptions = {}) {
     const config = openMeteoConfig(options);
@@ -94,7 +94,12 @@ export class OpenMeteoClient {
     let payload: unknown;
 
     try {
-      payload = await providerJsonRequest(url, this.timeoutMs, signal, MAX_RESPONSE_BYTES);
+      payload = await providerJsonRequest(
+        url,
+        this.timeoutMs ?? (signal ? undefined : 2800),
+        signal,
+        MAX_RESPONSE_BYTES,
+      );
     } catch (error) {
       if (!(error instanceof ProviderTransportError)) {
         throw error;

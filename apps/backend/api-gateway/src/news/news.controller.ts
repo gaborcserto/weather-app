@@ -1,13 +1,11 @@
 ﻿import {
   BadRequestException,
   Controller,
-  GatewayTimeoutException,
   Get,
   Inject,
   InternalServerErrorException,
   Query,
   Req,
-  ServiceUnavailableException,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import {
@@ -53,6 +51,7 @@ import {
   AvailableNewsSourceModel,
   UnavailableNewsSourceModel,
 } from '../openapi/models/news.models';
+import { transportError } from '../transport-error';
 
 type CorrelatedRequest = Request & { requestId: string };
 const maxSelectionLength = NEWS_SOURCE_SELECTION_LIMIT * (NEWS_SOURCE_ID_MAX_LENGTH + 1) - 1;
@@ -108,7 +107,7 @@ export class NewsController {
   @ApiOkResponse({
     type: NewsResponseModel,
     description:
-      'Articles are ordered by publication time descending, with undated entries last and ties resolved by source ID, article ID, URL, then title. Duplicate URLs and source-scoped article identifiers are removed, then the response is capped at 100. Source outcomes preserve request order. Unavailable sources, including when all selected sources are unavailable, are represented in sources while the aggregate response remains HTTP 200. Successful empty feeds are available outcomes with no articles.',
+      'Articles are ordered by publication time descending, with undated entries last and ties resolved by source ID, article ID, URL, then title. Duplicate URLs and source-scoped article identifiers are removed, then the response is capped at 100. Source outcomes preserve request order. Unavailable sources, including when all selected sources are unavailable, are represented in sources while the aggregate response remains HTTP 200. Successful empty feeds are available outcomes with no articles. Available sources report the retrieval time as both retrievedAt and staleAt, with isStale false.',
     examples: {
       partial: {
         summary: 'Partial result with one unavailable source',
@@ -128,7 +127,7 @@ export class NewsController {
               status: 'available',
               freshness: {
                 retrievedAt: '2026-01-01T10:00:00.000Z',
-                staleAt: '2026-01-01T10:15:00.000Z',
+                staleAt: '2026-01-01T10:00:00.000Z',
                 isStale: false,
               },
             },
@@ -153,25 +152,8 @@ export class NewsController {
               status: 'available',
               freshness: {
                 retrievedAt: '2026-01-01T10:00:00.000Z',
-                staleAt: '2026-01-01T10:15:00.000Z',
-                isStale: false,
-              },
-            },
-          ],
-        },
-      },
-      stale: {
-        summary: 'A permitted stale source result remains explicitly identified',
-        value: {
-          articles: [],
-          sources: [
-            {
-              sourceId: 'dw-en',
-              status: 'available',
-              freshness: {
-                retrievedAt: '2025-12-31T10:00:00.000Z',
                 staleAt: '2026-01-01T10:00:00.000Z',
-                isStale: true,
+                isStale: false,
               },
             },
           ],
@@ -230,8 +212,9 @@ function readSelection(query: Record<string, unknown>): NewsRequest {
 
 function newsFailure(error: unknown): Error {
   if (error instanceof TimeoutError) {
-    return new GatewayTimeoutException();
+    return transportError(error);
   }
+
   if (error && typeof error === 'object' && 'code' in error) {
     if (error.code === 'INVALID_NEWS_REQUEST') {
       return new BadRequestException();
@@ -241,5 +224,5 @@ function newsFailure(error: unknown): Error {
     }
   }
 
-  return new ServiceUnavailableException();
+  return transportError(error);
 }

@@ -29,4 +29,22 @@ describe('providerJsonRequest', () => {
 
     await expect(result).rejects.toMatchObject({ code: 'TIMEOUT' });
   });
+
+  it('cancels a request when its enclosing operation aborts', async () => {
+    const caller = new AbortController();
+    const fetch = jest.spyOn(global, 'fetch').mockImplementation((_url, options) => {
+      const signal = options?.signal;
+
+      return new Promise((_resolve, reject) => {
+        signal?.addEventListener('abort', () => reject(signal.reason), { once: true });
+      });
+    });
+
+    const result = providerJsonRequest(new URL('https://example.com'), undefined, caller.signal);
+    const assertion = expect(result).rejects.toMatchObject({ code: 'TIMEOUT' });
+    caller.abort(new Error('deadline'));
+    await assertion;
+
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
 });

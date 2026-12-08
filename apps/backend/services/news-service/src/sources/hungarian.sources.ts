@@ -9,7 +9,6 @@ export const hungarianNewsSources = [
     region: 'domestic',
     feedUrl: 'https://rss.rtl.hu/',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'hvg',
@@ -19,7 +18,6 @@ export const hungarianNewsSources = [
     region: 'domestic',
     feedUrl: 'https://hvg.hu/rss',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: '444',
@@ -29,7 +27,6 @@ export const hungarianNewsSources = [
     region: 'domestic',
     feedUrl: 'https://444.hu/feed',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'telex',
@@ -39,7 +36,6 @@ export const hungarianNewsSources = [
     region: 'domestic',
     feedUrl: 'https://telex.hu/rss',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'index',
@@ -49,7 +45,6 @@ export const hungarianNewsSources = [
     region: 'domestic',
     feedUrl: 'https://index.hu/24ora/rss/',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'portfolio',
@@ -59,7 +54,6 @@ export const hungarianNewsSources = [
     region: 'domestic',
     feedUrl: 'https://www.portfolio.hu/rss/all.xml',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: '24-hu',
@@ -69,7 +63,6 @@ export const hungarianNewsSources = [
     region: 'domestic',
     feedUrl: 'https://24.hu/feed/',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'nepszava',
@@ -79,6 +72,5 @@ export const hungarianNewsSources = [
     region: 'domestic',
     feedUrl: 'https://nepszava.hu/feed',
     enabled: true,
-    cachePolicy: 'no-store',
   },
 ] satisfies readonly (NewsSourceDefinition & { readonly region: 'domestic' })[];

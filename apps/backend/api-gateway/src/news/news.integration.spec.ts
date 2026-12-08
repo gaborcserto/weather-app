@@ -22,7 +22,7 @@ const atom =
   '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Atom</title><link href="https://example.com/atom"/><published>2025-01-01T00:00:00Z</published></entry></feed>';
 
 function feed(body: string) {
-  return { status: 200, body: Buffer.from(body), headers: { 'cache-control': 'no-store' } };
+  return Buffer.from(body);
 }
 
 async function startNews(register: Parameters<typeof startTcpService>[1]) {

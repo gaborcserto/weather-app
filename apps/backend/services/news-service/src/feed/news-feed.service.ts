@@ -1,17 +1,14 @@
 ﻿import { Injectable, type OnModuleDestroy } from '@nestjs/common';
 
-import type { DataFreshness, NewsArticle, NewsSource } from '@weather-news/contracts';
+import type { DataFreshness, NewsArticle } from '@weather-news/contracts';
 
 import { NewsSourceRegistry } from '../sources/news-source.registry';
-import { NewsFeedCache, type CachedFeed } from './cache/news-feed-cache';
-import { NewsFeedClient } from './transport/news-feed.client';
+import { processNewsFeed } from './parsing/news-feed.parser';
+import { FeedRequestError, NewsFeedClient } from './transport/news-feed.client';
 
 export interface RetrievedNewsFeed {
-  readonly source: NewsSource;
   readonly articles: readonly NewsArticle[];
-  readonly headers: Readonly<Record<string, string>>;
   readonly freshness: DataFreshness;
-  readonly cacheStatus: CachedFeed['cacheStatus'];
 }
 
 export class NewsSourceError extends Error {
@@ -23,16 +20,15 @@ export class NewsSourceError extends Error {
 
 @Injectable()
 export class NewsFeedService implements OnModuleDestroy {
-  private readonly cache: NewsFeedCache;
+  private readonly shutdownController = new AbortController();
+
   constructor(
     private readonly registry: NewsSourceRegistry,
-    client: NewsFeedClient,
-  ) {
-    this.cache = new NewsFeedCache(client);
-  }
+    private readonly client: NewsFeedClient,
+  ) {}
 
   onModuleDestroy(): void {
-    this.cache.shutdown();
+    this.shutdownController.abort();
   }
 
   async retrieve(sourceId: string, signal?: AbortSignal): Promise<RetrievedNewsFeed> {
@@ -45,20 +41,20 @@ export class NewsFeedService implements OnModuleDestroy {
       throw new NewsSourceError('DISABLED_SOURCE');
     }
 
-    const response = await this.cache.retrieve(source, signal);
+    const requestSignal = signal
+      ? AbortSignal.any([signal, this.shutdownController.signal])
+      : this.shutdownController.signal;
+
+    if (requestSignal.aborted) {
+      throw new FeedRequestError('CANCELLED');
+    }
+
+    const body = await this.client.get(source.id, requestSignal);
+    const retrievedAt = new Date().toISOString();
 
     return {
-      source: {
-        id: source.id,
-        name: source.name,
-        language: source.language,
-        category: source.category,
-        region: source.region,
-      },
-      articles: response.articles,
-      headers: response.headers,
-      freshness: response.freshness,
-      cacheStatus: response.cacheStatus,
+      articles: processNewsFeed(body, source),
+      freshness: { retrievedAt, staleAt: retrievedAt, isStale: false },
     };
   }
 }

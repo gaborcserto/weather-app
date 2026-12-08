@@ -23,8 +23,6 @@ export async function retry<T>(
     abort();
   }
 
-  const random = options.random ?? Math.random;
-
   try {
     for (let attempt = 0; ; attempt++) {
       controller.signal.throwIfAborted();
@@ -34,12 +32,11 @@ export async function retry<T>(
       } catch (error) {
         controller.signal.throwIfAborted();
 
-        if (attempt >= options.maxRetries || !eligible(error)) {
+        if (attempt === 1 || !eligible(error)) {
           throw error;
         }
 
-        const exponential = Math.min(options.maxDelayMs, options.baseDelayMs * 2 ** attempt);
-        const delay = Math.min(options.maxDelayMs, Math.floor(exponential * (0.5 + random())));
+        const delay = Math.floor(200 * (0.5 + Math.random()));
 
         await new Promise<void>((resolve, reject) => {
           const timeout = setTimeout(() => {

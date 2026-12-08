@@ -6,15 +6,15 @@ import { NewsAggregationService } from './news-aggregation.service';
 
 describe('production News aggregation', () => {
   it('resolves the provider and composes RSS, Atom and no-store retrieval', async () => {
-    const get = jest.spyOn(NewsFeedClient.prototype, 'get').mockImplementation(async (id) => ({
-      status: 200,
-      headers: { 'cache-control': 'max-age=60' },
-      body: Buffer.from(
-        id === '444'
-          ? '<rss version="2.0"><channel><item><title>RSS</title><link>https://example.com/rss</link></item></channel></rss>'
-          : '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Atom</title><link href="https://example.com/atom"/></entry></feed>',
-      ),
-    }));
+    const get = jest
+      .spyOn(NewsFeedClient.prototype, 'get')
+      .mockImplementation(async (id) =>
+        Buffer.from(
+          id === '444'
+            ? '<rss version="2.0"><channel><item><title>RSS</title><link>https://example.com/rss</link></item></channel></rss>'
+            : '<feed xmlns="http://www.w3.org/2005/Atom"><entry><title>Atom</title><link href="https://example.com/atom"/></entry></feed>',
+        ),
+      );
     try {
       const app = await NestFactory.createApplicationContext(AppModule, { logger: false });
       try {

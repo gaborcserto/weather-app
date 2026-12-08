@@ -9,7 +9,6 @@ export const europeanNewsSources = [
     region: 'european',
     feedUrl: 'https://rss.dw.com/atom/rss-en-all',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'euronews-en',
@@ -19,7 +18,6 @@ export const europeanNewsSources = [
     region: 'european',
     feedUrl: 'https://www.euronews.com/rss?format=mrss&level=theme&name=news',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'bbc-world',
@@ -29,7 +27,6 @@ export const europeanNewsSources = [
     region: 'european',
     feedUrl: 'https://feeds.bbci.co.uk/news/world/rss.xml',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'guardian-world',
@@ -39,7 +36,6 @@ export const europeanNewsSources = [
     region: 'european',
     feedUrl: 'https://www.theguardian.com/world/rss',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'le-monde-world',
@@ -49,7 +45,6 @@ export const europeanNewsSources = [
     region: 'european',
     feedUrl: 'https://www.lemonde.fr/en/international/rss_full.xml',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'financial-times',
@@ -59,7 +54,6 @@ export const europeanNewsSources = [
     region: 'european',
     feedUrl: 'https://www.ft.com/rss/home/international',
     enabled: true,
-    cachePolicy: 'no-store',
   },
   {
     id: 'economist',
@@ -69,6 +63,5 @@ export const europeanNewsSources = [
     region: 'european',
     feedUrl: 'https://www.economist.com/the-world-this-week/rss.xml',
     enabled: true,
-    cachePolicy: 'no-store',
   },
 ] satisfies readonly (NewsSourceDefinition & { readonly region: 'european' })[];

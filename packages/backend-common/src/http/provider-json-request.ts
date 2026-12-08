@@ -17,12 +17,13 @@ export class ProviderTransportError extends Error {
 
 export async function providerJsonRequest(
   url: URL,
-  timeoutMs: number,
+  timeoutMs: number | undefined,
   signal?: AbortSignal,
   maxBytes?: number,
 ): Promise<unknown> {
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  const timer =
+    timeoutMs === undefined ? undefined : setTimeout(() => controller.abort(), timeoutMs);
 
   const abort = () => controller.abort(signal?.reason);
 

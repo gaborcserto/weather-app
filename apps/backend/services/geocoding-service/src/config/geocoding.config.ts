@@ -24,13 +24,7 @@ function setting(
   return parsed;
 }
 
-export function geocodingConfig(env: NodeJS.ProcessEnv = process.env) {
-  const gatewayTimeout = tcpTimeout(env);
-
-  if (gatewayTimeout < 2) {
-    throw new Error('Geocoding deadline must be shorter than gateway timeout');
-  }
-
+export function geocodingCacheConfig(env: NodeJS.ProcessEnv = process.env) {
   const ttlMs = setting(env, 'GEOCODING_CACHE_TTL_MS', DAY, 1, 7 * DAY);
   const retentionMs = setting(env, 'GEOCODING_CACHE_RETENTION_MS', 7 * DAY, 1, 7 * DAY);
 
@@ -44,6 +38,17 @@ export function geocodingConfig(env: NodeJS.ProcessEnv = process.env) {
     negativeTtlMs: setting(env, 'GEOCODING_NEGATIVE_TTL_MS', 5 * 60_000, 1, DAY),
     capacity: setting(env, 'GEOCODING_CACHE_MAX_ENTRIES', 500, 1, 10000),
     inFlightLimit: setting(env, 'GEOCODING_IN_FLIGHT_LIMIT', 500, 1, 10000),
+  };
+}
+
+export function geocodingProviderConfig(env: NodeJS.ProcessEnv = process.env) {
+  const gatewayTimeout = tcpTimeout(env);
+
+  if (gatewayTimeout < 2) {
+    throw new Error('Geocoding deadline must be shorter than gateway timeout');
+  }
+
+  return {
     concurrency: setting(env, 'GEOCODING_PROVIDER_CONCURRENCY', 4, 1, 100),
     pendingLimit: setting(env, 'GEOCODING_PROVIDER_PENDING', 20, 0, 1000),
     minuteBudget: setting(env, 'GEOCODING_PROVIDER_BUDGET_MINUTE', 60, 1, 600),
@@ -56,6 +61,5 @@ export function geocodingConfig(env: NodeJS.ProcessEnv = process.env) {
       1,
       gatewayTimeout - 1,
     ),
-    providerTimeoutMs: setting(env, 'GEOCODING_PROVIDER_TIMEOUT_MS', 5000, 1, 30000),
   };
 }

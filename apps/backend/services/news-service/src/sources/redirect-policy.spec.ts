@@ -9,7 +9,6 @@ const source: NewsSourceDefinition = {
   region: 'global',
   feedUrl: 'https://feed.test/',
   enabled: false,
-  cachePolicy: 'no-store',
 };
 
 it('copies redirect host policy and rejects invalid definitions', () => {
@@ -26,9 +25,4 @@ it('copies redirect host policy and rejects invalid definitions', () => {
   expect(
     () => new NewsSourceRegistry([{ ...source, redirectHosts: ['other.test', 'other.test'] }]),
   ).toThrow();
-});
-
-it('allows a source-specific revalidation policy', () => {
-  const registry = new NewsSourceRegistry([{ ...source, cachePolicy: 'revalidate' }]);
-  expect(registry.find('test')?.cachePolicy).toBe('revalidate');
 });

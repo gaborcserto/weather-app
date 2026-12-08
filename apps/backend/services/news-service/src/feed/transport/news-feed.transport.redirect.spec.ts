@@ -75,7 +75,7 @@ describe('News transport redirects', () => {
 
     const result = await fixtureClient().get('test');
 
-    expect(Buffer.from(result.body).toString()).toBe('ok');
+    expect(Buffer.from(result).toString()).toBe('ok');
     expect(fixture.server.requests).toHaveLength(2);
     expect(fixture.dns).toHaveBeenCalledTimes(2);
   });
@@ -93,7 +93,7 @@ describe('News transport redirects', () => {
 
     const result = await client.get('test');
 
-    expect(Buffer.from(result.body).toString()).toBe('ok');
+    expect(Buffer.from(result).toString()).toBe('ok');
     expect(fixture.server.serverNames.at(-1)).toBe('other.test');
     expect(fixture.server.requests).toHaveLength(2);
 
@@ -141,7 +141,7 @@ describe('News transport redirects', () => {
 
     const [result, socket] = await Promise.all([fixtureClient().get('test'), closed]);
 
-    expect(Buffer.from(result.body).toString()).toBe('ok');
+    expect(Buffer.from(result).toString()).toBe('ok');
     expect(socket.destroyed).toBe(true);
   });
 
@@ -157,7 +157,7 @@ describe('News transport redirects', () => {
 
     const result = await fixtureClient().get('test');
 
-    expect(Buffer.from(result.body).toString()).toBe('ok');
+    expect(Buffer.from(result).toString()).toBe('ok');
     expect(fixture.server.requests).toHaveLength(2);
   });
 });

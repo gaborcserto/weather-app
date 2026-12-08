@@ -3,9 +3,6 @@ import { openMeteoConfig, weatherConfig } from './weather.config';
 describe('weatherConfig', () => {
   it('uses the existing defaults and permits a zero-length pending queue', () => {
     expect(weatherConfig({ WEATHER_PROVIDER_PENDING: '0' })).toEqual({
-      ttlMs: 900_000,
-      retentionMs: 86_400_000,
-      capacity: 500,
       concurrency: 4,
       pendingLimit: 0,
       minuteBudget: 60,
@@ -27,16 +24,13 @@ describe('weatherConfig', () => {
     );
   });
 
-  it('rejects invalid limits and retention shorter than the TTL', () => {
+  it('rejects invalid limits', () => {
     expect(() => weatherConfig({ WEATHER_PROVIDER_CONCURRENCY: '0' })).toThrow(
       'Invalid WEATHER_PROVIDER_CONCURRENCY',
     );
     expect(() => weatherConfig({ WEATHER_PROVIDER_PENDING: '-1' })).toThrow(
       'Invalid WEATHER_PROVIDER_PENDING',
     );
-    expect(() =>
-      weatherConfig({ WEATHER_CACHE_TTL_MS: '20', WEATHER_CACHE_RETENTION_MS: '10' }),
-    ).toThrow('Invalid weather cache configuration');
   });
 });
 

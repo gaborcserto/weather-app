@@ -1,5 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
 
+import {
+  NEWS_SOURCE_REGIONS,
+  NEWS_UNAVAILABLE_REASONS,
+  type NewsSourceRegion,
+  type NewsUnavailableReason,
+} from '@weather-news/contracts';
+
 import { FreshnessModel } from './common.models';
 
 export class NewsSourceModel {
@@ -7,7 +14,7 @@ export class NewsSourceModel {
   @ApiProperty({ example: 'Deutsche Welle English' }) name!: string;
   @ApiProperty({ example: 'en' }) language!: string;
   @ApiProperty({ type: String, nullable: true }) category!: string | null;
-  @ApiProperty({ enum: ['domestic', 'european', 'global'] }) region!: string;
+  @ApiProperty({ enum: NEWS_SOURCE_REGIONS }) region!: NewsSourceRegion;
 }
 
 export class NewsCatalogModel {
@@ -38,7 +45,7 @@ export class AvailableNewsSourceModel {
 export class UnavailableNewsSourceModel {
   @ApiProperty({ example: 'guardian-world' }) sourceId!: string;
   @ApiProperty({ enum: ['unavailable'] }) status!: 'unavailable';
-  @ApiProperty({ enum: ['timeout', 'provider_error', 'invalid_data', 'capacity'] }) reason!: string;
+  @ApiProperty({ enum: NEWS_UNAVAILABLE_REASONS }) reason!: NewsUnavailableReason;
 }
 
 export class NewsResponseModel {

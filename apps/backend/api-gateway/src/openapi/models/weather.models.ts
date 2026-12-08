@@ -1,5 +1,12 @@
 import { ApiProperty } from '@nestjs/swagger';
 
+import {
+  WEATHER_UNIT_PROFILES,
+  UNIT_SYSTEMS,
+  type WeatherUnitProfile,
+  type UnitSystem,
+} from '@weather-news/contracts';
+
 import { CoordinatesModel, FreshnessModel } from './common.models';
 
 export class WeatherLocationModel extends CoordinatesModel {
@@ -23,19 +30,40 @@ export class WeatherBatchRequestModel {
     maxItems: 10,
   })
   locations!: WeatherLocationRequestModel[];
-  @ApiProperty({ enum: ['metric', 'imperial'], default: 'metric', required: false })
-  unitSystem?: string;
+  @ApiProperty({ enum: UNIT_SYSTEMS, default: 'metric', required: false })
+  unitSystem?: UnitSystem;
 }
 
 export class WeatherUnitsModel {
-  @ApiProperty({ enum: ['celsius', 'fahrenheit'] }) temperature!: string;
-  @ApiProperty({ enum: ['kilometers-per-hour', 'miles-per-hour'] }) windSpeed!: string;
-  @ApiProperty({ enum: ['millimeters', 'inches'] }) precipitation!: string;
-  @ApiProperty({ enum: ['hectopascals', 'inches-of-mercury'] }) pressure!: string;
-  @ApiProperty({ enum: ['kilometers', 'miles'] }) visibility!: string;
-  @ApiProperty({ enum: ['percent'] }) percentage!: string;
-  @ApiProperty({ enum: ['degrees'] }) windDirection!: string;
-  @ApiProperty({ enum: ['uv-index'] }) uvIndex!: string;
+  @ApiProperty({
+    enum: [WEATHER_UNIT_PROFILES.metric.temperature, WEATHER_UNIT_PROFILES.imperial.temperature],
+  })
+  temperature!: WeatherUnitProfile['temperature'];
+  @ApiProperty({
+    enum: [WEATHER_UNIT_PROFILES.metric.windSpeed, WEATHER_UNIT_PROFILES.imperial.windSpeed],
+  })
+  windSpeed!: WeatherUnitProfile['windSpeed'];
+  @ApiProperty({
+    enum: [
+      WEATHER_UNIT_PROFILES.metric.precipitation,
+      WEATHER_UNIT_PROFILES.imperial.precipitation,
+    ],
+  })
+  precipitation!: WeatherUnitProfile['precipitation'];
+  @ApiProperty({
+    enum: [WEATHER_UNIT_PROFILES.metric.pressure, WEATHER_UNIT_PROFILES.imperial.pressure],
+  })
+  pressure!: WeatherUnitProfile['pressure'];
+  @ApiProperty({
+    enum: [WEATHER_UNIT_PROFILES.metric.visibility, WEATHER_UNIT_PROFILES.imperial.visibility],
+  })
+  visibility!: WeatherUnitProfile['visibility'];
+  @ApiProperty({ enum: [WEATHER_UNIT_PROFILES.metric.percentage] })
+  percentage!: WeatherUnitProfile['percentage'];
+  @ApiProperty({ enum: [WEATHER_UNIT_PROFILES.metric.windDirection] })
+  windDirection!: WeatherUnitProfile['windDirection'];
+  @ApiProperty({ enum: [WEATHER_UNIT_PROFILES.metric.uvIndex] })
+  uvIndex!: WeatherUnitProfile['uvIndex'];
 }
 
 export class WeatherConditionModel {
@@ -215,7 +243,7 @@ export class AvailableForecastModel {
 }
 
 export class WeatherResponseModel {
-  @ApiProperty({ enum: ['metric', 'imperial'] }) unitSystem!: string;
+  @ApiProperty({ enum: UNIT_SYSTEMS }) unitSystem!: UnitSystem;
   @ApiProperty({ type: () => WeatherUnitsModel }) units!: WeatherUnitsModel;
   @ApiProperty({ type: () => WeatherLocationModel }) location!: WeatherLocationModel;
   @ApiProperty({
@@ -249,7 +277,7 @@ export class WeatherResponseModel {
 }
 
 export class CurrentWeatherSummaryModel {
-  @ApiProperty({ enum: ['metric', 'imperial'] }) unitSystem!: string;
+  @ApiProperty({ enum: UNIT_SYSTEMS }) unitSystem!: UnitSystem;
   @ApiProperty({ type: () => WeatherUnitsModel }) units!: WeatherUnitsModel;
   @ApiProperty({ type: () => WeatherLocationModel }) location!: WeatherLocationModel;
   @ApiProperty({ type: Number, nullable: true }) temperature!: number | null;

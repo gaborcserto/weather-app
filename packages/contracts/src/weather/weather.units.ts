@@ -1,4 +1,5 @@
-export type UnitSystem = 'metric' | 'imperial';
+export const UNIT_SYSTEMS = ['metric', 'imperial'] as const;
+export type UnitSystem = (typeof UNIT_SYSTEMS)[number];
 
 export interface WeatherUnitProfile {
   readonly temperature: 'celsius' | 'fahrenheit';

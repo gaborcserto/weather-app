@@ -9,7 +9,6 @@ const source: NewsSourceDefinition = {
   region: 'global',
   feedUrl: 'https://example.com/feed.xml',
   enabled: false,
-  cachePolicy: 'no-store',
 };
 const feed = (items: string): Uint8Array =>
   Buffer.from(`<rss version="2.0"><channel>${items}</channel></rss>`);

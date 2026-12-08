@@ -1,25 +1,50 @@
 import { WeatherCache } from './weather.cache';
 import { response } from './weather.test-fixture';
 
-describe('WeatherCache', () => {
-  it('distinguishes missing, fresh and expired entries while retaining then cleaning expired data', () => {
-    let now = 100;
-    const cache = new WeatherCache(10, 30, 2, () => now);
+const START_TIME = Date.parse('2026-01-01T00:00:00Z');
+const FRESHNESS_MS = 15 * 60_000;
+const CURRENT_MAX_AGE_MS = 6 * 60 * 60_000;
+const FORECAST_MAX_AGE_MS = 24 * 60 * 60_000;
+const PROVIDER_FAILURE = { status: 'unavailable', reason: 'PROVIDER_UNAVAILABLE' } as const;
 
-    expect(cache.get('budapest').status).toBe('missing');
+describe('WeatherCache', () => {
+  it('expires a complete response at the freshness boundary', () => {
+    let now = START_TIME;
+    const cache = new WeatherCache(FRESHNESS_MS, 2, () => now);
 
     cache.set('budapest', response);
+    now = START_TIME + FRESHNESS_MS - 1;
     expect(cache.get('budapest')).toMatchObject({ status: 'fresh', value: response });
 
-    now = 110;
-    expect(cache.get('budapest')).toMatchObject({ status: 'expired', value: response });
+    now = START_TIME + FRESHNESS_MS;
+    expect(cache.get('budapest').status).toBe('expired');
+  });
 
-    now = 130;
+  it('retains current weather for less than six hours and forecast for less than 24 hours', () => {
+    let now = START_TIME;
+    const cache = new WeatherCache(FRESHNESS_MS, 2, () => now);
+
+    cache.set('budapest', response);
+    now = START_TIME + CURRENT_MAX_AGE_MS - 1;
+    expect(cache.fallback(response, PROVIDER_FAILURE.reason).current.status).toBe('available');
+
+    now = START_TIME + CURRENT_MAX_AGE_MS;
+    expect(cache.fallback(response, PROVIDER_FAILURE.reason)).toMatchObject({
+      current: PROVIDER_FAILURE,
+      forecast: { status: 'available', freshness: { isStale: true } },
+    });
+
+    now = START_TIME + FORECAST_MAX_AGE_MS - 1;
+    expect(cache.get('budapest').status).toBe('expired');
+    expect(cache.fallback(response, PROVIDER_FAILURE.reason).forecast.status).toBe('available');
+
+    now = START_TIME + FORECAST_MAX_AGE_MS;
     expect(cache.get('budapest').status).toBe('missing');
+    expect(cache.fallback(response, PROVIDER_FAILURE.reason).forecast).toEqual(PROVIDER_FAILURE);
   });
 
   it('evicts the least recently used entry at capacity', () => {
-    const cache = new WeatherCache(100, 200, 2, () => 1);
+    const cache = new WeatherCache(FRESHNESS_MS, 2, () => START_TIME);
 
     cache.set('a', response);
     cache.set('b', response);
@@ -31,27 +56,23 @@ describe('WeatherCache', () => {
     expect(cache.get('c').status).toBe('fresh');
   });
 
-  it('keeps section expiry and retention independent across repeated partial updates', () => {
-    let now = 100;
-    const cache = new WeatherCache(10, 30, 2, () => now);
-    const failedForecast = { status: 'unavailable', reason: 'PROVIDER_INVALID_RESPONSE' } as const;
+  it('marks incomplete refreshes expired without extending retained section timestamps', () => {
+    let now = START_TIME;
+    const cache = new WeatherCache(FRESHNESS_MS, 2, () => now);
+
     cache.set('a', response);
+    now += FRESHNESS_MS;
+    const result = cache.set('a', { ...response, forecast: PROVIDER_FAILURE });
 
-    now = 110;
-    cache.set('a', { ...response, forecast: failedForecast });
-    expect(cache.get('a')).toMatchObject({
-      status: 'expired',
-      value: { forecast: response.forecast },
+    expect(result.forecast).toMatchObject({
+      status: 'available',
+      freshness: { retrievedAt: '2026-01-01T00:00:00.000Z', isStale: true },
     });
+    expect(cache.get('a').status).toBe('expired');
 
-    now = 129;
-    cache.set('a', { ...response, forecast: failedForecast });
-    expect(cache.get('a')).toMatchObject({ value: { forecast: response.forecast } });
-
-    now = 130;
-    expect(cache.get('a')).toMatchObject({
-      status: 'expired',
-      value: { forecast: { status: 'unavailable' } },
-    });
+    now = START_TIME + FORECAST_MAX_AGE_MS;
+    expect(cache.set('a', { ...response, forecast: PROVIDER_FAILURE }).forecast).toEqual(
+      PROVIDER_FAILURE,
+    );
   });
 });

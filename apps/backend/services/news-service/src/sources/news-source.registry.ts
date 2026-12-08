@@ -1,5 +1,6 @@
 ﻿import {
   InvalidNewsRequestError,
+  NEWS_SOURCE_REGIONS,
   isNewsSourceId,
   validateNewsRequest,
   type NewsSource,
@@ -15,14 +16,8 @@ function validateDefinition(source: NewsSourceDefinition): void {
     typeof source.language !== 'string' ||
     !/^[a-z]{2,3}(?:-[A-Za-z0-9]{2,8})*$/.test(source.language) ||
     (source.category !== null && !validText(source.category, 100)) ||
-    !['domestic', 'european', 'global'].includes(source.region) ||
+    !NEWS_SOURCE_REGIONS.includes(source.region) ||
     typeof source.enabled !== 'boolean' ||
-    !['no-store', 'revalidate'].includes(source.cachePolicy) ||
-    (source.staleIfErrorMs !== undefined &&
-      (source.cachePolicy !== 'revalidate' ||
-        !Number.isSafeInteger(source.staleIfErrorMs) ||
-        source.staleIfErrorMs < 0 ||
-        source.staleIfErrorMs > 3_600_000)) ||
     !validRedirectHosts(source.redirectHosts) ||
     !validFeedUrl(source.feedUrl)
   ) {

@@ -1,7 +1,8 @@
 ﻿import type { DataFreshness } from '../common/freshness.contracts';
 
 /** Application grouping configured for the current market. */
-export type NewsSourceRegion = 'domestic' | 'european' | 'global';
+export const NEWS_SOURCE_REGIONS = ['domestic', 'european', 'global'] as const;
+export type NewsSourceRegion = (typeof NEWS_SOURCE_REGIONS)[number];
 
 export interface NewsSource {
   readonly id: string;
@@ -36,7 +37,13 @@ export interface NewsCatalogTcpRequest {
   readonly requestId: string;
 }
 
-export type NewsUnavailableReason = 'timeout' | 'provider_error' | 'invalid_data' | 'capacity';
+export const NEWS_UNAVAILABLE_REASONS = [
+  'timeout',
+  'provider_error',
+  'invalid_data',
+  'capacity',
+] as const;
+export type NewsUnavailableReason = (typeof NEWS_UNAVAILABLE_REASONS)[number];
 
 /** An available source may have no articles; unavailable sources have no freshness. */
 export type NewsSourceOutcome =

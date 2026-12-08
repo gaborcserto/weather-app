@@ -19,7 +19,7 @@ describe('News transport destination and TLS verification', () => {
 
     const result = await fixtureClient().get('test');
 
-    expect(Buffer.from(result.body).toString()).toBe('ok');
+    expect(Buffer.from(result).toString()).toBe('ok');
     expect(fixture.server.serverNames).toEqual(['feed.test']);
     expect(fixture.dns).toHaveBeenCalledTimes(1);
     expect(fixture.dns).toHaveBeenCalledWith('feed.test', { all: true, order: 'verbatim' });

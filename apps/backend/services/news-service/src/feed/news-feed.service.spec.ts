@@ -6,7 +6,7 @@ import type { NewsSourceDefinition } from '../sources/news-sources';
 import { NewsFeedService, NewsSourceError } from './news-feed.service';
 import { InvalidNewsFeedError } from './parsing/news-feed.parser';
 import { NewsXmlError } from './parsing/xml/news-xml.parser';
-import { FeedRequestError, NewsFeedClient, type FeedResponse } from './transport/news-feed.client';
+import { FeedRequestError, NewsFeedClient } from './transport/news-feed.client';
 
 const source: NewsSourceDefinition = {
   id: 'test',
@@ -16,13 +16,8 @@ const source: NewsSourceDefinition = {
   region: 'global',
   feedUrl: 'https://example.com/feed',
   enabled: true,
-  cachePolicy: 'no-store',
 };
-const response = (xml: string): FeedResponse => ({
-  status: 200,
-  body: Buffer.from(xml),
-  headers: { 'cache-control': 'no-store' },
-});
+const response = (xml: string) => Buffer.from(xml);
 const rss =
   '<rss version="2.0"><channel><item><title>Good</title><link>https://example.com/story</link></item><item><title>Invalid</title></item></channel></rss>';
 const atom =
@@ -49,20 +44,17 @@ describe('NewsFeedService', () => {
     const result = await service.retrieve('test');
 
     expect(get).toHaveBeenCalledWith('test', expect.any(AbortSignal));
-    expect(result.source).toEqual({
-      id: 'test',
-      name: 'Publisher',
-      language: 'en',
-      category: null,
-      region: 'global',
-    });
     expect(result.articles).toHaveLength(1);
     expect(result.articles[0]).toMatchObject({
       title: 'Good',
       sourceId: 'test',
       url: 'https://example.com/story',
     });
-    expect(result.headers).toEqual({ 'cache-control': 'no-store' });
+    expect(result.freshness).toEqual({
+      retrievedAt: expect.any(String),
+      staleAt: result.freshness.retrievedAt,
+      isStale: false,
+    });
   });
 
   it('rejects unknown and disabled sources before network activity', async () => {
@@ -94,15 +86,6 @@ describe('NewsFeedService', () => {
       await expect(service.retrieve('test')).rejects.toEqual(new FeedRequestError(code));
     },
   );
-
-  it('rejects a 304 without cached content', async () => {
-    jest
-      .spyOn(client, 'get')
-      .mockResolvedValue({ status: 304, body: new Uint8Array(), headers: {} });
-    await expect(service.retrieve('test')).rejects.toEqual(
-      new FeedRequestError('INVALID_RESPONSE'),
-    );
-  });
 });
 
 it('resolves production dependencies without fetching during startup', async () => {

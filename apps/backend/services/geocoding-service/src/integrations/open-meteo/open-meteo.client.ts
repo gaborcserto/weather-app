@@ -3,12 +3,8 @@ import { Injectable } from '@nestjs/common';
 import { providerJsonRequest, ProviderTransportError } from '@weather-news/backend-common';
 import type { GeocodingLanguage, GeocodingLocation } from '@weather-news/contracts';
 
-import { geocodingConfig } from '../../config/geocoding.config';
-
 @Injectable()
 export class OpenMeteoGeocodingClient {
-  private readonly timeoutMs = geocodingConfig().providerTimeoutMs;
-
   async search(
     query: string,
     language: GeocodingLanguage,
@@ -23,7 +19,7 @@ export class OpenMeteoGeocodingClient {
       format: 'json',
     }).toString();
 
-    const payload = await providerJsonRequest(url, this.timeoutMs, signal, 128 * 1024);
+    const payload = await providerJsonRequest(url, signal ? undefined : 2800, signal, 128 * 1024);
 
     if (
       !isRecord(payload) ||

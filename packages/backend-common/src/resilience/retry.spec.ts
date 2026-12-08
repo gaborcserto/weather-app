@@ -11,14 +11,10 @@ describe('retry', () => {
       .mockResolvedValue('ok');
 
     const result = retry(operation, () => true, {
-      maxRetries: 1,
-      baseDelayMs: 100,
-      maxDelayMs: 100,
       deadlineMs: 1000,
-      random: () => 0.5,
     });
 
-    await jest.advanceTimersByTimeAsync(100);
+    await jest.advanceTimersByTimeAsync(300);
 
     await expect(result).resolves.toBe('ok');
     expect(operation).toHaveBeenCalledTimes(2);
@@ -35,7 +31,7 @@ describe('retry', () => {
           signal.addEventListener('abort', () => reject(signal.reason));
         }),
       () => true,
-      { maxRetries: 1, baseDelayMs: 100, maxDelayMs: 100, deadlineMs: 200 },
+      { deadlineMs: 200 },
     );
 
     const assertion = expect(result).rejects.toThrow('Request deadline exceeded');
@@ -50,12 +46,25 @@ describe('retry', () => {
 
     await expect(
       retry(operation, () => false, {
-        maxRetries: 1,
-        baseDelayMs: 1,
-        maxDelayMs: 1,
         deadlineMs: 100,
       }),
     ).rejects.toThrow('permanent');
+    expect(operation).toHaveBeenCalledTimes(1);
+  });
+
+  it('preserves the caller cancellation reason while waiting to retry', async () => {
+    jest.useFakeTimers();
+    const caller = new AbortController();
+    const reason = new Error('caller cancelled');
+    const operation = jest.fn().mockRejectedValue(new Error('transient'));
+    const result = retry(operation, () => true, { deadlineMs: 1000, signal: caller.signal });
+    const assertion = expect(result).rejects.toBe(reason);
+
+    await jest.advanceTimersByTimeAsync(0);
+    caller.abort(reason);
+    await assertion;
+    await jest.advanceTimersByTimeAsync(1000);
+
     expect(operation).toHaveBeenCalledTimes(1);
   });
 });

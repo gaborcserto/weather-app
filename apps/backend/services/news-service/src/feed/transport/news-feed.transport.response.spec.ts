@@ -46,7 +46,7 @@ describe('News transport response validation', () => {
 
     const result = await fixtureClient().get('test');
 
-    expect(result.body.byteLength).toBe(maxBytes);
+    expect(result.byteLength).toBe(maxBytes);
   });
 
   it('rejects a response shorter than its declared length', async () => {
@@ -74,6 +74,6 @@ describe('News transport response validation', () => {
 
     const second = await fixtureClient().get('test');
 
-    expect(Buffer.from(second.body).toString()).toBe('ok');
+    expect(Buffer.from(second).toString()).toBe('ok');
   });
 });

@@ -1,13 +1,4 @@
-import {
-  BadRequestException,
-  Controller,
-  GatewayTimeoutException,
-  Get,
-  Inject,
-  Query,
-  Req,
-  ServiceUnavailableException,
-} from '@nestjs/common';
+import { BadRequestException, Controller, Get, Inject, Query, Req } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import {
   ApiBadRequestResponse,
@@ -22,15 +13,7 @@ import {
   getSchemaPath,
 } from '@nestjs/swagger';
 import type { Request } from 'express';
-import {
-  catchError,
-  defer,
-  firstValueFrom,
-  throwError,
-  throwIfEmpty,
-  timeout,
-  TimeoutError,
-} from 'rxjs';
+import { catchError, defer, firstValueFrom, throwError, throwIfEmpty, timeout } from 'rxjs';
 
 import { tcpTimeout } from '@weather-news/backend-common';
 import {
@@ -46,6 +29,7 @@ import {
   UnsupportedNamedaysResponseModel,
 } from '../openapi/models/calendar.models';
 import { ApiErrorModel } from '../openapi/models/common.models';
+import { transportError } from '../transport-error';
 
 @Controller('api/v1/calendar')
 @ApiTags('Calendar')
@@ -143,9 +127,7 @@ export class NamedaysController {
           throwError(() =>
             isRecord(error) && error.code === 'INVALID_NAMEDAYS_REQUEST'
               ? new BadRequestException()
-              : error instanceof TimeoutError
-                ? new GatewayTimeoutException()
-                : new ServiceUnavailableException(),
+              : transportError(error),
           ),
         ),
       ),

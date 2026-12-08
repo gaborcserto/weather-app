@@ -9,7 +9,6 @@ const source: NewsSourceDefinition = {
   region: 'global',
   feedUrl: 'https://example.com/feed.xml',
   enabled: false,
-  cachePolicy: 'no-store',
 };
 const feed = (entries: string): Uint8Array =>
   Buffer.from(`<feed xmlns="http://www.w3.org/2005/Atom">${entries}</feed>`);

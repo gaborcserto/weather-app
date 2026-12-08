@@ -1,109 +1,111 @@
 import { BoundedTtlCache } from '@weather-news/backend-common';
 import type {
-  CurrentWeather,
-  DailyForecast,
   WeatherResponse,
   WeatherSection,
+  WeatherUnavailableReason,
 } from '@weather-news/contracts';
 
-export type CacheLookup =
-  | { status: 'missing' }
-  | { status: 'fresh' | 'expired'; value: WeatherResponse };
+import { WEATHER_FRESHNESS_MS } from '../config/weather.config';
 
-type SectionEntry<T> = { section: WeatherSection<T>; expiresAt: number; retainedUntil: number };
-type Entry = {
-  value: WeatherResponse;
-  current: SectionEntry<CurrentWeather>;
-  forecast: SectionEntry<DailyForecast[]>;
-  incomplete: boolean;
-};
+const CURRENT_MAX_AGE = 6 * 60 * 60_000;
+const FORECAST_MAX_AGE = 24 * 60 * 60_000;
+
+type Entry = { value: WeatherResponse; incomplete: boolean };
 
 export class WeatherCache {
   private readonly cache: BoundedTtlCache<Entry>;
 
   constructor(
-    private readonly ttlMs = 900_000,
-    private readonly retentionMs = 86_400_000,
+    private readonly ttlMs = WEATHER_FRESHNESS_MS,
     capacity = 500,
     private readonly now: () => number = Date.now,
   ) {
-    if (
-      ![ttlMs, retentionMs, capacity].every(Number.isSafeInteger) ||
-      ttlMs < 1 ||
-      retentionMs < ttlMs ||
-      capacity < 1
-    ) {
-      throw new Error('Invalid weather cache configuration');
-    }
-
     this.cache = new BoundedTtlCache(capacity, now);
   }
 
-  get(key: string): CacheLookup {
-    const result = this.cache.lookup(key);
+  get(key: string) {
+    const entry = this.cache.lookup(key);
 
-    if (result.status === 'missing') {
-      return result;
+    if (entry.status === 'missing') {
+      return entry;
     }
 
-    const entry = result.value;
-    const now = this.now();
-    const current = retained(entry.current, now);
-    const forecast = retained(entry.forecast, now);
-    const expiresAt = Math.min(entry.current.expiresAt, entry.forecast.expiresAt);
-    const fresh = !entry.incomplete && now < expiresAt;
-
     return {
-      status: fresh ? 'fresh' : 'expired',
-      value: fresh ? entry.value : { ...entry.value, current, forecast },
+      status:
+        entry.status === 'fresh' && !entry.value.incomplete
+          ? ('fresh' as const)
+          : ('expired' as const),
+      value: entry.value.value,
     };
   }
 
-  set(key: string, value: WeatherResponse): void {
-    const previous = this.cache.lookup(key);
+  set(key: string, value: WeatherResponse): WeatherResponse {
+    const previous = this.get(key);
     const now = this.now();
-    const old = previous.status === 'missing' ? undefined : previous.value;
-    const current = update(value.current, old?.current, now, this.ttlMs, this.retentionMs);
-    const forecast = update(value.forecast, old?.forecast, now, this.ttlMs, this.retentionMs);
-    const retention = Math.max(current.retainedUntil, forecast.retainedUntil) - now;
+    const incomplete =
+      value.current.status === 'unavailable' || value.forecast.status === 'unavailable';
+    const merged =
+      previous.status === 'missing' || !incomplete
+        ? value
+        : {
+            ...value,
+            current:
+              value.current.status === 'available'
+                ? value.current
+                : retained(previous.value.current, now, CURRENT_MAX_AGE, value.current.reason),
+            forecast:
+              value.forecast.status === 'available'
+                ? value.forecast
+                : retained(previous.value.forecast, now, FORECAST_MAX_AGE, value.forecast.reason),
+          };
+    const retention = Math.max(
+      remaining(merged.current, now, CURRENT_MAX_AGE),
+      remaining(merged.forecast, now, FORECAST_MAX_AGE),
+      incomplete ? 0 : this.ttlMs,
+    );
 
-    if (retention <= 0) {
-      return;
+    if (retention > 0) {
+      this.cache.set(key, { value: merged, incomplete }, incomplete ? 0 : this.ttlMs, retention);
+    } else {
+      this.cache.delete(key);
     }
 
-    this.cache.set(
-      key,
-      {
-        value,
-        current,
-        forecast,
-        incomplete:
-          value.current.status === 'unavailable' || value.forecast.status === 'unavailable',
-      },
-      Math.min(this.ttlMs, retention),
-      retention,
-    );
+    return merged;
+  }
+
+  fallback(value: WeatherResponse, reason: WeatherUnavailableReason): WeatherResponse {
+    const now = this.now();
+
+    return {
+      ...value,
+      current: retained(value.current, now, CURRENT_MAX_AGE, reason),
+      forecast: retained(value.forecast, now, FORECAST_MAX_AGE, reason),
+    };
   }
 }
 
-function update<T>(
+function remaining<T>(section: WeatherSection<T>, now: number, maxAge: number): number {
+  if (section.status !== 'available') {
+    return 0;
+  }
+
+  const age = now - Date.parse(section.freshness.retrievedAt);
+
+  return age >= 0 ? Math.max(0, maxAge - age) : 0;
+}
+
+function retained<T>(
   section: WeatherSection<T>,
-  old: SectionEntry<T> | undefined,
   now: number,
-  ttl: number,
-  retention: number,
-): SectionEntry<T> {
-  if (section.status === 'available') {
-    return { section, expiresAt: now + ttl, retainedUntil: now + retention };
+  maxAge: number,
+  reason: WeatherUnavailableReason,
+): WeatherSection<T> {
+  if (remaining(section, now, maxAge) > 0 && section.status === 'available') {
+    return {
+      ...section,
+      freshness: { ...section.freshness, isStale: now >= Date.parse(section.freshness.staleAt) },
+    };
   }
 
-  if (old && old.section.status === 'available' && now < old.retainedUntil) {
-    return old;
-  }
-
-  return { section, expiresAt: now, retainedUntil: now };
-}
-
-function retained<T>(entry: SectionEntry<T>, now: number): WeatherSection<T> {
-  return now < entry.retainedUntil ? entry.section : { status: 'unavailable', reason: 'NO_DATA' };
+  return { status: 'unavailable', reason };
 }

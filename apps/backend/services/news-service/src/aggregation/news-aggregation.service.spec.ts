@@ -51,11 +51,8 @@ describe('NewsAggregationService', () => {
       }
 
       return {
-        source: { id: '444', name: '444', language: 'hu', category: null, region: 'domestic' },
         articles: [],
-        headers: {},
         freshness,
-        cacheStatus: 'retrieved',
       };
     });
     await expect(service.aggregate({ sourceIds: ['444', 'dw-en'] })).resolves.toEqual({
@@ -78,7 +75,6 @@ describe('NewsAggregationService', () => {
         region: 'global' as const,
         feedUrl: 'https://example.com/feed',
         enabled: true,
-        cachePolicy: 'no-store' as const,
       }));
       const localRegistry = new NewsSourceRegistry(definitions);
       const localFeeds = new NewsFeedService(localRegistry, new NewsFeedClient(localRegistry));
@@ -156,7 +152,6 @@ describe('NewsAggregationService', () => {
       jest.spyOn(feeds, 'retrieve').mockImplementation((id, signal) => {
         if (id === '444') {
           return Promise.resolve({
-            source: { id, name: id, language: 'hu', category: null, region: 'domestic' },
             articles: [
               {
                 id: 'a',
@@ -166,9 +161,7 @@ describe('NewsAggregationService', () => {
                 publishedAt: null,
               },
             ],
-            headers: {},
             freshness,
-            cacheStatus: 'retrieved',
           });
         }
 
@@ -200,21 +193,12 @@ describe('NewsAggregationService', () => {
           new Promise((resolve) => {
             release = () =>
               resolve({
-                source: {
-                  id: '444',
-                  name: '444',
-                  language: 'hu',
-                  category: null,
-                  region: 'domestic',
-                },
                 articles: [],
-                headers: {},
                 freshness: {
                   retrievedAt: '2025-01-01T00:00:00.000Z',
                   staleAt: '2025-01-01T00:00:00.000Z',
                   isStale: false,
                 },
-                cacheStatus: 'retrieved',
               });
           }),
       );

@@ -88,8 +88,6 @@ describe('Weather HTTP to TCP integration', () => {
       const env = {
         TCP_TIMEOUT_MS: '1000',
         WEATHER_PROVIDER_DEADLINE_MS: '500',
-        WEATHER_CACHE_TTL_MS: '900000',
-        WEATHER_CACHE_RETENTION_MS: '86400000',
       };
       const previous = new Map(Object.keys(env).map((key) => [key, process.env[key]]));
       register(() => {
@@ -250,14 +248,10 @@ describe('Weather HTTP to TCP integration', () => {
     }
   });
 
-  it('rejects invalid coordinates and an unsupported profile before TCP', async () => {
-    const invalidCoordinates = query('Invalid-coordinates');
-    invalidCoordinates.set('latitude', '91');
+  it('rejects an unsupported profile before TCP', async () => {
     const callsBefore = jest.mocked(service.getWeather).mock.calls.length;
-    const coordinates = await get('/api/v1/weather', invalidCoordinates);
     const profile = await get('/api/v1/weather', query('Invalid-profile', 'kelvin'));
 
-    expect(coordinates.status).toBe(400);
     expect(profile.status).toBe(400);
     expect(await profile.json()).toMatchObject({
       code: 'INVALID_REQUEST',

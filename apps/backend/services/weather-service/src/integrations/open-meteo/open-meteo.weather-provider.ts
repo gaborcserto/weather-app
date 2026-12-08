@@ -9,7 +9,7 @@ import {
 } from '@weather-news/backend-common';
 import type { WeatherResponse, WeatherUnavailableReason } from '@weather-news/contracts';
 
-import { weatherConfig } from '../../config/weather.config';
+import { WEATHER_FRESHNESS_MS, weatherConfig } from '../../config/weather.config';
 import {
   WeatherProviderFailure,
   type WeatherProvider,
@@ -17,8 +17,6 @@ import {
 } from '../../weather/weather.provider';
 import { OpenMeteoClient, OpenMeteoProviderError } from './open-meteo.client';
 import { InvalidWeatherDataError, normalizeWeather } from './open-meteo.normalizer';
-
-const RETRY_OPTIONS = { maxRetries: 1, baseDelayMs: 200, maxDelayMs: 1000, deadlineMs: 2800 };
 
 @Injectable()
 export class OpenMeteoWeatherProvider implements WeatherProvider {
@@ -59,7 +57,7 @@ export class OpenMeteoWeatherProvider implements WeatherProvider {
             }
           }, signal),
         isRetryableProviderError,
-        { ...RETRY_OPTIONS, deadlineMs: this.config.deadlineMs },
+        { deadlineMs: this.config.deadlineMs },
       );
 
       try {
@@ -68,7 +66,7 @@ export class OpenMeteoWeatherProvider implements WeatherProvider {
           unitSystem: request.unitSystem,
           location: request,
           retrievedAt: new Date().toISOString(),
-          freshnessMs: this.config.ttlMs,
+          freshnessMs: WEATHER_FRESHNESS_MS,
         });
       } catch (error) {
         if (error instanceof InvalidWeatherDataError) {

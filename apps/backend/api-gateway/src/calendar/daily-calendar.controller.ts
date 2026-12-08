@@ -1,13 +1,11 @@
 import {
   BadRequestException,
   Controller,
-  GatewayTimeoutException,
   Get,
   Inject,
   InternalServerErrorException,
   Query,
   Req,
-  ServiceUnavailableException,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
 import {
@@ -22,15 +20,7 @@ import {
   ApiTags,
 } from '@nestjs/swagger';
 import type { Request } from 'express';
-import {
-  catchError,
-  defer,
-  firstValueFrom,
-  throwError,
-  throwIfEmpty,
-  timeout,
-  TimeoutError,
-} from 'rxjs';
+import { catchError, defer, firstValueFrom, throwError, throwIfEmpty, timeout } from 'rxjs';
 
 import { tcpTimeout } from '@weather-news/backend-common';
 import {
@@ -49,6 +39,7 @@ import {
   DailyUnavailableModel,
 } from '../openapi/models/calendar.models';
 import { ApiErrorModel } from '../openapi/models/common.models';
+import { transportError } from '../transport-error';
 
 @Controller('api/v1/calendar')
 @ApiTags('Calendar')
@@ -145,9 +136,7 @@ export class DailyCalendarController {
               ? new BadRequestException()
               : isRecord(error) && error.code === 'INTERNAL_ERROR'
                 ? new InternalServerErrorException()
-                : error instanceof TimeoutError
-                  ? new GatewayTimeoutException()
-                  : new ServiceUnavailableException(),
+                : transportError(error),
           ),
         ),
       ),

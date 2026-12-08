@@ -20,10 +20,13 @@
         "NEWS_HOST",
         "NEWS_PORT",
         "TCP_TIMEOUT_MS",
+        "NEWS_TCP_TIMEOUT_MS",
+        "OPENAPI_ENABLED",
         "OPEN_METEO_BASE_URL",
         "OPEN_METEO_TIMEOUT_MS",
-        "WEATHER_CACHE_*",
-        "WEATHER_PROVIDER_*"
+        "WEATHER_PROVIDER_*",
+        "GEOCODING_*",
+        "HOLIDAYS_*"
       ],
       "dependsOn": ["^build"]
     },

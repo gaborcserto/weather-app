@@ -1,8 +1,8 @@
-import { geocodingConfig } from './geocoding.config';
+import { geocodingCacheConfig, geocodingProviderConfig } from './geocoding.config';
 
 describe('geocodingConfig', () => {
   it('uses independent bounded defaults', () => {
-    const config = geocodingConfig({});
+    const config = { ...geocodingCacheConfig({}), ...geocodingProviderConfig({}) };
 
     expect(config).toMatchObject({
       ttlMs: 86_400_000,
@@ -15,7 +15,7 @@ describe('geocodingConfig', () => {
   });
 
   it('accepts valid overrides and keeps the deadline below the gateway timeout', () => {
-    const config = geocodingConfig({
+    const config = geocodingProviderConfig({
       TCP_TIMEOUT_MS: '1000',
       GEOCODING_PROVIDER_BUDGET_MINUTE: '20',
     });
@@ -28,9 +28,17 @@ describe('geocodingConfig', () => {
     { GEOCODING_PROVIDER_BUDGET_MINUTE: '601' },
     { GEOCODING_PROVIDER_CONCURRENCY: '0' },
     { GEOCODING_PROVIDER_PENDING: '-1' },
-    { GEOCODING_CACHE_TTL_MS: '200', GEOCODING_CACHE_RETENTION_MS: '100' },
     { TCP_TIMEOUT_MS: '1000', GEOCODING_PROVIDER_DEADLINE_MS: '1000' },
   ])('rejects invalid operational settings', (env) => {
-    expect(() => geocodingConfig(env)).toThrow();
+    expect(() => geocodingProviderConfig(env)).toThrow();
+  });
+
+  it('rejects cache retention shorter than freshness', () => {
+    expect(() =>
+      geocodingCacheConfig({
+        GEOCODING_CACHE_TTL_MS: '200',
+        GEOCODING_CACHE_RETENTION_MS: '100',
+      }),
+    ).toThrow();
   });
 });

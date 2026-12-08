@@ -10,7 +10,7 @@ import {
 } from '@weather-news/backend-common';
 import type { GeocodingSearchRequest, GeocodingLocation } from '@weather-news/contracts';
 
-import { geocodingConfig } from '../../config/geocoding.config';
+import { geocodingProviderConfig } from '../../config/geocoding.config';
 import {
   GeocodingProviderFailure,
   type GeocodingProvider,
@@ -22,7 +22,7 @@ const MAX_COOLDOWN_MS = 24 * 60 * 60_000;
 
 @Injectable()
 export class OpenMeteoGeocodingProvider implements GeocodingProvider {
-  private readonly config = geocodingConfig();
+  private readonly config = geocodingProviderConfig();
   private readonly limiter: ConcurrencyLimiter;
   private readonly budget: ProviderBudget;
 
@@ -43,9 +43,6 @@ export class OpenMeteoGeocodingProvider implements GeocodingProvider {
         (signal) => this.limiter.run(() => this.execute(request, signal), signal),
         isRetryable,
         {
-          maxRetries: 1,
-          baseDelayMs: 200,
-          maxDelayMs: 1000,
           deadlineMs: this.config.deadlineMs,
         },
       );

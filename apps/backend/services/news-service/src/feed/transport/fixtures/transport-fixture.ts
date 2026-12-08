@@ -10,7 +10,6 @@ import { startHttpsFixture } from './https-fixture';
 type SourceOptions = {
   hostname?: string;
   redirectHosts?: readonly string[];
-  cachePolicy?: 'no-store' | 'revalidate';
 };
 
 const lookupAll: (hostname: string, options: LookupAllOptions) => Promise<LookupAddress[]> = lookup;
@@ -18,7 +17,6 @@ const lookupAll: (hostname: string, options: LookupAllOptions) => Promise<Lookup
 export function fixtureRegistry({
   hostname = 'feed.test',
   redirectHosts = [],
-  cachePolicy = 'no-store',
 }: SourceOptions = {}) {
   return new NewsSourceRegistry([
     {
@@ -30,7 +28,6 @@ export function fixtureRegistry({
       feedUrl: `https://${hostname}/`,
       redirectHosts,
       enabled: true,
-      cachePolicy,
     },
   ]);
 }
