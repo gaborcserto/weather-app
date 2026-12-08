@@ -1,5 +1,8 @@
 ﻿export type ProviderTransportErrorCode =
-  'HTTP_ERROR' | 'NETWORK_ERROR' | 'TIMEOUT' | 'INVALID_RESPONSE';
+  | 'HTTP_ERROR'
+  | 'NETWORK_ERROR'
+  | 'TIMEOUT'
+  | 'INVALID_RESPONSE';
 
 export class ProviderTransportError extends Error {
   constructor(

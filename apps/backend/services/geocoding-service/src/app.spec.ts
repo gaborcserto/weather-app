@@ -1,4 +1,5 @@
 ﻿import { NestFactory } from '@nestjs/core';
+
 import { AppController, AppModule } from './app.module';
 import { GeocodingService } from './geocoding/geocoding.service';
 import { OpenMeteoGeocodingClient } from './integrations/open-meteo/open-meteo.client';

@@ -5,4 +5,5 @@ export interface CacheEntry<T> {
 }
 
 export type CacheLookup<T> =
-  { status: 'missing' } | { status: 'fresh' | 'expired'; value: T; expiresAt: number };
+  | { status: 'missing' }
+  | { status: 'fresh' | 'expired'; value: T; expiresAt: number };

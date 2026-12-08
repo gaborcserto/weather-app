@@ -1,5 +1,5 @@
-import { response } from './weather.test-fixture';
 import { WeatherCache } from './weather.cache';
+import { response } from './weather.test-fixture';
 
 describe('WeatherCache', () => {
   it('distinguishes missing, fresh and expired entries while retaining then cleaning expired data', () => {

@@ -1,9 +1,11 @@
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+
 import { WEATHER_UNIT_PROFILES, type WeatherResponse } from '@weather-news/contracts';
+
 import { WEATHER_PROVIDER, WeatherProviderFailure, type WeatherProvider } from './weather.provider';
-import { request, response } from './weather.test-fixture';
 import { WeatherService } from './weather.service';
+import { request, response } from './weather.test-fixture';
 
 describe('WeatherService provider boundary', () => {
   afterEach(() => {

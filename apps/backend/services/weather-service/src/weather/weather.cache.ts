@@ -1,13 +1,14 @@
+import { BoundedTtlCache } from '@weather-news/backend-common';
 import type {
   CurrentWeather,
   DailyForecast,
   WeatherResponse,
   WeatherSection,
 } from '@weather-news/contracts';
-import { BoundedTtlCache } from '@weather-news/backend-common';
 
 export type CacheLookup =
-  { status: 'missing' } | { status: 'fresh' | 'expired'; value: WeatherResponse };
+  | { status: 'missing' }
+  | { status: 'fresh' | 'expired'; value: WeatherResponse };
 
 type SectionEntry<T> = { section: WeatherSection<T>; expiresAt: number; retainedUntil: number };
 type Entry = {

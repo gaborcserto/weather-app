@@ -18,7 +18,10 @@ export interface NationalPublicHoliday {
 }
 
 export type PublicHolidaysUnavailableReason =
-  'PROVIDER_UNAVAILABLE' | 'PROVIDER_TIMEOUT' | 'PROVIDER_INVALID_RESPONSE' | 'INTERNAL_ERROR';
+  | 'PROVIDER_UNAVAILABLE'
+  | 'PROVIDER_TIMEOUT'
+  | 'PROVIDER_INVALID_RESPONSE'
+  | 'INTERNAL_ERROR';
 
 /** Empty holidays means a successful lookup with no national public holiday on this date. */
 export type PublicHolidaysResponse = PublicHolidaysRequest &

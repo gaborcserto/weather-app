@@ -7,9 +7,10 @@ import {
   type WeatherSection,
   type UnitSystem,
 } from '@weather-news/contracts';
+
 import { mapWmoWeatherCode } from './open-meteo.condition';
-import { convertPressure, convertVisibility } from './open-meteo.units';
 import type { OpenMeteoForecastResponse } from './open-meteo.types';
+import { convertPressure, convertVisibility } from './open-meteo.units';
 
 export interface NormalizeWeatherInput {
   provider: OpenMeteoForecastResponse;

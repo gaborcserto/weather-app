@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { WeatherResponse, WeatherUnavailableReason } from '@weather-news/contracts';
+
 import {
   ConcurrencyLimiter,
   ProviderBudget,
@@ -7,14 +7,16 @@ import {
   RetryDeadlineError,
   retry,
 } from '@weather-news/backend-common';
+import type { WeatherResponse, WeatherUnavailableReason } from '@weather-news/contracts';
+
 import { weatherConfig } from '../../config/weather.config';
-import { InvalidWeatherDataError, normalizeWeather } from './open-meteo.normalizer';
 import {
   WeatherProviderFailure,
   type WeatherProvider,
   type WeatherProviderRequest,
 } from '../../weather/weather.provider';
 import { OpenMeteoClient, OpenMeteoProviderError } from './open-meteo.client';
+import { InvalidWeatherDataError, normalizeWeather } from './open-meteo.normalizer';
 
 const RETRY_OPTIONS = { maxRetries: 1, baseDelayMs: 200, maxDelayMs: 1000, deadlineMs: 2800 };
 

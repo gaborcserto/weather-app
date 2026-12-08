@@ -1,7 +1,13 @@
 ﻿import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 export type PanelState =
-  'loading' | 'refreshing' | 'empty' | 'unavailable' | 'error' | 'stale' | 'offline';
+  | 'loading'
+  | 'refreshing'
+  | 'empty'
+  | 'unavailable'
+  | 'error'
+  | 'stale'
+  | 'offline';
 
 @Component({
   selector: 'app-panel-status',

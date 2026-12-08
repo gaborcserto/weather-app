@@ -1,11 +1,12 @@
 import { NestFactory } from '@nestjs/core';
-import { OpenMeteoClient, OpenMeteoProviderError } from './open-meteo.client';
-import { OpenMeteoWeatherProvider } from './open-meteo.weather-provider';
-import { WeatherService } from '../../weather/weather.service';
-import { forecast, location } from './open-meteo.integration-fixture';
+
 import { AppModule } from '../../app.module';
-import { WEATHER_PROVIDER } from '../../weather/weather.provider';
 import { WeatherController } from '../../weather/weather.controller';
+import { WEATHER_PROVIDER } from '../../weather/weather.provider';
+import { WeatherService } from '../../weather/weather.service';
+import { OpenMeteoClient, OpenMeteoProviderError } from './open-meteo.client';
+import { forecast, location } from './open-meteo.integration-fixture';
+import { OpenMeteoWeatherProvider } from './open-meteo.weather-provider';
 
 describe('WeatherService provider integration', () => {
   afterEach(() => {

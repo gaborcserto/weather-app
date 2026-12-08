@@ -1,8 +1,10 @@
 ﻿import { NestFactory } from '@nestjs/core';
+
 import {
   InvalidDailyCalendarRequestError,
   type PublicHolidaysResponse,
 } from '@weather-news/contracts';
+
 import { AppModule } from '../app.module';
 import { HolidaysService } from '../holidays/holidays.service';
 import { NamedaysService } from '../namedays/namedays.service';

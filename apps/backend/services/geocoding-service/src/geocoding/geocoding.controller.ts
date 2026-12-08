@@ -1,13 +1,15 @@
 import { Controller, Logger } from '@nestjs/common';
 import { MessagePattern, Payload, RpcException } from '@nestjs/microservices';
+
 import {
   geocodingPatterns,
   InvalidGeocodingRequestError,
   type GeocodingSearchRequest,
   type GeocodingSearchResponse,
 } from '@weather-news/contracts';
-import { GeocodingService } from './geocoding.service';
+
 import { GeocodingProviderFailure } from './geocoding.provider';
+import { GeocodingService } from './geocoding.service';
 
 @Controller()
 export class GeocodingController {

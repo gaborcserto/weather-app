@@ -9,14 +9,7 @@ import {
   ServiceUnavailableException,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
-import { tcpTimeout } from '@weather-news/backend-common';
-import {
-  calendarPatterns,
-  InvalidNamedaysRequestError,
-  validateNamedaysRequest,
-  type NamedaysResponse,
-  type NamedaysTcpRequest,
-} from '@weather-news/contracts';
+import type { Request } from 'express';
 import {
   catchError,
   defer,
@@ -26,7 +19,15 @@ import {
   timeout,
   TimeoutError,
 } from 'rxjs';
-import type { Request } from 'express';
+
+import { tcpTimeout } from '@weather-news/backend-common';
+import {
+  calendarPatterns,
+  InvalidNamedaysRequestError,
+  validateNamedaysRequest,
+  type NamedaysResponse,
+  type NamedaysTcpRequest,
+} from '@weather-news/contracts';
 
 @Controller('api/v1/calendar')
 export class NamedaysController {

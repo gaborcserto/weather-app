@@ -1,21 +1,24 @@
 ﻿import { once } from 'node:events';
 import { createConnection, createServer, type Server, type Socket } from 'node:net';
-import {
-  withCleanup,
-  registerServerCleanup,
-  observeStartup,
-  portOf,
-} from './test-support/transport-lifecycle';
+
 import { Controller, Module } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { MessagePattern, Payload, Transport } from '@nestjs/microservices';
+
+import type { PingRequest } from '@weather-news/contracts';
+
 import {
   startTcpService,
   startControlledPeer,
   startGateway,
   requestGateway,
 } from './test-support/gateway-transport';
-import { NestFactory } from '@nestjs/core';
-import { MessagePattern, Payload, Transport } from '@nestjs/microservices';
-import type { PingRequest } from '@weather-news/contracts';
+import {
+  withCleanup,
+  registerServerCleanup,
+  observeStartup,
+  portOf,
+} from './test-support/transport-lifecycle';
 
 const received = jest.fn<void, [PingRequest]>();
 

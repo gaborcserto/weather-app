@@ -1,4 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+
+import { RequestCoalescer } from '@weather-news/backend-common';
 import {
   normalizeUnitSystem,
   type WeatherLocationRequest,
@@ -6,15 +8,15 @@ import {
   type WeatherSection,
   type WeatherUnavailableReason,
 } from '@weather-news/contracts';
-import { RequestCoalescer } from '@weather-news/backend-common';
+
 import { weatherConfig } from '../config/weather.config';
+import { WeatherCache, type CacheLookup } from './weather.cache';
 import {
   WEATHER_PROVIDER,
   WeatherProviderFailure,
   type WeatherProvider,
   type WeatherProviderRequest,
 } from './weather.provider';
-import { WeatherCache, type CacheLookup } from './weather.cache';
 
 export type WeatherRequest = WeatherLocationRequest;
 

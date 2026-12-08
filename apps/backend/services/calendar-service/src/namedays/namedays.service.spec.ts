@@ -1,5 +1,5 @@
-import { NamedaysService } from './namedays.service';
 import { loadNamedayDataset } from './namedays-data';
+import { NamedaysService } from './namedays.service';
 
 const service = new NamedaysService();
 const dataset = loadNamedayDataset();

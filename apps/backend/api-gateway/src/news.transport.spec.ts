@@ -1,7 +1,9 @@
 import { Controller, Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { MessagePattern, Payload, Transport } from '@nestjs/microservices';
+
 import { pingPatterns, type PingRequest } from '@weather-news/contracts';
+
 import {
   startControlledPeer,
   startGateway,
@@ -17,6 +19,7 @@ class NewsPeer {
   @MessagePattern(pingPatterns.news)
   ping(@Payload() request: PingRequest) {
     received(request);
+
     return { service: 'news' };
   }
 }

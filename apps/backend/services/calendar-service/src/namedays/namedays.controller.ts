@@ -1,11 +1,13 @@
 import { Controller, Logger } from '@nestjs/common';
 import { MessagePattern, Payload, RpcException } from '@nestjs/microservices';
+
 import {
   calendarPatterns,
   InvalidNamedaysRequestError,
   validateNamedaysRequest,
   type NamedaysResponse,
 } from '@weather-news/contracts';
+
 import { NamedaysService } from './namedays.service';
 
 @Controller()

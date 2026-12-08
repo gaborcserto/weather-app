@@ -1,10 +1,12 @@
 import tseslint from 'typescript-eslint';
+
 import javascript from './javascript.js';
 
 export default tseslint.config(...javascript, ...tseslint.configs.recommended, {
   rules: {
-    '@typescript-eslint/no-explicit-any': 'error',
-    '@typescript-eslint/no-non-null-assertion': 'error',
+    '@typescript-eslint/no-explicit-any': 'off',
+    '@typescript-eslint/no-non-null-assertion': 'off',
+    '@typescript-eslint/no-unnecessary-type-constraint': 'off',
     '@typescript-eslint/no-unused-vars': [
       'error',
       {

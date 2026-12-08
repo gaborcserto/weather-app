@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+
 import {
   ConcurrencyLimiter,
   ProviderBudget,
@@ -8,6 +9,7 @@ import {
   retry,
 } from '@weather-news/backend-common';
 import type { GeocodingSearchRequest, GeocodingLocation } from '@weather-news/contracts';
+
 import { geocodingConfig } from '../../config/geocoding.config';
 import {
   GeocodingProviderFailure,

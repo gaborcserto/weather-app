@@ -48,11 +48,10 @@ playwright/.cache/
 # Misc
 # ───────────────────────────────
 .eslintcache
-.prettiercache
 *.tmp
 *.temp
 .DS_Store
 Thumbs.db
 Desktop.ini
-/.notes/
-/.references/
+.notes/
+.references/

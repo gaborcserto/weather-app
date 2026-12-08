@@ -1,7 +1,8 @@
 import type { WeatherResponse } from '@weather-news/contracts';
-import { request, response } from './weather.test-fixture';
-import { WeatherService } from './weather.service';
+
 import type { WeatherProvider } from './weather.provider';
+import { WeatherService } from './weather.service';
+import { request, response } from './weather.test-fixture';
 
 const unavailable = { status: 'unavailable', reason: 'PROVIDER_INVALID_RESPONSE' } as const;
 

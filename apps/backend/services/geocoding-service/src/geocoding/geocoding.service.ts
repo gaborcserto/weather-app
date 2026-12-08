@@ -1,17 +1,19 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
+
 import { RequestCoalescer } from '@weather-news/backend-common';
 import {
   validateGeocodingSearch,
   type GeocodingSearchRequest,
   type GeocodingSearchResponse,
 } from '@weather-news/contracts';
+
 import { geocodingConfig } from '../config/geocoding.config';
+import { GeocodingCache } from './geocoding.cache';
 import {
   GEOCODING_PROVIDER,
   GeocodingProviderFailure,
   type GeocodingProvider,
 } from './geocoding.provider';
-import { GeocodingCache } from './geocoding.cache';
 
 @Injectable()
 export class GeocodingService {

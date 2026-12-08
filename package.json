@@ -2,23 +2,18 @@
   "name": "weather-news-dashboard",
   "version": "0.1.0",
   "private": true,
-  "type": "module",
-  "engines": {
-    "node": ">=24.15.0 <25",
-    "npm": ">=11.11.0 <13"
-  },
-  "packageManager": "npm@12.2.2",
   "workspaces": [
     "apps/frontend",
     "apps/backend/*",
     "apps/backend/services/*",
     "packages/*"
   ],
+  "type": "module",
   "scripts": {
-    "format": "prettier --write .",
-    "format:check": "prettier --check .",
-    "lint": "turbo run lint && eslint eslint.config.js packages/eslint-config scripts",
-    "lint:fix": "eslint . --fix",
+    "format": "oxfmt --write",
+    "format:check": "oxfmt --check",
+    "lint": "turbo run lint && oxlint -- eslint.config.js packages/eslint-config scripts && eslint eslint.config.js packages/eslint-config scripts",
+    "lint:fix": "oxlint --fix . && eslint . --fix",
     "build": "turbo run build",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
@@ -32,23 +27,35 @@
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@nestjs/cli": "^12.0.15",
+    "@stylistic/eslint-plugin": "6.1.0",
     "@types/jest": "^30.0.0",
     "@types/node": "^26.6.11",
     "eslint": "^10.16.0",
     "husky": "^9.1.7",
     "jest": "30.4.2",
     "lint-staged": "^17.6.3",
-    "prettier": "^3.10.1",
+    "oxfmt": "0.81.0",
+    "oxlint": "1.97.0",
     "ts-jest": "^29.4.15",
     "turbo": "2.11.13",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0"
   },
   "lint-staged": {
-    "*.{js,cjs,mjs,ts,tsx,html}": [
-      "prettier --write",
-      "eslint --fix --no-warn-ignored --no-error-on-unmatched-pattern"
+    "*.{js,cjs,mjs,ts,tsx,mts,cts}": [
+      "oxlint --fix --no-error-on-unmatched-pattern --",
+      "eslint --fix --no-warn-ignored --no-error-on-unmatched-pattern",
+      "oxfmt --write --no-error-on-unmatched-pattern"
     ],
-    "*.{json,md,yml,yaml,scss,css}": "prettier --write"
-  }
+    "*.html": [
+      "eslint --fix --no-warn-ignored --no-error-on-unmatched-pattern",
+      "oxfmt --write --no-error-on-unmatched-pattern"
+    ],
+    "*.{json,jsonc,md,yml,yaml,scss,css}": "oxfmt --write --no-error-on-unmatched-pattern"
+  },
+  "engines": {
+    "node": ">=24.15.0 <25",
+    "npm": ">=11.11.0 <13"
+  },
+  "packageManager": "npm@12.2.2"
 }

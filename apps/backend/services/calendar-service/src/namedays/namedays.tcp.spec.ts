@@ -1,4 +1,5 @@
 import type { Server } from 'node:net';
+
 import { NestFactory } from '@nestjs/core';
 import {
   ClientProxyFactory,
@@ -6,8 +7,10 @@ import {
   type ClientProxy,
   type MicroserviceOptions,
 } from '@nestjs/microservices';
-import { calendarPatterns } from '@weather-news/contracts';
 import { firstValueFrom, timeout } from 'rxjs';
+
+import { calendarPatterns } from '@weather-news/contracts';
+
 import { NamedaysModule } from './namedays.module';
 import { NamedaysService } from './namedays.service';
 

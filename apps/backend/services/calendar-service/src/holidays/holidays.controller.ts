@@ -1,10 +1,12 @@
 import { Controller, Logger } from '@nestjs/common';
 import { MessagePattern, Payload, RpcException } from '@nestjs/microservices';
+
 import {
   calendarPatterns,
   InvalidPublicHolidaysRequestError,
   type PublicHolidaysResponse,
 } from '@weather-news/contracts';
+
 import { HolidaysService } from './holidays.service';
 
 @Controller()

@@ -11,13 +11,7 @@ responsibility boundaries again after substantial changes. Separate independent
 functional, security, persistence, lifecycle and integration behaviors while
 keeping complete journeys when later actions prove the same behavior.
 
-Treat unusually long test bodies, deeply nested scenario loops, multiple unrelated
-workflows, and recurring timeouts as mandatory review signals. Review cases over
-approximately 100 lines for cohesion, duplication, fixture isolation, and
-decomposition opportunities; this is a review threshold, not a hard limit. Also
-review unclear action sequences, branching, setup noise, and failure diagnostics. Split
-oversized scenarios when a failure prevents verification of unrelated behavior.
-Prefer parameterized tests to manually nested loops when cases can run independently.
+Apply the [canonical engineering policy](../../../../docs/engineering-quality.md) for numerical triggers and exceptions. Review unclear action sequences, nested scenarios, setup noise, recurring timeouts, fixture isolation and failure diagnostics. Split independent scenarios when one failure obscures another. Keep a cohesive journey together and distinguish suite containers and declarative fixtures from executable case bodies. Prefer named parameterized cases to manual nested loops when each case can run independently.
 
 Name tests for the observable behavior and relevant condition. A reader should
 be able to identify the failed scenario from the test name and assertion. Keep
@@ -153,6 +147,4 @@ timing, cancellation, cleanup, and async lifecycle coverage.
 
 Measure per-test and total suite runtime in comparable runs before and after performance-related refactoring, including whole-file cost when splitting an expensive test. Separate setup, worker contention and instrumentation where relevant. Investigate recurring timeouts before changing limits; do not weaken assertions, isolation or retry policies.
 
-## Choosing a test level
-
-Choose the cheapest level that proves the contract. Test pure transformations directly, exercise HTTP and TCP boundaries through their real wiring where needed, and mock external providers. Use the owning workspace's Jest or Angular test setup. Preserve meaningful assertions and coverage; do not require a repository-wide suite unless scope or the user requests it.
+See [test conventions](test-conventions.md#choose-the-behavior-and-test-level) for case and level selection.

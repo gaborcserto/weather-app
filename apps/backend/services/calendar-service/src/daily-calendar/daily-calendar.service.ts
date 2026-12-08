@@ -1,10 +1,12 @@
 import { Injectable } from '@nestjs/common';
+
 import {
   validateDailyCalendarRequest,
   type DailyCalendarResponse,
   type DailyHolidaysSection,
   type DailyNamedaysSection,
 } from '@weather-news/contracts';
+
 import { HolidaysService } from '../holidays/holidays.service';
 import { NamedaysService } from '../namedays/namedays.service';
 

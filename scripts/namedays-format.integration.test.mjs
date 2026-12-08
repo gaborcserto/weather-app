@@ -29,11 +29,13 @@ test('lint-staged preserves the accepted nameday bytes and formats other JSON', 
     join(dir, 'package.json'),
     JSON.stringify({ 'lint-staged': manifest['lint-staged'] }),
   );
-  writeFileSync(join(dir, '.prettierrc.json'), readFileSync(resolve('.prettierrc.json')));
-  const ignoreRules = readFileSync(resolve('.prettierignore'), 'utf8');
-  writeFileSync(join(dir, '.prettierignore'), ignoreRules.replace(`${asset}\n`, ''));
+  const config = JSON.parse(readFileSync(resolve('.oxfmtrc.json'), 'utf8'));
+  assert.ok(config.ignorePatterns.includes(asset));
+  const writeConfig = (ignorePatterns) =>
+    writeFileSync(join(dir, '.oxfmtrc.json'), JSON.stringify({ ...config, ignorePatterns }));
+  writeConfig(config.ignorePatterns.filter((pattern) => pattern !== asset));
   writeFileSync(join(dir, 'unrelated.txt'), 'base\n');
-  git('add', 'package.json', '.prettierrc.json', '.prettierignore', 'unrelated.txt');
+  git('add', 'package.json', '.oxfmtrc.json', 'unrelated.txt');
   git('commit', '-qm', 'fixture');
 
   mkdirSync(dirname(join(dir, asset)), { recursive: true });
@@ -62,7 +64,7 @@ test('lint-staged preserves the accepted nameday bytes and formats other JSON', 
   assert.notEqual(hash(git('show', `:${asset}`)), expectedHash);
   assert.equal(hash(git('show', `:${asset}`)), hash(readFileSync(join(dir, asset))));
 
-  writeFileSync(join(dir, '.prettierignore'), ignoreRules);
+  writeConfig(config.ignorePatterns);
   writeFileSync(join(dir, asset), acceptedAsset);
   writeFileSync(join(dir, 'ordinary.json'), '{"answer":42}\n');
   git('add', asset, 'ordinary.json');

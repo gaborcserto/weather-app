@@ -1,6 +1,8 @@
 import { Inject, Injectable, Optional } from '@nestjs/common';
+
 import { providerJsonRequest, ProviderTransportError } from '@weather-news/backend-common';
 import type { UnitSystem } from '@weather-news/contracts';
+
 import { openMeteoConfig, type OpenMeteoClientOptions } from '../../config/weather.config';
 import type { OpenMeteoForecastResponse } from './open-meteo.types';
 

@@ -1,5 +1,6 @@
 ﻿import { ProviderTransportError } from '@weather-news/backend-common';
 import type { GeocodingSearchRequest } from '@weather-news/contracts';
+
 import { OpenMeteoGeocodingClient } from './open-meteo.client';
 import { OpenMeteoGeocodingProvider } from './open-meteo.geocoding-provider';
 

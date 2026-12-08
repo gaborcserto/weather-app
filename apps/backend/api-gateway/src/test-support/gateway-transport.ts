@@ -1,5 +1,7 @@
 ﻿import { createServer, type Server } from 'node:net';
+
 import type { INestMicroservice } from '@nestjs/common';
+
 import { observeStartup, portOf, registerServerCleanup, type Cleanup } from './transport-lifecycle';
 
 type Register = (cleanup: Cleanup) => void;

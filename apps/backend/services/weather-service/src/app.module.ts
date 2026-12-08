@@ -1,10 +1,12 @@
 import { Controller, Logger, Module } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
+
 import { pingPatterns, type PingRequest, type PingResponse } from '@weather-news/contracts';
+
 import { OpenMeteoClient } from './integrations/open-meteo/open-meteo.client';
 import { OpenMeteoWeatherProvider } from './integrations/open-meteo/open-meteo.weather-provider';
-import { WEATHER_PROVIDER } from './weather/weather.provider';
 import { WeatherController } from './weather/weather.controller';
+import { WEATHER_PROVIDER } from './weather/weather.provider';
 import { WeatherService } from './weather/weather.service';
 
 @Controller()

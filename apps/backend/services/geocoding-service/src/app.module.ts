@@ -1,11 +1,13 @@
 import { Controller, Logger, Module } from '@nestjs/common';
 import { MessagePattern, Payload } from '@nestjs/microservices';
+
 import { pingPatterns, type PingRequest, type PingResponse } from '@weather-news/contracts';
+
 import { GeocodingController } from './geocoding/geocoding.controller';
-import { GeocodingService } from './geocoding/geocoding.service';
 import { GEOCODING_PROVIDER } from './geocoding/geocoding.provider';
-import { OpenMeteoGeocodingProvider } from './integrations/open-meteo/open-meteo.geocoding-provider';
+import { GeocodingService } from './geocoding/geocoding.service';
 import { OpenMeteoGeocodingClient } from './integrations/open-meteo/open-meteo.client';
+import { OpenMeteoGeocodingProvider } from './integrations/open-meteo/open-meteo.geocoding-provider';
 
 @Controller()
 export class AppController {

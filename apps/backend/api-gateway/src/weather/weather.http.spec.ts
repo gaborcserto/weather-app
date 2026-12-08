@@ -1,7 +1,9 @@
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import { WEATHER_UNIT_PROFILES, type WeatherResponse } from '@weather-news/contracts';
 import { of, throwError } from 'rxjs';
+
+import { WEATHER_UNIT_PROFILES, type WeatherResponse } from '@weather-news/contracts';
+
 import { WeatherController } from './weather.controller';
 
 const response: WeatherResponse = {

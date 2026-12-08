@@ -1,0 +1,78 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "jest", "vitest"],
+  "categories": {
+    "correctness": "off"
+  },
+  "ignorePatterns": [
+    "**/node_modules/**",
+    "**/dist/**",
+    "**/coverage/**",
+    "**/.turbo/**",
+    "**/.angular/**",
+    "**/.notes/**",
+    "**/.references/**",
+    "**/.agents/**",
+    "**/playwright-report/**",
+    "**/test-results/**"
+  ],
+  "rules": {
+    "curly": ["error", "all"],
+    "no-constant-binary-expression": [
+      "error",
+      {
+        "checkRelationalComparisons": false
+      }
+    ],
+    "typescript/no-explicit-any": "error",
+    "typescript/no-non-null-assertion": "error",
+    "typescript/no-unnecessary-type-constraint": "error",
+    "max-lines": [
+      "error",
+      {
+        "max": 500,
+        "skipBlankLines": true,
+        "skipComments": true
+      }
+    ],
+    "max-depth": ["error", 5]
+  },
+  "overrides": [
+    {
+      "files": [
+        "apps/backend/**/src/**/*.{spec,test}.ts",
+        "packages/backend-common/src/**/*.{spec,test}.ts",
+        "packages/contracts/src/**/*.{spec,test}.ts",
+        "apps/frontend/src/**/*.{spec,test}.ts",
+        "scripts/**/*.{spec,test}.mjs"
+      ],
+      "rules": {
+        "max-lines": [
+          "error",
+          {
+            "max": 1000,
+            "skipBlankLines": true,
+            "skipComments": true
+          }
+        ]
+      }
+    },
+    {
+      "files": [
+        "apps/backend/**/src/**/*.{spec,test}.ts",
+        "packages/backend-common/src/**/*.{spec,test}.ts",
+        "packages/contracts/src/**/*.{spec,test}.ts"
+      ],
+      "rules": {
+        "jest/no-focused-tests": "error"
+      }
+    },
+    {
+      "files": ["apps/frontend/src/**/*.{spec,test}.ts"],
+      "rules": {
+        "vitest/no-focused-tests": "error",
+        "vitest/valid-expect": "error"
+      }
+    }
+  ]
+}

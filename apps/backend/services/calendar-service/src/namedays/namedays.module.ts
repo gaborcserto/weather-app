@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
-import { NamedaysService } from './namedays.service';
+
 import { NamedaysController } from './namedays.controller';
+import { NamedaysService } from './namedays.service';
 
 @Module({
   controllers: [NamedaysController],

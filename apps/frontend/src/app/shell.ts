@@ -1,5 +1,6 @@
 ﻿import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+
 import { Language, LanguageService } from './language.service';
 import { ThemePreference, ThemeService } from './theme.service';
 

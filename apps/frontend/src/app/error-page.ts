@@ -1,5 +1,6 @@
 ﻿import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+
 import { LanguageService } from './language.service';
 
 @Component({

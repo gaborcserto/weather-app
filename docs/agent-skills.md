@@ -2,6 +2,8 @@
 
 Project requirements and `AGENTS.md` take precedence over generic guidance. Installed skills are under `.agents/skills/`; official upstream installations are recorded in `skills-lock.json`; manually adapted engineering sources and revisions are recorded below. Agents should load the relevant skill for the task and check version-sensitive advice against installed tools.
 
+Apply the [engineering-quality policy](engineering-quality.md) during relevant authored changes; it owns mandatory quality obligations, numerical review thresholds and exceptions. Engineering workflow governs plan timing and continuity; planning-and-architecture guides material structural decisions. Readability is a minimal routing entrypoint to source organization and grouping conventions applied while writing code, without authorizing unrelated cleanup or a separate cleanup cycle. TypeScript/JavaScript owns language choices and focused implementation examples; testing and framework skills retain their specialties. Verification coordinates the existing engineering review and evidence. Load the relevant owners and required references without recursive mandatory loading of every linked skill.
+
 ## Skill registry
 
 Consult this index when selecting applicable project skills, including when a runtime catalog omits a local skill. Read the applicable entrypoints and their mandatory references; this index does not establish runtime exposure or activation. Apply testing and readability to test creation, modification, refactoring and test-quality review, including review-only work. Project requirements and higher-priority instructions govern; generic skills supply shared principles, framework skills supply applicable framework details, and supporting references elaborate their owning skills. Resolve conflicts in favor of higher-priority requirements. Select language and framework skills by their actual scope, not merely because a test is written in TypeScript.
@@ -24,6 +26,8 @@ Consult this index when selecting applicable project skills, including when a ru
 | verification              | [SKILL.md](../.agents/skills/verification/SKILL.md)              | Selecting, running, or reporting verification                                   | Coordinate evidence, review, and completion.                                   |
 
 ## Upstream installations
+
+For the existing Weather frontend, use `angular-developer` as the primary framework owner. Load its relevant references and the [Weather framework companion](framework-implementation.md#angular) for project boundaries. Use `angular-new-app` only for requested new-app scaffolding. When browser or platform work triggers Modern Web Guidance, run it first as directed by that skill. Angular-specific implementation remains with the Angular owner.
 
 - `angular-new-app` and `angular-developer`: Source: [Angular Skills](https://github.com/angular/skills), revision `cc8825d628a800d87cab7d7c7971f9d7f5d5c259`.
 - `modern-web-guidance`: Source: [Google Chrome Modern Web Guidance](https://github.com/GoogleChrome/modern-web-guidance), revision `9eb7c2884b645e85d6da1731fcaa96f5146f01a6`. Installed with the [documented project-local skills mechanism](https://developer.chrome.com/docs/modern-web-guidance). Its search workflow uses an `npx` CLI and may require network access; check the skill's version guidance before use.

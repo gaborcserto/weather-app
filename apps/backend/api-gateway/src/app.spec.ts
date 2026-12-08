@@ -1,6 +1,7 @@
 import { ClientProxyFactory, Transport } from '@nestjs/microservices';
-import { firstValueFrom, of, throwError } from 'rxjs';
 import type { Request } from 'express';
+import { firstValueFrom, of, throwError } from 'rxjs';
+
 import { AppController } from './app.module';
 
 const request = { requestId: 'test-id' } as Request & { requestId: string };

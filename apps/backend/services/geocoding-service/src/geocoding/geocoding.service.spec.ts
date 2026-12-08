@@ -1,4 +1,5 @@
 ﻿import type { GeocodingLocation, GeocodingSearchRequest } from '@weather-news/contracts';
+
 import { GeocodingProviderFailure, type GeocodingProvider } from './geocoding.provider';
 import { GeocodingService } from './geocoding.service';
 

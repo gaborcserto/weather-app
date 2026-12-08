@@ -1,4 +1,5 @@
 ﻿import type { GeocodingLocation } from '@weather-news/contracts';
+
 import { GeocodingCache } from './geocoding.cache';
 
 const location: GeocodingLocation = {

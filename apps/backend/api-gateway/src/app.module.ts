@@ -1,4 +1,4 @@
-import {
+﻿import {
   Controller,
   Get,
   Inject,
@@ -8,6 +8,7 @@ import {
   GatewayTimeoutException,
 } from '@nestjs/common';
 import { ClientProxy, ClientsModule, Transport } from '@nestjs/microservices';
+import type { Request } from 'express';
 import {
   firstValueFrom,
   Observable,
@@ -17,6 +18,7 @@ import {
   timeout,
   TimeoutError,
 } from 'rxjs';
+
 import { serviceAddress, tcpTimeout } from '@weather-news/backend-common';
 import {
   pingPatterns,
@@ -25,12 +27,12 @@ import {
   type PingResponse,
   type ServiceName,
 } from '@weather-news/contracts';
-import type { Request } from 'express';
-import { WeatherController } from './weather/weather.controller';
-import { GeocodingController } from './geocoding/geocoding.controller';
-import { NamedaysController } from './calendar/namedays.controller';
-import { HolidaysController } from './calendar/holidays.controller';
+
 import { DailyCalendarController } from './calendar/daily-calendar.controller';
+import { HolidaysController } from './calendar/holidays.controller';
+import { NamedaysController } from './calendar/namedays.controller';
+import { GeocodingController } from './geocoding/geocoding.controller';
+import { WeatherController } from './weather/weather.controller';
 
 type CorrelatedRequest = Request & { requestId: string };
 const limit = tcpTimeout();

@@ -1,5 +1,6 @@
-﻿import { test } from 'node:test';
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
+import { test } from 'node:test';
+
 import { selectChecks } from './check-staged.mjs';
 
 const packages = {
@@ -29,6 +30,7 @@ test('selects affected workspaces and conservatively handles shared changes', ()
   for (const path of [
     'package-lock.json',
     'turbo.json',
+    '.oxlintrc.json',
     'apps/backend/api/package.json',
     'apps/unknown/deleted.ts',
   ]) {

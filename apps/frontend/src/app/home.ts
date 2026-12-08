@@ -1,9 +1,10 @@
 ﻿import { ChangeDetectionStrategy, Component, inject, input, signal } from '@angular/core';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCloudSun } from '@ng-icons/lucide';
+
+import { CurrentWeather, FavoriteLocation, NewsArticle } from './dashboard.types';
 import { LanguageService } from './language.service';
 import { PanelState, PanelStatus } from './panel-status';
-import { CurrentWeather, FavoriteLocation, NewsArticle } from './dashboard.types';
 
 @Component({
   changeDetection: ChangeDetectionStrategy.OnPush,

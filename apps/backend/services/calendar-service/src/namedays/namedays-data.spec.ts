@@ -2,6 +2,7 @@ import { strict as assert } from 'node:assert';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
 import { validateNamedayDataset, type NamedayDataset } from './namedays-data';
 
 const dataPath = join(__dirname, 'data/namedays.hu.json');

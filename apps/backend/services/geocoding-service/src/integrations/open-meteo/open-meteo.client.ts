@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
+
 import { providerJsonRequest, ProviderTransportError } from '@weather-news/backend-common';
 import type { GeocodingLanguage, GeocodingLocation } from '@weather-news/contracts';
+
 import { geocodingConfig } from '../../config/geocoding.config';
 
 @Injectable()

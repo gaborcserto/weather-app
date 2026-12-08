@@ -1,5 +1,6 @@
 import { BoundedTtlCache } from '@weather-news/backend-common';
 import type { GeocodingLocation, GeocodingSearchResponse } from '@weather-news/contracts';
+
 import { geocodingConfig } from '../config/geocoding.config';
 
 type CacheConfig = Pick<

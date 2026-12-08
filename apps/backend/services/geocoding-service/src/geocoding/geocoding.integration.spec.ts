@@ -1,6 +1,6 @@
-﻿import { GeocodingService } from './geocoding.service';
-import { OpenMeteoGeocodingClient } from '../integrations/open-meteo/open-meteo.client';
+﻿import { OpenMeteoGeocodingClient } from '../integrations/open-meteo/open-meteo.client';
 import { OpenMeteoGeocodingProvider } from '../integrations/open-meteo/open-meteo.geocoding-provider';
+import { GeocodingService } from './geocoding.service';
 
 it('does not cache malformed provider data and caches the normalized recovery', async () => {
   const fetchMock = jest

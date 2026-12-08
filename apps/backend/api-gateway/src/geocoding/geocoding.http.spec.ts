@@ -1,7 +1,9 @@
 import { Module, type INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
-import type { GeocodingSearchRequest, GeocodingSearchResponse } from '@weather-news/contracts';
 import { of, throwError, type Observable } from 'rxjs';
+
+import type { GeocodingSearchRequest, GeocodingSearchResponse } from '@weather-news/contracts';
+
 import { GeocodingController } from './geocoding.controller';
 
 const send = jest.fn<Observable<GeocodingSearchResponse>, [string, GeocodingSearchRequest]>();

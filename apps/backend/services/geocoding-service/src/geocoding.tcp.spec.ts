@@ -1,16 +1,19 @@
 import { once } from 'node:events';
 import { createConnection, createServer, type Server, type Socket } from 'node:net';
+
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ClientProxyFactory, Transport, type MicroserviceOptions } from '@nestjs/microservices';
 import { firstValueFrom, timeout } from 'rxjs';
+
 import { ProviderTransportError } from '@weather-news/backend-common';
 import type { GeocodingLocation, GeocodingSearchRequest } from '@weather-news/contracts';
+
 import { GeocodingController } from './geocoding/geocoding.controller';
-import { GeocodingService } from './geocoding/geocoding.service';
 import { GEOCODING_PROVIDER } from './geocoding/geocoding.provider';
-import { OpenMeteoGeocodingProvider } from './integrations/open-meteo/open-meteo.geocoding-provider';
+import { GeocodingService } from './geocoding/geocoding.service';
 import { OpenMeteoGeocodingClient } from './integrations/open-meteo/open-meteo.client';
+import { OpenMeteoGeocodingProvider } from './integrations/open-meteo/open-meteo.geocoding-provider';
 
 const search = jest.fn<
   Promise<GeocodingLocation[]>,

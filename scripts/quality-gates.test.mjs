@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
-import { spawnSync } from 'node:child_process';
 import process from 'node:process';
 import test from 'node:test';
 import { fileURLToPath, URL } from 'node:url';
@@ -11,7 +11,7 @@ const eslint = path.join(root, 'node_modules', 'eslint', 'bin', 'eslint.js');
 const manifest = JSON.parse(
   await (await import('node:fs/promises')).readFile(path.join(root, 'package.json'), 'utf8'),
 );
-const command = manifest['lint-staged']['*.{js,cjs,mjs,ts,tsx,html}'][1].split(' ');
+const command = manifest['lint-staged']['*.{js,cjs,mjs,ts,tsx,mts,cts}'][1].split(' ');
 
 test('staged ESLint ignores excluded files and still fails for real errors', (t) => {
   const included = mkdtempSync(path.join(root, '.lint-test-'));

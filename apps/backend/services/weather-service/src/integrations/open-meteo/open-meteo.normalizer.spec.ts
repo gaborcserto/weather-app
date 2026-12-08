@@ -1,6 +1,6 @@
-import type { OpenMeteoForecastResponse } from './open-meteo.types';
-import { normalizeWeather } from './open-meteo.normalizer';
 import { summarizeCurrentWeather } from '../../weather/weather.summary';
+import { normalizeWeather } from './open-meteo.normalizer';
+import type { OpenMeteoForecastResponse } from './open-meteo.types';
 
 const providerForecast = {
   latitude: 47.5,

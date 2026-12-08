@@ -1,12 +1,7 @@
-import {
-  startTcpService,
-  startControlledPeer,
-  startGateway,
-} from '../test-support/gateway-transport';
-import { withCleanup, type Cleanup } from '../test-support/transport-lifecycle';
 import type { Type, INestMicroservice } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { Transport } from '@nestjs/microservices';
+
 import {
   WEATHER_UNIT_PROFILES,
   type WeatherLocationRequest,
@@ -14,6 +9,13 @@ import {
   type UnitSystem,
   type WeatherUnavailableReason,
 } from '@weather-news/contracts';
+
+import {
+  startTcpService,
+  startControlledPeer,
+  startGateway,
+} from '../test-support/gateway-transport';
+import { withCleanup, type Cleanup } from '../test-support/transport-lifecycle';
 
 const { AppModule: WeatherModule } = jest.requireActual<{ AppModule: Type<unknown> }>(
   '../../../services/weather-service/src/app.module',

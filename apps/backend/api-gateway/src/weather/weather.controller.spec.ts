@@ -1,13 +1,15 @@
 import { BadRequestException } from '@nestjs/common';
 import { ClientProxyFactory, Transport } from '@nestjs/microservices';
+import type { Request } from 'express';
+import { NEVER, of, throwError } from 'rxjs';
+
 import {
   WEATHER_UNIT_PROFILES,
   type CurrentWeatherSummary,
   type WeatherBatchResponse,
   type WeatherResponse,
 } from '@weather-news/contracts';
-import { NEVER, of, throwError } from 'rxjs';
-import type { Request } from 'express';
+
 import { WeatherController } from './weather.controller';
 
 const request = { requestId: 'trace-1' } as Request & { requestId: string };

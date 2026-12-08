@@ -119,7 +119,7 @@ export function inspectFiles(
 
   if (violations && !write && !readContent) {
     log(
-      'Autofix: node scripts/readability.mjs --write --files <paths...> (then run Prettier). Details: node scripts/readability.mjs --verbose',
+      'Autofix: node scripts/readability.mjs --write --files <paths...> (then run Oxfmt). Details: node scripts/readability.mjs --verbose',
     );
   }
 

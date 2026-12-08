@@ -3,6 +3,7 @@ import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
+
 import { validateAgents } from './validate-agents.mjs';
 
 async function writeRegistry(root, names) {

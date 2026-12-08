@@ -1,6 +1,7 @@
+import { WEATHER_UNIT_PROFILES, type WeatherResponse } from '@weather-news/contracts';
+
 import { WeatherController } from './weather.controller';
 import { WeatherService } from './weather.service';
-import { WEATHER_UNIT_PROFILES, type WeatherResponse } from '@weather-news/contracts';
 
 const location = {
   latitude: 47.5,

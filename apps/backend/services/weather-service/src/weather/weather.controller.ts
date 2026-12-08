@@ -1,5 +1,6 @@
 import { Controller, Logger } from '@nestjs/common';
 import { MessagePattern, Payload, RpcException } from '@nestjs/microservices';
+
 import {
   weatherPatterns,
   WEATHER_BATCH_LIMIT,
@@ -10,6 +11,7 @@ import {
   type WeatherResponse,
   type WeatherUnavailableReason,
 } from '@weather-news/contracts';
+
 import { WeatherService, WeatherUnavailableError } from './weather.service';
 import { summarizeCurrentWeather } from './weather.summary';
 

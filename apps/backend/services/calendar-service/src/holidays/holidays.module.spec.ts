@@ -1,12 +1,13 @@
 import { NestFactory } from '@nestjs/core';
+
 import { AppModule } from '../app.module';
+import { NamedaysService } from '../namedays/namedays.service';
 import {
   HOLIDAYS_PROVIDER,
   HolidaysProviderFailure,
   type HolidaysProvider,
 } from './holidays.provider';
 import { HolidaysService } from './holidays.service';
-import { NamedaysService } from '../namedays/namedays.service';
 
 it('keeps Namedays available when the Holidays provider fails', async () => {
   const app = await NestFactory.createApplicationContext(AppModule, { logger: false });

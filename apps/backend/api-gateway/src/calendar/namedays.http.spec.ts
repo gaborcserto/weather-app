@@ -1,11 +1,13 @@
 import { Module, type INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { NEVER, of, throwError, type Observable } from 'rxjs';
+
 import {
   calendarPatterns,
   type NamedaysResponse,
   type NamedaysTcpRequest,
 } from '@weather-news/contracts';
-import { NEVER, of, throwError, TimeoutError, type Observable } from 'rxjs';
+
 import { NamedaysController } from './namedays.controller';
 
 const send = jest.fn<Observable<NamedaysResponse>, [string, NamedaysTcpRequest]>();
@@ -114,7 +116,6 @@ describe('namedays HTTP route', () => {
   it.each([
     ['invalid downstream request', { code: 'INVALID_NAMEDAYS_REQUEST' }, 400],
     ['unavailable service', new Error('private detail'), 503],
-    ['timeout', new TimeoutError(), 504],
   ])('maps %s safely', async (_name, error, status) => {
     send.mockReturnValue(throwError(() => error));
 
@@ -137,6 +138,7 @@ describe('namedays HTTP route', () => {
       });
 
       expect(result.status).toBe(504);
+      expect(await result.text()).not.toContain('private detail');
     } finally {
       if (previous === undefined) {
         delete process.env.TCP_TIMEOUT_MS;

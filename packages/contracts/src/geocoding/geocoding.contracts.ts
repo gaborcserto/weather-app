@@ -3,7 +3,10 @@ import type { GeographicCoordinates } from '../common/geographic.contracts';
 
 /** An empty search is successful; these reasons describe failures with no usable cached result. */
 export type GeocodingUnavailableReason =
-  'PROVIDER_UNAVAILABLE' | 'PROVIDER_TIMEOUT' | 'PROVIDER_INVALID_RESPONSE' | 'INTERNAL_ERROR';
+  | 'PROVIDER_UNAVAILABLE'
+  | 'PROVIDER_TIMEOUT'
+  | 'PROVIDER_INVALID_RESPONSE'
+  | 'INTERNAL_ERROR';
 
 export type GeocodingLanguage = 'hu' | 'en';
 

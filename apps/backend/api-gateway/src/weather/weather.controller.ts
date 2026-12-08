@@ -12,6 +12,17 @@ import {
   Req,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
+import type { Request } from 'express';
+import {
+  catchError,
+  defer,
+  firstValueFrom,
+  throwError,
+  throwIfEmpty,
+  timeout,
+  TimeoutError,
+} from 'rxjs';
+
 import { tcpTimeout } from '@weather-news/backend-common';
 import {
   WEATHER_BATCH_LIMIT,
@@ -24,16 +35,7 @@ import {
   type CurrentWeatherSummary,
   type WeatherBatchResponse,
 } from '@weather-news/contracts';
-import {
-  catchError,
-  defer,
-  firstValueFrom,
-  throwError,
-  throwIfEmpty,
-  timeout,
-  TimeoutError,
-} from 'rxjs';
-import type { Request } from 'express';
+
 import { isWeatherErrorCode, WEATHER_ERROR_STATUSES } from './weather-error-status';
 
 type CorrelatedRequest = Request & { requestId: string };

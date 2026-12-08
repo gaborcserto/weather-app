@@ -1,5 +1,5 @@
-import { InvalidNamedaysRequestError, validateNamedaysRequest } from './namedays.validation';
 import type { DailyCalendarRequest } from './daily-calendar.contracts';
+import { InvalidNamedaysRequestError, validateNamedaysRequest } from './namedays.validation';
 
 export class InvalidDailyCalendarRequestError extends Error {}
 

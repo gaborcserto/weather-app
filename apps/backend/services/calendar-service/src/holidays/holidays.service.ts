@@ -1,4 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
+
 import {
   BoundedTtlCache,
   ConcurrencyLimiter,
@@ -10,6 +11,7 @@ import {
   type DataFreshness,
   type PublicHolidaysResponse,
 } from '@weather-news/contracts';
+
 import { holidaysConfig } from './holidays.config';
 import {
   HOLIDAYS_PROVIDER,
@@ -24,7 +26,8 @@ interface CachedYear {
 }
 
 type AnnualResult =
-  { readonly supported: true; readonly value: CachedYear } | { readonly supported: false };
+  | { readonly supported: true; readonly value: CachedYear }
+  | { readonly supported: false };
 
 @Injectable()
 export class HolidaysService {

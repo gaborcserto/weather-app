@@ -1,14 +1,16 @@
+import { Logger, Module, type INestMicroservice, type Type } from '@nestjs/common';
+import { NestFactory } from '@nestjs/core';
+import { ClientProxyFactory, Transport } from '@nestjs/microservices';
+import { firstValueFrom, timeout } from 'rxjs';
+
+import type { PublicHolidaysUnavailableReason } from '@weather-news/contracts';
+
 import {
   startTcpService,
   startControlledPeer,
   startGateway,
 } from '../test-support/gateway-transport';
 import { withCleanup, type Cleanup } from '../test-support/transport-lifecycle';
-import { Logger, Module, type INestMicroservice, type Type } from '@nestjs/common';
-import { NestFactory } from '@nestjs/core';
-import { ClientProxyFactory, Transport } from '@nestjs/microservices';
-import type { PublicHolidaysUnavailableReason } from '@weather-news/contracts';
-import { firstValueFrom, timeout } from 'rxjs';
 
 const { HolidaysController } = jest.requireActual<{ HolidaysController: Type<unknown> }>(
   '../../../services/calendar-service/src/holidays/holidays.controller',

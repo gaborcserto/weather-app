@@ -1,8 +1,8 @@
 ﻿import { execFileSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
-import { pathToFileURL } from 'node:url';
 import process from 'node:process';
+import { pathToFileURL } from 'node:url';
 
 export function selectChecks(paths, packages) {
   const agents = paths.some(
@@ -14,7 +14,7 @@ export function selectChecks(paths, packages) {
     (file) => /^scripts\/.+\.(?:mjs|js|cjs)$/.test(file) || /^package(?:-lock)?\.json$/.test(file),
   );
   const allWorkspaces = paths.some((file) =>
-    /^(package(?:-lock)?\.json|turbo\.json|tsconfig[^/]*\.json|eslint\.config\.[^/]+|packages\/eslint-config\/)/.test(
+    /^(package(?:-lock)?\.json|turbo\.json|\.oxlintrc\.json|tsconfig[^/]*\.json|eslint\.config\.[^/]+|packages\/eslint-config\/)/.test(
       file,
     ),
   );

@@ -8,14 +8,7 @@ import {
   Req,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
-import { tcpTimeout } from '@weather-news/backend-common';
-import {
-  GEOCODING_RESULT_LIMIT,
-  geocodingPatterns,
-  InvalidGeocodingRequestError,
-  validateGeocodingSearch,
-  type GeocodingSearchResponse,
-} from '@weather-news/contracts';
+import type { Request } from 'express';
 import {
   catchError,
   defer,
@@ -25,7 +18,15 @@ import {
   timeout,
   TimeoutError,
 } from 'rxjs';
-import type { Request } from 'express';
+
+import { tcpTimeout } from '@weather-news/backend-common';
+import {
+  GEOCODING_RESULT_LIMIT,
+  geocodingPatterns,
+  InvalidGeocodingRequestError,
+  validateGeocodingSearch,
+  type GeocodingSearchResponse,
+} from '@weather-news/contracts';
 
 @Controller('api/v1/geocoding')
 export class GeocodingController {

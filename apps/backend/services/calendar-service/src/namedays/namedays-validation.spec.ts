@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+
 import { validateNamedayDataset } from './namedays-data';
 
 const fixtureBytes = readFileSync(join(__dirname, 'data/namedays.hu.json'), 'utf8');

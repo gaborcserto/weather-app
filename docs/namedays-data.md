@@ -2,7 +2,7 @@
 
 The accepted reference is `.references/namedays.hu.json`; the byte-identical runtime copy is `apps/backend/services/calendar-service/src/namedays/data/namedays.hu.json`. It is UTF-8 JSON with ordered `MM-DD` keys and `primary` and `secondary` arrays of names. Nest copies it to `dist/namedays/data/namedays.hu.json`. Consumers should resolve it relative to their compiled module, not the current working directory. The Namedays module loads and validates the asset when its service is constructed.
 
-The runtime asset is excluded from Prettier because its accepted SHA-256 verifies the exact reference bytes, including JSON whitespace. Formatting it would change those bytes even when the parsed data is unchanged. The integrity test must continue to check the original bytes.
+The runtime asset is excluded from Oxfmt because its accepted SHA-256 verifies the exact reference bytes, including JSON whitespace. The exclusion also applies to explicit formatter paths and lint-staged. The integrity test checks the original bytes.
 
 The planning records attribute the collection to [MEK / OSZK Kisokos – Névnapok](https://mek.oszk.hu/00000/00056/html/196.htm). The exact compilation process and redistribution permission have not been independently established; attribution alone is not permission. Redistribution and release remain blocked on rights verification. The original source comparison was not repeated, per the accepted planning baseline.
 

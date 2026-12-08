@@ -1,4 +1,6 @@
-# Source readability conventions
+# Source conventions
+
+Apply these conventions while writing code. They own source organization and presentation; language semantics belong to TypeScript/JavaScript guidance, framework details to their skills, and test design to testing. Use the existing engineering review to assess the result rather than starting a separate readability pass.
 
 ## Structural organization
 
@@ -13,30 +15,46 @@ Prefer a feature or component directory when multiple related implementation, te
 
 Choose the narrowest feature or module that owns shared implementation. Preserve Angular, gateway, service and package boundaries. Avoid cross-feature leakage, generic dumping grounds, premature sharing, duplicated implementations, mechanical directory creation and unnecessary migrations. When substantially modifying existing code, assess directly related structure without turning ordinary feature work into unrelated restructuring.
 
-Prefer cohesive authored production, test and tooling files below 500 lines whenever reasonably practical. Assess responsibility boundaries as the file grows. When it approaches or exceeds 500 lines, consider whether independently understandable and testable responsibilities can be separated to improve maintainability. Keep related behavior together when decomposition would reduce clarity, and record a concise justification for substantially larger files. This is a review threshold, not a blocking maximum or a target to fill. Do not split mechanically, add needless helpers, wrappers or barrels, compress formatting, or move complexity without improving the design. Generated artifacts, datasets and lockfiles are excluded.
+Apply the [canonical engineering-quality policy](../../../../docs/engineering-quality.md) for numerical review, exceptions and anti-fragmentation requirements. Assess responsibility boundaries during implementation, before size becomes a concern.
+
+## Declaration order
+
+Use this default order in maintained TypeScript and JavaScript files, including tests, fixtures, tooling and configuration:
+
+1. Imports.
+2. Types and interfaces.
+3. Constants, configuration and module state.
+4. Error declarations.
+5. Supporting functions.
+6. Primary implementation.
+
+Place supporting functions before the implementation they support. Group helpers by responsibility and put lower-level operations before their callers when that makes the flow easier to follow. When deviating from the default, identify the dependency, initialization, framework, architectural or readability reason in the review. Function hoisting alone does not justify placing helpers after their callers. Preserve import side effects, decorator evaluation, public exports and dependency direction.
+
+Within classes, keep fields and initialization, the constructor, public operations and internal operations easy to locate. Static fields, instance fields and decorators can depend on evaluation order. Keep related methods together and order public, protected and private members according to the class's responsibilities and framework conventions. Separate independent methods and function-valued declarations with a blank line. Keep overload signatures with their implementations, and keep decorators and leading comments attached to their members.
 
 ## Logical grouping
 
-Use blank lines to show meaningful transitions. Keep related declarations and operations together and place derived values close to their use. Keep independent inputs near their initial setup. A multiline declaration, callback or awaited operation does not itself establish a logical boundary. Keep leading comments attached to the next statement and trailing comments attached to the preceding statement. Use descriptive names, clear control flow and braces where appropriate. Preserve evaluation order, side-effect imports and cleanup.
+Use a blank line at each boundary between independent statements or phases.
 
-Apply the same judgment to tests and configuration: group related setup, action and assertions; keep configuration sections cohesive and entries readable. Formatting alone cannot establish appropriate decomposition or meaningful naming.
-
-Use consistent braces for conditional bodies. Break up dense expressions or calls when their arguments, conditions or effects are hard to follow; introduce a descriptive intermediate value when it explains a decision. Prefer an early return when it simplifies the remaining path without obscuring cleanup. Comments should explain intent or constraints that code cannot readily convey; update or remove misleading comments. Preserve explicit types and validated data boundaries rather than trading safety for brevity. These are contextual readability choices except where project rules mandate them; do not insert blank lines mechanically.
-
-For example, grouping and naming can expose a decision without changing it:
+- Separate a return from preceding independent declarations, operations or completed control flow. Omit leading padding when the return is the first or only statement in its block. If the preceding declaration merely forwards a value, evaluate a direct return.
+- Separate a complete `if`, `switch`, `for`, `for...of`, `for...in`, `while`, `do...while` or `try/catch/finally` from independent sibling statements before and after it. Keep connected branches and clauses together. A sequence of guards for the same prerequisite can stay together.
+- Separate distinct validation, decision, transformation, mutation and result phases. Group related declarations by purpose. A later phase can consume the previous result and still deserve its own group. Keep related operations adjacent and retain each comment with the statement it explains.
 
 ```ts
-// Before
-if (u.active && u.expiresAt > now) send(u.email, render(u.name, items.filter(i => i.visible)));
+function requireEnabledSource(id: string) {
+  const source = sources.get(id);
 
-// After
-if (user.active && user.expiresAt > now) {
-  const visibleItems = items.filter((item) => item.visible);
-  const message = render(user.name, visibleItems);
+  if (!source?.enabled) {
+    throw new Error('Unavailable news source');
+  }
 
-  send(user.email, message);
+  return source;
 }
 ```
+
+The lookup, availability decision and returned value are separate steps. When a function only returns a lookup result, use `return sources.get(id)` directly. A multiline expression or an `await` alone does not establish a new phase.
+
+Apply these boundaries to test and configuration code too. The [test conventions](../../testing/references/test-conventions.md) cover scenario phases. The [language examples](../../typescript-javascript/references/implementation-examples.md) cover expression choices. Oxfmt owns formatting and import sorting. The [checker rule](rules.md) covers consecutive body-bearing top-level function declarations. The coordinated engineering review checks the remaining boundaries.
 
 Reuse an existing operation when its contract fits instead of duplicating its cache and fetch logic. Extract a helper when it names a meaningful operation or removes real duplication; avoid wrappers that merely rename a single call:
 
@@ -44,24 +62,13 @@ Reuse an existing operation when its contract fits instead of duplicating its ca
 // Before: duplicates the existing getItem cache and fetch behavior.
 const cached = cache.get(id);
 const item = cached === undefined ? await fetchItem(id) : cached;
-if (cached === undefined && item !== null) cache.set(id, item);
+
+if (cached === undefined && item !== null) {
+  cache.set(id, item);
+}
 
 // After: reuse the existing contract directly, without a pass-through helper.
 const item = await getItem(id, fetchItem, cache);
-```
-
-For a cohesive transformation, a named helper can explain the result; splitting every step into a pass-through helper obscures it:
-
-```ts
-// Before
-const labels = items.map((item) => addLabelPrefix(readTitle(item)));
-
-// After
-const labels = items.map((item) => formatItemLabel(item));
-
-function formatItemLabel(item: Item): string {
-  return `Item: ${item.title}`;
-}
 ```
 
 For example, name the configured lifetime and separate cache lookup, provider work and cache update:
@@ -83,6 +90,6 @@ return forecast;
 
 Use relative imports within a feature where they clarify ownership. Across boundaries, use the owning module's explicit public entry point when one exists. Do not add a barrel solely to shorten paths. Avoid importing through a module's own public index, which can create a cycle. Preserve type-only imports and side-effect ordering; do not assume an alias proves a boundary is safe.
 
-## Structural review
+## Review scope
 
-For a requested structural review, inspect actual responsibilities, naming, types, constants, utilities, private components, test colocation, imports, repeated logic, configuration, and unnecessary abstractions. Distinguish review-only requests from review-and-fix requests.
+The workflow's normal contextual review covers these conventions for changed files and affected boundaries. An explicitly requested wider structural audit may additionally inspect existing feature organization and duplication within its authorized scope. That dedicated audit is not a prerequisite for implementing a routine change.

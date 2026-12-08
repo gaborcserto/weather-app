@@ -8,8 +8,7 @@ export default [
   {
     rules: {
       'no-console': ['warn', { allow: ['warn', 'error'] }],
-      curly: ['error', 'all'],
-      'no-constant-binary-expression': 'error',
+      'no-constant-binary-expression': 'off',
       'no-duplicate-imports': 'error',
       'no-unreachable': 'error',
       'no-unused-vars': [
