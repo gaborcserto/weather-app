@@ -1,0 +1,65 @@
+import { ApiProperty } from '@nestjs/swagger';
+
+import { FreshnessModel } from './common.models';
+
+export class NewsSourceModel {
+  @ApiProperty({ example: 'dw-en' }) id!: string;
+  @ApiProperty({ example: 'Deutsche Welle English' }) name!: string;
+  @ApiProperty({ example: 'en' }) language!: string;
+  @ApiProperty({ type: String, nullable: true }) category!: string | null;
+  @ApiProperty({ enum: ['domestic', 'european', 'global'] }) region!: string;
+}
+
+export class NewsCatalogModel {
+  @ApiProperty({ type: () => NewsSourceModel, isArray: true }) sources!: NewsSourceModel[];
+}
+
+export class NewsArticleModel {
+  @ApiProperty({ example: 'dw-en:article-1' }) id!: string;
+  @ApiProperty({ example: 'dw-en' }) sourceId!: string;
+  @ApiProperty({ example: 'Example headline' }) title!: string;
+  @ApiProperty({ format: 'uri', pattern: '^https?://', example: 'https://example.com/article' })
+  url!: string;
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'Publisher-supplied publication time normalized to UTC, or null when absent.',
+  })
+  publishedAt!: string | null;
+}
+
+export class AvailableNewsSourceModel {
+  @ApiProperty({ example: 'dw-en' }) sourceId!: string;
+  @ApiProperty({ enum: ['available'] }) status!: 'available';
+  @ApiProperty({ type: () => FreshnessModel }) freshness!: FreshnessModel;
+}
+
+export class UnavailableNewsSourceModel {
+  @ApiProperty({ example: 'guardian-world' }) sourceId!: string;
+  @ApiProperty({ enum: ['unavailable'] }) status!: 'unavailable';
+  @ApiProperty({ enum: ['timeout', 'provider_error', 'invalid_data', 'capacity'] }) reason!: string;
+}
+
+export class NewsResponseModel {
+  @ApiProperty({ type: () => NewsArticleModel, isArray: true, maxItems: 100 })
+  articles!: NewsArticleModel[];
+  @ApiProperty({
+    type: 'array',
+    maxItems: 10,
+    items: {
+      oneOf: [
+        { $ref: '#/components/schemas/AvailableNewsSourceModel' },
+        { $ref: '#/components/schemas/UnavailableNewsSourceModel' },
+      ],
+      discriminator: {
+        propertyName: 'status',
+        mapping: {
+          available: '#/components/schemas/AvailableNewsSourceModel',
+          unavailable: '#/components/schemas/UnavailableNewsSourceModel',
+        },
+      },
+    },
+  })
+  sources!: (AvailableNewsSourceModel | UnavailableNewsSourceModel)[];
+}

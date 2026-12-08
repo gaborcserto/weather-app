@@ -2,6 +2,12 @@
 
 The gateway provides liveness at `GET /api/health` and readiness at `GET /api/ready`. The connectivity routes `GET /api/v1/{weather,geocoding,calendar,news}/ping` return a service name. They do not provide domain data. Internal TCP transport requires private networking outside local development.
 
+## Gateway API documentation
+
+The public Gateway OpenAPI document is served at `/api/openapi.json`, with Swagger UI at `/api/docs`. `OPENAPI_ENABLED` accepts only `true` or `false`. When unset, documentation is enabled outside production and disabled in production; set `OPENAPI_ENABLED=true` to explicitly expose it or `false` to disable both routes. Documentation uses the same network exposure as the Gateway and has no separate authentication, so production deployments should leave it disabled unless public exposure is intended. Only public HTTP routes are documented; private TCP handlers and service addresses are excluded.
+
+The OpenAPI description includes health/readiness and ping routes plus the Weather, Geocoding, Calendar and News HTTP contracts. Partial News results and all-unavailable source outcomes remain successful HTTP 200 responses. Request validation and service communication failures use the Gateway's safe error envelope.
+
 ## Geocoding search
 
 `GET /api/v1/geocoding/search?query=Budapest&language=hu&limit=10` searches Open-Meteo. The trimmed query must contain 3â€“100 characters, language must be `hu` or `en`, and the optional limit is 1â€“10 (default 10). The response contains `locations` and `freshness` (`retrievedAt`, `staleAt`, `isStale`). Country, country code, administrative levels and IANA timezone can be null when the provider omits them. Weather requests still require country and country code; consumers must account for missing fields. Original place names are preserved. Invalid requests return 400, service failures 503, and gateway timeouts 504.

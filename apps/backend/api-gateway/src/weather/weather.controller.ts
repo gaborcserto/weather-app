@@ -12,6 +12,20 @@ import {
   Req,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
+import {
+  ApiBadRequestResponse,
+  ApiBadGatewayResponse,
+  ApiBody,
+  ApiExtraModels,
+  ApiInternalServerErrorResponse,
+  ApiOkResponse,
+  ApiNotFoundResponse,
+  ApiOperation,
+  ApiQuery,
+  ApiServiceUnavailableResponse,
+  ApiTags,
+  ApiGatewayTimeoutResponse,
+} from '@nestjs/swagger';
 import type { Request } from 'express';
 import {
   catchError,
@@ -36,17 +50,114 @@ import {
   type WeatherBatchResponse,
 } from '@weather-news/contracts';
 
+import { ApiErrorModel } from '../openapi/models/common.models';
+import {
+  AvailableBatchItemModel,
+  CurrentWeatherSummaryModel,
+  WeatherBatchRequestModel,
+  WeatherBatchResponseModel,
+  WeatherResponseModel,
+  UnavailableBatchItemModel,
+  AvailableCurrentModel,
+  UnavailableWeatherModel,
+  AvailableForecastModel,
+} from '../openapi/models/weather.models';
 import { isWeatherErrorCode, WEATHER_ERROR_STATUSES } from './weather-error-status';
 
 type CorrelatedRequest = Request & { requestId: string };
 
 @Controller('api/v1/weather')
+@ApiTags('Weather')
+@ApiExtraModels(
+  ApiErrorModel,
+  AvailableCurrentModel,
+  UnavailableWeatherModel,
+  AvailableForecastModel,
+  AvailableBatchItemModel,
+  UnavailableBatchItemModel,
+)
 export class WeatherController {
   private readonly logger = new Logger(WeatherController.name);
 
   constructor(@Inject('WEATHER') private readonly client: ClientProxy) {}
 
   @Get()
+  @ApiOperation({ operationId: 'getWeatherForecast', summary: 'Get current weather and forecast' })
+  @ApiQuery({
+    name: 'latitude',
+    required: true,
+    type: Number,
+    minimum: -90,
+    maximum: 90,
+    example: 47.4979,
+  })
+  @ApiQuery({
+    name: 'longitude',
+    required: true,
+    type: Number,
+    minimum: -180,
+    maximum: 180,
+    example: 19.0402,
+  })
+  @ApiQuery({ name: 'name', required: true, minLength: 1, maxLength: 100, example: 'Budapest' })
+  @ApiQuery({ name: 'country', required: true, minLength: 1, maxLength: 100, example: 'Hungary' })
+  @ApiQuery({
+    name: 'countryCode',
+    required: true,
+    minLength: 2,
+    maxLength: 2,
+    pattern: '^[A-Z]{2}$',
+    example: 'HU',
+  })
+  @ApiQuery({
+    name: 'unitSystem',
+    required: false,
+    enum: ['metric', 'imperial'],
+    example: 'metric',
+    description: 'Omitting this value selects metric units.',
+  })
+  @ApiOkResponse({
+    type: WeatherResponseModel,
+    description:
+      'Current and forecast sections can be independently available or unavailable. Forecast data contains up to 14 local calendar dates.',
+    example: {
+      unitSystem: 'metric',
+      units: {
+        temperature: 'celsius',
+        windSpeed: 'kilometers-per-hour',
+        precipitation: 'millimeters',
+        pressure: 'hectopascals',
+        visibility: 'kilometers',
+        percentage: 'percent',
+        windDirection: 'degrees',
+        uvIndex: 'uv-index',
+      },
+      location: {
+        latitude: 47.4979,
+        longitude: 19.0402,
+        name: 'Budapest',
+        country: 'Hungary',
+        countryCode: 'HU',
+        timezone: 'Europe/Budapest',
+      },
+      current: { status: 'unavailable', reason: 'NO_DATA' },
+      forecast: {
+        status: 'available',
+        data: [],
+        freshness: {
+          retrievedAt: '2026-01-01T10:00:00.000Z',
+          staleAt: '2026-01-01T10:15:00.000Z',
+          isStale: false,
+        },
+      },
+    },
+  })
+  @ApiBadRequestResponse({ type: ApiErrorModel })
+  @ApiNotFoundResponse({ type: ApiErrorModel, description: 'No usable weather data is available.' })
+  @ApiBadGatewayResponse({ type: ApiErrorModel })
+  @ApiInternalServerErrorResponse({ type: ApiErrorModel })
+  @ApiServiceUnavailableResponse({ type: ApiErrorModel })
+  @ApiGatewayTimeoutResponse({ type: ApiErrorModel })
   forecast(@Query() query: unknown, @Req() request: CorrelatedRequest): Promise<WeatherResponse> {
     return this.send(weatherPatterns.forecast, {
       requestId: request.requestId,
@@ -55,6 +166,81 @@ export class WeatherController {
   }
 
   @Get('current')
+  @ApiOperation({ operationId: 'getCurrentWeather', summary: 'Get current weather conditions' })
+  @ApiQuery({
+    name: 'latitude',
+    required: true,
+    type: Number,
+    minimum: -90,
+    maximum: 90,
+    example: 47.4979,
+  })
+  @ApiQuery({
+    name: 'longitude',
+    required: true,
+    type: Number,
+    minimum: -180,
+    maximum: 180,
+    example: 19.0402,
+  })
+  @ApiQuery({ name: 'name', required: true, minLength: 1, maxLength: 100, example: 'Budapest' })
+  @ApiQuery({ name: 'country', required: true, minLength: 1, maxLength: 100, example: 'Hungary' })
+  @ApiQuery({
+    name: 'countryCode',
+    required: true,
+    minLength: 2,
+    maxLength: 2,
+    pattern: '^[A-Z]{2}$',
+    example: 'HU',
+  })
+  @ApiQuery({
+    name: 'unitSystem',
+    required: false,
+    enum: ['metric', 'imperial'],
+    example: 'metric',
+    description: 'Omitting this value selects metric units.',
+  })
+  @ApiOkResponse({
+    type: CurrentWeatherSummaryModel,
+    example: {
+      unitSystem: 'metric',
+      units: {
+        temperature: 'celsius',
+        windSpeed: 'kilometers-per-hour',
+        precipitation: 'millimeters',
+        pressure: 'hectopascals',
+        visibility: 'kilometers',
+        percentage: 'percent',
+        windDirection: 'degrees',
+        uvIndex: 'uv-index',
+      },
+      location: {
+        latitude: 47.4979,
+        longitude: 19.0402,
+        name: 'Budapest',
+        country: 'Hungary',
+        countryCode: 'HU',
+        timezone: 'Europe/Budapest',
+      },
+      temperature: 18.4,
+      weather: { condition: 'partly-cloudy', isDay: true },
+      observedAt: '2026-01-01T10:00:00.000Z',
+      freshness: {
+        retrievedAt: '2026-01-01T10:00:00.000Z',
+        staleAt: '2026-01-01T10:15:00.000Z',
+        isStale: false,
+      },
+    },
+  })
+  @ApiBadRequestResponse({ type: ApiErrorModel })
+  @ApiNotFoundResponse({
+    type: ApiErrorModel,
+    description: 'No usable current weather data is available.',
+  })
+  @ApiBadGatewayResponse({ type: ApiErrorModel })
+  @ApiInternalServerErrorResponse({ type: ApiErrorModel })
+  @ApiServiceUnavailableResponse({ type: ApiErrorModel })
+  @ApiGatewayTimeoutResponse({ type: ApiErrorModel })
   current(
     @Query() query: unknown,
     @Req() request: CorrelatedRequest,
@@ -67,6 +253,38 @@ export class WeatherController {
 
   @Post('current/batch')
   @HttpCode(200)
+  @ApiOperation({
+    operationId: 'getCurrentWeatherBatch',
+    summary: 'Get current conditions for several locations',
+  })
+  @ApiBody({
+    type: WeatherBatchRequestModel,
+    examples: {
+      budapest: {
+        value: {
+          locations: [
+            {
+              latitude: 47.4979,
+              longitude: 19.0402,
+              name: 'Budapest',
+              country: 'Hungary',
+              countryCode: 'HU',
+            },
+          ],
+          unitSystem: 'metric',
+        },
+      },
+    },
+  })
+  @ApiOkResponse({
+    type: WeatherBatchResponseModel,
+    description:
+      'Each result corresponds to its requested location and is independently available or unavailable.',
+    example: { results: [{ status: 'unavailable', reason: 'NO_DATA' }] },
+  })
+  @ApiBadRequestResponse({ type: ApiErrorModel })
+  @ApiServiceUnavailableResponse({ type: ApiErrorModel })
+  @ApiGatewayTimeoutResponse({ type: ApiErrorModel })
   batch(@Body() body: unknown, @Req() request: CorrelatedRequest): Promise<WeatherBatchResponse> {
     if (
       !isRecord(body) ||

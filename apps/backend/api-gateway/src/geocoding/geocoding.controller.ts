@@ -8,6 +8,18 @@ import {
   Req,
 } from '@nestjs/common';
 import { ClientProxy } from '@nestjs/microservices';
+import {
+  ApiBadGatewayResponse,
+  ApiBadRequestResponse,
+  ApiExtraModels,
+  ApiGatewayTimeoutResponse,
+  ApiInternalServerErrorResponse,
+  ApiOkResponse,
+  ApiOperation,
+  ApiQuery,
+  ApiServiceUnavailableResponse,
+  ApiTags,
+} from '@nestjs/swagger';
 import type { Request } from 'express';
 import {
   catchError,
@@ -28,11 +40,81 @@ import {
   type GeocodingSearchResponse,
 } from '@weather-news/contracts';
 
+import { ApiErrorModel } from '../openapi/models/common.models';
+import { GeocodingResponseModel } from '../openapi/models/geocoding.models';
+
 @Controller('api/v1/geocoding')
+@ApiTags('Geocoding')
+@ApiExtraModels(ApiErrorModel)
 export class GeocodingController {
   constructor(@Inject('GEOCODING') private readonly client: ClientProxy) {}
 
   @Get('search')
+  @ApiOperation({ operationId: 'searchLocations', summary: 'Search for locations' })
+  @ApiQuery({
+    name: 'query',
+    required: true,
+    minLength: 3,
+    maxLength: 100,
+    example: 'Budapest',
+    description:
+      'Unicode NFC text without surrounding whitespace or control characters; length is measured in Unicode code points.',
+  })
+  @ApiQuery({ name: 'language', required: true, enum: ['hu', 'en'] })
+  @ApiQuery({
+    name: 'limit',
+    required: false,
+    schema: {
+      type: 'integer',
+      minimum: 1,
+      maximum: GEOCODING_RESULT_LIMIT,
+      default: GEOCODING_RESULT_LIMIT,
+    },
+  })
+  @ApiOkResponse({
+    type: GeocodingResponseModel,
+    description:
+      'An empty locations array means no matches. Provider order and completeness may vary.',
+    examples: {
+      match: {
+        summary: 'Location match',
+        value: {
+          locations: [
+            {
+              latitude: 47.4979,
+              longitude: 19.0402,
+              name: 'Budapest',
+              country: 'Hungary',
+              countryCode: 'HU',
+              administrativeAreas: ['Budapest'],
+              timezone: 'Europe/Budapest',
+            },
+          ],
+          freshness: {
+            retrievedAt: '2026-01-01T10:00:00.000Z',
+            staleAt: '2026-01-02T10:00:00.000Z',
+            isStale: false,
+          },
+        },
+      },
+      noMatches: {
+        summary: 'No matches is a successful empty response',
+        value: {
+          locations: [],
+          freshness: {
+            retrievedAt: '2026-01-01T10:00:00.000Z',
+            staleAt: '2026-01-02T10:00:00.000Z',
+            isStale: false,
+          },
+        },
+      },
+    },
+  })
+  @ApiBadRequestResponse({ type: ApiErrorModel })
+  @ApiBadGatewayResponse({ type: ApiErrorModel })
+  @ApiInternalServerErrorResponse({ type: ApiErrorModel })
+  @ApiServiceUnavailableResponse({ type: ApiErrorModel })
+  @ApiGatewayTimeoutResponse({ type: ApiErrorModel })
   search(
     @Query() query: unknown,
     @Req() request: Request & { requestId: string },

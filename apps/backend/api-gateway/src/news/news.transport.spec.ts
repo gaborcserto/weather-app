@@ -9,8 +9,8 @@ import {
   startGateway,
   startTcpService,
   requestGateway,
-} from './test-support/gateway-transport';
-import { withCleanup } from './test-support/transport-lifecycle';
+} from '../test-support/gateway-transport';
+import { withCleanup } from '../test-support/transport-lifecycle';
 
 const received = jest.fn<void, [PingRequest]>();
 

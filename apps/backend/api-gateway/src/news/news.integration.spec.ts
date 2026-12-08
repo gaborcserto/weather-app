@@ -5,15 +5,15 @@ import { firstValueFrom, timeout } from 'rxjs';
 
 import { newsPatterns } from '@weather-news/contracts';
 
-import { startGateway, startTcpService } from './test-support/gateway-transport';
-import { withCleanup } from './test-support/transport-lifecycle';
+import { startGateway, startTcpService } from '../test-support/gateway-transport';
+import { withCleanup } from '../test-support/transport-lifecycle';
 
 const { AppModule: NewsModule } = jest.requireActual<{ AppModule: Type<unknown> }>(
-  '../../services/news-service/src/app.module',
+  '../../../services/news-service/src/app.module',
 );
 const { NewsFeedClient } = jest.requireActual<{
   NewsFeedClient: { prototype: { get(id: string, signal?: AbortSignal): Promise<unknown> } };
-}>('../../services/news-service/src/feed/transport/news-feed.client');
+}>('../../../services/news-service/src/feed/transport/news-feed.client');
 
 const empty = '<rss version="2.0"><channel/></rss>';
 const rss =
@@ -41,6 +41,7 @@ async function startNews(register: Parameters<typeof startTcpService>[1]) {
       NEWS_PORT: String(port),
       TCP_TIMEOUT_MS: '500',
       NEWS_TCP_TIMEOUT_MS: '11000',
+      OPENAPI_ENABLED: 'true',
     },
     register,
   );
@@ -53,6 +54,59 @@ function getNews(gateway: number, path: string, waitMs = 5000) {
     headers: { 'x-request-id': 'news-integration', connection: 'close' },
     signal: AbortSignal.timeout(waitMs),
   });
+}
+
+async function assertNewsResponsesMatchOpenApi(
+  gateway: number,
+  catalog: Record<string, unknown>,
+  mixed: Record<string, unknown>,
+): Promise<void> {
+  const response = await fetch(`http://127.0.0.1:${gateway}/api/openapi.json`, {
+    headers: { connection: 'close' },
+    signal: AbortSignal.timeout(5000),
+  });
+  expect(response.status).toBe(200);
+  const document = (await response.json()) as {
+    components: {
+      schemas: Record<
+        string,
+        {
+          required?: string[];
+          properties?: Record<
+            string,
+            { type?: string; nullable?: boolean; items?: { oneOf?: Array<{ $ref?: string }> } }
+          >;
+        }
+      >;
+    };
+  };
+  const schemas = document.components.schemas;
+
+  expect(schemas.NewsCatalogModel.required).toEqual(['sources']);
+  expect(Object.keys(catalog).sort()).toEqual(
+    Object.keys(schemas.NewsCatalogModel.properties ?? {}).sort(),
+  );
+  expect(schemas.NewsResponseModel.required).toEqual(['articles', 'sources']);
+  expect(Object.keys(mixed).sort()).toEqual(
+    Object.keys(schemas.NewsResponseModel.properties ?? {}).sort(),
+  );
+  expect(schemas.NewsArticleModel.required).toEqual([
+    'id',
+    'sourceId',
+    'title',
+    'url',
+    'publishedAt',
+  ]);
+  expect(schemas.NewsArticleModel.properties?.publishedAt).toMatchObject({
+    type: 'string',
+    nullable: true,
+  });
+  expect(schemas.NewsResponseModel.properties?.sources.items?.oneOf).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ $ref: '#/components/schemas/AvailableNewsSourceModel' }),
+      expect.objectContaining({ $ref: '#/components/schemas/UnavailableNewsSourceModel' }),
+    ]),
+  );
 }
 
 it('serves the catalog and validated aggregates through the production Gateway and News module', async () => {
@@ -70,10 +124,9 @@ it('serves the catalog and validated aggregates through the production Gateway a
 
     const catalog = await getNews(gateway, 'sources');
     expect(catalog.status).toBe(200);
-    const sources = await catalog.json();
-    expect(sources).toMatchObject({
-      sources: [{ id: '444' }, { id: 'dw-en' }, { id: 'guardian-world' }],
-    });
+    const sources: Record<string, unknown> = await catalog.json();
+    const catalogIds = (sources.sources as Array<{ id: string }>).map(({ id }) => id);
+    expect(catalogIds).toEqual(['444', 'dw-en', 'guardian-world']);
     await expect(
       firstValueFrom(tcp.send(newsPatterns.sources, { requestId: 'direct' }).pipe(timeout(2000))),
     ).resolves.toEqual(sources);
@@ -108,7 +161,8 @@ it('serves the catalog and validated aggregates through the production Gateway a
     });
     const mixed = await getNews(gateway, 'articles?sources=444,guardian-world,dw-en');
     expect(mixed.status).toBe(200);
-    expect(await mixed.json()).toEqual({
+    const mixedBody: Record<string, unknown> = await mixed.json();
+    expect(mixedBody).toEqual({
       articles: [
         {
           id: expect.any(String),
@@ -147,6 +201,7 @@ it('serves the catalog and validated aggregates through the production Gateway a
         },
       ],
     });
+    await assertNewsResponsesMatchOpenApi(gateway, sources, mixedBody);
     const failed = await getNews(gateway, 'articles?sources=guardian-world');
     expect(failed.status).toBe(200);
     expect(await failed.json()).toEqual({

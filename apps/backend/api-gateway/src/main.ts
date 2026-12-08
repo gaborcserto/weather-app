@@ -10,10 +10,13 @@ import {
   type INestApplication,
 } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { gatewayAddress } from '@weather-news/backend-common';
 import type { ApiErrorResponse } from '@weather-news/contracts';
 import type { NextFunction, Request, Response } from 'express';
 import { AppModule } from './app.module';
+import { openApiEnabled } from './openapi/openapi.config';
+import { OPENAPI_MODELS } from './openapi';
 import { isWeatherErrorCode, WEATHER_ERROR_STATUSES } from './weather/weather-error-status';
 
 type CorrelatedRequest = Request & { requestId: string };
@@ -81,6 +84,26 @@ export async function bootstrap(onAcquired?: (app: INestApplication) => void) {
     });
 
     app.useGlobalFilters(new SafeExceptionFilter());
+
+    if (openApiEnabled()) {
+      const document = SwaggerModule.createDocument(
+        app,
+        new DocumentBuilder()
+          .setTitle('Weather and News API')
+          .setDescription(
+            'Public HTTP API for weather, geocoding, calendar and news data. Private service transports are not documented.',
+          )
+          .setVersion('1.0.0')
+          .build(),
+        {
+          extraModels: [...OPENAPI_MODELS],
+          operationIdFactory: (controllerKey, methodKey) => `${controllerKey}_${methodKey}`,
+        },
+      );
+
+      SwaggerModule.setup('api/docs', app, document, { jsonDocumentUrl: 'api/openapi.json' });
+    }
+
     app.enableShutdownHooks();
 
     await app.listen(address.port, address.host);
