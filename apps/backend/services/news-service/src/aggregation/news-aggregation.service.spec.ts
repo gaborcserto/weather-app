@@ -1,4 +1,6 @@
-﻿import { NewsFeedService } from '../feed/news-feed.service';
+﻿import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { NewsFeedService } from '../feed/news-feed.service';
 import { FeedRequestError, NewsFeedClient } from '../feed/transport/news-feed.client';
 import { NewsSourceRegistry } from '../sources/news-source.registry';
 import { configuredNewsSources } from '../sources/news-sources';
@@ -16,11 +18,11 @@ describe('NewsAggregationService', () => {
 
   afterEach(() => {
     feeds.onModuleDestroy();
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('validates the entire selection before retrieving anything', async () => {
-    const retrieve = jest.spyOn(feeds, 'retrieve');
+    const retrieve = vi.spyOn(feeds, 'retrieve');
     for (const request of [
       {},
       { sourceIds: ['444', 'missing'] },
@@ -45,7 +47,7 @@ describe('NewsAggregationService', () => {
       staleAt: '2025-01-01T00:01:00.000Z',
       isStale: false,
     };
-    jest.spyOn(feeds, 'retrieve').mockImplementation(async (id) => {
+    vi.spyOn(feeds, 'retrieve').mockImplementation(async (id) => {
       if (id === 'dw-en') {
         throw new FeedRequestError('TIMEOUT');
       }
@@ -80,7 +82,7 @@ describe('NewsAggregationService', () => {
       const localFeeds = new NewsFeedService(localRegistry, new NewsFeedClient(localRegistry));
       const localService = new NewsAggregationService(localRegistry, localFeeds);
       const controller = new AbortController();
-      const retrieve = jest.spyOn(localFeeds, 'retrieve').mockImplementation(
+      const retrieve = vi.spyOn(localFeeds, 'retrieve').mockImplementation(
         (_id, signal) =>
           new Promise((_resolve, reject) => {
             signal?.addEventListener('abort', () => reject(new FeedRequestError('CANCELLED')), {
@@ -88,7 +90,7 @@ describe('NewsAggregationService', () => {
             });
           }),
       );
-      jest.useFakeTimers();
+      vi.useFakeTimers();
       try {
         const sourceIds = definitions.map(({ id }) => id);
         const pending = localService.aggregate({ sourceIds }, controller.signal);
@@ -97,7 +99,7 @@ describe('NewsAggregationService', () => {
           controller.abort(new Error('caller cancelled'));
           await expect(pending).rejects.toThrow('caller cancelled');
         } else {
-          await jest.advanceTimersByTimeAsync(9000);
+          await vi.advanceTimersByTimeAsync(9000);
           await expect(pending).resolves.toEqual({
             articles: [],
             sources: sourceIds.map((sourceId) => ({
@@ -108,18 +110,18 @@ describe('NewsAggregationService', () => {
           });
         }
         expect(retrieve).toHaveBeenCalledTimes(4);
-        expect(jest.getTimerCount()).toBe(0);
+        expect(vi.getTimerCount()).toBe(0);
       } finally {
         localFeeds.onModuleDestroy();
-        jest.useRealTimers();
+        vi.useRealTimers();
       }
     },
   );
 
   it('times out unfinished sources at the deadline', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     try {
-      const retrieve = jest.spyOn(feeds, 'retrieve').mockImplementation(
+      const retrieve = vi.spyOn(feeds, 'retrieve').mockImplementation(
         (_id, signal) =>
           new Promise((_resolve, reject) => {
             signal?.addEventListener('abort', () => reject(new FeedRequestError('CANCELLED')), {
@@ -128,7 +130,7 @@ describe('NewsAggregationService', () => {
           }),
       );
       const pending = service.aggregate({ sourceIds: ['444', 'dw-en'] });
-      await jest.advanceTimersByTimeAsync(9000);
+      await vi.advanceTimersByTimeAsync(9000);
       await expect(pending).resolves.toEqual({
         articles: [],
         sources: [
@@ -138,18 +140,18 @@ describe('NewsAggregationService', () => {
       });
       expect(retrieve).toHaveBeenCalledTimes(2);
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
   it('retains a completed feed when a sibling reaches the aggregate deadline', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     try {
       const freshness = {
         retrievedAt: '2025-01-01T00:00:00.000Z',
         staleAt: '2025-01-01T00:00:00.000Z',
         isStale: false,
       };
-      jest.spyOn(feeds, 'retrieve').mockImplementation((id, signal) => {
+      vi.spyOn(feeds, 'retrieve').mockImplementation((id, signal) => {
         if (id === '444') {
           return Promise.resolve({
             articles: [
@@ -172,7 +174,7 @@ describe('NewsAggregationService', () => {
         );
       });
       const pending = service.aggregate({ sourceIds: ['444', 'dw-en'] });
-      await jest.advanceTimersByTimeAsync(9000);
+      await vi.advanceTimersByTimeAsync(9000);
       await expect(pending).resolves.toMatchObject({
         articles: [{ title: 'A' }],
         sources: [
@@ -181,14 +183,14 @@ describe('NewsAggregationService', () => {
         ],
       });
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
   it('does not report a late completion as available after the deadline', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     try {
       let release: (() => void) | undefined;
-      jest.spyOn(feeds, 'retrieve').mockImplementation(
+      vi.spyOn(feeds, 'retrieve').mockImplementation(
         () =>
           new Promise((resolve) => {
             release = () =>
@@ -203,14 +205,14 @@ describe('NewsAggregationService', () => {
           }),
       );
       const pending = service.aggregate({ sourceIds: ['444'] });
-      await jest.advanceTimersByTimeAsync(9000);
+      await vi.advanceTimersByTimeAsync(9000);
       release?.();
       await expect(pending).resolves.toEqual({
         articles: [],
         sources: [{ sourceId: '444', status: 'unavailable', reason: 'timeout' }],
       });
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
   it.each([
@@ -219,7 +221,7 @@ describe('NewsAggregationService', () => {
     ['TOO_LARGE', 'invalid_data'],
     ['HTTP_ERROR', 'provider_error'],
   ] as const)('maps %s to the safe %s outcome', async (code, expected) => {
-    jest.spyOn(feeds, 'retrieve').mockRejectedValue(new FeedRequestError(code));
+    vi.spyOn(feeds, 'retrieve').mockRejectedValue(new FeedRequestError(code));
     await expect(service.aggregate({ sourceIds: ['444'] })).resolves.toEqual({
       articles: [],
       sources: [{ sourceId: '444', status: 'unavailable', reason: expected }],

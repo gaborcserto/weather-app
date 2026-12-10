@@ -3,6 +3,8 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { beforeAll, describe, expect, it } from 'vitest';
+
 import { validateNamedayDataset, type NamedayDataset } from './namedays-data';
 
 const dataPath = join(__dirname, 'data/namedays.hu.json');

@@ -1,4 +1,6 @@
-﻿import type { GeocodingLocation } from '@weather-news/contracts';
+﻿import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import type { GeocodingLocation } from '@weather-news/contracts';
 
 import { GeocodingCache } from './geocoding.cache';
 
@@ -16,11 +18,11 @@ const start = Date.parse('2026-01-01T00:00:00Z');
 
 describe('GeocodingCache', () => {
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(start);
+    vi.useFakeTimers();
+    vi.setSystemTime(start);
   });
 
-  afterEach(() => jest.useRealTimers());
+  afterEach(() => vi.useRealTimers());
 
   it('expires positive and empty results at their respective TTL and retention boundaries', () => {
     const cache = new GeocodingCache({
@@ -40,16 +42,16 @@ describe('GeocodingCache', () => {
     });
     expect(negative.freshness.staleAt).toBe(new Date(start + 20).toISOString());
 
-    jest.setSystemTime(start + 20);
+    vi.setSystemTime(start + 20);
 
     expect(cache.lookup('negative').status).toBe('missing');
     expect(cache.lookup('positive').status).toBe('fresh');
 
-    jest.setSystemTime(start + 100);
+    vi.setSystemTime(start + 100);
 
     expect(cache.lookup('positive')).toMatchObject({ status: 'expired', value: positive });
 
-    jest.setSystemTime(start + 300);
+    vi.setSystemTime(start + 300);
 
     expect(cache.lookup('positive').status).toBe('missing');
   });

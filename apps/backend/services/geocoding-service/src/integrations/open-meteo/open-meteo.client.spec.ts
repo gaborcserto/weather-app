@@ -1,3 +1,5 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import { OpenMeteoGeocodingClient } from './open-meteo.client';
 
 describe('OpenMeteoGeocodingClient', () => {
@@ -8,27 +10,25 @@ describe('OpenMeteoGeocodingClient', () => {
   });
 
   it('normalizes locations and sends the requested language', async () => {
-    const fetchMock = jest
-      .fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>()
-      .mockResolvedValue(
-        new Response(
-          JSON.stringify({
-            results: [
-              {
-                id: 1,
-                name: 'Budapest',
-                latitude: 47.5,
-                longitude: 19,
-                country_code: 'HU',
-                timezone: 'Europe/Budapest',
-                admin1: 'Budapest',
-                admin2: '',
-                admin3: 'District',
-              },
-            ],
-          }),
-        ),
-      );
+    const fetchMock = vi.fn<typeof fetch>().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          results: [
+            {
+              id: 1,
+              name: 'Budapest',
+              latitude: 47.5,
+              longitude: 19,
+              country_code: 'HU',
+              timezone: 'Europe/Budapest',
+              admin1: 'Budapest',
+              admin2: '',
+              admin3: 'District',
+            },
+          ],
+        }),
+      ),
+    );
 
     global.fetch = fetchMock;
 
@@ -51,7 +51,7 @@ describe('OpenMeteoGeocodingClient', () => {
   });
 
   it('treats omitted results as an empty search', async () => {
-    global.fetch = jest
+    global.fetch = vi
       .fn()
       .mockResolvedValue(new Response(JSON.stringify({ generationtime_ms: 1 })));
 
@@ -69,7 +69,7 @@ describe('OpenMeteoGeocodingClient', () => {
     }),
     'x'.repeat(128 * 1024 + 1),
   ])('rejects invalid or oversized provider responses', async (body) => {
-    global.fetch = jest.fn().mockResolvedValue(new Response(body));
+    global.fetch = vi.fn().mockResolvedValue(new Response(body));
 
     await expect(new OpenMeteoGeocodingClient().search('abc', 'en', 10)).rejects.toMatchObject({
       code: 'INVALID_RESPONSE',
@@ -77,7 +77,7 @@ describe('OpenMeteoGeocodingClient', () => {
   });
 
   it('rejects redirects without following them', async () => {
-    const fetchMock = jest
+    const fetchMock = vi
       .fn()
       .mockResolvedValue(
         new Response(null, { status: 302, headers: { location: 'https://example.com' } }),
@@ -94,7 +94,7 @@ describe('OpenMeteoGeocodingClient', () => {
   });
 
   it('passes the provider rate-limit delay to the caller', async () => {
-    global.fetch = jest
+    global.fetch = vi
       .fn()
       .mockResolvedValue(new Response(null, { status: 429, headers: { 'Retry-After': '120' } }));
 

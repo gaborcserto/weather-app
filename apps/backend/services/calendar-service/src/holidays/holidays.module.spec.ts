@@ -1,4 +1,5 @@
 import { NestFactory } from '@nestjs/core';
+import { expect, it, vi } from 'vitest';
 
 import { AppModule } from '../app.module';
 import { NamedaysService } from '../namedays/namedays.service';
@@ -13,7 +14,7 @@ it('keeps Namedays available when the Holidays provider fails', async () => {
   const app = await NestFactory.createApplicationContext(AppModule, { logger: false });
   try {
     const provider = app.get<HolidaysProvider>(HOLIDAYS_PROVIDER);
-    const failure = jest
+    const failure = vi
       .spyOn(provider, 'lookup')
       .mockRejectedValue(new HolidaysProviderFailure('PROVIDER_UNAVAILABLE'));
 
@@ -24,6 +25,6 @@ it('keeps Namedays available when the Holidays provider fails', async () => {
     expect(failure).toHaveBeenCalledTimes(1);
   } finally {
     await app.close();
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   }
 });

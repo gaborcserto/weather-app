@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { WEATHER_UNIT_PROFILES, type WeatherResponse } from '@weather-news/contracts';
 
@@ -9,7 +10,7 @@ import { request, response } from './weather.test-fixture';
 
 describe('WeatherService provider boundary', () => {
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('coalesces and caches within a unit system but isolates metric from imperial', async () => {
@@ -25,8 +26,8 @@ describe('WeatherService provider boundary', () => {
       units: WEATHER_UNIT_PROFILES.imperial,
     };
 
-    const getWeather = jest
-      .fn<Promise<WeatherResponse>, [typeof request]>()
+    const getWeather = vi
+      .fn<(input: typeof request) => Promise<WeatherResponse>>()
       .mockReturnValueOnce(pending)
       .mockResolvedValueOnce(imperial);
     const service = new WeatherService({ getWeather });
@@ -47,15 +48,15 @@ describe('WeatherService provider boundary', () => {
   });
 
   it('does not use a metric cache entry as imperial stale fallback', async () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-01-01T00:00:00Z'));
-    const getWeather = jest
-      .fn<Promise<WeatherResponse>, [typeof request]>()
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+    const getWeather = vi
+      .fn<(input: typeof request) => Promise<WeatherResponse>>()
       .mockResolvedValueOnce(response)
       .mockRejectedValue(new WeatherProviderFailure('PROVIDER_UNAVAILABLE'));
     const service = new WeatherService({ getWeather });
     await service.getWeather(request);
-    jest.setSystemTime(new Date('2026-01-01T00:15:00Z'));
+    vi.setSystemTime(new Date('2026-01-01T00:15:00Z'));
 
     await expect(service.getWeather({ ...request, unitSystem: 'imperial' })).rejects.toMatchObject({
       reason: 'PROVIDER_UNAVAILABLE',
@@ -70,8 +71,8 @@ describe('WeatherService provider boundary', () => {
       release = resolve;
     });
 
-    const getWeather = jest
-      .fn<Promise<WeatherResponse>, [typeof request]>()
+    const getWeather = vi
+      .fn<(input: typeof request) => Promise<WeatherResponse>>()
       .mockReturnValue(pending);
     const service = new WeatherService({ getWeather });
     const first = service.getWeather(request);
@@ -91,8 +92,8 @@ describe('WeatherService provider boundary', () => {
   it('keeps location cache entries independent', async () => {
     const other = { ...request, name: 'Other' };
     const otherResponse = { ...response, location: { ...response.location, name: 'Other' } };
-    const getWeather = jest
-      .fn<Promise<WeatherResponse>, [typeof request]>()
+    const getWeather = vi
+      .fn<(input: typeof request) => Promise<WeatherResponse>>()
       .mockResolvedValueOnce(response)
       .mockResolvedValueOnce(otherResponse);
     const service = new WeatherService({ getWeather });
@@ -109,8 +110,8 @@ describe('WeatherService provider boundary', () => {
   });
 
   it('recovers after a provider failure without caching the failure', async () => {
-    const getWeather = jest
-      .fn<Promise<WeatherResponse>, [typeof request]>()
+    const getWeather = vi
+      .fn<(input: typeof request) => Promise<WeatherResponse>>()
       .mockRejectedValueOnce(new WeatherProviderFailure('PROVIDER_UNAVAILABLE'))
       .mockResolvedValue(response);
     const service = new WeatherService({ getWeather });
@@ -123,8 +124,8 @@ describe('WeatherService provider boundary', () => {
   });
 
   it('recovers immediately at the six-hour stale-current boundary', async () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
 
     const recovered = {
       ...response,
@@ -141,14 +142,14 @@ describe('WeatherService provider boundary', () => {
           : response.current,
     };
 
-    const getWeather = jest
-      .fn<Promise<WeatherResponse>, [typeof request]>()
+    const getWeather = vi
+      .fn<(input: typeof request) => Promise<WeatherResponse>>()
       .mockResolvedValueOnce(response)
       .mockRejectedValueOnce(new WeatherProviderFailure('PROVIDER_UNAVAILABLE'))
       .mockResolvedValueOnce(recovered);
     const service = new WeatherService({ getWeather });
     await service.getWeather(request);
-    jest.setSystemTime(new Date('2026-01-01T06:00:00Z'));
+    vi.setSystemTime(new Date('2026-01-01T06:00:00Z'));
     const stale = await service.getWeather(request);
 
     expect(stale.current).toEqual({ status: 'unavailable', reason: 'PROVIDER_UNAVAILABLE' });
@@ -165,8 +166,8 @@ describe('WeatherService provider boundary', () => {
   });
 
   it('injects an independent provider without registering a concrete integration', async () => {
-    const getWeather = jest
-      .fn<Promise<WeatherResponse>, [typeof request]>()
+    const getWeather = vi
+      .fn<(input: typeof request) => Promise<WeatherResponse>>()
       .mockResolvedValue(response);
     const provider: WeatherProvider = { getWeather };
     @Module({ providers: [WeatherService, { provide: WEATHER_PROVIDER, useValue: provider }] })

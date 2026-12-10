@@ -1,9 +1,11 @@
-﻿import { OpenMeteoGeocodingClient } from '../integrations/open-meteo/open-meteo.client';
+﻿import { expect, it, vi } from 'vitest';
+
+import { OpenMeteoGeocodingClient } from '../integrations/open-meteo/open-meteo.client';
 import { OpenMeteoGeocodingProvider } from '../integrations/open-meteo/open-meteo.geocoding-provider';
 import { GeocodingService } from './geocoding.service';
 
 it('does not cache malformed provider data and caches the normalized recovery', async () => {
-  const fetchMock = jest
+  const fetchMock = vi
     .spyOn(global, 'fetch')
     .mockResolvedValueOnce(
       new Response(JSON.stringify({ results: [{ name: 'Bad', latitude: 91, longitude: 0 }] })),
@@ -50,6 +52,6 @@ it('does not cache malformed provider data and caches the normalized recovery', 
     expect(await service.search(request)).toEqual(result);
     expect(fetchMock).toHaveBeenCalledTimes(2);
   } finally {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   }
 });

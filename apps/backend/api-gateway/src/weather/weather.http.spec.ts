@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { of, throwError } from 'rxjs';
+import { describe, expect, it, vi } from 'vitest';
 
 import { WEATHER_UNIT_PROFILES, type WeatherResponse } from '@weather-news/contracts';
 
@@ -27,8 +28,9 @@ const response: WeatherResponse = {
       isStale: false,
     },
   },
+  airQuality: { status: 'unavailable', reason: 'PROVIDER_TIMEOUT' },
 };
-const send = jest.fn().mockReturnValue(of(response));
+const send = vi.fn().mockReturnValue(of(response));
 
 @Module({
   controllers: [WeatherController],

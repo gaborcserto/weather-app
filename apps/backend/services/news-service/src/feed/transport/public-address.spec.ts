@@ -1,4 +1,6 @@
-﻿import { isPublicAddress } from './public-address';
+﻿import { describe, expect, it } from 'vitest';
+
+import { isPublicAddress } from './public-address';
 
 describe('public address classification', () => {
   it.each([

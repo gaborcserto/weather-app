@@ -1,6 +1,7 @@
 import { Controller, Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { MessagePattern, Payload, Transport } from '@nestjs/microservices';
+import { expect, it, vi } from 'vitest';
 
 import { pingPatterns, type PingRequest } from '@weather-news/contracts';
 
@@ -12,7 +13,7 @@ import {
 } from '../test-support/gateway-transport';
 import { withCleanup } from '../test-support/transport-lifecycle';
 
-const received = jest.fn<void, [PingRequest]>();
+const received = vi.fn<(request: PingRequest) => void>();
 
 @Controller()
 class NewsPeer {

@@ -64,6 +64,10 @@ export class WeatherUnitsModel {
   windDirection!: WeatherUnitProfile['windDirection'];
   @ApiProperty({ enum: [WEATHER_UNIT_PROFILES.metric.uvIndex] })
   uvIndex!: WeatherUnitProfile['uvIndex'];
+  @ApiProperty({ enum: [WEATHER_UNIT_PROFILES.metric.airQualityIndex] })
+  airQualityIndex!: WeatherUnitProfile['airQualityIndex'];
+  @ApiProperty({ enum: [WEATHER_UNIT_PROFILES.metric.concentration] })
+  concentration!: WeatherUnitProfile['concentration'];
 }
 
 export class WeatherConditionModel {
@@ -86,6 +90,13 @@ export class WeatherConditionModel {
     ],
   })
   condition!: string;
+  @ApiProperty({
+    type: String,
+    enum: ['light', 'moderate', 'heavy'],
+    nullable: true,
+    description: 'Reported precipitation intensity; null when dry or not graded.',
+  })
+  intensity!: 'light' | 'moderate' | 'heavy' | null;
   @ApiProperty({ type: Boolean, nullable: true }) isDay!: boolean | null;
 }
 
@@ -151,6 +162,12 @@ export class CurrentWeatherModel {
     description: 'Visibility in the selected visibility unit.',
   })
   visibility!: number | null;
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'UV index at observedAt; see maximumUvIndex for the daily maximum.',
+  })
+  uvIndex!: number | null;
   @ApiProperty({ type: () => WeatherConditionModel }) weather!: WeatherConditionModel;
   @ApiProperty({ format: 'date-time', description: 'UTC time when the observation was made.' })
   observedAt!: string;
@@ -215,6 +232,36 @@ export class DailyForecastModel {
   maximumUvIndex!: number | null;
 }
 
+export class AirQualityModel {
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description:
+      'European Air Quality Index: 0-20 good, 20-40 fair, 40-60 moderate, 60-80 poor, 80-100 very poor, above 100 extremely poor.',
+  })
+  europeanAqi!: number | null;
+  @ApiProperty({ type: Number, nullable: true, description: 'PM2.5 in the concentration unit.' })
+  pm2_5!: number | null;
+  @ApiProperty({ type: Number, nullable: true, description: 'PM10 in the concentration unit.' })
+  pm10!: number | null;
+  @ApiProperty({
+    type: Number,
+    nullable: true,
+    description: 'Nitrogen dioxide in the concentration unit.',
+  })
+  nitrogenDioxide!: number | null;
+  @ApiProperty({ type: Number, nullable: true, description: 'Ozone in the concentration unit.' })
+  ozone!: number | null;
+  @ApiProperty({ format: 'date-time', description: 'UTC valid time of the modelled values.' })
+  observedAt!: string;
+}
+
+export class AvailableAirQualityModel {
+  @ApiProperty({ enum: ['available'] }) status!: 'available';
+  @ApiProperty({ type: () => AirQualityModel }) data!: AirQualityModel;
+  @ApiProperty({ type: () => FreshnessModel }) freshness!: FreshnessModel;
+}
+
 export class AvailableCurrentModel {
   @ApiProperty({ enum: ['available'] }) status!: 'available';
   @ApiProperty({ type: () => CurrentWeatherModel }) data!: CurrentWeatherModel;
@@ -274,6 +321,21 @@ export class WeatherResponseModel {
     },
   })
   forecast!: AvailableForecastModel | UnavailableWeatherModel;
+  @ApiProperty({
+    description: 'Optional enrichment; its unavailability does not affect the other sections.',
+    oneOf: [
+      { $ref: '#/components/schemas/AvailableAirQualityModel' },
+      { $ref: '#/components/schemas/UnavailableWeatherModel' },
+    ],
+    discriminator: {
+      propertyName: 'status',
+      mapping: {
+        available: '#/components/schemas/AvailableAirQualityModel',
+        unavailable: '#/components/schemas/UnavailableWeatherModel',
+      },
+    },
+  })
+  airQuality!: AvailableAirQualityModel | UnavailableWeatherModel;
 }
 
 export class CurrentWeatherSummaryModel {

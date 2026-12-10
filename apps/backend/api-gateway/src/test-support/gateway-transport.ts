@@ -1,6 +1,7 @@
 ﻿import { createServer, type Server } from 'node:net';
 
 import type { INestMicroservice } from '@nestjs/common';
+import { vi } from 'vitest';
 
 import { observeStartup, portOf, registerServerCleanup, type Cleanup } from './transport-lifecycle';
 
@@ -63,17 +64,15 @@ export async function startGateway(
   });
 
   Object.assign(process.env, env);
-  jest.resetModules();
-  jest.doMock('@weather-news/backend-common', () => ({
-    ...jest.requireActual<typeof import('@weather-news/backend-common')>(
-      '@weather-news/backend-common',
-    ),
+  vi.resetModules();
+  vi.doMock('@weather-news/backend-common', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@weather-news/backend-common')>()),
     gatewayAddress: () => ({ host: '127.0.0.1', port: 0 }),
   }));
 
   register(() => {
-    jest.dontMock('@weather-news/backend-common');
-    jest.resetModules();
+    vi.doUnmock('@weather-news/backend-common');
+    vi.resetModules();
   });
 
   const { bootstrap } = await import('../main');

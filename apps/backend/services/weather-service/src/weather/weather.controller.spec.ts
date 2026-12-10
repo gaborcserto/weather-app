@@ -1,3 +1,5 @@
+import { describe, expect, it, vi } from 'vitest';
+
 import { WEATHER_UNIT_PROFILES, type WeatherResponse } from '@weather-news/contracts';
 
 import { WeatherController } from './weather.controller';
@@ -36,18 +38,20 @@ const weather = {
       precipitation: null,
       precipitationIntervalSeconds: null,
       visibility: null,
-      weather: { condition: 'clear', isDay: true },
+      uvIndex: null,
+      weather: { condition: 'clear', intensity: null, isDay: true },
       observedAt: '2026-01-01T00:00:00Z',
     },
     freshness,
   },
   forecast: { status: 'available', data: [], freshness },
+  airQuality: { status: 'unavailable', reason: 'NO_DATA' },
 } satisfies WeatherResponse;
 
 describe('WeatherController', () => {
   it('passes the requested unit system and request ID to the service', async () => {
-    const service = new WeatherService({ getWeather: jest.fn() });
-    const getWeather = jest.spyOn(service, 'getWeather').mockResolvedValue(weather);
+    const service = new WeatherService({ getWeather: vi.fn() });
+    const getWeather = vi.spyOn(service, 'getWeather').mockResolvedValue(weather);
     const controller = new WeatherController(service);
     const requested = { ...location, unitSystem: 'imperial' as const };
 
@@ -57,9 +61,8 @@ describe('WeatherController', () => {
   });
 
   it('returns current summaries and isolates failures in a batch', async () => {
-    const service = new WeatherService({ getWeather: jest.fn() });
-    jest
-      .spyOn(service, 'getWeather')
+    const service = new WeatherService({ getWeather: vi.fn() });
+    vi.spyOn(service, 'getWeather')
       .mockResolvedValueOnce(weather)
       .mockRejectedValueOnce(new Error('offline'));
     const controller = new WeatherController(service);
@@ -83,8 +86,8 @@ describe('WeatherController', () => {
   });
 
   it('does not fabricate a current summary for forecast-only data', async () => {
-    const service = new WeatherService({ getWeather: jest.fn() });
-    jest.spyOn(service, 'getWeather').mockResolvedValue({
+    const service = new WeatherService({ getWeather: vi.fn() });
+    vi.spyOn(service, 'getWeather').mockResolvedValue({
       ...weather,
       current: { status: 'unavailable', reason: 'NO_DATA' },
     });

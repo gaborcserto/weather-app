@@ -1,3 +1,5 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import { InvalidPublicHolidaysRequestError } from '@weather-news/contracts';
 
 import { NagerDateHolidaysProvider } from './nager-date.holidays-provider';
@@ -16,10 +18,10 @@ const country = 'US';
 const year = '2026';
 
 describe('Nager.Date Community v4 holidays', () => {
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   function respond(payload: unknown, status = 200) {
-    return jest
+    return vi
       .spyOn(globalThis, 'fetch')
       .mockResolvedValue(new Response(JSON.stringify(payload), { status }));
   }
@@ -60,13 +62,13 @@ describe('Nager.Date Community v4 holidays', () => {
   });
 
   it.each([
-    {},
-    [null],
-    [{ ...documentedHoliday, countryCode: 'HU' }],
-    [{ ...documentedHoliday, date: '2027-01-01' }],
-    [{ ...documentedHoliday, date: '2026-02-30' }],
-    [{ ...documentedHoliday, holidayTypes: ['FutureType'] }],
-    [{ ...documentedHoliday, subdivisionCodes: ['HU-BU'] }],
+    [{}],
+    [[null]],
+    [[{ ...documentedHoliday, countryCode: 'HU' }]],
+    [[{ ...documentedHoliday, date: '2027-01-01' }]],
+    [[{ ...documentedHoliday, date: '2026-02-30' }]],
+    [[{ ...documentedHoliday, holidayTypes: ['FutureType'] }]],
+    [[{ ...documentedHoliday, subdivisionCodes: ['HU-BU'] }]],
   ])('rejects malformed or inconsistent payload %#', async (payload) => {
     respond(payload);
 
@@ -92,7 +94,7 @@ describe('Nager.Date Community v4 holidays', () => {
   });
 
   it('translates network failures', async () => {
-    jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
+    vi.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('offline'));
 
     await expect(new NagerDateHolidaysProvider().lookup(country, year)).rejects.toMatchObject({
       reason: 'PROVIDER_UNAVAILABLE',
@@ -100,10 +102,10 @@ describe('Nager.Date Community v4 holidays', () => {
   });
 
   it('translates a provider timeout', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
     try {
-      jest.spyOn(globalThis, 'fetch').mockImplementation(
+      vi.spyOn(globalThis, 'fetch').mockImplementation(
         (_url, options) =>
           new Promise((_resolve, reject) => {
             options?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
@@ -112,10 +114,10 @@ describe('Nager.Date Community v4 holidays', () => {
 
       const result = new NagerDateHolidaysProvider().lookup(country, year);
       const assertion = expect(result).rejects.toMatchObject({ reason: 'PROVIDER_TIMEOUT' });
-      await jest.advanceTimersByTimeAsync(2500);
+      await vi.advanceTimersByTimeAsync(2500);
       await assertion;
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
 

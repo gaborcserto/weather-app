@@ -9,6 +9,7 @@ import { WEATHER_FRESHNESS_MS } from '../config/weather.config';
 
 const CURRENT_MAX_AGE = 6 * 60 * 60_000;
 const FORECAST_MAX_AGE = 24 * 60 * 60_000;
+const AIR_QUALITY_MAX_AGE = 6 * 60 * 60_000;
 
 type Entry = { value: WeatherResponse; incomplete: boolean };
 
@@ -39,24 +40,29 @@ export class WeatherCache {
     };
   }
 
+  /**
+   * Stores a refresh, retaining eligible earlier sections it could not supply. Only current and
+   * forecast gaps make an entry incomplete: an optional air quality outage must not force repeated
+   * forecast requests, so its retained value simply ages out.
+   */
   set(key: string, value: WeatherResponse): WeatherResponse {
     const previous = this.get(key);
     const now = this.now();
     const incomplete =
       value.current.status === 'unavailable' || value.forecast.status === 'unavailable';
     const merged =
-      previous.status === 'missing' || !incomplete
+      previous.status === 'missing'
         ? value
         : {
             ...value,
-            current:
-              value.current.status === 'available'
-                ? value.current
-                : retained(previous.value.current, now, CURRENT_MAX_AGE, value.current.reason),
-            forecast:
-              value.forecast.status === 'available'
-                ? value.forecast
-                : retained(previous.value.forecast, now, FORECAST_MAX_AGE, value.forecast.reason),
+            current: merge(value.current, previous.value.current, now, CURRENT_MAX_AGE),
+            forecast: merge(value.forecast, previous.value.forecast, now, FORECAST_MAX_AGE),
+            airQuality: merge(
+              value.airQuality,
+              previous.value.airQuality,
+              now,
+              AIR_QUALITY_MAX_AGE,
+            ),
           };
     const retention = Math.max(
       remaining(merged.current, now, CURRENT_MAX_AGE),
@@ -80,6 +86,7 @@ export class WeatherCache {
       ...value,
       current: retained(value.current, now, CURRENT_MAX_AGE, reason),
       forecast: retained(value.forecast, now, FORECAST_MAX_AGE, reason),
+      airQuality: retained(value.airQuality, now, AIR_QUALITY_MAX_AGE, reason),
     };
   }
 }
@@ -108,4 +115,13 @@ function retained<T>(
   }
 
   return { status: 'unavailable', reason };
+}
+
+function merge<T>(
+  next: WeatherSection<T>,
+  previous: WeatherSection<T>,
+  now: number,
+  maxAge: number,
+): WeatherSection<T> {
+  return next.status === 'available' ? next : retained(previous, now, maxAge, next.reason);
 }

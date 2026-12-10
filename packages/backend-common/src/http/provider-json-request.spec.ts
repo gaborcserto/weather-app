@@ -1,8 +1,10 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import { providerJsonRequest } from './provider-json-request';
 
 describe('providerJsonRequest', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('classifies an abort during an unbounded JSON body read as a timeout', async () => {
@@ -13,14 +15,14 @@ describe('providerJsonRequest', () => {
       throw new Error('Body read did not start');
     };
 
-    jest.spyOn(response, 'json').mockImplementation(
+    vi.spyOn(response, 'json').mockImplementation(
       () =>
         new Promise<unknown>((_resolve, reject) => {
           rejectBody = reject;
         }),
     );
 
-    jest.spyOn(global, 'fetch').mockResolvedValue(response);
+    vi.spyOn(global, 'fetch').mockResolvedValue(response);
 
     const result = providerJsonRequest(new URL('https://example.com'), 1000, caller.signal);
     await Promise.resolve();
@@ -32,7 +34,7 @@ describe('providerJsonRequest', () => {
 
   it('cancels a request when its enclosing operation aborts', async () => {
     const caller = new AbortController();
-    const fetch = jest.spyOn(global, 'fetch').mockImplementation((_url, options) => {
+    const fetch = vi.spyOn(global, 'fetch').mockImplementation((_url, options) => {
       const signal = options?.signal;
 
       return new Promise((_resolve, reject) => {

@@ -2,18 +2,31 @@
 import { NestFactory } from '@nestjs/core';
 import { ClientProxyFactory, Transport } from '@nestjs/microservices';
 import { firstValueFrom, timeout } from 'rxjs';
+import { beforeAll, expect, it, vi } from 'vitest';
 
 import { newsPatterns } from '@weather-news/contracts';
 
 import { startGateway, startTcpService } from '../test-support/gateway-transport';
 import { withCleanup } from '../test-support/transport-lifecycle';
 
-const { AppModule: NewsModule } = jest.requireActual<{ AppModule: Type<unknown> }>(
-  '../../../services/news-service/src/app.module',
-);
-const { NewsFeedClient } = jest.requireActual<{
-  NewsFeedClient: { prototype: { get(id: string, signal?: AbortSignal): Promise<unknown> } };
-}>('../../../services/news-service/src/feed/transport/news-feed.client');
+type NewsFeedClientClass = {
+  prototype: { get(id: string, signal?: AbortSignal): Promise<unknown> };
+};
+
+let NewsModule: Type<unknown>;
+let NewsFeedClient: NewsFeedClientClass;
+
+beforeAll(async () => {
+  // Load sequentially: concurrent loads can evaluate a shared module twice and break DI identity.
+  const app = await vi.importActual<{ AppModule: Type<unknown> }>(
+    '../../../services/news-service/src/app.module',
+  );
+  const client = await vi.importActual<{ NewsFeedClient: NewsFeedClientClass }>(
+    '../../../services/news-service/src/feed/transport/news-feed.client',
+  );
+  NewsModule = app.AppModule;
+  NewsFeedClient = client.NewsFeedClient;
+});
 
 const empty = '<rss version="2.0"><channel/></rss>';
 const rss =
@@ -111,7 +124,7 @@ async function assertNewsResponsesMatchOpenApi(
 
 it('serves the catalog and validated aggregates through the production Gateway and News module', async () => {
   await withCleanup(async (register) => {
-    const get = jest.spyOn(NewsFeedClient.prototype, 'get');
+    const get = vi.spyOn(NewsFeedClient.prototype, 'get');
     register(() => {
       get.mockRestore();
     });
@@ -221,7 +234,7 @@ it('serves the catalog and validated aggregates through the production Gateway a
 
 it('delivers deadline-limited partial results after the ordinary Gateway budget has elapsed', async () => {
   await withCleanup(async (register) => {
-    const get = jest.spyOn(NewsFeedClient.prototype, 'get').mockImplementation((id, signal) => {
+    const get = vi.spyOn(NewsFeedClient.prototype, 'get').mockImplementation((id, signal) => {
       if (id === '444') {
         return Promise.resolve(feed(rss));
       }

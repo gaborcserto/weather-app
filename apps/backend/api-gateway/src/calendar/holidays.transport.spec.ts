@@ -1,7 +1,8 @@
-import { Logger, Module, type INestMicroservice, type Type } from '@nestjs/common';
+import { Logger, type DynamicModule, type INestMicroservice, type Type } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ClientProxyFactory, Transport } from '@nestjs/microservices';
 import { firstValueFrom, timeout } from 'rxjs';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { PublicHolidaysUnavailableReason } from '@weather-news/contracts';
 
@@ -12,53 +13,67 @@ import {
 } from '../test-support/gateway-transport';
 import { withCleanup, type Cleanup } from '../test-support/transport-lifecycle';
 
-const { HolidaysController } = jest.requireActual<{ HolidaysController: Type<unknown> }>(
-  '../../../services/calendar-service/src/holidays/holidays.controller',
-);
-const { HolidaysService } = jest.requireActual<{ HolidaysService: Type<unknown> }>(
-  '../../../services/calendar-service/src/holidays/holidays.service',
-);
-const { NamedaysModule } = jest.requireActual<{ NamedaysModule: Type<unknown> }>(
-  '../../../services/calendar-service/src/namedays/namedays.module',
-);
-const { NamedaysService } = jest.requireActual<{
-  NamedaysService: Type<{
-    getNamedays(
-      date: string,
-      countryCode: string,
-    ): { primary: readonly string[]; secondary: readonly string[] } | null;
-  }>;
-}>('../../../services/calendar-service/src/namedays/namedays.service');
-const { DailyCalendarController } = jest.requireActual<{ DailyCalendarController: Type<unknown> }>(
-  '../../../services/calendar-service/src/daily-calendar/daily-calendar.controller',
-);
-const { DailyCalendarService } = jest.requireActual<{
-  DailyCalendarService: Type<{ lookup(input: unknown): Promise<unknown> }>;
-}>('../../../services/calendar-service/src/daily-calendar/daily-calendar.service');
-const { HOLIDAYS_PROVIDER, HolidaysProviderFailure } = jest.requireActual<{
-  HOLIDAYS_PROVIDER: symbol;
-  HolidaysProviderFailure: new (reason: PublicHolidaysUnavailableReason) => Error;
-}>('../../../services/calendar-service/src/holidays/holidays.provider');
-
 type AnnualResult =
   | {
       supported: true;
       holidays: { date: string; localName: string | null; englishName: string | null }[];
     }
   | { supported: false };
-const lookup = jest.fn<Promise<AnnualResult>, [string, string]>();
+const lookup = vi.fn<(countryCode: string, year: string) => Promise<AnnualResult>>();
 const holiday = { date: '2024-01-01', localName: null, englishName: 'New Year' };
 
-@Module({
-  imports: [NamedaysModule],
-  controllers: [HolidaysController, DailyCalendarController],
-  providers: [
-    DailyCalendarService,
-    HolidaysService,
-    { provide: HOLIDAYS_PROVIDER, useValue: { lookup } },
-  ],
-})
 class TestCalendarModule {}
+
+type NamedaysLookup = {
+  getNamedays(
+    date: string,
+    countryCode: string,
+  ): { primary: readonly string[]; secondary: readonly string[] } | null;
+};
+
+let NamedaysService: Type<NamedaysLookup>;
+let DailyCalendarService: Type<{ lookup(input: unknown): Promise<unknown> }>;
+let HolidaysProviderFailure: new (reason: PublicHolidaysUnavailableReason) => Error;
+
+async function calendarModule(): Promise<DynamicModule> {
+  // Load sequentially: concurrent loads can evaluate a shared module twice and break DI identity.
+  const holidaysController = await vi.importActual<{ HolidaysController: Type<unknown> }>(
+    '../../../services/calendar-service/src/holidays/holidays.controller',
+  );
+  const holidaysService = await vi.importActual<{ HolidaysService: Type<unknown> }>(
+    '../../../services/calendar-service/src/holidays/holidays.service',
+  );
+  const namedaysModule = await vi.importActual<{ NamedaysModule: Type<unknown> }>(
+    '../../../services/calendar-service/src/namedays/namedays.module',
+  );
+  const namedaysService = await vi.importActual<{ NamedaysService: Type<NamedaysLookup> }>(
+    '../../../services/calendar-service/src/namedays/namedays.service',
+  );
+  const dailyController = await vi.importActual<{ DailyCalendarController: Type<unknown> }>(
+    '../../../services/calendar-service/src/daily-calendar/daily-calendar.controller',
+  );
+  const dailyService = await vi.importActual<{
+    DailyCalendarService: Type<{ lookup(input: unknown): Promise<unknown> }>;
+  }>('../../../services/calendar-service/src/daily-calendar/daily-calendar.service');
+  const provider = await vi.importActual<{
+    HOLIDAYS_PROVIDER: symbol;
+    HolidaysProviderFailure: new (reason: PublicHolidaysUnavailableReason) => Error;
+  }>('../../../services/calendar-service/src/holidays/holidays.provider');
+  NamedaysService = namedaysService.NamedaysService;
+  DailyCalendarService = dailyService.DailyCalendarService;
+  HolidaysProviderFailure = provider.HolidaysProviderFailure;
+
+  return {
+    module: TestCalendarModule,
+    imports: [namedaysModule.NamedaysModule],
+    controllers: [holidaysController.HolidaysController, dailyController.DailyCalendarController],
+    providers: [
+      DailyCalendarService,
+      holidaysService.HolidaysService,
+      { provide: provider.HOLIDAYS_PROVIDER, useValue: { lookup } },
+    ],
+  };
+}
 
 describe('Holidays HTTP to Calendar TCP', () => {
   let service: INestMicroservice | undefined;
@@ -92,12 +107,13 @@ describe('Holidays HTTP to Calendar TCP', () => {
         }
       });
       Object.assign(process.env, env);
-      const clock = jest.spyOn(Date, 'now').mockImplementation(() => realNow());
+      const clock = vi.spyOn(Date, 'now').mockImplementation(() => realNow());
       register(() => clock.mockRestore());
+      const calendar = await calendarModule();
       const peer = await startControlledPeer('destroy', register);
       const started = await startTcpService(
         () =>
-          NestFactory.createMicroservice(TestCalendarModule, {
+          NestFactory.createMicroservice(calendar, {
             transport: Transport.TCP,
             options: { host: '127.0.0.1', port: 0 },
             logger: false,
@@ -135,7 +151,7 @@ describe('Holidays HTTP to Calendar TCP', () => {
   afterAll(cleanup);
   beforeEach(() => {
     lookup.mockReset();
-    jest.mocked(Date.now).mockImplementation(() => realNow());
+    vi.mocked(Date.now).mockImplementation(() => realNow());
   });
 
   function get(path: string) {
@@ -149,7 +165,7 @@ describe('Holidays HTTP to Calendar TCP', () => {
     `/api/v1/calendar/holidays?date=${date}&countryCode=${country}`;
 
   it('propagates correlation and returns multiple holidays or an empty day from a fresh year', async () => {
-    const log = jest.spyOn(Logger, 'log');
+    const log = vi.spyOn(Logger, 'log');
     lookup.mockResolvedValueOnce({
       supported: true,
       holidays: [holiday, { ...holiday, englishName: 'Another' }],
@@ -259,14 +275,14 @@ describe('Holidays HTTP to Calendar TCP', () => {
 
   it('preserves original timestamps for stale matching and empty days', async () => {
     const now = Date.parse('2026-01-01T00:00:00Z');
-    jest.mocked(Date.now).mockReturnValue(now);
+    vi.mocked(Date.now).mockReturnValue(now);
     lookup.mockResolvedValueOnce({
       supported: true,
       holidays: [{ ...holiday, date: '2027-01-01' }],
     });
 
     const first = await (await get(path('2027-01-01', 'AT'))).json();
-    jest.mocked(Date.now).mockReturnValue(now + 1000);
+    vi.mocked(Date.now).mockReturnValue(now + 1000);
     lookup.mockRejectedValue(new HolidaysProviderFailure('PROVIDER_UNAVAILABLE'));
 
     expect(await (await get(path('2027-01-01', 'AT'))).json()).toEqual({
@@ -315,7 +331,7 @@ describe('Holidays HTTP to Calendar TCP', () => {
   });
 
   it('returns both components and the correlation ID through the daily route', async () => {
-    const log = jest.spyOn(Logger, 'log');
+    const log = vi.spyOn(Logger, 'log');
     lookup.mockResolvedValueOnce({
       supported: true,
       holidays: [{ ...holiday, date: '2031-01-01' }],
@@ -345,7 +361,7 @@ describe('Holidays HTTP to Calendar TCP', () => {
     }
   });
 
-  it('returns empty and unsupported components without turning them into errors', async () => {
+  it('returns empty and unsupported holidays without turning them into errors', async () => {
     lookup.mockResolvedValueOnce({ supported: true, holidays: [] });
 
     const empty = await get('/api/v1/calendar/day?date=2040-02-24&countryCode=HU');
@@ -359,10 +375,24 @@ describe('Holidays HTTP to Calendar TCP', () => {
 
     const unsupported = await get('/api/v1/calendar/day?date=2032-01-01&countryCode=ZZ');
 
+    // Hungarian name days do not depend on the location's country; only holidays do.
     expect(await unsupported.json()).toMatchObject({
-      namedays: { status: 'unsupported' },
+      countryCode: 'ZZ',
+      namedays: { status: 'available' },
       holidays: { status: 'unsupported' },
     });
+  });
+
+  it('serves Hungarian name days for a foreign location and its own country holidays', async () => {
+    lookup.mockResolvedValueOnce({ supported: true, holidays: [] });
+    lookup.mockResolvedValueOnce({ supported: true, holidays: [] });
+
+    const hungary = await (await get('/api/v1/calendar/day?date=2041-12-10&countryCode=HU')).json();
+    const usa = await (await get('/api/v1/calendar/day?date=2041-12-10&countryCode=US')).json();
+
+    expect(usa).toMatchObject({ countryCode: 'US', namedays: hungary.namedays });
+    expect(usa.namedays.primary.length).toBeGreaterThan(0);
+    expect(lookup).toHaveBeenLastCalledWith('US', '2041');
   });
 
   it('retains the available section and safely serializes component failures in either direction', async () => {
@@ -380,7 +410,7 @@ describe('Holidays HTTP to Calendar TCP', () => {
       holidays: { status: 'unavailable', reason: 'PROVIDER_TIMEOUT' },
     });
 
-    const failure = jest.spyOn(namedays, 'getNamedays').mockImplementation(() => {
+    const failure = vi.spyOn(namedays, 'getNamedays').mockImplementation(() => {
       throw new Error('private nameday detail');
     });
 
@@ -412,12 +442,12 @@ describe('Holidays HTTP to Calendar TCP', () => {
 
   it('preserves original stale holiday freshness in the daily response', async () => {
     const now = Date.parse('2026-01-01T00:00:00Z');
-    jest.mocked(Date.now).mockReturnValue(now);
+    vi.mocked(Date.now).mockReturnValue(now);
     lookup.mockResolvedValueOnce({ supported: true, holidays: [] });
 
     const first = await (await get('/api/v1/calendar/day?date=2036-01-01&countryCode=HU')).json();
 
-    jest.mocked(Date.now).mockReturnValue(now + 1000);
+    vi.mocked(Date.now).mockReturnValue(now + 1000);
     lookup.mockRejectedValueOnce(new HolidaysProviderFailure('PROVIDER_UNAVAILABLE'));
 
     const stale = await (await get('/api/v1/calendar/day?date=2036-01-02&countryCode=HU')).json();
@@ -449,7 +479,7 @@ describe('Holidays HTTP to Calendar TCP', () => {
       throw new Error('Missing Daily Calendar service');
     }
 
-    const failure = jest
+    const failure = vi
       .spyOn(calendar, 'lookup')
       .mockRejectedValue(new Error('private aggregate detail'));
 

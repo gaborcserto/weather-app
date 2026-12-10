@@ -1,4 +1,5 @@
 ﻿import { NestFactory } from '@nestjs/core';
+import { expect, it, vi } from 'vitest';
 
 import { AppController, AppModule } from './app.module';
 import { GeocodingService } from './geocoding/geocoding.service';
@@ -13,7 +14,7 @@ it('wires the production provider into the geocoding service', async () => {
 
   try {
     const client = app.get(OpenMeteoGeocodingClient);
-    const search = jest.spyOn(client, 'search').mockResolvedValue([]);
+    const search = vi.spyOn(client, 'search').mockResolvedValue([]);
     const service = app.get(GeocodingService);
 
     const result = await service.search({
@@ -26,7 +27,7 @@ it('wires the production provider into the geocoding service', async () => {
     expect(result.locations).toEqual([]);
     expect(search).toHaveBeenCalledWith('Pecs', 'en', 5, expect.any(AbortSignal));
   } finally {
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
     await app.close();
   }
 });

@@ -1,13 +1,15 @@
+import { describe, expect, it, vi } from 'vitest';
+
 import { NewsFeedService } from './news-feed.service';
 import { fixtureRegistry, useTransportFixture } from './transport/fixtures/transport-fixture';
 import { NewsFeedClient } from './transport/news-feed.client';
 
-jest.mock('node:dns/promises', () => ({ lookup: jest.fn() }));
-jest.mock('node:https', () => ({
-  ...jest.requireActual<typeof import('node:https')>('node:https'),
-  request: jest.fn(),
+vi.mock('node:dns/promises', () => ({ lookup: vi.fn() }));
+vi.mock('node:https', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('node:https')>()),
+  request: vi.fn(),
 }));
-jest.mock('./transport/public-address', () => ({
+vi.mock('./transport/public-address', () => ({
   isPublicAddress: (address: string) => address === '127.0.0.1',
 }));
 

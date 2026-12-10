@@ -4,18 +4,34 @@ export const WEATHER_FRESHNESS_MS = 900_000;
 
 export interface OpenMeteoClientOptions {
   baseUrl?: string;
+  airQualityBaseUrl?: string;
   timeoutMs?: number;
+}
+
+function providerUrl(value: string, env: NodeJS.ProcessEnv): string {
+  const url = value.replace(/\/$/, '');
+
+  if (new URL(url).protocol !== 'https:' && env.NODE_ENV !== 'test') {
+    throw new Error('Open-Meteo base URL must use HTTPS');
+  }
+
+  return url;
 }
 
 export function openMeteoConfig(
   options: OpenMeteoClientOptions = {},
   env: NodeJS.ProcessEnv = process.env,
 ) {
-  const baseUrl = (
-    options.baseUrl ??
-    env.OPEN_METEO_BASE_URL ??
-    'https://api.open-meteo.com/v1/forecast'
-  ).replace(/\/$/, '');
+  const baseUrl = providerUrl(
+    options.baseUrl ?? env.OPEN_METEO_BASE_URL ?? 'https://api.open-meteo.com/v1/forecast',
+    env,
+  );
+  const airQualityBaseUrl = providerUrl(
+    options.airQualityBaseUrl ??
+      env.OPEN_METEO_AIR_QUALITY_BASE_URL ??
+      'https://air-quality-api.open-meteo.com/v1/air-quality',
+    env,
+  );
   const timeoutMs =
     options.timeoutMs ??
     (env.OPEN_METEO_TIMEOUT_MS === undefined ? undefined : Number(env.OPEN_METEO_TIMEOUT_MS));
@@ -27,13 +43,7 @@ export function openMeteoConfig(
     throw new Error('Invalid OPEN_METEO_TIMEOUT_MS');
   }
 
-  const url = new URL(baseUrl);
-
-  if (url.protocol !== 'https:' && env.NODE_ENV !== 'test') {
-    throw new Error('Open-Meteo base URL must use HTTPS');
-  }
-
-  return { baseUrl, timeoutMs };
+  return { baseUrl, airQualityBaseUrl, timeoutMs };
 }
 
 function integerSetting(

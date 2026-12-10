@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { WeatherCache } from './weather.cache';
 import { response } from './weather.test-fixture';
 
@@ -72,6 +74,46 @@ describe('WeatherCache', () => {
 
     now = START_TIME + FORECAST_MAX_AGE_MS;
     expect(cache.set('a', { ...response, forecast: PROVIDER_FAILURE }).forecast).toEqual(
+      PROVIDER_FAILURE,
+    );
+  });
+
+  it('retains air quality independently without marking the entry incomplete', () => {
+    let now = START_TIME;
+    const cache = new WeatherCache(FRESHNESS_MS, 2, () => now);
+    const freshness = {
+      retrievedAt: '2026-01-01T00:00:00.000Z',
+      staleAt: '2026-01-01T00:15:00.000Z',
+      isStale: false,
+    };
+    const withAirQuality = {
+      ...response,
+      airQuality: {
+        status: 'available',
+        freshness,
+        data: {
+          europeanAqi: 30,
+          pm2_5: 8,
+          pm10: 12,
+          nitrogenDioxide: null,
+          ozone: null,
+          observedAt: '2026-01-01T00:00:00.000Z',
+        },
+      },
+    } as const;
+
+    cache.set('a', withAirQuality);
+    now += FRESHNESS_MS;
+    const refreshed = cache.set('a', { ...response, airQuality: PROVIDER_FAILURE });
+
+    expect(refreshed.airQuality).toMatchObject({
+      status: 'available',
+      freshness: { isStale: true },
+    });
+    expect(cache.get('a').status).toBe('fresh');
+
+    now = START_TIME + CURRENT_MAX_AGE_MS;
+    expect(cache.set('a', { ...response, airQuality: PROVIDER_FAILURE }).airQuality).toEqual(
       PROVIDER_FAILURE,
     );
   });

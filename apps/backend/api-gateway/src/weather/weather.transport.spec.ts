@@ -1,6 +1,7 @@
 import type { Type, INestMicroservice } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { Transport } from '@nestjs/microservices';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   WEATHER_UNIT_PROFILES,
@@ -17,22 +18,38 @@ import {
 } from '../test-support/gateway-transport';
 import { withCleanup, type Cleanup } from '../test-support/transport-lifecycle';
 
-const { AppModule: WeatherModule } = jest.requireActual<{ AppModule: Type<unknown> }>(
-  '../../../services/weather-service/src/app.module',
-);
-const { WEATHER_PROVIDER, WeatherProviderFailure } = jest.requireActual<{
-  WEATHER_PROVIDER: symbol;
-  WeatherProviderFailure: new (reason: WeatherUnavailableReason) => Error;
-}>('../../../services/weather-service/src/weather/weather.provider');
-const { WeatherService } = jest.requireActual<{
-  WeatherService: Type<{
-    getWeather: (request: WeatherLocationRequest, requestId?: string) => Promise<WeatherResponse>;
-  }>;
-}>('../../../services/weather-service/src/weather/weather.service');
-const { response, request } = jest.requireActual<{
-  response: WeatherResponse;
-  request: WeatherLocationRequest;
-}>('../../../services/weather-service/src/weather/weather.test-fixture');
+type WeatherServiceClass = Type<{
+  getWeather: (request: WeatherLocationRequest, requestId?: string) => Promise<WeatherResponse>;
+}>;
+
+let WeatherModule: Type<unknown>;
+let WEATHER_PROVIDER: symbol;
+let WeatherProviderFailure: new (reason: WeatherUnavailableReason) => Error;
+let WeatherService: WeatherServiceClass;
+let response: WeatherResponse;
+let request: WeatherLocationRequest;
+
+async function loadWeatherSources(): Promise<void> {
+  // Load sequentially: concurrent loads can evaluate a shared module twice and break DI identity.
+  const app = await vi.importActual<{ AppModule: Type<unknown> }>(
+    '../../../services/weather-service/src/app.module',
+  );
+  const weatherProvider = await vi.importActual<{
+    WEATHER_PROVIDER: symbol;
+    WeatherProviderFailure: new (reason: WeatherUnavailableReason) => Error;
+  }>('../../../services/weather-service/src/weather/weather.provider');
+  const weatherService = await vi.importActual<{ WeatherService: WeatherServiceClass }>(
+    '../../../services/weather-service/src/weather/weather.service',
+  );
+  const fixture = await vi.importActual<{
+    response: WeatherResponse;
+    request: WeatherLocationRequest;
+  }>('../../../services/weather-service/src/weather/weather.test-fixture');
+  WeatherModule = app.AppModule;
+  ({ WEATHER_PROVIDER, WeatherProviderFailure } = weatherProvider);
+  WeatherService = weatherService.WeatherService;
+  ({ response, request } = fixture);
+}
 
 const currentFreshness = {
   retrievedAt: '2026-01-02T00:00:00.000Z',
@@ -85,6 +102,7 @@ describe('Weather HTTP to TCP integration', () => {
 
   beforeAll(async () => {
     try {
+      await loadWeatherSources();
       const env = {
         TCP_TIMEOUT_MS: '1000',
         WEATHER_PROVIDER_DEADLINE_MS: '500',
@@ -100,7 +118,7 @@ describe('Weather HTTP to TCP integration', () => {
         }
       });
       Object.assign(process.env, env);
-      const clock = jest.spyOn(Date, 'now').mockImplementation(() => realNow());
+      const clock = vi.spyOn(Date, 'now').mockImplementation(() => realNow());
       register(() => clock.mockRestore());
       const peer = await startControlledPeer('destroy', register);
       const started = await startTcpService(
@@ -115,10 +133,10 @@ describe('Weather HTTP to TCP integration', () => {
       weather = started.service;
       provider = weather.get(WEATHER_PROVIDER);
       service = weather.get(WeatherService);
-      const providerSpy = jest
+      const providerSpy = vi
         .spyOn(provider, 'getWeather')
         .mockRejectedValue(new Error('Unexpected provider request'));
-      const serviceSpy = jest.spyOn(service, 'getWeather');
+      const serviceSpy = vi.spyOn(service, 'getWeather');
       register(() => {
         providerSpy.mockRestore();
         serviceSpy.mockRestore();
@@ -151,10 +169,9 @@ describe('Weather HTTP to TCP integration', () => {
 
   afterAll(cleanup);
   beforeEach(() => {
-    jest.clearAllMocks();
-    jest.mocked(Date.now).mockImplementation(() => realNow());
-    jest
-      .mocked(provider.getWeather)
+    vi.clearAllMocks();
+    vi.mocked(Date.now).mockImplementation(() => realNow());
+    vi.mocked(provider.getWeather)
       .mockReset()
       .mockImplementation(async ({ unitSystem, ...location }) => ({
         ...response,
@@ -249,7 +266,7 @@ describe('Weather HTTP to TCP integration', () => {
   });
 
   it('rejects an unsupported profile before TCP', async () => {
-    const callsBefore = jest.mocked(service.getWeather).mock.calls.length;
+    const callsBefore = vi.mocked(service.getWeather).mock.calls.length;
     const profile = await get('/api/v1/weather', query('Invalid-profile', 'kelvin'));
 
     expect(profile.status).toBe(400);
@@ -266,7 +283,7 @@ describe('Weather HTTP to TCP integration', () => {
     }
 
     const current = { ...response.current, freshness: currentFreshness };
-    jest.mocked(provider.getWeather).mockResolvedValueOnce({
+    vi.mocked(provider.getWeather).mockResolvedValueOnce({
       ...response,
       current,
       forecast: { status: 'unavailable', reason: 'PROVIDER_UNAVAILABLE' },
@@ -294,7 +311,7 @@ describe('Weather HTTP to TCP integration', () => {
           maximumTemperature: 8,
           precipitation: 3,
           maximumHourlyPrecipitationProbabilityPercent: 50,
-          weather: { condition: 'rain', isDay: null },
+          weather: { condition: 'rain', intensity: 'moderate', isDay: null },
           sunrise: null,
           sunset: null,
           maximumUvIndex: 1,
@@ -302,7 +319,7 @@ describe('Weather HTTP to TCP integration', () => {
       ],
     };
 
-    jest.mocked(provider.getWeather).mockResolvedValueOnce({
+    vi.mocked(provider.getWeather).mockResolvedValueOnce({
       ...response,
       current: { status: 'unavailable', reason: 'PROVIDER_INVALID_RESPONSE' },
       forecast,
@@ -332,7 +349,7 @@ describe('Weather HTTP to TCP integration', () => {
       payload: 'raw provider payload',
       address: '127.0.0.1:12345',
     });
-    jest.mocked(provider.getWeather).mockRejectedValueOnce(failure);
+    vi.mocked(provider.getWeather).mockRejectedValueOnce(failure);
 
     const result = await get('/api/v1/weather', query(`Failure-${code}`));
 
@@ -349,14 +366,14 @@ describe('Weather HTTP to TCP integration', () => {
 
   it('retains cached measurements and retrieval time after a provider failure', async () => {
     const now = Date.parse('2026-01-01T00:01:00.000Z');
-    jest.mocked(Date.now).mockReturnValue(now);
+    vi.mocked(Date.now).mockReturnValue(now);
 
     const first = await get('/api/v1/weather', query('Stale-fallback'));
     const original: unknown = await first.json();
-    jest.mocked(Date.now).mockReturnValue(now + 900001);
-    jest
-      .mocked(provider.getWeather)
-      .mockRejectedValueOnce(new WeatherProviderFailure('PROVIDER_UNAVAILABLE'));
+    vi.mocked(Date.now).mockReturnValue(now + 900001);
+    vi.mocked(provider.getWeather).mockRejectedValueOnce(
+      new WeatherProviderFailure('PROVIDER_UNAVAILABLE'),
+    );
 
     const second = await get('/api/v1/weather', query('Stale-fallback'));
 
@@ -404,7 +421,7 @@ describe('Weather HTTP to TCP integration', () => {
       release = resolve;
     });
 
-    jest.mocked(provider.getWeather).mockReturnValueOnce(pending);
+    vi.mocked(provider.getWeather).mockReturnValueOnce(pending);
 
     try {
       const result = await get('/api/v1/weather', query('Nonresponsive'));
@@ -421,7 +438,7 @@ describe('Weather HTTP to TCP integration', () => {
     } finally {
       release(response);
       await pending;
-      const operation = jest.mocked(service.getWeather).mock.results[0]?.value;
+      const operation = vi.mocked(service.getWeather).mock.results[0]?.value;
       if (operation) {
         await operation;
       }

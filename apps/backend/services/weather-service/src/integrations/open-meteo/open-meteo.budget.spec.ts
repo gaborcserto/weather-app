@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { ProviderBudget } from '@weather-news/backend-common';
 
 describe('ProviderBudget', () => {

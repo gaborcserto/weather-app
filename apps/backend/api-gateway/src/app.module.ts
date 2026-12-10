@@ -1,12 +1,4 @@
-﻿import {
-  Controller,
-  Get,
-  Inject,
-  Module,
-  Req,
-  ServiceUnavailableException,
-  GatewayTimeoutException,
-} from '@nestjs/common';
+﻿import { Controller, Get, Inject, Module, Req, ServiceUnavailableException } from '@nestjs/common';
 import { ClientProxy, ClientsModule, Transport } from '@nestjs/microservices';
 import {
   ApiOkResponse,
@@ -16,15 +8,7 @@ import {
   ApiGatewayTimeoutResponse,
 } from '@nestjs/swagger';
 import type { Request } from 'express';
-import {
-  firstValueFrom,
-  Observable,
-  map,
-  catchError,
-  throwError,
-  timeout,
-  TimeoutError,
-} from 'rxjs';
+import { firstValueFrom, Observable, map, catchError, throwError, timeout } from 'rxjs';
 
 import { serviceAddress, tcpTimeout } from '@weather-news/backend-common';
 import {
@@ -41,6 +25,7 @@ import { NamedaysController } from './calendar/namedays.controller';
 import { GeocodingController } from './geocoding/geocoding.controller';
 import { NewsController } from './news/news.controller';
 import { ApiErrorModel, HealthModel, PingModel, ReadyModel } from './openapi/models/common.models';
+import { transportError } from './transport-error';
 import { WeatherController } from './weather/weather.controller';
 
 type CorrelatedRequest = Request & { requestId: string };
@@ -73,13 +58,7 @@ export class AppController {
 
         return response;
       }),
-      catchError((error: unknown) =>
-        throwError(() =>
-          error instanceof TimeoutError
-            ? new GatewayTimeoutException()
-            : new ServiceUnavailableException(),
-        ),
-      ),
+      catchError((error: unknown) => throwError(() => transportError(error))),
     );
   }
 

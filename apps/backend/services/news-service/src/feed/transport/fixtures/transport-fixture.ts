@@ -2,6 +2,8 @@ import type { LookupAddress, LookupAllOptions } from 'node:dns';
 import { lookup } from 'node:dns/promises';
 import { request } from 'node:https';
 
+import { afterEach, beforeEach, vi } from 'vitest';
+
 import { NewsSourceRegistry } from '../../../sources/news-source.registry';
 import { NewsFeedClient } from '../news-feed.client';
 import { loopback } from './dns-fixture';
@@ -37,21 +39,28 @@ export function fixtureClient(options?: SourceOptions) {
 }
 
 export function useTransportFixture({ trusted = true } = {}) {
-  const dns = jest.mocked(lookupAll);
-  const https = jest.mocked(request);
-  const actual = jest.requireActual<typeof import('node:https')>('node:https');
+  const dns = vi.mocked(lookupAll);
+  const https = vi.mocked(request);
+  let actual: typeof import('node:https') | undefined;
   let server: Awaited<ReturnType<typeof startHttpsFixture>> | undefined;
 
   function routeTo(port: number): void {
+    const forward = actual?.request;
+
+    if (!forward) {
+      throw new Error('Transport fixture is unavailable');
+    }
+
     https.mockImplementation((url, options, callback) => {
       const target = new URL(url);
       target.port = String(port);
 
-      return actual.request(target, options, callback);
+      return forward(target, options, callback);
     });
   }
 
   beforeEach(async () => {
+    actual ??= await vi.importActual<typeof import('node:https')>('node:https');
     server = await startHttpsFixture();
     routeTo(server.port);
     dns.mockResolvedValue([loopback]);

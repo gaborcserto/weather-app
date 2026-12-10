@@ -1,3 +1,5 @@
+import { expect, it } from 'vitest';
+
 import { startGateway, requestGateway } from '../test-support/gateway-transport';
 import { withCleanup } from '../test-support/transport-lifecycle';
 

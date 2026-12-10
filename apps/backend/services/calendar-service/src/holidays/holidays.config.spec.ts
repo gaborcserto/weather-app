@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { holidaysConfig } from './holidays.config';
 
 describe('holidays cache configuration', () => {

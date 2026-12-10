@@ -1,13 +1,15 @@
 import { request } from 'node:https';
 
+import { describe, expect, it, vi } from 'vitest';
+
 import { fixtureClient, useTransportFixture } from './fixtures/transport-fixture';
 
-jest.mock('node:dns/promises', () => ({ lookup: jest.fn() }));
-jest.mock('node:https', () => ({
-  ...jest.requireActual<typeof import('node:https')>('node:https'),
-  request: jest.fn(),
+vi.mock('node:dns/promises', () => ({ lookup: vi.fn() }));
+vi.mock('node:https', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('node:https')>()),
+  request: vi.fn(),
 }));
-jest.mock('./public-address', () => ({
+vi.mock('./public-address', () => ({
   isPublicAddress: (address: string) => address === '127.0.0.1',
 }));
 

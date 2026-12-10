@@ -42,6 +42,7 @@ import {
 
 import { ApiErrorModel } from '../openapi/models/common.models';
 import { GeocodingResponseModel } from '../openapi/models/geocoding.models';
+import { transportFailureCause } from '../transport-error';
 
 @Controller('api/v1/geocoding')
 @ApiTags('Geocoding')
@@ -175,7 +176,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 
 function geocodingFailure(error: unknown): HttpException {
   if (error instanceof TimeoutError) {
-    return new HttpException({ code: 'SERVICE_TIMEOUT' }, 504);
+    return new HttpException({ code: 'SERVICE_TIMEOUT' }, 504, { cause: 'timeout' });
   }
 
   if (isRecord(error)) {
@@ -191,5 +192,7 @@ function geocodingFailure(error: unknown): HttpException {
     }
   }
 
-  return new HttpException({ code: 'SERVICE_UNAVAILABLE' }, 503);
+  return new HttpException({ code: 'SERVICE_UNAVAILABLE' }, 503, {
+    cause: transportFailureCause(error),
+  });
 }

@@ -61,7 +61,9 @@ import {
   AvailableCurrentModel,
   UnavailableWeatherModel,
   AvailableForecastModel,
+  AvailableAirQualityModel,
 } from '../openapi/models/weather.models';
+import { transportFailureCause } from '../transport-error';
 import { isWeatherErrorCode, WEATHER_ERROR_STATUSES } from './weather-error-status';
 
 type CorrelatedRequest = Request & { requestId: string };
@@ -73,6 +75,7 @@ type CorrelatedRequest = Request & { requestId: string };
   AvailableCurrentModel,
   UnavailableWeatherModel,
   AvailableForecastModel,
+  AvailableAirQualityModel,
   AvailableBatchItemModel,
   UnavailableBatchItemModel,
 )
@@ -119,7 +122,7 @@ export class WeatherController {
   @ApiOkResponse({
     type: WeatherResponseModel,
     description:
-      'Current and forecast sections can be independently available or unavailable. Forecast data contains up to 14 local calendar dates.',
+      'Current, forecast and air quality sections can be independently available or unavailable. Forecast data contains up to 14 local calendar dates.',
     example: {
       unitSystem: 'metric',
       units: {
@@ -131,6 +134,8 @@ export class WeatherController {
         percentage: 'percent',
         windDirection: 'degrees',
         uvIndex: 'uv-index',
+        airQualityIndex: 'european-aqi',
+        concentration: 'micrograms-per-cubic-meter',
       },
       location: {
         latitude: 47.4979,
@@ -150,6 +155,7 @@ export class WeatherController {
           isStale: false,
         },
       },
+      airQuality: { status: 'unavailable', reason: 'PROVIDER_TIMEOUT' },
     },
   })
   @ApiBadRequestResponse({ type: ApiErrorModel })
@@ -213,6 +219,8 @@ export class WeatherController {
         percentage: 'percent',
         windDirection: 'degrees',
         uvIndex: 'uv-index',
+        airQualityIndex: 'european-aqi',
+        concentration: 'micrograms-per-cubic-meter',
       },
       location: {
         latitude: 47.4979,
@@ -223,7 +231,7 @@ export class WeatherController {
         timezone: 'Europe/Budapest',
       },
       temperature: 18.4,
-      weather: { condition: 'partly-cloudy', isDay: true },
+      weather: { condition: 'partly-cloudy', intensity: null, isDay: true },
       observedAt: '2026-01-01T10:00:00.000Z',
       freshness: {
         retrievedAt: '2026-01-01T10:00:00.000Z',
@@ -326,6 +334,7 @@ export class WeatherController {
             event: 'weather-service-failure',
             requestId: payload.requestId,
             code,
+            cause: transportFailureCause(error),
           });
 
           return throwError(() => new HttpException({ code }, WEATHER_ERROR_STATUSES[code]));

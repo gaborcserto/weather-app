@@ -3,6 +3,8 @@ import { createServer } from 'node:net';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 
+import { describe, expect, it } from 'vitest';
+
 import { startHttpsFixture } from './fixtures/https-fixture';
 import { listenLocally } from './fixtures/local-server';
 

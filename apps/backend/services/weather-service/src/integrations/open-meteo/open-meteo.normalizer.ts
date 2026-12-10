@@ -20,6 +20,9 @@ export interface NormalizeWeatherInput {
   unitSystem?: UnitSystem;
 }
 
+/** The forecast-derived sections; air quality is normalized separately from its own response. */
+export type ForecastWeather = Omit<WeatherResponse, 'airQuality'>;
+
 export class InvalidWeatherDataError extends Error {}
 
 function currentUnits(system: UnitSystem): Record<string, string> {
@@ -38,6 +41,7 @@ function currentUnits(system: UnitSystem): Record<string, string> {
     precipitation: system === 'metric' ? 'mm' : 'inch',
     weather_code: 'wmo code',
     is_day: '',
+    uv_index: '',
   };
 }
 
@@ -73,7 +77,7 @@ function validateUnits(units: unknown, data: unknown, expected: Record<string, s
   }
 }
 
-export function normalizeWeather(input: NormalizeWeatherInput): WeatherResponse {
+export function normalizeWeather(input: NormalizeWeatherInput): ForecastWeather {
   const { provider } = input;
   const unitSystem = input.unitSystem ?? 'metric';
   const timezone = validTimezone(provider.timezone);
@@ -117,6 +121,7 @@ export function normalizeWeather(input: NormalizeWeatherInput): WeatherResponse 
         hourlyAtCurrent(provider.hourly, 'visibility', currentTime),
         unitSystem,
       ),
+      uvIndex: numberAt(currentData, 'uv_index'),
       weather: mapWmoWeatherCode(
         numberAt(currentData, 'weather_code'),
         booleanAt(currentData, 'is_day'),
@@ -181,7 +186,7 @@ function precipitationInterval(current: Record<string, unknown>, units: unknown)
   return interval;
 }
 
-function createFreshness(input: NormalizeWeatherInput) {
+export function createFreshness(input: Pick<NormalizeWeatherInput, 'retrievedAt' | 'freshnessMs'>) {
   const retrieved = Date.parse(input.retrievedAt);
   if (!Number.isFinite(retrieved) || !Number.isFinite(input.freshnessMs) || input.freshnessMs < 0) {
     throw new Error('Invalid weather retrieval metadata');
@@ -216,6 +221,7 @@ function validateCurrent(value: unknown, hourly: unknown): Record<string, unknow
     precipitation: [0, Infinity],
     weather_code: [0, Infinity],
     is_day: [0, 1],
+    uv_index: [0, Infinity],
   };
 
   for (const [field, [min, max]] of Object.entries(limits)) {
@@ -268,7 +274,7 @@ function validateCurrent(value: unknown, hourly: unknown): Record<string, unknow
   return current;
 }
 
-function validTimestamp(value: unknown): value is number {
+export function validTimestamp(value: unknown): value is number {
   return (
     typeof value === 'number' &&
     Number.isSafeInteger(value) &&

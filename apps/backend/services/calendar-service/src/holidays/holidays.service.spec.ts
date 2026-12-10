@@ -1,3 +1,5 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import { HolidaysProviderFailure, type HolidaysProvider } from './holidays.provider';
 import { HolidaysService } from './holidays.service';
 
@@ -6,20 +8,17 @@ const first = { date: '2024-02-29', localName: null, englishName: 'Leap day' };
 const second = { date: '2024-02-29', localName: 'Másik', englishName: 'Another' };
 
 describe('HolidaysService', () => {
-  const lookup = jest.fn<
-    ReturnType<HolidaysProvider['lookup']>,
-    Parameters<HolidaysProvider['lookup']>
-  >();
+  const lookup = vi.fn<HolidaysProvider['lookup']>();
   let service: HolidaysService;
 
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2024-01-01T00:00:00Z'));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2024-01-01T00:00:00Z'));
     lookup.mockReset();
     service = new HolidaysService({ lookup });
   });
 
-  afterEach(() => jest.useRealTimers());
+  afterEach(() => vi.useRealTimers());
 
   it('reuses an annual response across dates and selects all matches', async () => {
     lookup.mockResolvedValue({ supported: true, holidays: [first, second] });
@@ -116,7 +115,7 @@ describe('HolidaysService', () => {
       .mockRejectedValue(new HolidaysProviderFailure('PROVIDER_TIMEOUT'));
 
     const initial = await service.lookup({ date: '2024-02-29', countryCode: 'HU' });
-    jest.advanceTimersByTime(day);
+    vi.advanceTimersByTime(day);
     const stale = await service.lookup({ date: '2024-02-29', countryCode: 'HU' });
     const empty = await service.lookup({ date: '2024-03-01', countryCode: 'HU' });
 
@@ -141,7 +140,7 @@ describe('HolidaysService', () => {
       freshness: { isStale: true },
     });
 
-    jest.advanceTimersByTime(29 * day);
+    vi.advanceTimersByTime(29 * day);
 
     expect(await service.lookup({ date: '2024-02-29', countryCode: 'HU' })).toMatchObject({
       status: 'unavailable',
@@ -182,7 +181,7 @@ describe('HolidaysService', () => {
       .mockRejectedValueOnce(new HolidaysProviderFailure('PROVIDER_UNAVAILABLE'));
     const request = { date: '2024-01-01', countryCode: 'HU' };
     await service.lookup(request);
-    jest.advanceTimersByTime(day);
+    vi.advanceTimersByTime(day);
 
     expect(await service.lookup(request)).toMatchObject({
       status: 'available',
@@ -205,7 +204,7 @@ describe('HolidaysService', () => {
       expect(await service.lookup(request)).toMatchObject({ status: 'unavailable' });
       expect(lookup).toHaveBeenCalledTimes(1);
 
-      jest.advanceTimersByTime(60_000);
+      vi.advanceTimersByTime(60_000);
 
       expect(await service.lookup(request)).toMatchObject({ status: 'available' });
       expect(lookup).toHaveBeenCalledTimes(2);

@@ -26,7 +26,8 @@ export const response: WeatherResponse = {
       precipitation: null,
       precipitationIntervalSeconds: null,
       visibility: null,
-      weather: { condition: 'overcast', isDay: true },
+      uvIndex: null,
+      weather: { condition: 'overcast', intensity: null, isDay: true },
       observedAt: '2026-01-01T00:00:00.000Z',
     },
     freshness: {
@@ -44,6 +45,7 @@ export const response: WeatherResponse = {
       isStale: false,
     },
   },
+  airQuality: { status: 'unavailable', reason: 'NO_DATA' },
 };
 
 export const request = {

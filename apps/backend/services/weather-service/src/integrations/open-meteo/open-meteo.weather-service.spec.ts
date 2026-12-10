@@ -1,29 +1,65 @@
 import { NestFactory } from '@nestjs/core';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { AppModule } from '../../app.module';
 import { WeatherController } from '../../weather/weather.controller';
 import { WEATHER_PROVIDER } from '../../weather/weather.provider';
 import { WeatherService } from '../../weather/weather.service';
-import { OpenMeteoClient, OpenMeteoProviderError } from './open-meteo.client';
-import { forecast, location } from './open-meteo.integration-fixture';
+import { OpenMeteoProviderError } from './open-meteo.client';
+import { fixtureClient, forecast, location } from './open-meteo.integration-fixture';
 import { OpenMeteoWeatherProvider } from './open-meteo.weather-provider';
 
 describe('WeatherService provider integration', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
-    jest.useRealTimers();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
+  });
+
+  it('serves forecast sections when only the air quality request fails', async () => {
+    vi.useFakeTimers();
+    const client = fixtureClient();
+    vi.spyOn(client, 'fetchForecast').mockResolvedValue(forecast);
+    const airQuality = vi
+      .spyOn(client, 'fetchAirQuality')
+      .mockRejectedValue(new OpenMeteoProviderError('TIMEOUT', 'private detail'));
+    const service = new WeatherService(new OpenMeteoWeatherProvider(client));
+    const request = service.getWeather(location);
+
+    await vi.advanceTimersByTimeAsync(5_000);
+
+    await expect(request).resolves.toMatchObject({
+      current: { status: 'available' },
+      forecast: { status: 'available' },
+      airQuality: { status: 'unavailable', reason: 'PROVIDER_TIMEOUT' },
+    });
+    expect(airQuality).toHaveBeenCalledWith(
+      location.latitude,
+      location.longitude,
+      expect.anything(),
+    );
+  });
+
+  it('includes normalized air quality with the forecast sections', async () => {
+    const client = fixtureClient();
+    vi.spyOn(client, 'fetchForecast').mockResolvedValue(forecast);
+    const service = new WeatherService(new OpenMeteoWeatherProvider(client));
+
+    await expect(service.getWeather(location)).resolves.toMatchObject({
+      airQuality: { status: 'available', data: { europeanAqi: 46, pm2_5: 24.7 } },
+      current: { status: 'available', data: { uvIndex: 1.5 } },
+    });
   });
 
   it('retains the stale forecast after invalid offset metadata and recovers', async () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-03-28T12:00:00Z'));
-    const client = new OpenMeteoClient();
-    const fetch = jest.spyOn(client, 'fetchForecast').mockResolvedValue(forecast);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-28T12:00:00Z'));
+    const client = fixtureClient();
+    const fetch = vi.spyOn(client, 'fetchForecast').mockResolvedValue(forecast);
     const service = new WeatherService(new OpenMeteoWeatherProvider(client));
     const original = await service.getWeather(location);
 
     fetch.mockResolvedValue({ ...forecast, utc_offset_seconds: 'invalid' });
-    jest.setSystemTime(new Date('2026-03-28T12:15:00Z'));
+    vi.setSystemTime(new Date('2026-03-28T12:15:00Z'));
 
     const stale = await service.getWeather(location);
     expect(stale.forecast).toMatchObject({
@@ -48,20 +84,20 @@ describe('WeatherService provider integration', () => {
   });
 
   it('retains stale current on invalid precipitation interval and recovers', async () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-03-28T12:00:00Z'));
-    const client = new OpenMeteoClient();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-28T12:00:00Z'));
+    const client = fixtureClient();
     const valid = {
       ...forecast,
       current_units: { ...forecast.current_units, precipitation: 'mm', interval: 'seconds' },
       current: { ...forecast.current, precipitation: 0, interval: 900 },
     };
-    const fetch = jest.spyOn(client, 'fetchForecast').mockResolvedValue(valid);
+    const fetch = vi.spyOn(client, 'fetchForecast').mockResolvedValue(valid);
     const service = new WeatherService(new OpenMeteoWeatherProvider(client));
     const original = await service.getWeather(location);
 
     fetch.mockResolvedValue({ ...valid, current: { ...valid.current, interval: 0 } });
-    jest.setSystemTime(new Date('2026-03-28T12:15:00Z'));
+    vi.setSystemTime(new Date('2026-03-28T12:15:00Z'));
 
     const stale = await service.getWeather(location);
     expect(stale.current).toMatchObject({
@@ -83,7 +119,7 @@ describe('WeatherService provider integration', () => {
   });
 
   it('passes imperial preference to the client and returns converted values', async () => {
-    const client = new OpenMeteoClient();
+    const client = fixtureClient();
     const imperial = {
       ...forecast,
       current: { ...forecast.current, temperature_2m: 68, pressure_msl: 1013.25 },
@@ -104,7 +140,7 @@ describe('WeatherService provider integration', () => {
         precipitation_sum: 'inch',
       },
     };
-    const fetch = jest.spyOn(client, 'fetchForecast').mockResolvedValue(imperial);
+    const fetch = vi.spyOn(client, 'fetchForecast').mockResolvedValue(imperial);
     const service = new WeatherService(new OpenMeteoWeatherProvider(client));
     const result = await service.getWeather({ ...location, unitSystem: 'imperial' });
 
@@ -142,15 +178,15 @@ describe('WeatherService provider integration', () => {
   });
 
   it('uses stale current data when hourly timestamps are invalid', async () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-03-28T12:00:00Z'));
-    const client = new OpenMeteoClient();
-    const fetch = jest.spyOn(client, 'fetchForecast').mockResolvedValue(forecast);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-28T12:00:00Z'));
+    const client = fixtureClient();
+    const fetch = vi.spyOn(client, 'fetchForecast').mockResolvedValue(forecast);
     const service = new WeatherService(new OpenMeteoWeatherProvider(client));
     const original = await service.getWeather(location);
 
     fetch.mockResolvedValue({ ...forecast, hourly: { ...forecast.hourly, time: ['invalid'] } });
-    jest.setSystemTime(new Date('2026-03-28T12:15:00Z'));
+    vi.setSystemTime(new Date('2026-03-28T12:15:00Z'));
 
     const result = await service.getWeather(location);
     expect(result.current).toMatchObject({ status: 'available', freshness: { isStale: true } });
@@ -164,10 +200,10 @@ describe('WeatherService provider integration', () => {
   });
 
   it('uses stale current data when current unit metadata is invalid and recovers', async () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-03-28T12:00:00Z'));
-    const client = new OpenMeteoClient();
-    const fetch = jest.spyOn(client, 'fetchForecast').mockResolvedValue(forecast);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-28T12:00:00Z'));
+    const client = fixtureClient();
+    const fetch = vi.spyOn(client, 'fetchForecast').mockResolvedValue(forecast);
     const service = new WeatherService(new OpenMeteoWeatherProvider(client));
     const original = await service.getWeather(location);
 
@@ -175,7 +211,7 @@ describe('WeatherService provider integration', () => {
       ...forecast,
       current_units: { ...forecast.current_units, temperature_2m: '°F' },
     });
-    jest.setSystemTime(new Date('2026-03-28T12:15:00Z'));
+    vi.setSystemTime(new Date('2026-03-28T12:15:00Z'));
 
     const stale = await service.getWeather(location);
     expect(stale.current).toMatchObject({
@@ -195,13 +231,13 @@ describe('WeatherService provider integration', () => {
   });
 
   it('retains independently stale sections after invalid shared metadata and recovers', async () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-03-28T12:00:00Z'));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-28T12:00:00Z'));
 
-    const fetch = jest
+    const fetch = vi
       .spyOn(global, 'fetch')
       .mockResolvedValue(new Response(JSON.stringify({ ...forecast, latitude: 47.75 })));
-    const service = new WeatherService(new OpenMeteoWeatherProvider(new OpenMeteoClient()));
+    const service = new WeatherService(new OpenMeteoWeatherProvider(fixtureClient()));
 
     const original = await service.getWeather(location);
     expect(original.location.latitude).toBe(location.latitude);
@@ -209,19 +245,19 @@ describe('WeatherService provider integration', () => {
     fetch.mockImplementation(
       async () => new Response(JSON.stringify({ ...forecast, latitude: 100 })),
     );
-    jest.setSystemTime(new Date('2026-03-28T12:15:00Z'));
+    vi.setSystemTime(new Date('2026-03-28T12:15:00Z'));
 
     const stale = await service.getWeather(location);
     expect(stale.current).toMatchObject({ status: 'available', freshness: { isStale: true } });
     expect(stale.forecast).toMatchObject({ status: 'available', freshness: { isStale: true } });
 
-    jest.setSystemTime(new Date('2026-03-28T18:00:00Z'));
+    vi.setSystemTime(new Date('2026-03-28T18:00:00Z'));
 
     const partial = await service.getWeather(location);
     expect(partial.current).toEqual({ status: 'unavailable', reason: 'PROVIDER_INVALID_RESPONSE' });
     expect(partial.forecast.status).toBe('available');
 
-    jest.setSystemTime(new Date('2026-03-29T12:00:00Z'));
+    vi.setSystemTime(new Date('2026-03-29T12:00:00Z'));
 
     await expect(service.getWeather(location)).rejects.toMatchObject({
       reason: 'PROVIDER_INVALID_RESPONSE',
@@ -236,10 +272,12 @@ describe('WeatherService provider integration', () => {
   });
 
   it('returns a normalized failure when both sections are malformed', async () => {
-    const client = new OpenMeteoClient();
-    jest
-      .spyOn(client, 'fetchForecast')
-      .mockResolvedValue({ ...forecast, current: null, daily: null });
+    const client = fixtureClient();
+    vi.spyOn(client, 'fetchForecast').mockResolvedValue({
+      ...forecast,
+      current: null,
+      daily: null,
+    });
     const service = new WeatherService(new OpenMeteoWeatherProvider(client));
 
     await expect(service.getWeather(location)).rejects.toMatchObject({
@@ -248,15 +286,15 @@ describe('WeatherService provider integration', () => {
   });
 
   it('uses a stale forecast after invalid daily data and recovers', async () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-03-28T12:00:00Z'));
-    const client = new OpenMeteoClient();
-    const fetch = jest.spyOn(client, 'fetchForecast').mockResolvedValue(forecast);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-28T12:00:00Z'));
+    const client = fixtureClient();
+    const fetch = vi.spyOn(client, 'fetchForecast').mockResolvedValue(forecast);
     const service = new WeatherService(new OpenMeteoWeatherProvider(client));
     const original = await service.getWeather(location);
 
     fetch.mockResolvedValue({ ...forecast, daily: { time: [1_774_652_400], sunrise: [] } });
-    jest.setSystemTime(new Date('2026-03-28T12:15:00Z'));
+    vi.setSystemTime(new Date('2026-03-28T12:15:00Z'));
 
     const partial = await service.getWeather(location);
     expect(partial.current).toMatchObject({ status: 'available', freshness: { isStale: false } });
@@ -279,15 +317,15 @@ describe('WeatherService provider integration', () => {
   });
 
   it('uses stale current data for an invalid current response and recovers', async () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-03-28T12:00:00Z'));
-    const client = new OpenMeteoClient();
-    const fetch = jest.spyOn(client, 'fetchForecast').mockResolvedValue(forecast);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-28T12:00:00Z'));
+    const client = fixtureClient();
+    const fetch = vi.spyOn(client, 'fetchForecast').mockResolvedValue(forecast);
     const service = new WeatherService(new OpenMeteoWeatherProvider(client));
     const first = await service.getWeather(location);
 
     fetch.mockResolvedValue({ ...forecast, current: { time: 1_774_744_200, is_day: 4 } });
-    jest.setSystemTime(new Date('2026-03-28T12:15:00Z'));
+    vi.setSystemTime(new Date('2026-03-28T12:15:00Z'));
 
     const partial = await service.getWeather(location);
     expect(partial.current).toMatchObject({ status: 'available', freshness: { isStale: true } });
@@ -307,8 +345,8 @@ describe('WeatherService provider integration', () => {
   });
 
   it('returns an invalid current section with a valid forecast when no stale current exists', async () => {
-    const client = new OpenMeteoClient();
-    const fetch = jest.spyOn(client, 'fetchForecast').mockResolvedValue({
+    const client = fixtureClient();
+    const fetch = vi.spyOn(client, 'fetchForecast').mockResolvedValue({
       ...forecast,
       current: { time: 1_774_744_200, temperature_2m: 'bad' },
     });
@@ -334,10 +372,11 @@ describe('WeatherService provider integration', () => {
   });
 
   it('does not cache normalization failures', async () => {
-    const provider = new OpenMeteoClient();
-    jest
-      .spyOn(provider, 'fetchForecast')
-      .mockResolvedValue({ ...forecast, daily: { ...forecast.daily, sunrise: [] } });
+    const provider = fixtureClient();
+    vi.spyOn(provider, 'fetchForecast').mockResolvedValue({
+      ...forecast,
+      daily: { ...forecast.daily, sunrise: [] },
+    });
     const service = new WeatherService(new OpenMeteoWeatherProvider(provider));
 
     await expect(service.getWeather(location)).resolves.toMatchObject({
@@ -352,15 +391,15 @@ describe('WeatherService provider integration', () => {
   });
 
   it('serves independently bounded stale sections and recovers after an outage', async () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-03-28T12:00:00Z'));
-    const provider = new OpenMeteoClient();
-    const fetch = jest.spyOn(provider, 'fetchForecast').mockResolvedValue(forecast);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-28T12:00:00Z'));
+    const provider = fixtureClient();
+    const fetch = vi.spyOn(provider, 'fetchForecast').mockResolvedValue(forecast);
     const service = new WeatherService(new OpenMeteoWeatherProvider(provider));
     const original = await service.getWeather(location);
 
     fetch.mockRejectedValue(new OpenMeteoProviderError('HTTP_ERROR', 'limited', 429));
-    jest.setSystemTime(new Date('2026-03-28T12:15:00Z'));
+    vi.setSystemTime(new Date('2026-03-28T12:15:00Z'));
 
     const stale = await service.getWeather(location);
     expect(stale.current).toMatchObject({ status: 'available', freshness: { isStale: true } });
@@ -377,7 +416,7 @@ describe('WeatherService provider integration', () => {
     expect(stale.current.data).toEqual(original.current.data);
     expect(stale.current.freshness.retrievedAt).toBe(original.current.freshness.retrievedAt);
 
-    jest.setSystemTime(new Date('2026-03-28T18:00:00Z'));
+    vi.setSystemTime(new Date('2026-03-28T18:00:00Z'));
 
     const forecastOnly = await service.getWeather(location);
     expect(forecastOnly.current).toEqual({ status: 'unavailable', reason: 'PROVIDER_UNAVAILABLE' });
@@ -387,7 +426,7 @@ describe('WeatherService provider integration', () => {
     });
 
     fetch.mockResolvedValue(forecast);
-    jest.setSystemTime(new Date('2026-03-28T18:01:00Z'));
+    vi.setSystemTime(new Date('2026-03-28T18:01:00Z'));
 
     const recovered = await service.getWeather(location);
     expect(recovered.current).toMatchObject({
@@ -397,10 +436,10 @@ describe('WeatherService provider integration', () => {
   });
 
   it('retains current weather when only the forecast is too old', async () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-03-28T12:00:00Z'));
-    const provider = new OpenMeteoClient();
-    const fetch = jest.spyOn(provider, 'fetchForecast').mockResolvedValue(forecast);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-28T12:00:00Z'));
+    const provider = fixtureClient();
+    const fetch = vi.spyOn(provider, 'fetchForecast').mockResolvedValue(forecast);
     const service = new WeatherService(new OpenMeteoWeatherProvider(provider));
 
     const cached = await service.getWeather(location);
@@ -414,7 +453,7 @@ describe('WeatherService provider integration', () => {
       isStale: false,
     };
     fetch.mockRejectedValue(new Error('offline'));
-    jest.setSystemTime(new Date('2026-03-28T12:15:00Z'));
+    vi.setSystemTime(new Date('2026-03-28T12:15:00Z'));
 
     const result = await service.getWeather(location);
     expect(result.current).toMatchObject({ status: 'available', freshness: { isStale: true } });
@@ -422,16 +461,16 @@ describe('WeatherService provider integration', () => {
   });
 
   it('does not serve forecast at or beyond its retention limit', async () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-03-28T12:00:00Z'));
-    const provider = new OpenMeteoClient();
-    const fetch = jest.spyOn(provider, 'fetchForecast').mockResolvedValue(forecast);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-28T12:00:00Z'));
+    const provider = fixtureClient();
+    const fetch = vi.spyOn(provider, 'fetchForecast').mockResolvedValue(forecast);
     const service = new WeatherService(new OpenMeteoWeatherProvider(provider));
 
     await service.getWeather(location);
 
     fetch.mockRejectedValue(new Error('offline'));
-    jest.setSystemTime(new Date('2026-03-29T12:00:00Z'));
+    vi.setSystemTime(new Date('2026-03-29T12:00:00Z'));
 
     await expect(service.getWeather(location)).rejects.toMatchObject({ reason: 'INTERNAL_ERROR' });
   });

@@ -1,6 +1,8 @@
 import type { CurrentWeatherSummary, WeatherResponse } from '@weather-news/contracts';
 
-export function summarizeCurrentWeather(weather: WeatherResponse): CurrentWeatherSummary {
+export function summarizeCurrentWeather(
+  weather: Pick<WeatherResponse, 'unitSystem' | 'units' | 'location' | 'current'>,
+): CurrentWeatherSummary {
   if (weather.current.status === 'unavailable') {
     throw new Error('Current weather unavailable');
   }

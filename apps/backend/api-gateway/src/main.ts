@@ -17,6 +17,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { AppModule } from './app.module';
 import { openApiEnabled } from './openapi/openapi.config';
 import { OPENAPI_MODELS } from './openapi';
+import { isTransportFailureCause } from './transport-error';
 import { isWeatherErrorCode, WEATHER_ERROR_STATUSES } from './weather/weather-error-status';
 
 type CorrelatedRequest = Request & { requestId: string };
@@ -30,6 +31,8 @@ const DEFAULT_ERRORS: Record<number, { code: string; message: string }> = {
 
 @Catch()
 class SafeExceptionFilter implements ExceptionFilter {
+  private readonly logger = new Logger('ServiceTransport');
+
   catch(exception: unknown, host: ArgumentsHost): void {
     const context = host.switchToHttp();
     const request = context.getRequest<CorrelatedRequest>();
@@ -48,6 +51,15 @@ class SafeExceptionFilter implements ExceptionFilter {
       message: 'Request failed',
     };
     const retryable = statusCode === 503 || statusCode === 504;
+
+    if (exception instanceof HttpException && isTransportFailureCause(exception.cause)) {
+      this.logger.warn({
+        event: 'service-transport-failure',
+        requestId: request.requestId,
+        statusCode,
+        cause: exception.cause,
+      });
+    }
 
     const body: ApiErrorResponse = {
       statusCode,

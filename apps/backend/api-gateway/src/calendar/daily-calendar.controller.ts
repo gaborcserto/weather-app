@@ -72,6 +72,8 @@ export class DailyCalendarController {
     maxLength: 2,
     pattern: '^[A-Z]{2}$',
     example: 'HU',
+    description:
+      'The selected location’s country. It selects public holidays only; namedays are always the Hungarian namedays for the date.',
   })
   @ApiOkResponse({
     type: DailyCalendarResponseModel,

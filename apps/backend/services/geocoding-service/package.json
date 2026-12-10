@@ -5,9 +5,11 @@
   "scripts": {
     "build": "nest build",
     "dev": "nest start --watch",
-    "lint": "oxlint -c ../../../../.oxlintrc.json src jest.config.cjs && eslint src jest.config.cjs",
-    "test": "node --experimental-vm-modules ../../../../node_modules/jest/bin/jest.js --runInBand",
-    "typecheck": "tsc --noEmit"
+    "lint": "oxlint -c ../../../../.oxlintrc.json src vitest.config.mjs && eslint src vitest.config.mjs",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit",
+    "test:coverage": "vitest run --coverage",
+    "test:watch": "vitest"
   },
   "dependencies": {
     "@nestjs/common": "^12.6.3",

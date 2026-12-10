@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { openApiEnabled } from './openapi.config';
 
 describe('OpenAPI exposure configuration', () => {

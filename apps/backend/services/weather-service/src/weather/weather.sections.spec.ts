@@ -1,3 +1,5 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
 import type { WeatherResponse } from '@weather-news/contracts';
 
 import type { WeatherProvider } from './weather.provider';
@@ -8,17 +10,17 @@ const unavailable = { status: 'unavailable', reason: 'PROVIDER_INVALID_RESPONSE'
 
 describe('WeatherService section cache', () => {
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-01-01T00:00:00Z'));
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-01-01T00:00:00Z'));
   });
 
   afterEach(() => {
-    jest.useRealTimers();
+    vi.useRealTimers();
   });
 
   it('retains failed sections without extending their life and recovers them', async () => {
-    const getWeather = jest
-      .fn<Promise<WeatherResponse>, [typeof request]>()
+    const getWeather = vi
+      .fn<(input: typeof request) => Promise<WeatherResponse>>()
       .mockResolvedValueOnce(response)
       .mockResolvedValueOnce({ ...response, forecast: unavailable })
       .mockResolvedValueOnce({ ...response, forecast: unavailable })
@@ -29,7 +31,7 @@ describe('WeatherService section cache', () => {
 
     expect(await service.getWeather(request)).toEqual(response);
 
-    jest.setSystemTime(new Date('2026-01-01T00:15:00Z'));
+    vi.setSystemTime(new Date('2026-01-01T00:15:00Z'));
     const partial = await service.getWeather(request);
     expect(partial.forecast).toEqual({
       ...response.forecast,
@@ -40,11 +42,11 @@ describe('WeatherService section cache', () => {
       },
     });
 
-    jest.setSystemTime(new Date('2026-01-01T23:59:00Z'));
+    vi.setSystemTime(new Date('2026-01-01T23:59:00Z'));
 
     expect((await service.getWeather(request)).forecast.status).toBe('available');
 
-    jest.setSystemTime(new Date('2026-01-02T00:00:00Z'));
+    vi.setSystemTime(new Date('2026-01-02T00:00:00Z'));
 
     expect((await service.getWeather(request)).forecast).toEqual(unavailable);
     expect((await service.getWeather(request)).forecast).toEqual(response.forecast);
@@ -52,8 +54,8 @@ describe('WeatherService section cache', () => {
   });
 
   it('returns a partial result without cache and retries until the section recovers', async () => {
-    const getWeather = jest
-      .fn<Promise<WeatherResponse>, [typeof request]>()
+    const getWeather = vi
+      .fn<(input: typeof request) => Promise<WeatherResponse>>()
       .mockResolvedValueOnce({ ...response, current: unavailable })
       .mockResolvedValueOnce(response);
     const service = new WeatherService({ getWeather });
@@ -64,29 +66,29 @@ describe('WeatherService section cache', () => {
   });
 
   it('retains each eligible section when both fail and expires current independently', async () => {
-    const getWeather = jest
-      .fn<Promise<WeatherResponse>, [typeof request]>()
+    const getWeather = vi
+      .fn<(input: typeof request) => Promise<WeatherResponse>>()
       .mockResolvedValueOnce(response)
       .mockResolvedValue({ ...response, current: unavailable, forecast: unavailable });
 
     const service = new WeatherService({ getWeather });
 
     await service.getWeather(request);
-    jest.setSystemTime(new Date('2026-01-01T00:15:00Z'));
+    vi.setSystemTime(new Date('2026-01-01T00:15:00Z'));
     const stale = await service.getWeather(request);
 
     expect(stale.current).toMatchObject({ status: 'available', freshness: { isStale: true } });
     expect(stale.forecast).toMatchObject({ status: 'available', freshness: { isStale: true } });
 
-    jest.setSystemTime(new Date('2026-01-01T06:00:00Z'));
+    vi.setSystemTime(new Date('2026-01-01T06:00:00Z'));
     const partial = await service.getWeather(request);
     expect(partial.current).toEqual(unavailable);
     expect(partial.forecast.status).toBe('available');
   });
 
   it('updates forecast without extending an unsuccessful current section', async () => {
-    const getWeather = jest
-      .fn<Promise<WeatherResponse>, [typeof request]>()
+    const getWeather = vi
+      .fn<(input: typeof request) => Promise<WeatherResponse>>()
       .mockResolvedValueOnce(response)
       .mockResolvedValue({ ...response, current: unavailable });
 
@@ -94,12 +96,12 @@ describe('WeatherService section cache', () => {
 
     await service.getWeather(request);
 
-    jest.setSystemTime(new Date('2026-01-01T00:15:00Z'));
+    vi.setSystemTime(new Date('2026-01-01T00:15:00Z'));
     const first = await service.getWeather(request);
     expect(first.current).toMatchObject({ status: 'available', freshness: { isStale: true } });
     expect(first.forecast).toEqual(response.forecast);
 
-    jest.setSystemTime(new Date('2026-01-01T06:00:00Z'));
+    vi.setSystemTime(new Date('2026-01-01T06:00:00Z'));
     const expired = await service.getWeather(request);
     expect(expired.current).toEqual(unavailable);
     expect(expired.forecast).toEqual(response.forecast);
@@ -123,14 +125,14 @@ describe('WeatherService section cache', () => {
       forecast: unavailable,
     };
 
-    const getWeather = jest
-      .fn<Promise<WeatherResponse>, [typeof request]>()
+    const getWeather = vi
+      .fn<(input: typeof request) => Promise<WeatherResponse>>()
       .mockResolvedValueOnce(response)
       .mockResolvedValueOnce(refreshed);
     const service = new WeatherService({ getWeather });
 
     await service.getWeather(request);
-    jest.setSystemTime(new Date('2026-01-01T00:15:00Z'));
+    vi.setSystemTime(new Date('2026-01-01T00:15:00Z'));
 
     const result = await service.getWeather(request);
 

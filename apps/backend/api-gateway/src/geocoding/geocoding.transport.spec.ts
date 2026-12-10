@@ -1,6 +1,7 @@
-﻿import { Module, type INestMicroservice, type Type } from '@nestjs/common';
+﻿import { type DynamicModule, type INestMicroservice, type Type } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { Transport } from '@nestjs/microservices';
+import { describe, expect, it, vi } from 'vitest';
 
 import type {
   GeocodingLocation,
@@ -16,21 +17,7 @@ import {
 } from '../test-support/gateway-transport';
 import { withCleanup, type Cleanup } from '../test-support/transport-lifecycle';
 
-const { GeocodingController } = jest.requireActual<{ GeocodingController: Type<unknown> }>(
-  '../../../services/geocoding-service/src/geocoding/geocoding.controller',
-);
-const { GeocodingService } = jest.requireActual<{
-  GeocodingService: Type<{ search(request: GeocodingSearchRequest): Promise<unknown> }>;
-}>('../../../services/geocoding-service/src/geocoding/geocoding.service');
-const { AppController } = jest.requireActual<{ AppController: Type<unknown> }>(
-  '../../../services/geocoding-service/src/app.module',
-);
-const { GEOCODING_PROVIDER, GeocodingProviderFailure } = jest.requireActual<{
-  GEOCODING_PROVIDER: symbol;
-  GeocodingProviderFailure: new (reason: GeocodingUnavailableReason, recoverable: boolean) => Error;
-}>('../../../services/geocoding-service/src/geocoding/geocoding.provider');
-
-const search = jest.fn<Promise<GeocodingLocation[]>, [GeocodingSearchRequest]>();
+const search = vi.fn<(request: GeocodingSearchRequest) => Promise<GeocodingLocation[]>>();
 
 const location: GeocodingLocation = {
   name: 'Pecs',
@@ -42,11 +29,41 @@ const location: GeocodingLocation = {
   administrativeAreas: ['Baranya'],
 };
 
-@Module({
-  controllers: [AppController, GeocodingController],
-  providers: [GeocodingService, { provide: GEOCODING_PROVIDER, useValue: { search } }],
-})
 class TestGeocodingModule {}
+
+let GeocodingService: Type<{ search(request: GeocodingSearchRequest): Promise<unknown> }>;
+let GeocodingProviderFailure: new (
+  reason: GeocodingUnavailableReason,
+  recoverable: boolean,
+) => Error;
+
+async function geocodingModule(): Promise<DynamicModule> {
+  // Load sequentially: concurrent loads can evaluate a shared module twice and break DI identity.
+  const controller = await vi.importActual<{ GeocodingController: Type<unknown> }>(
+    '../../../services/geocoding-service/src/geocoding/geocoding.controller',
+  );
+  const service = await vi.importActual<{
+    GeocodingService: Type<{ search(request: GeocodingSearchRequest): Promise<unknown> }>;
+  }>('../../../services/geocoding-service/src/geocoding/geocoding.service');
+  const app = await vi.importActual<{ AppController: Type<unknown> }>(
+    '../../../services/geocoding-service/src/app.module',
+  );
+  const provider = await vi.importActual<{
+    GEOCODING_PROVIDER: symbol;
+    GeocodingProviderFailure: new (
+      reason: GeocodingUnavailableReason,
+      recoverable: boolean,
+    ) => Error;
+  }>('../../../services/geocoding-service/src/geocoding/geocoding.provider');
+  GeocodingService = service.GeocodingService;
+  GeocodingProviderFailure = provider.GeocodingProviderFailure;
+
+  return {
+    module: TestGeocodingModule,
+    controllers: [app.AppController, controller.GeocodingController],
+    providers: [GeocodingService, { provide: provider.GEOCODING_PROVIDER, useValue: { search } }],
+  };
+}
 
 type GeocodingHarness = {
   service: INestMicroservice;
@@ -77,7 +94,7 @@ async function withGeocoding(run: (harness: GeocodingHarness) => Promise<void>):
 
     Object.assign(process.env, env);
 
-    const now = jest.spyOn(Date, 'now');
+    const now = vi.spyOn(Date, 'now');
     register(() => now.mockRestore());
     search.mockReset().mockResolvedValue([location]);
 
@@ -85,11 +102,12 @@ async function withGeocoding(run: (harness: GeocodingHarness) => Promise<void>):
       search.mockReset();
     });
 
+    const geocoding = await geocodingModule();
     const peer = await startControlledPeer('destroy', register);
 
     const { service, port } = await startTcpService(
       () =>
-        NestFactory.createMicroservice(TestGeocodingModule, {
+        NestFactory.createMicroservice(geocoding, {
           transport: Transport.TCP,
           options: { host: '127.0.0.1', port: 0 },
           logger: false,
@@ -196,7 +214,7 @@ describe('Geocoding HTTP to TCP integration', () => {
     withGeocoding(async ({ get }) => {
       const now = Date.parse('2026-01-01T00:00:00Z');
       const path = '/api/v1/geocoding/search?query=Stale-test&language=hu';
-      jest.mocked(Date.now).mockReturnValue(now);
+      vi.mocked(Date.now).mockReturnValue(now);
 
       const firstResponse = await get(path);
 
@@ -213,7 +231,7 @@ describe('Geocoding HTTP to TCP integration', () => {
       expect(freshBody).toEqual(originalBody);
       expect(search).toHaveBeenCalledTimes(1);
 
-      jest.mocked(Date.now).mockReturnValue(now + 1000);
+      vi.mocked(Date.now).mockReturnValue(now + 1000);
       search.mockRejectedValueOnce(new GeocodingProviderFailure('PROVIDER_UNAVAILABLE', true));
 
       const staleResponse = await get(path);
@@ -253,7 +271,7 @@ describe('Geocoding HTTP to TCP integration', () => {
         release = resolve;
       });
 
-      const consumer = jest.spyOn(service.get(GeocodingService), 'search');
+      const consumer = vi.spyOn(service.get(GeocodingService), 'search');
       register(() => consumer.mockRestore());
 
       register(async () => {

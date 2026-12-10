@@ -1,4 +1,5 @@
 ﻿import { NestFactory } from '@nestjs/core';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AppModule } from '../app.module';
 import { NewsSourceRegistry } from '../sources/news-source.registry';
@@ -33,13 +34,13 @@ describe('NewsFeedService', () => {
     client = new NewsFeedClient(registry);
     service = new NewsFeedService(registry, client);
   });
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it.each([
     ['RSS', rss],
     ['Atom', atom],
   ])('retrieves and normalizes %s using the registry source', async (_format, xml) => {
-    const get = jest.spyOn(client, 'get').mockResolvedValue(response(xml));
+    const get = vi.spyOn(client, 'get').mockResolvedValue(response(xml));
 
     const result = await service.retrieve('test');
 
@@ -58,7 +59,7 @@ describe('NewsFeedService', () => {
   });
 
   it('rejects unknown and disabled sources before network activity', async () => {
-    const get = jest.spyOn(client, 'get');
+    const get = vi.spyOn(client, 'get');
     await expect(service.retrieve('missing')).rejects.toEqual(
       new NewsSourceError('UNKNOWN_SOURCE'),
     );
@@ -69,7 +70,7 @@ describe('NewsFeedService', () => {
   });
 
   it('preserves empty feeds and rejects invalid feeds and XML security failures', async () => {
-    const get = jest.spyOn(client, 'get');
+    const get = vi.spyOn(client, 'get');
     get.mockResolvedValueOnce(response('<rss version="2.0"><channel/></rss>'));
     get.mockResolvedValueOnce(response('<feed/>'));
     get.mockResolvedValueOnce(response('<!DOCTYPE rss><rss/>'));
@@ -82,14 +83,14 @@ describe('NewsFeedService', () => {
   it.each(['TIMEOUT', 'TOO_LARGE', 'INVALID_RESPONSE', 'UNAVAILABLE'] as const)(
     'preserves safe %s transport failures',
     async (code) => {
-      jest.spyOn(client, 'get').mockRejectedValue(new FeedRequestError(code));
+      vi.spyOn(client, 'get').mockRejectedValue(new FeedRequestError(code));
       await expect(service.retrieve('test')).rejects.toEqual(new FeedRequestError(code));
     },
   );
 });
 
 it('resolves production dependencies without fetching during startup', async () => {
-  const get = jest.spyOn(NewsFeedClient.prototype, 'get');
+  const get = vi.spyOn(NewsFeedClient.prototype, 'get');
   const app = await NestFactory.createApplicationContext(AppModule, { logger: false });
   try {
     expect(app.get(NewsFeedService)).toBeInstanceOf(NewsFeedService);

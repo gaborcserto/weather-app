@@ -2,6 +2,7 @@ import { BadRequestException } from '@nestjs/common';
 import { ClientProxyFactory, Transport } from '@nestjs/microservices';
 import type { Request } from 'express';
 import { NEVER, of, throwError } from 'rxjs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import {
   WEATHER_UNIT_PROFILES,
@@ -35,19 +36,20 @@ const forecast: WeatherResponse = {
   location: context,
   current: { status: 'unavailable', reason: 'NO_DATA' },
   forecast: { status: 'unavailable', reason: 'NO_DATA' },
+  airQuality: { status: 'unavailable', reason: 'NO_DATA' },
 };
 const current: CurrentWeatherSummary = {
   unitSystem: 'metric',
   units: WEATHER_UNIT_PROFILES.metric,
   location: context,
   temperature: 12,
-  weather: { condition: 'clear', isDay: true },
+  weather: { condition: 'clear', intensity: null, isDay: true },
   observedAt: '2026-01-01T00:00:00.000Z',
   freshness,
 };
 
 describe('WeatherController', () => {
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it.each([
     ['NO_DATA', 404],
@@ -57,7 +59,7 @@ describe('WeatherController', () => {
     ['INTERNAL_ERROR', 500],
   ])('maps normalized %s to HTTP %i', async (code, status) => {
     const client = ClientProxyFactory.create({ transport: Transport.TCP });
-    jest.spyOn(client, 'send').mockReturnValue(throwError(() => ({ code })));
+    vi.spyOn(client, 'send').mockReturnValue(throwError(() => ({ code })));
     const controller = new WeatherController(client);
 
     await expect(controller.forecast(query, request)).rejects.toMatchObject({
@@ -70,7 +72,7 @@ describe('WeatherController', () => {
     'does not trust downstream error code %s',
     async (code) => {
       const client = ClientProxyFactory.create({ transport: Transport.TCP });
-      jest.spyOn(client, 'send').mockReturnValue(throwError(() => ({ code })));
+      vi.spyOn(client, 'send').mockReturnValue(throwError(() => ({ code })));
       const controller = new WeatherController(client);
 
       await expect(controller.forecast(query, request)).rejects.toMatchObject({
@@ -82,7 +84,7 @@ describe('WeatherController', () => {
 
   it('validates and forwards forecast and current queries with correlation', async () => {
     const client = ClientProxyFactory.create({ transport: Transport.TCP });
-    const send = jest
+    const send = vi
       .spyOn(client, 'send')
       .mockReturnValueOnce(of(forecast))
       .mockReturnValueOnce(of(current));
@@ -104,7 +106,7 @@ describe('WeatherController', () => {
 
   it('rejects invalid coordinates, fields and batch sizes before TCP', () => {
     const client = ClientProxyFactory.create({ transport: Transport.TCP });
-    const send = jest.spyOn(client, 'send');
+    const send = vi.spyOn(client, 'send');
     const controller = new WeatherController(client);
 
     expect(() => controller.forecast({ ...query, latitude: '91' }, request)).toThrow(
@@ -131,7 +133,7 @@ describe('WeatherController', () => {
       units: WEATHER_UNIT_PROFILES.imperial,
     };
     const batch: WeatherBatchResponse = { results: [{ status: 'available', data: imperial }] };
-    const send = jest
+    const send = vi
       .spyOn(client, 'send')
       .mockReturnValueOnce(of(imperial))
       .mockReturnValueOnce(of(batch));
@@ -158,7 +160,7 @@ describe('WeatherController', () => {
     };
 
     const client = ClientProxyFactory.create({ transport: Transport.TCP });
-    const send = jest.spyOn(client, 'send').mockReturnValue(of(result));
+    const send = vi.spyOn(client, 'send').mockReturnValue(of(result));
     const controller = new WeatherController(client);
 
     await expect(controller.batch({ locations: [location, location] }, request)).resolves.toEqual(
@@ -174,12 +176,11 @@ describe('WeatherController', () => {
   });
 
   it('maps service errors and timeouts without exposing details', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
 
     try {
       const client = ClientProxyFactory.create({ transport: Transport.TCP });
-      jest
-        .spyOn(client, 'send')
+      vi.spyOn(client, 'send')
         .mockReturnValueOnce(throwError(() => new Error('secret')))
         .mockReturnValueOnce(NEVER);
       const controller = new WeatherController(client);
@@ -194,10 +195,10 @@ describe('WeatherController', () => {
         response: { code: 'SERVICE_TIMEOUT' },
       });
 
-      await jest.advanceTimersByTimeAsync(3000);
+      await vi.advanceTimersByTimeAsync(3000);
       await timed;
     } finally {
-      jest.useRealTimers();
+      vi.useRealTimers();
     }
   });
 });

@@ -5,6 +5,7 @@ import { Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { ClientProxyFactory, Transport, type MicroserviceOptions } from '@nestjs/microservices';
 import { firstValueFrom, timeout } from 'rxjs';
+import { expect, it, vi } from 'vitest';
 
 import { ProviderTransportError } from '@weather-news/backend-common';
 import type { GeocodingLocation, GeocodingSearchRequest } from '@weather-news/contracts';
@@ -15,10 +16,10 @@ import { GeocodingService } from './geocoding/geocoding.service';
 import { OpenMeteoGeocodingClient } from './integrations/open-meteo/open-meteo.client';
 import { OpenMeteoGeocodingProvider } from './integrations/open-meteo/open-meteo.geocoding-provider';
 
-const search = jest.fn<
-  Promise<GeocodingLocation[]>,
-  Parameters<OpenMeteoGeocodingClient['search']>
->();
+const search =
+  vi.fn<
+    (...args: Parameters<OpenMeteoGeocodingClient['search']>) => Promise<GeocodingLocation[]>
+  >();
 
 @Module({
   controllers: [GeocodingController],
@@ -256,7 +257,7 @@ it('continues cleanup and retains errors after a cleanup fails', async () => {
 });
 
 it('continues cleanup after an operation stalls', async () => {
-  const cleanup = jest.fn();
+  const cleanup = vi.fn();
 
   await expect(
     withCleanup(async (register) => {

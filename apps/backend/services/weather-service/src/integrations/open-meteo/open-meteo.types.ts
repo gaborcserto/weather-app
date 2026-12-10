@@ -7,3 +7,12 @@ export interface OpenMeteoForecastResponse {
   daily: unknown;
   [key: string]: unknown;
 }
+
+export interface OpenMeteoAirQualityResponse {
+  latitude: number;
+  longitude: number;
+  timezone: string;
+  current: unknown;
+  current_units: unknown;
+  [key: string]: unknown;
+}

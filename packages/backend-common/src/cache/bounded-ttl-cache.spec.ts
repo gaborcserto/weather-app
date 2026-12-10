@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { BoundedTtlCache } from './bounded-ttl-cache';
 
 describe('BoundedTtlCache', () => {

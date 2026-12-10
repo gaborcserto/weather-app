@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { describe, expect, it } from 'vitest';
+
 import { validateNamedayDataset } from './namedays-data';
 
 const fixtureBytes = readFileSync(join(__dirname, 'data/namedays.hu.json'), 'utf8');
@@ -10,7 +12,7 @@ function fixture(): Record<string, unknown> {
 }
 
 describe('nameday dataset validation', () => {
-  it.each([null, [], 'invalid', 42])('rejects invalid root %j', (input) => {
+  it.each([[null], [[]], ['invalid'], [42]])('rejects invalid root %j', (input) => {
     expect(() => validateNamedayDataset(input)).toThrow('Nameday dataset must be an object');
   });
 

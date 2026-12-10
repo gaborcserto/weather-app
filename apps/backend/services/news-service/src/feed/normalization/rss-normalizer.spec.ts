@@ -1,4 +1,6 @@
-﻿import type { NewsSourceDefinition } from '../../sources/news-sources';
+﻿import { describe, expect, it } from 'vitest';
+
+import type { NewsSourceDefinition } from '../../sources/news-sources';
 import { InvalidRssFeedError, normalizeRss } from './rss-normalizer';
 
 const source: NewsSourceDefinition = {

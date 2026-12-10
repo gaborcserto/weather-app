@@ -1,4 +1,6 @@
-﻿import { NewsSourceRegistry } from './news-source.registry';
+﻿import { expect, it } from 'vitest';
+
+import { NewsSourceRegistry } from './news-source.registry';
 import type { NewsSourceDefinition } from './news-sources';
 
 const source: NewsSourceDefinition = {

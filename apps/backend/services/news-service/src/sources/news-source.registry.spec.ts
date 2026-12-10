@@ -1,4 +1,6 @@
-﻿import { europeanNewsSources } from './european.sources';
+﻿import { describe, expect, it } from 'vitest';
+
+import { europeanNewsSources } from './european.sources';
 import { hungarianNewsSources } from './hungarian.sources';
 import { internationalNewsSources } from './international.sources';
 import { NewsSourceRegistry } from './news-source.registry';
@@ -142,7 +144,7 @@ describe('NewsSourceRegistry', () => {
   });
 
   it.each(['a\u0000b', 'a\u007fb', 'a\u009fb', 'a\ud800b', 'a\udc00b'])(
-    'rejects invalid Unicode source metadata %p',
+    'rejects invalid Unicode source metadata %o',
     (name) => {
       expect(() => new NewsSourceRegistry([{ ...enabledSource, name }])).toThrow(
         'Invalid news source definition',
@@ -165,7 +167,7 @@ describe('NewsSourceRegistry', () => {
     { feedUrl: 'http://example.com/feed' },
     { feedUrl: 'https://a:b@example.com/feed' },
     { feedUrl: 'https://example.com/feed#fragment' },
-  ])('rejects invalid or inconsistent definitions: %p', (changes) => {
+  ])('rejects invalid or inconsistent definitions: %o', (changes) => {
     expect(
       () => new NewsSourceRegistry([{ ...enabledSource, ...changes } as NewsSourceDefinition]),
     ).toThrow('Invalid news source definition');

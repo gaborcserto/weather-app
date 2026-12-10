@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { geocodingCacheConfig, geocodingProviderConfig } from './geocoding.config';
 
 describe('geocodingConfig', () => {

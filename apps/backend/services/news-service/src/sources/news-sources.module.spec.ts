@@ -1,4 +1,5 @@
 ﻿import { NestFactory } from '@nestjs/core';
+import { expect, it } from 'vitest';
 
 import { AppModule } from '../app.module';
 import { NewsSourceRegistry } from './news-source.registry';

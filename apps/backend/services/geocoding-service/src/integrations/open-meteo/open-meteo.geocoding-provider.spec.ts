@@ -1,4 +1,6 @@
-﻿import { ProviderTransportError } from '@weather-news/backend-common';
+﻿import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { ProviderTransportError } from '@weather-news/backend-common';
 import type { GeocodingSearchRequest } from '@weather-news/contracts';
 
 import { OpenMeteoGeocodingClient } from './open-meteo.client';
@@ -13,20 +15,20 @@ const request: GeocodingSearchRequest = {
 
 function setup() {
   const client = new OpenMeteoGeocodingClient();
-  const search = jest.spyOn(client, 'search');
+  const search = vi.spyOn(client, 'search');
 
   return { search, provider: new OpenMeteoGeocodingProvider(client) };
 }
 
 describe('OpenMeteoGeocodingProvider', () => {
   beforeEach(() => {
-    jest.useFakeTimers();
-    jest.setSystemTime(Date.parse('2026-01-01T00:00:00Z'));
+    vi.useFakeTimers();
+    vi.setSystemTime(Date.parse('2026-01-01T00:00:00Z'));
   });
 
   afterEach(() => {
-    jest.restoreAllMocks();
-    jest.useRealTimers();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 
   it('passes the normalized search to the client and returns its locations', async () => {
@@ -54,7 +56,7 @@ describe('OpenMeteoGeocodingProvider', () => {
     search.mockRejectedValueOnce(new ProviderTransportError('NETWORK_ERROR')).mockResolvedValue([]);
 
     const result = provider.search(request);
-    await jest.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(1000);
 
     await expect(result).resolves.toEqual([]);
     expect(search).toHaveBeenCalledTimes(2);
@@ -69,7 +71,7 @@ describe('OpenMeteoGeocodingProvider', () => {
       recoverable: true,
     });
 
-    await jest.advanceTimersByTimeAsync(2800);
+    await vi.advanceTimersByTimeAsync(2800);
     await assertion;
   });
 
@@ -88,7 +90,7 @@ describe('OpenMeteoGeocodingProvider', () => {
       });
       expect(search).toHaveBeenCalledTimes(1);
 
-      jest.advanceTimersByTime(60_000);
+      vi.advanceTimersByTime(60_000);
 
       await expect(provider.search(request)).resolves.toEqual([]);
       expect(search).toHaveBeenCalledTimes(2);
@@ -151,7 +153,7 @@ describe('OpenMeteoGeocodingProvider', () => {
       recoverable: true,
     });
 
-    jest.advanceTimersByTime(60_000);
+    vi.advanceTimersByTime(60_000);
 
     await expect(provider.search(request)).rejects.toMatchObject({
       reason: 'PROVIDER_UNAVAILABLE',
@@ -159,7 +161,7 @@ describe('OpenMeteoGeocodingProvider', () => {
     });
     expect(search).toHaveBeenCalledTimes(1);
 
-    jest.advanceTimersByTime(60_000);
+    vi.advanceTimersByTime(60_000);
 
     await expect(provider.search(request)).resolves.toEqual([]);
     expect(search).toHaveBeenCalledTimes(2);

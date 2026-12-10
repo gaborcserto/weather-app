@@ -1,27 +1,26 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import { retry } from './retry';
 
 describe('retry', () => {
-  afterEach(() => jest.useRealTimers());
+  afterEach(() => vi.useRealTimers());
 
   it('retries eligible failures at most once', async () => {
-    jest.useFakeTimers();
-    const operation = jest
-      .fn()
-      .mockRejectedValueOnce(new Error('transient'))
-      .mockResolvedValue('ok');
+    vi.useFakeTimers();
+    const operation = vi.fn().mockRejectedValueOnce(new Error('transient')).mockResolvedValue('ok');
 
     const result = retry(operation, () => true, {
       deadlineMs: 1000,
     });
 
-    await jest.advanceTimersByTimeAsync(300);
+    await vi.advanceTimersByTimeAsync(300);
 
     await expect(result).resolves.toBe('ok');
     expect(operation).toHaveBeenCalledTimes(2);
   });
 
   it('aborts work at the deadline', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     let received: AbortSignal | undefined;
 
     const result = retry(
@@ -35,14 +34,14 @@ describe('retry', () => {
     );
 
     const assertion = expect(result).rejects.toThrow('Request deadline exceeded');
-    await jest.advanceTimersByTimeAsync(200);
+    await vi.advanceTimersByTimeAsync(200);
     await assertion;
 
     expect(received?.aborted).toBe(true);
   });
 
   it('does not retry a permanent failure', async () => {
-    const operation = jest.fn().mockRejectedValue(new Error('permanent'));
+    const operation = vi.fn().mockRejectedValue(new Error('permanent'));
 
     await expect(
       retry(operation, () => false, {
@@ -53,17 +52,17 @@ describe('retry', () => {
   });
 
   it('preserves the caller cancellation reason while waiting to retry', async () => {
-    jest.useFakeTimers();
+    vi.useFakeTimers();
     const caller = new AbortController();
     const reason = new Error('caller cancelled');
-    const operation = jest.fn().mockRejectedValue(new Error('transient'));
+    const operation = vi.fn().mockRejectedValue(new Error('transient'));
     const result = retry(operation, () => true, { deadlineMs: 1000, signal: caller.signal });
     const assertion = expect(result).rejects.toBe(reason);
 
-    await jest.advanceTimersByTimeAsync(0);
+    await vi.advanceTimersByTimeAsync(0);
     caller.abort(reason);
     await assertion;
-    await jest.advanceTimersByTimeAsync(1000);
+    await vi.advanceTimersByTimeAsync(1000);
 
     expect(operation).toHaveBeenCalledTimes(1);
   });

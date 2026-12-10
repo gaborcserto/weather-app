@@ -8,6 +8,7 @@ import {
   type MicroserviceOptions,
 } from '@nestjs/microservices';
 import { firstValueFrom, timeout } from 'rxjs';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { calendarPatterns } from '@weather-news/contracts';
 
@@ -123,7 +124,7 @@ describe('namedays TCP transport', () => {
   });
 
   it('does not expose unexpected internal errors over TCP', async () => {
-    const lookup = jest.spyOn(app.get(NamedaysService), 'getNamedays').mockImplementation(() => {
+    const lookup = vi.spyOn(app.get(NamedaysService), 'getNamedays').mockImplementation(() => {
       throw new Error('private filesystem detail');
     });
 

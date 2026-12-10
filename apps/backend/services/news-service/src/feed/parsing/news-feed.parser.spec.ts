@@ -1,4 +1,6 @@
-﻿import type { NewsSourceDefinition } from '../../sources/news-sources';
+﻿import { afterEach, describe, expect, it, vi } from 'vitest';
+
+import type { NewsSourceDefinition } from '../../sources/news-sources';
 import { InvalidNewsFeedError, processNewsFeed } from './news-feed.parser';
 import * as xml from './xml/news-xml.parser';
 
@@ -18,10 +20,10 @@ const atom = (entries: string): Uint8Array =>
   bytes(`<feed xmlns="http://www.w3.org/2005/Atom">${entries}</feed>`);
 
 describe('processNewsFeed', () => {
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('parses RSS once and preserves configured source identity while skipping invalid items', () => {
-    const parse = jest.spyOn(xml, 'parseNewsXml');
+    const parse = vi.spyOn(xml, 'parseNewsXml');
 
     const result = processNewsFeed(
       rss(
@@ -40,7 +42,7 @@ describe('processNewsFeed', () => {
   });
 
   it('parses prefixed Atom once and keeps updated distinct from published', () => {
-    const parse = jest.spyOn(xml, 'parseNewsXml');
+    const parse = vi.spyOn(xml, 'parseNewsXml');
     const input = bytes(
       '<a:feed xmlns:a="http://www.w3.org/2005/Atom"><a:entry><a:title>Good</a:title><a:link href="/a"/><a:updated>2024-01-02T00:00:00Z</a:updated></a:entry></a:feed>',
     );

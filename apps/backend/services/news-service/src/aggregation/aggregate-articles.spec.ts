@@ -1,4 +1,6 @@
-﻿import type { NewsArticle } from '@weather-news/contracts';
+﻿import { describe, expect, it } from 'vitest';
+
+import type { NewsArticle } from '@weather-news/contracts';
 
 import { aggregateArticles } from './aggregate-articles';
 

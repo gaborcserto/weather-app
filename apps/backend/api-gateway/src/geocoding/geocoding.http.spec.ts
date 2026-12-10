@@ -1,12 +1,16 @@
 import { Module, type INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { of, throwError, type Observable } from 'rxjs';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import type { GeocodingSearchRequest, GeocodingSearchResponse } from '@weather-news/contracts';
 
 import { GeocodingController } from './geocoding.controller';
 
-const send = jest.fn<Observable<GeocodingSearchResponse>, [string, GeocodingSearchRequest]>();
+const send =
+  vi.fn<
+    (pattern: string, request: GeocodingSearchRequest) => Observable<GeocodingSearchResponse>
+  >();
 
 const response: GeocodingSearchResponse = {
   locations: [
@@ -56,7 +60,7 @@ async function closeApp(app: INestApplication): Promise<void> {
 it('retains both HTTP cleanup failures', async () => {
   const connectionError = new Error('connections');
   const appError = new Error('app');
-  const close = jest.fn().mockRejectedValue(appError);
+  const close = vi.fn().mockRejectedValue(appError);
 
   const app = {
     getHttpServer: () => ({

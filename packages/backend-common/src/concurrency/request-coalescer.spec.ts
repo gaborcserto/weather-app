@@ -1,3 +1,5 @@
+import { describe, expect, it, vi } from 'vitest';
+
 import { RequestCoalescer } from './request-coalescer';
 
 describe('RequestCoalescer', () => {
@@ -6,7 +8,7 @@ describe('RequestCoalescer', () => {
     let release: (value: string) => void = () => {
       throw new Error('Operation did not start');
     };
-    const operation = jest.fn(
+    const operation = vi.fn(
       () =>
         new Promise<string>((resolve) => {
           release = resolve;
@@ -26,7 +28,7 @@ describe('RequestCoalescer', () => {
 
   it('shares identical work and releases the key after rejection', async () => {
     const coalescer = new RequestCoalescer<string>(1);
-    const operation = jest.fn(() => Promise.reject<string>(new Error('failed')));
+    const operation = vi.fn(() => Promise.reject<string>(new Error('failed')));
 
     const first = coalescer.run('same', operation);
     const second = coalescer.run('same', operation);

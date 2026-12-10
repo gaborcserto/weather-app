@@ -1,11 +1,12 @@
 ﻿import { SyntaxValidator } from 'fast-xml-validator';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { NewsXmlError, parseNewsXml } from './news-xml.parser';
 
 const bytes = (xml: string): Uint8Array => Buffer.from(xml, 'utf8');
 
 describe('parseNewsXml', () => {
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
   it('preserves ordered text, attributes, namespace declarations and CDATA', () => {
     expect(
@@ -54,7 +55,7 @@ describe('parseNewsXml', () => {
   });
 
   it('enforces input and markup bounds before parsing', () => {
-    const validate = jest.spyOn(SyntaxValidator, 'validate');
+    const validate = vi.spyOn(SyntaxValidator, 'validate');
     expect(() => parseNewsXml(new Uint8Array(1024 * 1024 + 1))).toThrow(
       new NewsXmlError('TOO_LARGE'),
     );
@@ -82,7 +83,7 @@ describe('parseNewsXml', () => {
   });
 
   it('maps validator failures without exposing their details', () => {
-    jest.spyOn(SyntaxValidator, 'validate').mockImplementation(() => {
+    vi.spyOn(SyntaxValidator, 'validate').mockImplementation(() => {
       throw new Error('private validation detail');
     });
     expect(() => parseNewsXml(bytes('<r/>'))).toThrow(new NewsXmlError('INVALID_XML'));

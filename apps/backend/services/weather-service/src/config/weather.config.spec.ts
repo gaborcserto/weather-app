@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { openMeteoConfig, weatherConfig } from './weather.config';
 
 describe('weatherConfig', () => {
@@ -41,12 +43,23 @@ describe('openMeteoConfig', () => {
         { baseUrl: 'https://example.test/', timeoutMs: 50 },
         { OPEN_METEO_TIMEOUT_MS: '100' },
       ),
-    ).toEqual({ baseUrl: 'https://example.test', timeoutMs: 50 });
+    ).toEqual({
+      baseUrl: 'https://example.test',
+      airQualityBaseUrl: 'https://air-quality-api.open-meteo.com/v1/air-quality',
+      timeoutMs: 50,
+    });
     expect(() => openMeteoConfig({}, { OPEN_METEO_TIMEOUT_MS: '0' })).toThrow(
       'Invalid OPEN_METEO_TIMEOUT_MS',
     );
     expect(() => openMeteoConfig({ baseUrl: 'http://example.test' }, {})).toThrow(
       'Open-Meteo base URL must use HTTPS',
     );
+    expect(() =>
+      openMeteoConfig({}, { OPEN_METEO_AIR_QUALITY_BASE_URL: 'http://air.example.test' }),
+    ).toThrow('Open-Meteo base URL must use HTTPS');
+    expect(
+      openMeteoConfig({}, { OPEN_METEO_AIR_QUALITY_BASE_URL: 'https://air.example.test/' })
+        .airQualityBaseUrl,
+    ).toBe('https://air.example.test');
   });
 });

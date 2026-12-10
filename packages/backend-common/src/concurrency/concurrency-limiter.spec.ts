@@ -1,3 +1,5 @@
+import { describe, expect, it, vi } from 'vitest';
+
 import { ConcurrencyLimiter } from './concurrency-limiter';
 
 describe('ConcurrencyLimiter', () => {
@@ -23,7 +25,7 @@ describe('ConcurrencyLimiter', () => {
 
     releaseFirst();
     await first;
-    const thirdOperation = jest.fn(async () => undefined);
+    const thirdOperation = vi.fn(async () => undefined);
     const third = limiter.run(thirdOperation);
     await Promise.resolve();
 
@@ -53,7 +55,7 @@ describe('ConcurrencyLimiter', () => {
     );
 
     const controller = new AbortController();
-    const operation = jest.fn(async () => undefined);
+    const operation = vi.fn(async () => undefined);
     const queued = limiter.run(operation, controller.signal);
     controller.abort(new Error('cancelled'));
 

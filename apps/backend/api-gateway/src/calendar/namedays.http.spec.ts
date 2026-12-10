@@ -1,6 +1,7 @@
 import { Module, type INestApplication } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { NEVER, of, throwError, type Observable } from 'rxjs';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import {
   calendarPatterns,
@@ -10,7 +11,8 @@ import {
 
 import { NamedaysController } from './namedays.controller';
 
-const send = jest.fn<Observable<NamedaysResponse>, [string, NamedaysTcpRequest]>();
+const send =
+  vi.fn<(pattern: string, request: NamedaysTcpRequest) => Observable<NamedaysResponse>>();
 
 @Module({
   controllers: [NamedaysController],

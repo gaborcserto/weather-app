@@ -1,4 +1,5 @@
 ﻿import { NestFactory } from '@nestjs/core';
+import { describe, expect, it, vi } from 'vitest';
 
 import { AppModule } from '../app.module';
 import { NewsFeedClient } from '../feed/transport/news-feed.client';
@@ -6,7 +7,7 @@ import { NewsAggregationService } from './news-aggregation.service';
 
 describe('production News aggregation', () => {
   it('resolves the provider and composes RSS, Atom and no-store retrieval', async () => {
-    const get = jest
+    const get = vi
       .spyOn(NewsFeedClient.prototype, 'get')
       .mockImplementation(async (id) =>
         Buffer.from(

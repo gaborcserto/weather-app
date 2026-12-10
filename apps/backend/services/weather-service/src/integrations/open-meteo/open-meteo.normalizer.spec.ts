@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { summarizeCurrentWeather } from '../../weather/weather.summary';
 import { normalizeWeather } from './open-meteo.normalizer';
 import type { OpenMeteoForecastResponse } from './open-meteo.types';
@@ -20,6 +22,7 @@ const providerForecast = {
     precipitation: 'mm',
     weather_code: 'wmo code',
     is_day: '',
+    uv_index: '',
   },
   hourly_units: { visibility: 'm', dew_point_2m: '°C' },
   daily_units: {
@@ -44,6 +47,7 @@ const providerForecast = {
     wind_gusts_10m: 18,
     cloud_cover: 80,
     precipitation: 0,
+    uv_index: 2.35,
   },
   hourly: { time: [1774742400, 1774746000], visibility: [10000, 9000], dew_point_2m: [4, 5] },
   daily: {
@@ -126,7 +130,7 @@ describe('normalizeWeather', () => {
   });
 
   it.each([undefined, null, '3600', 1.5, 60000])(
-    'isolates invalid offset %p to forecast',
+    'isolates invalid offset %o to forecast',
     (offset) => {
       const result = normalizeWeather({
         provider: { ...providerForecast, utc_offset_seconds: offset },
@@ -186,7 +190,7 @@ describe('normalizeWeather', () => {
   );
 
   it.each([undefined, null, 0, -1, 0.5, '900', Infinity])(
-    'rejects invalid precipitation interval %p independently of forecast',
+    'rejects invalid precipitation interval %o independently of forecast',
     (interval) => {
       const result = normalizeWeather({
         provider: { ...providerForecast, current: { ...providerForecast.current, interval } },
@@ -204,7 +208,7 @@ describe('normalizeWeather', () => {
   );
 
   it.each([undefined, null])(
-    'does not require an interval for absent precipitation %p',
+    'does not require an interval for absent precipitation %o',
     (precipitation) => {
       const result = normalizeWeather({
         provider: { ...providerForecast, current: { time: 1774742400, precipitation } },
@@ -221,7 +225,7 @@ describe('normalizeWeather', () => {
   );
 
   it.each([undefined, 'minutes'])(
-    'rejects interval unit %p for a supplied accumulation',
+    'rejects interval unit %o for a supplied accumulation',
     (interval) => {
       const result = normalizeWeather({
         provider: {
@@ -466,7 +470,7 @@ describe('normalizeWeather', () => {
     { time: [1774652400], uv_index_max: [-1] },
     { time: [1774652400], sunrise: [1e20] },
     { time: [1774652400], sunset: [] },
-  ])('rejects malformed daily data while preserving current: %p', (daily) => {
+  ])('rejects malformed daily data while preserving current: %o', (daily) => {
     const result = normalizeWeather({
       provider: { ...providerForecast, daily },
       location,
@@ -499,7 +503,11 @@ describe('normalizeWeather', () => {
     expect(unknown.forecast).toMatchObject({
       status: 'available',
       data: [
-        { weather: { condition: 'unknown', isDay: null }, sunrise: null, precipitation: null },
+        {
+          weather: { condition: 'unknown', intensity: null, isDay: null },
+          sunrise: null,
+          precipitation: null,
+        },
       ],
     });
   });
@@ -521,7 +529,7 @@ describe('normalizeWeather', () => {
     { time: 1774744200, precipitation: -1 },
     { time: 1774744200, is_day: 2 },
     { time: 1774744200, weather_code: 3.5 },
-  ])('rejects invalid current data while keeping forecast: %p', (current) => {
+  ])('rejects invalid current data while keeping forecast: %o', (current) => {
     const result = normalizeWeather({
       provider: { ...providerForecast, current },
       location,
@@ -539,7 +547,7 @@ describe('normalizeWeather', () => {
     { time: ['1774742400'], visibility: [10000] },
     { time: [1774744200], visibility: ['bad'] },
     { time: [1774744200], visibility: [] },
-  ])('rejects malformed hourly inputs used by current weather: %p', (hourly) => {
+  ])('rejects malformed hourly inputs used by current weather: %o', (hourly) => {
     const result = normalizeWeather({
       provider: { ...providerForecast, hourly },
       location,
@@ -572,7 +580,7 @@ describe('normalizeWeather', () => {
       temperature: 12,
       dewPoint: 4,
       visibility: 10,
-      weather: { condition: 'overcast', isDay: true },
+      weather: { condition: 'overcast', intensity: null, isDay: true },
     });
 
     if (result.forecast.status !== 'available') {
@@ -580,8 +588,16 @@ describe('normalizeWeather', () => {
     }
 
     expect(result.forecast.data).toHaveLength(2);
-    expect(result.current.data.weather).toEqual({ condition: 'overcast', isDay: true });
-    expect(result.forecast.data[0].weather).toEqual({ condition: 'overcast', isDay: null });
+    expect(result.current.data.weather).toEqual({
+      condition: 'overcast',
+      intensity: null,
+      isDay: true,
+    });
+    expect(result.forecast.data[0].weather).toEqual({
+      condition: 'overcast',
+      intensity: null,
+      isDay: null,
+    });
     expect(result.forecast.data[0]).toMatchObject({
       date: '2026-03-28',
       sunrise: '2026-03-28T05:11:00.000Z',
@@ -589,6 +605,40 @@ describe('normalizeWeather', () => {
     });
     expect(result.current.freshness.staleAt).toBe('2026-03-28T12:15:00.000Z');
   });
+
+  it('maps the current UV index and the graded condition intensity', () => {
+    const result = normalizeWeather({
+      provider: { ...providerForecast, current: { ...providerForecast.current, weather_code: 65 } },
+      location,
+      retrievedAt: '2026-03-28T12:00:00Z',
+      freshnessMs: 0,
+    });
+
+    expect(result.current).toMatchObject({
+      status: 'available',
+      data: { uvIndex: 2.35, weather: { condition: 'rain', intensity: 'heavy', isDay: true } },
+    });
+  });
+
+  it.each([[-1], [Number.POSITIVE_INFINITY], ['3']])(
+    'rejects an invalid current UV index %o',
+    (uvIndex) => {
+      const result = normalizeWeather({
+        provider: {
+          ...providerForecast,
+          current: { ...providerForecast.current, uv_index: uvIndex },
+        },
+        location,
+        retrievedAt: '2026-03-28T12:00:00Z',
+        freshnessMs: 0,
+      });
+
+      expect(result.current).toEqual({
+        status: 'unavailable',
+        reason: 'PROVIDER_INVALID_RESPONSE',
+      });
+    },
+  );
 
   it('keeps absent and nullable measurements null and unknown conditions unknown', () => {
     const sparse = {
@@ -612,8 +662,10 @@ describe('normalizeWeather', () => {
     expect(result.current.data.apparentTemperature).toBeNull();
     expect(result.current.data.dewPoint).toBeNull();
     expect(result.current.data.visibility).toBeNull();
+    expect(result.current.data.uvIndex).toBeNull();
     expect(result.current.data.weather).toEqual({
       condition: 'unknown',
+      intensity: null,
       isDay: null,
     });
   });
@@ -677,7 +729,7 @@ describe('normalizeWeather', () => {
       units: weather.units,
       location: weather.location,
       temperature: 12,
-      weather: { condition: 'overcast', isDay: true },
+      weather: { condition: 'overcast', intensity: null, isDay: true },
       observedAt: weather.current.data.observedAt,
       freshness: weather.current.freshness,
     });

@@ -1,3 +1,5 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import { OpenMeteoClient, OpenMeteoProviderError } from './open-meteo.client';
 
 const validPayload = {
@@ -14,12 +16,12 @@ describe('OpenMeteoClient', () => {
 
   afterEach(() => {
     global.fetch = originalFetch;
-    jest.restoreAllMocks();
+    vi.restoreAllMocks();
   });
 
   it('builds a 14-day canonical-unit request and preserves nullable provider data', async () => {
-    const fetchMock = jest
-      .fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>()
+    const fetchMock = vi
+      .fn<typeof fetch>()
       .mockResolvedValue(new Response(JSON.stringify(validPayload)));
     global.fetch = fetchMock;
     const result = await new OpenMeteoClient({
@@ -41,14 +43,15 @@ describe('OpenMeteoClient', () => {
     expect(request.searchParams.get('wind_speed_unit')).toBe('kmh');
     expect(request.searchParams.get('precipitation_unit')).toBe('mm');
     expect(request.searchParams.get('current')).toContain('wind_gusts_10m');
+    expect(request.searchParams.get('current')).toContain('uv_index');
     expect(request.searchParams.get('hourly')).toBe('visibility,dew_point_2m');
     expect(request.searchParams.get('daily')).toContain('sunrise');
     expect(result.current).toEqual(validPayload.current);
   });
 
   it('requests provider-native imperial units', async () => {
-    const fetchMock = jest
-      .fn<ReturnType<typeof fetch>, Parameters<typeof fetch>>()
+    const fetchMock = vi
+      .fn<typeof fetch>()
       .mockResolvedValue(new Response(JSON.stringify(validPayload)));
     global.fetch = fetchMock;
 
@@ -72,7 +75,7 @@ describe('OpenMeteoClient', () => {
     [0, -181],
     [Number.NaN, 0],
   ])('rejects invalid coordinates before fetch (%s, %s)', async (lat, lon) => {
-    const fetchMock = jest.fn();
+    const fetchMock = vi.fn();
     global.fetch = fetchMock;
 
     await expect(new OpenMeteoClient().fetchForecast(lat, lon)).rejects.toBeInstanceOf(
@@ -82,7 +85,7 @@ describe('OpenMeteoClient', () => {
   });
 
   it('rejects redirects and carries Retry-After without following them', async () => {
-    const fetchMock = jest
+    const fetchMock = vi
       .fn()
       .mockResolvedValue(new Response(null, { status: 429, headers: { 'Retry-After': '60' } }));
 
@@ -105,9 +108,9 @@ describe('OpenMeteoClient', () => {
   it('propagates cancellation to the provider fetch', async () => {
     const controller = new AbortController();
     let fetchSignal: AbortSignal | null | undefined;
-    global.fetch = jest.fn(
+    global.fetch = vi.fn<typeof fetch>(
       (_url, init) =>
-        new Promise((_resolve, reject) => {
+        new Promise<Response>((_resolve, reject) => {
           fetchSignal = init?.signal;
           init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
         }),
@@ -120,7 +123,7 @@ describe('OpenMeteoClient', () => {
   });
 
   it.each([400, 429, 503])('maps HTTP %i to a safe provider error', async (status) => {
-    global.fetch = jest.fn().mockResolvedValue(new Response('secret provider detail', { status }));
+    global.fetch = vi.fn().mockResolvedValue(new Response('secret provider detail', { status }));
 
     await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({
       code: 'HTTP_ERROR',
@@ -130,13 +133,13 @@ describe('OpenMeteoClient', () => {
   });
 
   it('handles malformed JSON and incomplete structures', async () => {
-    global.fetch = jest.fn().mockResolvedValue(new Response('{bad'));
+    global.fetch = vi.fn().mockResolvedValue(new Response('{bad'));
 
     await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({
       code: 'INVALID_RESPONSE',
     });
 
-    global.fetch = jest.fn().mockResolvedValue(new Response('{}'));
+    global.fetch = vi.fn().mockResolvedValue(new Response('{}'));
 
     await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({
       code: 'INVALID_RESPONSE',
@@ -144,21 +147,21 @@ describe('OpenMeteoClient', () => {
   });
 
   it.each([
-    null,
-    [],
-    'invalid',
-    {},
-    { ...validPayload, latitude: null },
-    { ...validPayload, latitude: 91 },
-    { ...validPayload, longitude: -181 },
-    { ...validPayload, longitude: '19' },
-    { ...validPayload, timezone: null },
-    { ...validPayload, timezone: '' },
-    { ...validPayload, timezone: '+01:00' },
-    { ...validPayload, timezone: 'Not/A_Zone' },
-    { ...validPayload, error: true, reason: 'private' },
-  ])('rejects invalid shared response metadata: %p', async (payload) => {
-    global.fetch = jest.fn().mockResolvedValue(new Response(JSON.stringify(payload)));
+    [null],
+    [[]],
+    ['invalid'],
+    [{}],
+    [{ ...validPayload, latitude: null }],
+    [{ ...validPayload, latitude: 91 }],
+    [{ ...validPayload, longitude: -181 }],
+    [{ ...validPayload, longitude: '19' }],
+    [{ ...validPayload, timezone: null }],
+    [{ ...validPayload, timezone: '' }],
+    [{ ...validPayload, timezone: '+01:00' }],
+    [{ ...validPayload, timezone: 'Not/A_Zone' }],
+    [{ ...validPayload, error: true, reason: 'private' }],
+  ])('rejects invalid shared response metadata: %o', async (payload) => {
+    global.fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(payload)));
 
     await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({
       code: 'INVALID_RESPONSE',
@@ -168,7 +171,7 @@ describe('OpenMeteoClient', () => {
 
   it('passes malformed current and hourly sections to section validation', async () => {
     const payload = { ...validPayload, current: null, hourly: null };
-    global.fetch = jest.fn().mockResolvedValue(new Response(JSON.stringify(payload)));
+    global.fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(payload)));
 
     await expect(new OpenMeteoClient().fetchForecast(1, 2)).resolves.toMatchObject({
       current: null,
@@ -179,7 +182,7 @@ describe('OpenMeteoClient', () => {
 
   it('passes malformed daily data to forecast section validation', async () => {
     const payload = { ...validPayload, daily: null };
-    global.fetch = jest.fn().mockResolvedValue(new Response(JSON.stringify(payload)));
+    global.fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(payload)));
 
     await expect(new OpenMeteoClient().fetchForecast(1, 2)).resolves.toMatchObject({
       current: validPayload.current,
@@ -188,7 +191,7 @@ describe('OpenMeteoClient', () => {
   });
 
   it('rejects an oversized provider response', async () => {
-    global.fetch = jest.fn().mockResolvedValue(new Response('x'.repeat(1024 * 1024 + 1)));
+    global.fetch = vi.fn().mockResolvedValue(new Response('x'.repeat(1024 * 1024 + 1)));
 
     await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({
       code: 'INVALID_RESPONSE',
@@ -196,22 +199,63 @@ describe('OpenMeteoClient', () => {
   });
 
   it('maps network failures and aborts timed out requests', async () => {
-    global.fetch = jest.fn().mockRejectedValue(new Error('private network detail'));
+    global.fetch = vi.fn().mockRejectedValue(new Error('private network detail'));
 
     await expect(new OpenMeteoClient().fetchForecast(1, 2)).rejects.toMatchObject({
       code: 'NETWORK_ERROR',
       message: 'Weather provider request failed',
     });
 
-    global.fetch = jest.fn(
+    global.fetch = vi.fn<typeof fetch>(
       (_url, init) =>
-        new Promise((_resolve, reject) => {
+        new Promise<Response>((_resolve, reject) => {
           init?.signal?.addEventListener('abort', () => reject(new Error('aborted')));
         }),
     );
 
     await expect(new OpenMeteoClient({ timeoutMs: 5 }).fetchForecast(1, 2)).rejects.toMatchObject({
       code: 'TIMEOUT',
+    });
+  });
+
+  it('requests current air quality from the configured endpoint', async () => {
+    const payload = { latitude: 47.5, longitude: 19, timezone: 'Europe/Budapest', current: {} };
+    const fetchMock = vi
+      .fn<typeof fetch>()
+      .mockResolvedValue(new Response(JSON.stringify(payload)));
+    global.fetch = fetchMock;
+
+    await expect(
+      new OpenMeteoClient({ airQualityBaseUrl: 'https://air.test/aq' }).fetchAirQuality(47.5, 19),
+    ).resolves.toEqual(payload);
+
+    const request = fetchMock.mock.calls[0]?.[0];
+
+    if (!(request instanceof URL)) {
+      throw new Error('Expected a URL request');
+    }
+
+    expect(request.origin + request.pathname).toBe('https://air.test/aq');
+    expect(request.searchParams.get('current')).toBe(
+      'european_aqi,pm2_5,pm10,nitrogen_dioxide,ozone',
+    );
+    expect(request.searchParams.get('timeformat')).toBe('unixtime');
+  });
+
+  it('rejects invalid air quality coordinates and responses', async () => {
+    const fetchMock = vi.fn<typeof fetch>();
+    global.fetch = fetchMock;
+
+    await expect(new OpenMeteoClient().fetchAirQuality(95, 0)).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    fetchMock.mockResolvedValue(new Response(JSON.stringify({ error: true, reason: 'detail' })));
+
+    await expect(new OpenMeteoClient().fetchAirQuality(1, 2)).rejects.toMatchObject({
+      code: 'INVALID_RESPONSE',
+      message: 'Air quality provider response is incomplete or invalid',
     });
   });
 });

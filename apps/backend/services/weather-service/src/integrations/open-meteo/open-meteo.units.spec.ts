@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { convertPressure, convertVisibility } from './open-meteo.units';
 
 describe('Open-Meteo source unit conversion', () => {

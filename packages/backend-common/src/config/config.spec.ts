@@ -1,3 +1,5 @@
+import { expect, test } from 'vitest';
+
 import { gatewayAddress, newsTcpTimeout, serviceAddress, tcpTimeout } from './config';
 
 test('uses loopback defaults and accepts configured addresses', () => {

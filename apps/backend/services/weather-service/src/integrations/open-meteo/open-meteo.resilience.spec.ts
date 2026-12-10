@@ -1,23 +1,26 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+
 import { WeatherService } from '../../weather/weather.service';
-import { OpenMeteoClient, OpenMeteoProviderError } from './open-meteo.client';
-import { forecast, location } from './open-meteo.integration-fixture';
+import { OpenMeteoProviderError } from './open-meteo.client';
+import { fixtureClient, forecast, location } from './open-meteo.integration-fixture';
 import { OpenMeteoWeatherProvider } from './open-meteo.weather-provider';
 
 describe('WeatherService provider resilience', () => {
   afterEach(() => {
-    jest.restoreAllMocks();
-    jest.useRealTimers();
+    vi.restoreAllMocks();
+    vi.useRealTimers();
   });
 
   it('coalesces incomplete requests and applies the provider budget to repeated refreshes', async () => {
     const previous = process.env.WEATHER_PROVIDER_BUDGET_MINUTE;
 
-    process.env.WEATHER_PROVIDER_BUDGET_MINUTE = '2';
+    // Each refresh spends two calls: forecast and air quality.
+    process.env.WEATHER_PROVIDER_BUDGET_MINUTE = '4';
 
     try {
-      const client = new OpenMeteoClient();
+      const client = fixtureClient();
       const service = new WeatherService(new OpenMeteoWeatherProvider(client));
-      const fetch = jest
+      const fetch = vi
         .spyOn(client, 'fetchForecast')
         .mockResolvedValue({ ...forecast, daily: null });
 
@@ -50,7 +53,7 @@ describe('WeatherService provider resilience', () => {
 
     try {
       let notifyStarted = () => {};
-      const client = new OpenMeteoClient();
+      const client = fixtureClient();
 
       const started = new Promise<void>((resolve) => {
         notifyStarted = resolve;
@@ -60,7 +63,7 @@ describe('WeatherService provider resilience', () => {
         release = resolve;
       });
 
-      const fetch = jest.spyOn(client, 'fetchForecast').mockImplementation(async () => {
+      const fetch = vi.spyOn(client, 'fetchForecast').mockImplementation(async () => {
         notifyStarted();
         await gate;
 
@@ -95,11 +98,11 @@ describe('WeatherService provider resilience', () => {
   });
 
   it('honors provider cooldown after an incomplete response', async () => {
-    jest.useFakeTimers();
-    const client = new OpenMeteoClient();
+    vi.useFakeTimers();
+    const client = fixtureClient();
     const service = new WeatherService(new OpenMeteoWeatherProvider(client));
 
-    const fetch = jest
+    const fetch = vi
       .spyOn(client, 'fetchForecast')
       .mockResolvedValueOnce({ ...forecast, daily: null })
       .mockRejectedValueOnce(new OpenMeteoProviderError('HTTP_ERROR', 'limited', 429, 60_000))
@@ -111,7 +114,7 @@ describe('WeatherService provider resilience', () => {
 
     expect(fetch).toHaveBeenCalledTimes(2);
 
-    await jest.advanceTimersByTimeAsync(60_000);
+    await vi.advanceTimersByTimeAsync(60_000);
 
     await expect(service.getWeather(location)).resolves.toMatchObject({
       forecast: { status: 'available' },
@@ -124,25 +127,25 @@ describe('WeatherService provider resilience', () => {
     ['TIMEOUT', 'PROVIDER_TIMEOUT'],
     ['INVALID_RESPONSE', 'PROVIDER_INVALID_RESPONSE'],
   ] as const)('normalizes %s failures as %s', async (code, reason) => {
-    jest.useFakeTimers();
-    const provider = new OpenMeteoClient();
+    vi.useFakeTimers();
+    const provider = fixtureClient();
     const service = new WeatherService(new OpenMeteoWeatherProvider(provider));
 
-    jest
-      .spyOn(provider, 'fetchForecast')
-      .mockRejectedValue(new OpenMeteoProviderError(code, 'private detail'));
+    vi.spyOn(provider, 'fetchForecast').mockRejectedValue(
+      new OpenMeteoProviderError(code, 'private detail'),
+    );
 
     const result = expect(service.getWeather(location, 'trace-1')).rejects.toMatchObject({
       reason,
     });
 
-    await jest.advanceTimersByTimeAsync(5_000);
+    await vi.advanceTimersByTimeAsync(5_000);
     await result;
   });
 
   it('coalesces same-location concurrent requests and serves the populated cache', async () => {
-    const provider = new OpenMeteoClient();
-    jest.spyOn(provider, 'fetchForecast').mockResolvedValue(forecast);
+    const provider = fixtureClient();
+    vi.spyOn(provider, 'fetchForecast').mockResolvedValue(forecast);
     const service = new WeatherService(new OpenMeteoWeatherProvider(provider));
     const [first, coalesced] = await Promise.all([
       service.getWeather(location),
@@ -161,11 +164,10 @@ describe('WeatherService provider resilience', () => {
   });
 
   it('keeps different locations independent and recovers after a provider failure', async () => {
-    const provider = new OpenMeteoClient();
+    const provider = fixtureClient();
     const service = new WeatherService(new OpenMeteoWeatherProvider(provider));
 
-    jest
-      .spyOn(provider, 'fetchForecast')
+    vi.spyOn(provider, 'fetchForecast')
       .mockRejectedValueOnce(new Error('failure'))
       .mockResolvedValue(forecast);
 
@@ -181,11 +183,11 @@ describe('WeatherService provider resilience', () => {
   });
 
   it('serves fresh cached locations during a provider cooldown and resumes afterward', async () => {
-    jest.useFakeTimers();
-    jest.setSystemTime(new Date('2026-03-28T12:00:00Z'));
-    const provider = new OpenMeteoClient();
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-03-28T12:00:00Z'));
+    const provider = fixtureClient();
     const service = new WeatherService(new OpenMeteoWeatherProvider(provider));
-    const fetch = jest.spyOn(provider, 'fetchForecast').mockResolvedValue(forecast);
+    const fetch = vi.spyOn(provider, 'fetchForecast').mockResolvedValue(forecast);
     const other = { ...location, name: 'Other' };
     const cached = await service.getWeather(location);
 
@@ -200,7 +202,7 @@ describe('WeatherService provider resilience', () => {
     });
     expect(fetch).toHaveBeenCalledTimes(2);
 
-    jest.setSystemTime(new Date('2026-03-28T12:01:00Z'));
+    vi.setSystemTime(new Date('2026-03-28T12:01:00Z'));
     fetch.mockResolvedValue(forecast);
 
     await expect(service.getWeather(other)).resolves.toMatchObject({ current: expect.any(Object) });
@@ -208,16 +210,16 @@ describe('WeatherService provider resilience', () => {
   });
 
   it('retries a transient server failure once and does not retry a permanent response', async () => {
-    jest.useFakeTimers();
-    const provider = new OpenMeteoClient();
+    vi.useFakeTimers();
+    const provider = fixtureClient();
     const service = new WeatherService(new OpenMeteoWeatherProvider(provider));
-    const fetch = jest
+    const fetch = vi
       .spyOn(provider, 'fetchForecast')
       .mockRejectedValueOnce(new OpenMeteoProviderError('HTTP_ERROR', 'server', 503))
       .mockResolvedValue(forecast);
     const request = service.getWeather(location);
 
-    await jest.advanceTimersByTimeAsync(1_000);
+    await vi.advanceTimersByTimeAsync(1_000);
 
     await expect(request).resolves.toMatchObject({ current: expect.any(Object) });
     expect(fetch).toHaveBeenCalledTimes(2);

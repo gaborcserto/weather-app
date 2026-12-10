@@ -4,6 +4,7 @@ import { createConnection, createServer, type Server, type Socket } from 'node:n
 import { Controller, Module } from '@nestjs/common';
 import { NestFactory } from '@nestjs/core';
 import { MessagePattern, Payload, Transport } from '@nestjs/microservices';
+import { expect, it, vi } from 'vitest';
 
 import type { PingRequest } from '@weather-news/contracts';
 
@@ -20,7 +21,7 @@ import {
   portOf,
 } from './test-support/transport-lifecycle';
 
-const received = jest.fn<void, [PingRequest]>();
+const received = vi.fn<(request: PingRequest) => void>();
 
 @Controller()
 class PingController {
@@ -157,7 +158,7 @@ it('binds two TCP microservices concurrently to different assigned ports', async
 it('retains the original failure and attempts every cleanup after another cleanup fails', async () => {
   const original = new Error('test failure');
   const cleanupFailure = new Error('cleanup failure');
-  const remainingCleanup = jest.fn();
+  const remainingCleanup = vi.fn();
   let result: unknown;
 
   try {
@@ -303,7 +304,7 @@ it('closes an acquired listener and accepted connection after later setup fails'
 it('forces listener disposal after a stalled application close and reports the timeout', async () => {
   const server = createServer();
   const original = new Error('assertion failed');
-  const remaining = jest.fn();
+  const remaining = vi.fn();
 
   await expect(
     withCleanup(async (register) => {
@@ -328,7 +329,7 @@ it('restores a spy after a later setup failure', async () => {
 
   await expect(
     withCleanup(async (register) => {
-      const spy = jest.spyOn(Date, 'now').mockReturnValue(123);
+      const spy = vi.spyOn(Date, 'now').mockReturnValue(123);
       register(() => spy.mockRestore());
 
       expect(Date.now()).toBe(123);
@@ -346,11 +347,9 @@ it('closes the acquired gateway when listening fails', async () => {
   await once(occupied, 'listening', { signal: AbortSignal.timeout(2500) });
   const occupiedPort = portOf(occupied);
   let acquiredServer: Server | undefined;
-  jest.resetModules();
-  jest.doMock('@weather-news/backend-common', () => ({
-    ...jest.requireActual<typeof import('@weather-news/backend-common')>(
-      '@weather-news/backend-common',
-    ),
+  vi.resetModules();
+  vi.doMock('@weather-news/backend-common', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@weather-news/backend-common')>()),
     gatewayAddress: () => ({ host: '127.0.0.1', port: occupiedPort }),
   }));
 
@@ -366,8 +365,8 @@ it('closes the acquired gateway when listening fails', async () => {
     expect(acquiredServer).toBeDefined();
     expect(acquiredServer?.listening).toBe(false);
   } finally {
-    jest.dontMock('@weather-news/backend-common');
-    jest.resetModules();
+    vi.doUnmock('@weather-news/backend-common');
+    vi.resetModules();
     const closed = once(occupied, 'close', { signal: AbortSignal.timeout(2500) });
     occupied.close();
     await closed;
@@ -375,11 +374,9 @@ it('closes the acquired gateway when listening fails', async () => {
 });
 
 it('owns the gateway before a delayed real listen and closes a late listener', async () => {
-  jest.resetModules();
-  jest.doMock('@weather-news/backend-common', () => ({
-    ...jest.requireActual<typeof import('@weather-news/backend-common')>(
-      '@weather-news/backend-common',
-    ),
+  vi.resetModules();
+  vi.doMock('@weather-news/backend-common', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@weather-news/backend-common')>()),
     gatewayAddress: () => ({ host: '127.0.0.1', port: 0 }),
   }));
 
@@ -459,8 +456,8 @@ it('owns the gateway before a delayed real listen and closes a late listener', a
     expect(ownedServer.listening).toBe(false);
   } finally {
     await closeApp?.();
-    jest.dontMock('@weather-news/backend-common');
-    jest.resetModules();
+    vi.doUnmock('@weather-news/backend-common');
+    vi.resetModules();
   }
 }, 15000);
 
@@ -468,11 +465,9 @@ it('preserves both startup and cleanup errors in the real bootstrap', async () =
   const startupError = new Error('startup failure');
   const cleanupError = new Error('cleanup failure');
   let ownedServer: Server | undefined;
-  jest.resetModules();
-  jest.doMock('@weather-news/backend-common', () => ({
-    ...jest.requireActual<typeof import('@weather-news/backend-common')>(
-      '@weather-news/backend-common',
-    ),
+  vi.resetModules();
+  vi.doMock('@weather-news/backend-common', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@weather-news/backend-common')>()),
     gatewayAddress: () => ({ host: '127.0.0.1', port: 0 }),
   }));
 
@@ -499,8 +494,8 @@ it('preserves both startup and cleanup errors in the real bootstrap', async () =
     expect(ownedServer).toBeDefined();
     expect(ownedServer?.listening).toBe(false);
   } finally {
-    jest.dontMock('@weather-news/backend-common');
-    jest.resetModules();
+    vi.doUnmock('@weather-news/backend-common');
+    vi.resetModules();
   }
 });
 
@@ -513,7 +508,7 @@ it('rejects overlapping gateways and permits sequential owned instances', async 
 
       await expect(
         withCleanup(async (nestedRegister) => {
-          jest.resetModules();
+          vi.resetModules();
           const reloaded = await import('./test-support/gateway-transport');
           await reloaded.startGateway(gatewayEnvironment(12345), nestedRegister);
         }),
