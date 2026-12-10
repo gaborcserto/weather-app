@@ -7,6 +7,8 @@ export type WeatherIcon =
   | 'partly-cloudy-day'
   | 'partly-cloudy-night'
   | 'overcast'
+  // A single cloud for illustrations; no weather condition maps to it.
+  | 'cloudy'
   | 'fog'
   | 'drizzle'
   | 'rain'

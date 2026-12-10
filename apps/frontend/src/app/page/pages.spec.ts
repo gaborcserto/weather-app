@@ -29,6 +29,6 @@ describe('supporting pages', () => {
   it('uses the not-found page for the removed settings route', async () => {
     TestBed.configureTestingModule({ providers: [provideRouter(routes)] });
     const harness = await RouterTestingHarness.create('/settings');
-    expect(harness.routeNativeElement?.textContent).toContain('Page not found');
+    expect(harness.routeNativeElement?.textContent).toContain('This page has drifted away');
   });
 });

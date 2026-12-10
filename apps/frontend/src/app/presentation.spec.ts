@@ -33,7 +33,9 @@ describe('localized presentation', () => {
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
 
-    expect(element.querySelector('h1')?.textContent).toBe('Page not found');
+    expect(element.querySelector('h1')?.textContent?.trim()).toBe(
+      'Error code 404 – This page has drifted away',
+    );
     expect(element.querySelector('header')).toBeNull();
     expect(element.querySelector('footer')).toBeNull();
   });
@@ -56,9 +58,13 @@ describe('error page localization', () => {
   });
 
   it.each([
-    ['500', 'Something went wrong', 'Valami hiba történt'],
-    ['503', 'Service unavailable', 'A szolgáltatás nem érhető el'],
-    ['offline', 'You are offline', 'Nincs internetkapcsolat'],
+    ['500', 'Error code 500 – Something went wrong', 'Hibakód: 500 – Valami hiba történt'],
+    [
+      '503',
+      'Error code 503 – Weather is taking a short break',
+      'Hibakód: 503 – Az időjárás most egy kis szünetet tart',
+    ],
+    ['offline', "You're offline", 'Nincs internetkapcsolat'],
   ])('localizes the %s error page in both languages', async (kind, english, hungarian) => {
     TestBed.configureTestingModule({ imports: [App], providers: [provideRouter(routes)] });
     const fixture = TestBed.createComponent(App);
@@ -68,12 +74,12 @@ describe('error page localization', () => {
     await fixture.whenStable();
     const heading = (fixture.nativeElement as HTMLElement).querySelector('h1');
 
-    expect(heading?.textContent).toBe(english);
+    expect(heading?.textContent?.trim()).toBe(english);
 
     locale.setLanguage('hu');
     await fixture.whenStable();
 
-    expect(heading?.textContent).toBe(hungarian);
+    expect(heading?.textContent?.trim()).toBe(hungarian);
   });
 });
 

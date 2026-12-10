@@ -63,6 +63,12 @@
   /* Scrollable overlays: a slim blue thumb at 3:1 on the surface, on a transparent track. */
   --color-scrollbar-thumb: #5f8db1;
   --color-scrollbar-track: transparent;
+  /*
+   * Illustration details drawn on Meteocons clouds, which are light in both themes, so the ink is
+   * not themed (9:1 on the cloud). The shadow separates a light cloud from the light page.
+   */
+  --color-illustration-ink: #334155;
+  --color-illustration-shadow: rgb(40 85 116 / 28%);
   --font-body: Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* Type scale shared by panels; component styles pick from it rather than inventing sizes. */
   --text-xs: 0.8125rem;

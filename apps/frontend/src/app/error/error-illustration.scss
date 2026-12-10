@@ -1,0 +1,67 @@
+// Sized in em so the artwork scales with the error-code digits around it.
+:host {
+  display: inline-grid;
+  place-items: center;
+  width: 1.7em;
+  aspect-ratio: 1;
+  flex: none;
+}
+.weather {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+img,
+.face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+// The light cloud sits on a light page in the light theme; a soft shadow separates it.
+img {
+  filter: drop-shadow(0 0.03em 0.05em var(--color-illustration-shadow));
+}
+.face {
+  overflow: visible;
+  fill: var(--color-illustration-ink);
+  stroke: var(--color-illustration-ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.face path {
+  fill: none;
+}
+// The snooze marks are outside the cloud, on the page background.
+.face .snooze {
+  stroke: var(--color-accent);
+  stroke-width: 2;
+  animation: doze 4s ease-in-out infinite;
+}
+.symbol {
+  font-size: 1em;
+  color: var(--color-accent);
+}
+.drift {
+  animation: drift 6s ease-in-out infinite;
+}
+
+// Both animations start and end at the resting state, which is also the reduced-motion state.
+@keyframes drift {
+  50% {
+    transform: translateY(-3%);
+  }
+}
+@keyframes doze {
+  50% {
+    opacity: 0.35;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .drift,
+  .face .snooze {
+    animation: none;
+  }
+}

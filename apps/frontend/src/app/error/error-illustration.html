@@ -1,0 +1,31 @@
+@let current = art();
+@if (current.type === 'weather') {
+  <span class="weather" [class.drift]="current.face !== 'sleeping'">
+    <img [src]="iconPath(current.icon)" alt="" width="128" height="128" />
+    @if (current.face) {
+      <!-- Drawn in the Meteocons 128-unit grid, centred on the lower body of the cloud. -->
+      <svg class="face" viewBox="0 0 128 128" focusable="false" [attr.data-face]="current.face">
+        @switch (current.face) {
+          @case ('sleeping') {
+            <path d="M51 71q4 4 8 0M69 71q4 4 8 0" />
+            <path class="snooze" d="M92 40h7l-7 8h7M103 26h5l-5 6h5" />
+          }
+          @case ('confused') {
+            <path d="M50 64.5l7 .5M70 62.5q4-3.5 8 0" />
+            <circle cx="55" cy="71" r="2.6" />
+            <circle cx="73" cy="71" r="2.6" />
+            <path d="M57 80.5q2.3-2 4.6 0t4.6 0 4.6 0" />
+          }
+          @default {
+            <path d="M50 65.5l7-2.5M71 63l7 2.5" />
+            <circle cx="55" cy="71" r="2.6" />
+            <circle cx="73" cy="71" r="2.6" />
+            <path d="M58.5 81.5q5.5-3.5 11 0" />
+          }
+        }
+      </svg>
+    }
+  </span>
+} @else {
+  <ng-icon class="symbol" [name]="current.symbol" strokeWidth="1.5" />
+}

@@ -1,6 +1,6 @@
 ﻿import { Routes } from '@angular/router';
 
-import { ErrorPage } from './error-page';
+import { ErrorPage } from './error/error-page';
 
 export const routes: Routes = [
   {
