@@ -1,10 +1,21 @@
 # Weather & News Dashboard
 
-A bilingual Hungarian and English dashboard for weather, calendar information, and news. The backend provides weather forecasts, location search, name days, public holidays, and selected news feeds. An Angular application shell is in place; connecting the dashboard features and completing the interface are planned.
+A bilingual Hungarian and English dashboard for weather, calendar information, and news. It shows current weather and forecasts, name days, public holidays, and headlines from selected news feeds. Search for a location or use your current position, save and reorder favorite locations, and choose a language, theme, and temperature unit. Preferences are stored locally in the browser.
+
+## Screenshots
+
+- [Dashboard — Light theme](docs/screenshots/dashboard-light.webp)
+- [Dashboard — Dark theme](docs/screenshots/dashboard-dark.webp)
+- [Dashboard — Mobile](docs/screenshots/dashboard-mobile.webp)
+- [Dashboard — Tablet](docs/screenshots/dashboard-tablet.webp)
+- [Favorite locations](docs/screenshots/favorites.webp)
+- [News](docs/screenshots/news.webp)
 
 ## Technology and architecture
 
-The project uses Angular, NestJS, TypeScript, npm workspaces, and Turborepo. The Angular frontend communicates with a REST API Gateway. The gateway connects to independent Weather, Geocoding, Calendar, and News services over private TCP. Shared packages contain contracts and backend utilities. Local development runs native Node.js processes.
+The project uses Angular, NestJS, TypeScript, npm workspaces, and Turborepo. The Angular frontend communicates with a REST API Gateway. The gateway connects to independent Weather, Geocoding, Calendar, and News services over private TCP. The frontend accesses the gateway through the same-origin `/api` prefix. Shared packages contain contracts and backend utilities. Local development runs native Node.js processes.
+
+The frontend is in `apps/frontend`; the gateway and services are under `apps/backend`. Shared packages live in `packages`, development tooling in `scripts`, and maintained documentation in `docs`.
 
 ## Getting started
 
@@ -31,4 +42,12 @@ npm test
 npm run build
 ```
 
-See the [development guide](docs/development.md) for verification details, [contract organization](docs/contracts-organization.md) for service boundaries, and [framework implementation](docs/framework-implementation.md) for implementation guidance.
+Tests use Vitest. Formatting uses Oxfmt; linting uses Oxlint and ESLint. See the [development guide](docs/development.md) for verification details, [contract organization](docs/contracts-organization.md) for service boundaries, and [framework implementation](docs/framework-implementation.md) for implementation guidance.
+
+## Data sources and attribution
+
+Weather, air quality, and location search use Open-Meteo; reverse geocoding uses Nominatim and OpenStreetMap data. Public holidays use Nager.Date, and news headlines come from selected publisher RSS feeds with links to the original articles. The application includes a local name-day dataset. See the [development guide](docs/development.md) for provider configuration and attribution. Provider validation and RSS licensing remain open before deployment.
+
+## License
+
+No project license is specified in this repository. Bundled weather icons have their own [license](apps/frontend/public/weather-icons/LICENSE.txt).
