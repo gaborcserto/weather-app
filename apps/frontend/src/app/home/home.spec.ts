@@ -15,6 +15,16 @@ import { TemperatureUnitPreference } from '../weather/temperature';
 import { WeatherApi } from '../weather/weather-api';
 import { Home } from './home';
 
+// Dashboard tests exercise forecast content, while jsdom cannot render Chart.js canvases.
+vi.mock('chart.js', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('chart.js')>()),
+  Chart: class {
+    static register(): void {}
+    destroy(): void {}
+    draw(): void {}
+  },
+}));
+
 const exampleLocation: SavedLocation = {
   id: 'XX:1.0000:2.0000',
   name: 'Example city',
