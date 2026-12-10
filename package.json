@@ -17,29 +17,31 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "dev": "turbo run dev",
+    "dev": "turbo run dev:preflight && turbo run dev dev:status",
+    "dev:preflight": "node scripts/dev-startup.mjs preflight",
+    "dev:status": "node scripts/dev-startup.mjs status",
     "prepare": "husky",
     "check:staged": "node scripts/check-staged.mjs",
     "agents:validate": "node scripts/validate-agents.mjs",
     "tooling:test": "node --test scripts/*.test.mjs",
-    "readability:staged": "node scripts/readability-staged.mjs"
+    "readability:staged": "node scripts/readability-staged.mjs",
+    "test:coverage": "turbo run test:coverage"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@nestjs/cli": "^12.0.15",
     "@stylistic/eslint-plugin": "6.1.0",
-    "@types/jest": "^30.0.0",
     "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^10.16.0",
     "husky": "^9.1.7",
-    "jest": "30.4.2",
     "lint-staged": "^17.6.3",
     "oxfmt": "0.81.0",
     "oxlint": "1.97.0",
-    "ts-jest": "^29.4.15",
     "turbo": "2.11.13",
     "typescript": "^6.0.3",
-    "typescript-eslint": "^8.74.0"
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
   },
   "lint-staged": {
     "*.{js,cjs,mjs,ts,tsx,mts,cts}": [

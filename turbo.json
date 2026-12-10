@@ -30,6 +30,17 @@
       ],
       "dependsOn": ["^build"]
     },
+    "//#dev:preflight": {
+      "cache": false,
+      "passThroughEnv": ["HOST", "PORT", "*_HOST", "*_PORT"],
+      "dependsOn": ["@weather-news/backend-common#build", "@weather-news/contracts#build"]
+    },
+    "//#dev:status": {
+      "cache": false,
+      "persistent": true,
+      "passThroughEnv": ["HOST", "PORT", "*_HOST", "*_PORT"],
+      "dependsOn": ["@weather-news/backend-common#build", "@weather-news/contracts#build"]
+    },
     "lint": {
       "dependsOn": ["^build"],
       "inputs": [
@@ -43,6 +54,10 @@
     },
     "typecheck": {
       "dependsOn": ["^build"]
+    },
+    "test:coverage": {
+      "dependsOn": ["^build"],
+      "outputs": ["coverage/**"]
     }
   },
   "globalDependencies": ["eslint.config.js", "tsconfig.base.json"]

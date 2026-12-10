@@ -1,6 +1,6 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "jest", "vitest"],
+  "plugins": ["typescript", "vitest"],
   "categories": {
     "correctness": "off"
   },
@@ -61,16 +61,16 @@
       "files": [
         "apps/backend/**/src/**/*.{spec,test}.ts",
         "packages/backend-common/src/**/*.{spec,test}.ts",
-        "packages/contracts/src/**/*.{spec,test}.ts"
+        "packages/contracts/src/**/*.{spec,test}.ts",
+        "apps/frontend/src/**/*.{spec,test}.ts"
       ],
       "rules": {
-        "jest/no-focused-tests": "error"
+        "vitest/no-focused-tests": "error"
       }
     },
     {
       "files": ["apps/frontend/src/**/*.{spec,test}.ts"],
       "rules": {
-        "vitest/no-focused-tests": "error",
         "vitest/valid-expect": "error"
       }
     }

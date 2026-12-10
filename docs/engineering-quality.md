@@ -53,4 +53,4 @@ Oxlint blocks files above 500 counted lines and maintained test files above 1,00
 
 Type-aware ESLint enforces deprecated API use as an error on maintained TypeScript. Existing warning severities remain unchanged.
 
-Jest and Vitest focused tests and invalid Vitest expectations are blocked in their runner-specific test scopes. Jest valid-expect enforcement is deferred because it reports stored assertion promises that are awaited later. Tests must still use valid assertions, correctly handle asynchronous expectations and complete their asynchronous work. Revisit the Jest rule during TEST-01 or a separately authorized compatibility assessment.
+Focused Vitest tests are blocked in every application test scope; invalid Vitest expectations are blocked in frontend tests. Backend and shared-package valid-expect enforcement is deferred because the rule reports deliberately stored rejection assertions that are attached before timers advance and awaited later. Tests must still use valid assertions, correctly handle asynchronous expectations and complete their asynchronous work.

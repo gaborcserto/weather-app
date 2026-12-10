@@ -7,7 +7,7 @@ description: Choose, design, review, or maintain behavioral tests, fixtures, moc
 
 Plan tests with the implementation. For significant work, identify the behavior, contracts, trust boundaries, failure modes, state transitions, resource lifetimes and regressions that need evidence. Choose cases by risk and implement tests alongside the corresponding changes. Test-first development is an option. Prefer the smallest level that exercises the relevant behavior.
 
-Read and apply [test conventions](references/test-conventions.md) when creating, modifying, refactoring, or reviewing test quality, including review-only work. For Jest or Vitest test work, consult the relevant sections of [framework testing](references/jest-vitest.md). Existing poor patterns do not override these conventions.
+Read and apply [test conventions](references/test-conventions.md) when creating, modifying, refactoring, or reviewing test quality, including review-only work. For test runner work, consult the relevant sections of [Vitest practices](references/vitest.md). Existing poor patterns do not override these conventions.
 
 Use the owning workspace's runner and select framework guidance when behavior depends on framework wiring. Isolate mutable state and await observable completion. For owned infrastructure and cleanup, read [disposable resources](references/disposable-resources.md).
 

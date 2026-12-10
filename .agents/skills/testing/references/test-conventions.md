@@ -14,7 +14,7 @@ Each test should establish a named behavior or cohesive journey with meaningful,
 
 Use type-safe mocks at the external boundary, preserve all meaningful coverage and assertions, and test observable results rather than internal implementation. Isolate mutable state and clean up resources and mocks even on failure. Avoid non-null assertions and unsafe casts in fixtures when typed mocks or explicit setup express the same contract.
 
-Use inexpensive deterministic collaborators when they improve confidence. Substitute real network dependencies, clocks or randomness when needed and configure each double before its consumer runs. Keep failure behavior plausible and avoid reimplementing production logic in mocks. Use small synthetic data with explicit boundary values and deterministic identities. Retain realistic parser fixtures when structure matters. Shared builders should expose inputs that determine the outcome. Restore scoped mocks and prior global state according to the installed runner. See [runner differences](jest-vitest.md) and [cleanup on partial setup](disposable-resources.md).
+Use inexpensive deterministic collaborators when they improve confidence. Substitute real network dependencies, clocks or randomness when needed and configure each double before its consumer runs. Keep failure behavior plausible and avoid reimplementing production logic in mocks. Use small synthetic data with explicit boundary values and deterministic identities. Retain realistic parser fixtures when structure matters. Shared builders should expose inputs that determine the outcome. Restore scoped mocks and prior global state according to the installed runner. See [Vitest practices](vitest.md) and [cleanup on partial setup](disposable-resources.md).
 
 Name collaborators when dense inline callbacks obscure the scenario. Keep expected results independent of the subject's algorithm and visible alongside scenario inputs. Avoid mechanical phase comments.
 
@@ -40,7 +40,7 @@ expect(items).toEqual([alpha]);
 
 If the contract also promises that empty input causes no provider request, the successful case above does not cover it. Add a separate case with an empty input, an empty result assertion and a provider spy asserted not called. Likewise, test repeated misses across calls only if the cache contract specifies their behavior.
 
-For a cache lifecycle, an injected clock exposes the exact transition without real-time delays. This unit example assumes the owning workspace's Jest globals and cache module:
+For a cache lifecycle, an injected clock exposes the exact transition without real-time delays. This unit example uses the owning workspace's cache module; Vitest imports are omitted from the excerpts:
 
 ```ts
 import { BoundedTtlCache } from './bounded-ttl-cache';
@@ -64,15 +64,15 @@ Keep related observations together when they establish one transition. For coale
 For an asynchronous integration journey, keep setup and the initial request together, then group the later mock change and observation with their phase. The suite restores mocks and real timers in teardown:
 
 ```ts
-jest.useFakeTimers();
-jest.setSystemTime(new Date('2026-03-28T12:00:00Z'));
+vi.useFakeTimers();
+vi.setSystemTime(new Date('2026-03-28T12:00:00Z'));
 const client = new OpenMeteoClient();
-const fetch = jest.spyOn(client, 'fetchForecast').mockResolvedValue(forecast);
+const fetch = vi.spyOn(client, 'fetchForecast').mockResolvedValue(forecast);
 const service = new WeatherService(new OpenMeteoWeatherProvider(client));
 const original = await service.getWeather(location);
 
 fetch.mockResolvedValue({ ...forecast, utc_offset_seconds: 'invalid' });
-jest.setSystemTime(new Date('2026-03-28T12:15:00Z'));
+vi.setSystemTime(new Date('2026-03-28T12:15:00Z'));
 
 const stale = await service.getWeather(location);
 expect(stale.forecast).toMatchObject({ status: 'available', freshness: { isStale: true } });
