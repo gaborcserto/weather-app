@@ -10,6 +10,8 @@ export interface WeatherUnitProfile {
   readonly percentage: 'percent';
   readonly windDirection: 'degrees';
   readonly uvIndex: 'uv-index';
+  readonly airQualityIndex: 'european-aqi';
+  readonly concentration: 'micrograms-per-cubic-meter';
 }
 
 export const DEFAULT_UNIT_SYSTEM: UnitSystem = 'metric';
@@ -24,6 +26,8 @@ export const WEATHER_UNIT_PROFILES: Readonly<Record<UnitSystem, WeatherUnitProfi
     percentage: 'percent',
     windDirection: 'degrees',
     uvIndex: 'uv-index',
+    airQualityIndex: 'european-aqi',
+    concentration: 'micrograms-per-cubic-meter',
   },
   imperial: {
     temperature: 'fahrenheit',
@@ -34,6 +38,8 @@ export const WEATHER_UNIT_PROFILES: Readonly<Record<UnitSystem, WeatherUnitProfi
     percentage: 'percent',
     windDirection: 'degrees',
     uvIndex: 'uv-index',
+    airQualityIndex: 'european-aqi',
+    concentration: 'micrograms-per-cubic-meter',
   },
 };
 

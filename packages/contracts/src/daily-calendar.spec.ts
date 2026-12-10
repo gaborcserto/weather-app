@@ -1,4 +1,6 @@
-﻿import {
+﻿import { describe, expect, it } from 'vitest';
+
+import {
   InvalidDailyCalendarRequestError,
   validateDailyCalendarRequest,
   type DailyCalendarResponse,
@@ -28,7 +30,7 @@ describe('daily calendar request validation', () => {
     { date: '2026-04-31', countryCode: 'HU' },
     { date: '2026-01-01', countryCode: 'hu' },
     { date: '2026-01-01', countryCode: ['HU'] },
-  ])('rejects invalid input %p with the aggregate validation error', (input) => {
+  ])('rejects invalid input %o with the aggregate validation error', (input) => {
     expect(() => validateDailyCalendarRequest(input)).toThrow(InvalidDailyCalendarRequestError);
   });
 });

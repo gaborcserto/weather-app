@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import {
   InvalidPublicHolidaysRequestError,
   validatePublicHolidaysRequest,
@@ -17,7 +19,7 @@ describe('public holidays contract', () => {
     { date: '2026-04-31', countryCode: 'HU' },
     { date: '2026-01-01', countryCode: 'hu' },
     null,
-  ])('rejects invalid requests: %p', (request) => {
+  ])('rejects invalid requests: %o', (request) => {
     expect(() => validatePublicHolidaysRequest(request)).toThrow(InvalidPublicHolidaysRequestError);
   });
 

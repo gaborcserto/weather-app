@@ -25,8 +25,12 @@ export type WeatherCondition =
   | 'thunderstorm-hail'
   | 'unknown';
 
+/** Reported precipitation intensity; null for dry conditions or when the source does not grade it. */
+export type PrecipitationIntensity = 'light' | 'moderate' | 'heavy';
+
 export interface WeatherConditionInfo {
   condition: WeatherCondition;
+  intensity: PrecipitationIntensity | null;
   isDay: boolean | null;
 }
 
@@ -45,7 +49,23 @@ export interface CurrentWeather {
   /** Duration of the precipitation accumulation, or null when precipitation is unavailable. */
   precipitationIntervalSeconds: number | null;
   visibility: number | null;
+  /** UV index at observedAt; the daily maximum is DailyForecast.maximumUvIndex. */
+  uvIndex: number | null;
   weather: WeatherConditionInfo;
+  observedAt: string;
+}
+
+/**
+ * Modelled near-surface air quality. The index uses the European Air Quality Index scale (bands of
+ * 20 from 0; values above 100 are extremely poor); concentrations use the profile's concentration
+ * unit.
+ */
+export interface AirQuality {
+  europeanAqi: number | null;
+  pm2_5: number | null;
+  pm10: number | null;
+  nitrogenDioxide: number | null;
+  ozone: number | null;
   observedAt: string;
 }
 
@@ -85,6 +105,8 @@ export interface WeatherResponse {
   location: WeatherLocationContext;
   current: WeatherSection<CurrentWeather>;
   forecast: WeatherSection<DailyForecast[]>;
+  /** Optional enrichment: its unavailability never makes the other sections unavailable. */
+  airQuality: WeatherSection<AirQuality>;
 }
 
 export interface CurrentWeatherSummary {

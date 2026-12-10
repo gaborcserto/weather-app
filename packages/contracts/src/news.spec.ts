@@ -1,4 +1,6 @@
-﻿import {
+﻿import { describe, expect, it } from 'vitest';
+
+import {
   InvalidNewsArticleError,
   InvalidNewsRequestError,
   NEWS_SOURCE_SELECTION_LIMIT,
@@ -40,7 +42,7 @@ describe('news request validation', () => {
     { sourceIds: ['a'.repeat(65)] },
     { sourceIds: Array.from({ length: 11 }, (_, i) => `s-${i}`) },
     { sourceIds: [], extra: true },
-  ])('rejects invalid selection %p', (input) => {
+  ])('rejects invalid selection %o', (input) => {
     expect(() => validateNewsRequest(input)).toThrow(InvalidNewsRequestError);
   });
 });
@@ -65,7 +67,7 @@ describe('news article validation', () => {
     { publishedAt: '2026-12-06' },
     { publishedAt: undefined },
     { sourceId: 'UPPER' },
-  ])('rejects invalid article field %p', (change) => {
+  ])('rejects invalid article field %o', (change) => {
     expect(() => validateNewsArticle({ ...article, ...change })).toThrow(InvalidNewsArticleError);
   });
 

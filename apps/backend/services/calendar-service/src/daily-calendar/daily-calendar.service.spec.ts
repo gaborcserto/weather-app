@@ -1,4 +1,5 @@
 ﻿import { NestFactory } from '@nestjs/core';
+import { afterEach, beforeEach, describe, expect, it, vi, type MockInstance } from 'vitest';
 
 import {
   InvalidDailyCalendarRequestError,
@@ -28,22 +29,22 @@ const availableHolidays: PublicHolidaysResponse = {
 
 describe('DailyCalendarService', () => {
   let service: DailyCalendarService;
-  let names: jest.SpiedFunction<NamedaysService['getNamedays']>;
-  let holidays: jest.SpiedFunction<HolidaysService['lookup']>;
+  let names: MockInstance<NamedaysService['getNamedays']>;
+  let holidays: MockInstance<HolidaysService['lookup']>;
 
   beforeEach(() => {
     const namedaysService = new NamedaysService();
-    const holidaysService = new HolidaysService({ lookup: jest.fn() });
-    names = jest
+    const holidaysService = new HolidaysService({ lookup: vi.fn() });
+    names = vi
       .spyOn(namedaysService, 'getNamedays')
       .mockReturnValue({ primary: ['A'], secondary: ['B'] });
-    holidays = jest.spyOn(holidaysService, 'lookup').mockResolvedValue(availableHolidays);
+    holidays = vi.spyOn(holidaysService, 'lookup').mockResolvedValue(availableHolidays);
     service = new DailyCalendarService(namedaysService, holidaysService);
   });
 
-  afterEach(() => jest.restoreAllMocks());
+  afterEach(() => vi.restoreAllMocks());
 
-  it('delegates the same local date and country to both services', async () => {
+  it('delegates the same local date to both services', async () => {
     const result = await service.lookup(request);
 
     expect(names).toHaveBeenCalledWith('2024-02-29', 'HU');
@@ -54,6 +55,22 @@ describe('DailyCalendarService', () => {
       holidays: { status: 'available', holidays: availableHolidays.holidays, freshness },
     });
   });
+
+  it.each(['US', 'GB', 'DE'])(
+    'looks up Hungarian name days and %s public holidays for a foreign location',
+    async (countryCode) => {
+      const foreign = { date: '2026-12-10', countryCode };
+
+      const result = await service.lookup(foreign);
+
+      expect(names).toHaveBeenCalledWith('2026-12-10', 'HU');
+      expect(holidays).toHaveBeenCalledWith(foreign);
+      expect(result).toMatchObject({
+        ...foreign,
+        namedays: { status: 'available', primary: ['A'], secondary: ['B'] },
+      });
+    },
+  );
 
   it('preserves valid empty sections', async () => {
     names.mockReturnValue({ primary: [], secondary: [] });
@@ -188,7 +205,7 @@ describe('DailyCalendarService', () => {
     await Promise.resolve();
 
     try {
-      expect(names).toHaveBeenCalledWith(request.date, request.countryCode);
+      expect(names).toHaveBeenCalledWith(request.date, 'HU');
       expect(holidays).toHaveBeenCalledWith(request);
     } finally {
       release(availableHolidays);
@@ -205,4 +222,39 @@ it('registers the aggregate service and TCP controller in the Calendar applicati
   } finally {
     await app.close();
   }
+});
+
+describe('DailyCalendarService with the Hungarian name-day dataset', () => {
+  const holidaysService = new HolidaysService({ lookup: vi.fn() });
+  const namedaysService = new NamedaysService();
+  const service = new DailyCalendarService(namedaysService, holidaysService);
+
+  beforeEach(() => {
+    vi.spyOn(holidaysService, 'lookup').mockImplementation(async (input) => ({
+      ...(input as { date: string; countryCode: string }),
+      status: 'unsupported',
+    }));
+  });
+
+  afterEach(() => vi.restoreAllMocks());
+
+  it('gives a foreign location the same name days as a Hungarian one on that date', async () => {
+    const [hungary, usa] = await Promise.all([
+      service.lookup({ date: '2026-12-10', countryCode: 'HU' }),
+      service.lookup({ date: '2026-12-10', countryCode: 'US' }),
+    ]);
+
+    expect(usa.namedays).toEqual(hungary.namedays);
+    expect(usa.namedays.status).toBe('available');
+    expect(usa).toMatchObject({ countryCode: 'US', holidays: { status: 'unsupported' } });
+  });
+
+  it('keeps the leap-year shift and the genuinely empty leap day for foreign locations', async () => {
+    const leapDay = await service.lookup({ date: '2024-02-24', countryCode: 'GB' });
+    const shifted = await service.lookup({ date: '2024-02-25', countryCode: 'GB' });
+    const ordinary = await service.lookup({ date: '2023-02-24', countryCode: 'GB' });
+
+    expect(leapDay.namedays).toEqual({ status: 'available', primary: [], secondary: [] });
+    expect(shifted.namedays).toEqual(ordinary.namedays);
+  });
 });

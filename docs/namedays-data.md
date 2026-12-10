@@ -27,7 +27,7 @@ The original empty 02-29 entry represents the inserted empty day in this impleme
 
 ## Domain implementation
 
-The Calendar module imports the independent Namedays module. Its service accepts a strict Gregorian YYYY-MM-DD date (years 0001 to 9999) and an uppercase two-letter country code. It validates the date even for unsupported countries, returns null for a valid unsupported country, and returns separate copied arrays for Hungary. Leap years use the mapping above; ordinary dates and March 1 retain their keys. Validation runs when the asset is loaded, including date coverage, collection structure, NFC, duplicates, overlap, and the empty February 29 entry. Invalid or missing data prevents service initialization.
+The Calendar module imports the independent Namedays module. Its service accepts a strict Gregorian YYYY-MM-DD date (years 0001 to 9999) and an uppercase two-letter country code. It validates the date even for unsupported countries, returns null for a valid unsupported country, and returns separate copied arrays for Hungary. The daily calendar aggregate always asks for Hungary, so every location receives Hungarian namedays; the standalone namedays endpoint keeps its country parameter. Leap years use the mapping above; ordinary dates and March 1 retain their keys. Validation runs when the asset is loaded, including date coverage, collection structure, NFC, duplicates, overlap, and the empty February 29 entry. Invalid or missing data prevents service initialization.
 
 ## Transport contract
 

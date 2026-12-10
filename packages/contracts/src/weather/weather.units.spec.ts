@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { DEFAULT_UNIT_SYSTEM, normalizeUnitSystem, WEATHER_UNIT_PROFILES } from './weather.units';
 
 describe('Weather measurement profiles', () => {
@@ -8,9 +10,12 @@ describe('Weather measurement profiles', () => {
     expect(normalizeUnitSystem('imperial')).toBe('imperial');
   });
 
-  it.each([null, '', 'Metric', 'kelvin', 1, [], {}])('rejects invalid preference %p', (value) => {
-    expect(() => normalizeUnitSystem(value)).toThrow('Invalid unit system');
-  });
+  it.each([[null], [''], ['Metric'], ['kelvin'], [1], [[]], [{}]])(
+    'rejects invalid preference %o',
+    (value) => {
+      expect(() => normalizeUnitSystem(value)).toThrow('Invalid unit system');
+    },
+  );
 
   it('defines the complete measurement profiles', () => {
     expect(WEATHER_UNIT_PROFILES).toEqual({
@@ -23,6 +28,8 @@ describe('Weather measurement profiles', () => {
         percentage: 'percent',
         windDirection: 'degrees',
         uvIndex: 'uv-index',
+        airQualityIndex: 'european-aqi',
+        concentration: 'micrograms-per-cubic-meter',
       },
       imperial: {
         temperature: 'fahrenheit',
@@ -33,6 +40,8 @@ describe('Weather measurement profiles', () => {
         percentage: 'percent',
         windDirection: 'degrees',
         uvIndex: 'uv-index',
+        airQualityIndex: 'european-aqi',
+        concentration: 'micrograms-per-cubic-meter',
       },
     });
   });

@@ -8,7 +8,7 @@ import {
 } from '@weather-news/contracts';
 
 import { HolidaysService } from '../holidays/holidays.service';
-import { NamedaysService } from '../namedays/namedays.service';
+import { NAMEDAY_COUNTRY_CODE, NamedaysService } from '../namedays/namedays.service';
 
 @Injectable()
 export class DailyCalendarService {
@@ -17,11 +17,16 @@ export class DailyCalendarService {
     private readonly holidays: HolidaysService,
   ) {}
 
+  /**
+   * The day's calendar for the selected location's local date. Hungarian name days are shown for
+   * every location, so they are looked up for the date alone; only public holidays follow the
+   * location's country.
+   */
   async lookup(input: unknown): Promise<DailyCalendarResponse> {
     const request = validateDailyCalendarRequest(input);
 
     const [namesResult, holidaysResult] = await Promise.allSettled([
-      Promise.resolve().then(() => this.namedays.getNamedays(request.date, request.countryCode)),
+      Promise.resolve().then(() => this.namedays.getNamedays(request.date, NAMEDAY_COUNTRY_CODE)),
       Promise.resolve().then(() => this.holidays.lookup(request)),
     ]);
 

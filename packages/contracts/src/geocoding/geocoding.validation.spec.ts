@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { InvalidGeocodingRequestError, validateGeocodingSearch } from '../index';
 
 describe('geocoding request validation', () => {

@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { InvalidNamedaysRequestError, validateNamedaysRequest } from './index';
 
 describe('nameday request validation', () => {

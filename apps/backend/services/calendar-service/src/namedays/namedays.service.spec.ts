@@ -1,3 +1,5 @@
+import { describe, expect, it } from 'vitest';
+
 import { loadNamedayDataset } from './namedays-data';
 import { NamedaysService } from './namedays.service';
 

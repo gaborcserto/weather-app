@@ -4,6 +4,9 @@ import { isGregorianLeapYear, validateNamedaysRequest } from '@weather-news/cont
 
 import { loadNamedayDataset, type NamedayEntry } from './namedays-data';
 
+/** The country whose name days the dataset holds. */
+export const NAMEDAY_COUNTRY_CODE = 'HU';
+
 @Injectable()
 export class NamedaysService {
   private readonly dataset = loadNamedayDataset();
@@ -16,7 +19,7 @@ export class NamedaysService {
     const day = Number(date.slice(8, 10));
     const leap = isGregorianLeapYear(year);
 
-    if (countryCode !== 'HU') {
+    if (countryCode !== NAMEDAY_COUNTRY_CODE) {
       return null;
     }
 
