@@ -1,0 +1,209 @@
+﻿:host {
+  display: block;
+  min-width: 0;
+  container-type: inline-size;
+}
+
+/*
+ * Foreground grid over the decorative scene, in three regions: location and date beside the local
+ * time, the reading beside its icon in the flexible middle row, and calendar information along the
+ * bottom only when present. The scene is a separate absolutely positioned layer that clips to the
+ * panel's rounded corners; the panel itself draws no border.
+ */
+.hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  min-height: 30rem;
+  height: 100%;
+  padding: var(--space-panel);
+  border-radius: var(--radius-panel);
+  // Light type throughout; the scene palettes and their contrast scrim keep it legible.
+  color: #fff;
+  background: #2d6699;
+  box-shadow: var(--shadow-panel);
+  text-shadow: 0 1px 2px rgb(4 20 38 / 22%);
+  display: grid;
+  grid-template:
+    'place clock' auto
+    'reading sky' 1fr
+    'calendar calendar' auto
+    / minmax(0, 1fr) minmax(0, auto);
+  gap: var(--space-4) var(--space-6);
+}
+.place,
+.clock,
+.reading,
+.sky,
+.calendar {
+  position: relative;
+  min-width: 0;
+  overflow-wrap: break-word;
+  // Status messages in the panel use the same light ink as the rest of the foreground.
+  --color-text-secondary: #fff;
+  --color-info: #fff;
+  --color-error: #fff;
+}
+p,
+ul {
+  margin: 0;
+}
+.label {
+  display: block;
+  font-size: var(--text-sm);
+  font-weight: 650;
+  line-height: var(--leading-tight);
+  opacity: 0.92;
+}
+
+// Top: location and date on the left, the local clock aligned to the right.
+.place {
+  grid-area: place;
+}
+h1 {
+  margin: 0;
+  font-size: clamp(1.5rem, 5cqi, 2.125rem);
+  line-height: var(--leading-tight);
+  letter-spacing: -0.01em;
+}
+.date {
+  margin-top: var(--space-1);
+  // 19px bold: large text under WCAG, so it holds 3:1 over the brightest passing cloud.
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+.clock {
+  grid-area: clock;
+  display: grid;
+  justify-items: end;
+  gap: var(--space-1);
+  text-align: end;
+}
+.time {
+  font-size: clamp(1.5rem, 5cqi, 2.125rem);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+}
+
+// Middle: the temperature leads; the icon and today's extremes balance it on the right.
+.reading {
+  grid-area: reading;
+  align-self: center;
+}
+.temperature {
+  font-size: clamp(5rem, 22cqi, 10rem);
+  line-height: 0.9;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.05em;
+  // Optical alignment: the large numerals carry a side bearing the smaller lines do not.
+  margin-inline-start: -0.04em;
+}
+.condition {
+  margin-top: var(--space-3);
+  font-size: clamp(1.25rem, 3.6cqi, 1.625rem);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+}
+.feels-like {
+  margin-top: var(--space-1);
+  // 19px bold: large text under WCAG, so it holds 3:1 over the brightest passing cloud.
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+.sky {
+  grid-area: sky;
+  display: grid;
+  justify-items: center;
+  align-self: center;
+}
+.weather-icon {
+  display: block;
+  width: clamp(9rem, 34cqi, 15rem);
+  max-width: 100%;
+  height: auto;
+  // The icon artwork has generous internal padding; pull the extremes up under it.
+  margin-block: -1.5rem -1rem;
+}
+.extremes {
+  display: flex;
+  gap: var(--space-4);
+  font-size: 1.25rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.arrow {
+  margin-inline-end: 0.125rem;
+  opacity: 0.92;
+}
+
+// Bottom: name days start the row and holidays end it, wrapping when either runs long.
+.calendar {
+  grid-area: calendar;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-8);
+}
+.names,
+.holidays li {
+  font-size: var(--text-lg);
+  font-weight: 700;
+  line-height: var(--leading-snug);
+}
+.label + .names,
+.label + ul {
+  margin-top: 0.125rem;
+}
+.holidays {
+  margin-inline-start: auto;
+  text-align: end;
+}
+.holidays ul {
+  padding: 0;
+  list-style: none;
+}
+
+.skeleton {
+  height: 2rem;
+  width: min(10rem, 100%);
+  margin-top: var(--space-4);
+  background: rgb(255 255 255 / 35%);
+  border-radius: 0.5rem;
+}
+.retry {
+  justify-self: start;
+  min-height: 44px;
+  margin-top: 1rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: inherit;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+
+@container (max-width: 26rem) {
+  .hero {
+    min-height: 26rem;
+    grid-template:
+      'place clock' auto
+      'reading sky' 1fr
+      'calendar calendar' auto
+      / minmax(0, 1fr) minmax(0, 42%);
+    column-gap: var(--space-3);
+  }
+  .temperature {
+    font-size: clamp(3.75rem, 22cqi, 5.5rem);
+  }
+  .weather-icon {
+    width: 100%;
+    margin: 0;
+  }
+  .extremes {
+    gap: var(--space-2);
+    font-size: var(--text-lg);
+  }
+}

@@ -1,0 +1,51 @@
+﻿<div class="legend" aria-hidden="true">
+  @if (measure() === 'temperature') {
+    <span class="high-label">{{ locale.text().maximum }}</span
+    ><span class="low-label">{{ locale.text().minimum }}</span>
+  } @else {
+    <span class="low-label">{{ locale.text().precipitation }} (mm)</span>
+  }
+</div>
+@if (!failed()) {
+  <div class="scroll" tabindex="0" role="group" [attr.aria-label]="chartLabel()">
+    <div class="canvas" [class.extended]="data().length > 7">
+      <canvas #canvas aria-hidden="true"></canvas>
+    </div>
+  </div>
+}
+<details class="table" [open]="failed()">
+  <summary>{{ locale.text().forecastTable }}</summary>
+  <div
+    class="table-scroll"
+    tabindex="0"
+    role="group"
+    [attr.aria-label]="locale.text().forecastTable"
+  >
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">{{ locale.text().forecastDay }}</th>
+          <th scope="col">{{ locale.text().forecastConditions }}</th>
+          <th scope="col">{{ locale.text().maximum }}</th>
+          <th scope="col">{{ locale.text().minimum }}</th>
+          <th scope="col">{{ locale.text().precipitation }}</th>
+          <th scope="col">{{ locale.text().precipitationChance }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (day of data(); track day.date) {
+          <tr>
+            <th scope="row">{{ day.label }} {{ day.dateLabel }}</th>
+            <td>{{ day.condition }}</td>
+            <td>{{ value(day.maximum, unitSymbol()) }}</td>
+            <td>{{ value(day.minimum, unitSymbol()) }}</td>
+            <td>
+              {{ value(day.precipitation, ' mm') }}
+            </td>
+            <td>{{ value(day.probability, '%') }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</details>

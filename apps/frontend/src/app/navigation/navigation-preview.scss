@@ -1,0 +1,33 @@
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.3rem;
+  padding-right: 3rem;
+}
+p {
+  color: var(--color-text-secondary);
+}
+button {
+  min-height: 44px;
+  margin-top: 1rem;
+  padding: 0.5rem 0.8rem;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-background);
+  color: var(--color-accent);
+  font-weight: 700;
+  cursor: pointer;
+}
+button:hover {
+  color: var(--color-accent-hover);
+}
+.fade-in {
+  animation: fade var(--transition-fast) ease;
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

@@ -1,0 +1,50 @@
+@if (store.entries().length) {
+  <p class="summary">
+    {{
+      store.visibleEntries().length
+        ? locale.format('favoritesVisibleCount', {
+            visible: store.visibleEntries().length,
+            total: store.entries().length,
+          })
+        : locale.text().favoritesNoneVisible
+    }}
+  </p>
+  <ul class="list" [class.compact]="compact()">
+    @for (entry of store.entries(); track entry.location.id) {
+      <li #row>
+        <label>
+          <input
+            type="checkbox"
+            [checked]="entry.visible"
+            [attr.aria-label]="locale.format('favoriteShow', { name: entry.location.name })"
+            (change)="toggle(entry.location, $event)"
+          />
+          <span class="place">
+            <strong>{{ entry.location.name }}</strong>
+            <small>{{ detail(entry.location) }}</small>
+          </span>
+          @if (!compact()) {
+            <span class="visibility" aria-hidden="true">{{ locale.text().showOnDashboard }}</span>
+          }
+        </label>
+        @if (!compact()) {
+          <button
+            type="button"
+            class="remove"
+            [attr.aria-label]="locale.format('favoriteRemove', { name: entry.location.name })"
+            [attr.title]="locale.format('favoriteRemove', { name: entry.location.name })"
+            (click)="remove(entry.location, row)"
+          >
+            <ng-icon name="lucideTrash2" aria-hidden="true" />
+          </button>
+        }
+      </li>
+    }
+  </ul>
+} @else {
+  <div class="empty">
+    <p>{{ locale.text().favoritesEmpty }}</p>
+    <p>{{ locale.text().favoritesEmptyHint }}</p>
+  </div>
+}
+<p class="visually-hidden" role="status">{{ announcement() }}</p>

@@ -1,0 +1,76 @@
+:host {
+  display: block;
+}
+.summary,
+.empty p {
+  margin: 0 0 0.75rem;
+  color: var(--color-text-secondary);
+  font-size: 0.9rem;
+}
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--color-border);
+}
+label {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.75rem;
+  min-width: 0;
+  min-height: 3.5rem;
+  padding: 0.5rem 0;
+  cursor: pointer;
+}
+input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0;
+  accent-color: var(--color-accent);
+}
+.place {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+small {
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+}
+.visibility {
+  color: var(--color-text-secondary);
+  font-size: 0.8rem;
+}
+.remove {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-text-secondary);
+  background: transparent;
+  font-size: 1.15rem;
+  cursor: pointer;
+  transition: color var(--transition-fast) ease;
+}
+.remove:hover {
+  color: var(--color-error);
+}
+.compact label {
+  min-height: 3rem;
+}
+@media (max-width: 30rem) {
+  .visibility {
+    display: none;
+  }
+}

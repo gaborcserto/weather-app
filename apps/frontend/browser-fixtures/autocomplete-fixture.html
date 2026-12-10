@@ -1,0 +1,38 @@
+﻿<section class="fixture" aria-label="Autocomplete design fixture">
+  <h2>Autocomplete design fixture</h2>
+  <div class="demo-controls">
+    <button type="button" (click)="open.set(!open())">Toggle suggestions</button>
+    @for (option of states; track option) {
+    <button type="button" (click)="state.set(option)">{{ option }}</button>
+    }
+  </div>
+  <div class="search-demo">
+    <label for="fixture-search">City search</label>
+    <input id="fixture-search" value="Bud" readonly />
+    <div
+      class="suggestions"
+      [class.open]="open()"
+      [attr.inert]="open() ? null : ''"
+      [attr.aria-hidden]="!open()"
+    >
+      @switch (state()) { @case ('results') {
+      <button type="button" class="result selected">
+        <strong>Budapest</strong><small>Hungary</small>
+      </button>
+      <button type="button" class="result">
+        <strong>Budakeszi</strong><small>Pest, Hungary</small>
+      </button>
+      <button type="button" class="result">
+        <strong>Long example location with a name that wraps naturally</strong
+        ><small>Example region, country</small>
+      </button>
+      } @case ('loading') {
+      <p>Loading locations…</p>
+      } @case ('empty') {
+      <p>No locations found.</p>
+      } @case ('error') {
+      <p>Locations could not be loaded. Try again.</p>
+      } }
+    </div>
+  </div>
+</section>

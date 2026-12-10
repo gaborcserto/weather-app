@@ -7,8 +7,10 @@
     "build": "ng build",
     "lint": "oxlint -c ../../.oxlintrc.json src browser-fixtures && eslint src browser-fixtures --ext .ts,.html",
     "test": "ng test --watch=false",
-    "typecheck": "ng build --configuration development",
-    "dev": "ng serve"
+    "typecheck": "ng build --configuration development && tsc -p tsconfig.spec.json --noEmit",
+    "dev": "ng serve",
+    "test:coverage": "ng test --watch=false --coverage",
+    "test:watch": "ng test"
   },
   "dependencies": {
     "@angular/common": "^22.3.0",
@@ -19,6 +21,8 @@
     "@angular/router": "^22.3.0",
     "@ng-icons/core": "^36.2.0",
     "@ng-icons/lucide": "^36.2.0",
+    "@weather-news/contracts": "*",
+    "chart.js": "4.6.2",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
@@ -34,7 +38,7 @@
     "jsdom": "^31.0.0",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.74.0",
-    "vitest": "^5.0.0"
+    "vitest": "^5.1.2"
   },
   "packageManager": "npm@12.2.2"
 }

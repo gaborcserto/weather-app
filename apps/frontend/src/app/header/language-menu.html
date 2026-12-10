@@ -1,0 +1,47 @@
+﻿<button
+  #trigger
+  class="trigger"
+  type="button"
+  [attr.aria-label]="locale.text().language"
+  [attr.title]="locale.text().language"
+  [attr.aria-expanded]="open()"
+  aria-controls="language-options"
+  (click)="toggle()"
+>
+  <ng-icon name="lucideGlobe" aria-hidden="true" /><ng-icon
+    class="chevron"
+    [class.expanded]="open()"
+    name="lucideChevronDown"
+    aria-hidden="true"
+  />
+</button>
+<div
+  id="language-options"
+  class="options"
+  [class.open]="open()"
+  [attr.inert]="open() ? null : ''"
+  [attr.aria-hidden]="!open()"
+>
+  <button
+    class="language-option"
+    type="button"
+    [class.selected]="locale.language() === 'hu'"
+    (click)="select('hu')"
+  >
+    Magyar
+    @if (locale.language() === 'hu') {
+      <ng-icon name="lucideCheck" aria-hidden="true" />
+    }
+  </button>
+  <button
+    class="language-option"
+    type="button"
+    [class.selected]="locale.language() === 'en'"
+    (click)="select('en')"
+  >
+    English
+    @if (locale.language() === 'en') {
+      <ng-icon name="lucideCheck" aria-hidden="true" />
+    }
+  </button>
+</div>

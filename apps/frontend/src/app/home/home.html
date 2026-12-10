@@ -1,0 +1,14 @@
+<div class="dashboard">
+  <div class="weather-row">
+    <app-current-weather
+      [weather]="weather()"
+      [state]="weatherState()"
+      [message]="weatherMessage()"
+      [heading]="heading()"
+      (retry)="retry()"
+    /><app-weather-details [weather]="weather()" />
+  </div>
+  <app-forecast [state]="forecastState()" [forecast]="forecast()" [unitSymbol]="unitSymbol()" />
+  <app-favorites />
+  <app-news-feed [limit]="6" />
+</div>

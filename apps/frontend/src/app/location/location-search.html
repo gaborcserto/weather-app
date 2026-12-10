@@ -1,0 +1,74 @@
+<!-- The field positions the popup, so the suggestions span exactly the search input. -->
+<div class="field">
+  <div class="search" [class.open]="popupOpen()">
+    <ng-icon name="lucideSearch" aria-hidden="true" />
+    <input
+      id="location"
+      type="search"
+      role="combobox"
+      autocomplete="off"
+      spellcheck="false"
+      aria-autocomplete="list"
+      aria-controls="location-suggestions"
+      aria-describedby="location-hint"
+      [attr.aria-expanded]="popupOpen()"
+      [attr.aria-activedescendant]="activeId()"
+      [attr.aria-label]="locale.text().search"
+      [placeholder]="locale.text().search"
+      [value]="query()"
+      #input
+      (input)="onInput(input.value)"
+      (keydown)="onKeydown($event)"
+      (focus)="expanded.set(true)"
+    />
+  </div>
+  <div class="popup" [class.open]="popupOpen()" (mousedown)="$event.preventDefault()">
+    @if (notice(); as message) {
+      <p class="message">{{ message }}</p>
+    } @else {
+      @switch (state().status) {
+        @case ('loading') {
+          <p class="message">{{ locale.text().searchLoading }}</p>
+        }
+        @case ('empty') {
+          <p class="message">{{ locale.text().searchEmpty }}</p>
+        }
+        @case ('error') {
+          <p class="message">{{ statusMessage() }}</p>
+          <button type="button" class="retry" (click)="retry()">{{ locale.text().retry }}</button>
+        }
+      }
+    }
+    <ul
+      #list
+      id="location-suggestions"
+      role="listbox"
+      [attr.aria-label]="locale.text().searchSuggestions"
+      [hidden]="notice() !== null || locations().length === 0"
+    >
+      @for (location of locations(); track location.id; let index = $index) {
+        <li
+          role="option"
+          [id]="optionId(index)"
+          [class.active]="index === activeIndex()"
+          [attr.aria-selected]="index === activeIndex()"
+          (click)="choose(location)"
+        >
+          <span class="name">{{ location.name }}</span>
+          <span class="region">{{ detail(location) }}</span>
+        </li>
+      }
+    </ul>
+  </div>
+</div>
+<span id="location-hint" class="visually-hidden">{{ locale.text().searchHint }}</span>
+<button
+  class="icon-button"
+  type="button"
+  [attr.aria-label]="locale.text().geolocate"
+  [attr.title]="locale.text().geolocate"
+  (click)="explainGeolocation()"
+>
+  <ng-icon name="lucideLocateFixed" aria-hidden="true" />
+</button>
+<p class="visually-hidden" role="status">{{ statusMessage() }}</p>

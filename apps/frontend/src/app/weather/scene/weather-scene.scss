@@ -1,0 +1,330 @@
+@use 'sass:list';
+@use 'sass:math';
+@use 'sass:string';
+
+/*
+ * Layer order, back to front: sky, light, stars, far, middle and near clouds, fog, hills 1-4,
+ * particles and the contrast scrim. Colours arrive as custom properties from the scene palette.
+ * Each depth layer composes two independent transforms: the layer element follows the eased
+ * pointer offset (--pointer-x/y, set by SceneMotion) scaled by its depth, while its child runs the
+ * ambient CSS animation. Neither resets the other. Only the host clips, at the panel's edge.
+ */
+:host {
+  --pointer-x: 0px;
+  --pointer-y: 0px;
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.defs {
+  position: absolute;
+}
+@each $hill in 1, 2, 3, 4 {
+  .hill-top.h#{$hill} {
+    stop-color: var(--h#{$hill}-top);
+  }
+  .hill-bottom.h#{$hill} {
+    stop-color: var(--h#{$hill}-bottom);
+  }
+}
+
+/*
+ * The shared decorative boundary: softening applies to every layer at once. The slight scale keeps
+ * the blurred edges from showing the panel background.
+ */
+.frame {
+  position: absolute;
+  inset: 0;
+  // The scrim blends with the scene layers only, never with the panel behind them.
+  isolation: isolate;
+}
+:host(:not(.active)) .frame {
+  filter: blur(7px);
+  transform: scale(1.08);
+}
+.layer {
+  position: absolute;
+  inset: 0;
+  // Absolutely positioned SVGs otherwise take their width from the viewBox aspect ratio.
+  width: 100%;
+}
+.sky {
+  background: linear-gradient(var(--sky-top), var(--sky-middle) 55%, var(--sky-bottom));
+}
+// Diffuse light suggesting the time of day; dawn and dusk add a warm horizon below it.
+.light {
+  background:
+    linear-gradient(0deg, var(--horizon, transparent), transparent 55%),
+    radial-gradient(120% 75% at 88% 0%, var(--light), transparent 62%);
+}
+:host(.twilight) {
+  --horizon: rgb(255 176 120 / 30%);
+}
+:host(.twilight.night) {
+  --horizon: rgb(255 150 110 / 18%);
+}
+.stars {
+  inset: 0 0 auto;
+  height: 30%;
+  overflow: visible;
+  fill: #f3f5ff;
+  opacity: 0.8;
+}
+
+/*
+ * Clouds: each layer holds its clouds three times, one panel width apart, and drifts by one width.
+ * Every cloud is its own SVG whose view box encloses the silhouette with a margin, and no layer
+ * clips, so clouds stay whole through drift and parallax until they leave the panel.
+ */
+.drift {
+  position: absolute;
+  inset: 0;
+}
+.cloud {
+  position: absolute;
+  height: auto;
+  overflow: visible;
+}
+.cloud.flip {
+  scale: -1 1;
+}
+// Flat fills: clouds of one tone that overlap merge into one silhouette, so no edge or shading
+// step can appear where they cross. The distant layer takes the deeper tone to recede.
+.body {
+  fill: var(--cloud-body);
+}
+.clouds-far .body {
+  fill: var(--cloud-shade);
+}
+// Every cloud layer is opaque: nothing behind a cloud can show through it as an edge.
+.clouds-far {
+  --depth: 0.25;
+}
+.clouds-mid {
+  --depth: 0.45;
+}
+.clouds-near {
+  --depth: 0.7;
+}
+
+.fog {
+  --depth: 0.35;
+}
+.fog span {
+  position: absolute;
+  left: -15%;
+  width: 130%;
+  height: 16%;
+  border-radius: 50%;
+  background: var(--fog);
+  opacity: 0.32;
+  filter: blur(14px);
+}
+.fog span:nth-child(1) {
+  top: 30%;
+}
+.fog span:nth-child(2) {
+  top: 48%;
+}
+.fog span:nth-child(3) {
+  top: 66%;
+  opacity: 0.4;
+}
+
+/*
+ * Hills keep to the lower part of the panel: farther ridges sit higher and move less. They
+ * overhang the panel by 64px, more than the nearest hill's largest pointer offset plus its sway
+ * (40 + 8px), so no edge is ever exposed; their SVGs do not clip.
+ */
+.landscape {
+  inset: auto -64px -28px;
+  width: calc(100% + 128px);
+  height: 46%;
+}
+.landscape svg {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+}
+.hill-1 {
+  --depth: 0.3;
+  --sway: 3px;
+  --sway-duration: 34s;
+}
+.hill-2 {
+  --depth: 0.5;
+  --sway: 4px;
+  --sway-duration: 27s;
+}
+.hill-3 {
+  --depth: 0.75;
+  --sway: 6px;
+  --sway-duration: 21s;
+}
+.hill-4 {
+  --depth: 1;
+  --sway: 8px;
+  --sway-duration: 17s;
+}
+.depth {
+  transform: translate(
+    calc(var(--pointer-x) * var(--depth)),
+    calc(var(--pointer-y) * var(--depth))
+  );
+}
+.particles {
+  height: 100%;
+}
+
+/*
+ * Mask stops ease as (1 - t^2)^2, whose slope is zero at both ends and changes gradually, so no straight
+ * band (a Mach band at a sharp change of slope) shows. Colours are compact hex because custom
+ * property values are not minified; evenly spaced stops between two positions need no position.
+ */
+@function mask-colour($t) {
+  $alpha: math.round(255 * math.pow(1 - $t * $t, 2));
+  $digits: '0123456789abcdef';
+
+  @if $alpha == 255 {
+    @return #000;
+  }
+  @if $alpha == 0 {
+    @return string.unquote('#0000');
+  }
+
+  $high: string.slice(
+    $digits,
+    math.floor(math.div($alpha, 16)) + 1,
+    math.floor(math.div($alpha, 16)) + 1
+  );
+  $low: string.slice($digits, $alpha % 16 + 1, $alpha % 16 + 1);
+
+  @return string.unquote('#000000#{$high}#{$low}');
+}
+
+// Full strength up to `$from`, easing to nothing at `$to`.
+@function fade($from, $to, $steps: 3) {
+  $stops: (#000 $from,);
+
+  @for $step from 1 to $steps {
+    $stops: list.append($stops, mask-colour(math.div($step, $steps)), $separator: comma);
+  }
+
+  @return list.append($stops, string.unquote('#0000') $to, $separator: comma);
+}
+
+// Full strength from `$from` to `$to`, easing in and out over `$edge` on either side.
+@function stripe($from, $to, $edge, $steps: 3) {
+  $stops: (string.unquote('#0000') ($from - $edge),);
+
+  @for $step from 1 to $steps {
+    $stops: list.append($stops, mask-colour(math.div($steps - $step, $steps)), $separator: comma);
+  }
+
+  @return list.join(list.append($stops, #000 $from, $separator: comma), fade($to, $to + $edge));
+}
+
+/*
+ * Contrast for white type over passing clouds, snow and glow, without darkening the scene: a
+ * `darken` blend lowers only colours brighter than the palette's ceiling, a tint of the sky at the
+ * luminance white large text needs, so open sky shows its own colour. It covers the top line (place
+ * names can be long), the reading row and the reading column; clouds in the rest of the sky stay
+ * white. The time corner caps at a zenith tint fit for its small label.
+ */
+.scrim {
+  mix-blend-mode: darken;
+  // One declaration reads each layer's mask, so the long gradient lists are not repeated per prefix.
+  mask-image: var(--mask);
+}
+.scrim.reading {
+  --mask: #{linear-gradient(fade(15%, 21%)), linear-gradient(stripe(60%, 70%, 8%)),
+      linear-gradient(90deg, fade(36%, 72%)), linear-gradient(fade(58%, 70%))};
+  background: var(--ceiling);
+  mask-composite: add, add, intersect, add;
+}
+.scrim.label {
+  --mask: #{radial-gradient(40% 34% at 100% 0, fade(50%, 100%))};
+  background: var(--ceiling-label);
+}
+// The calendar row caps at a tint of the near slopes, so only falling snow and rain change there.
+.scrim.ground {
+  --mask: #{linear-gradient(0deg, fade(10%, 18%))};
+  background: var(--ceiling-ground);
+}
+
+// Ambient motion: slow, depth-dependent and continuous; SceneMotion pauses it when not running.
+@media (prefers-reduced-motion: no-preference) {
+  .clouds-far .drift {
+    animation: drift 300s linear infinite;
+  }
+  .clouds-mid .drift {
+    animation: drift 220s linear infinite;
+  }
+  .clouds-near .drift {
+    animation: drift 160s linear infinite;
+  }
+  .sway,
+  .fog span {
+    animation: sway var(--sway-duration, 26s) ease-in-out infinite alternate;
+  }
+  .fog span:nth-child(2) {
+    --sway: -18px;
+    animation-duration: 33s;
+  }
+  .fog span:nth-child(3) {
+    --sway: 14px;
+    animation-duration: 41s;
+  }
+  .twinkle {
+    animation: twinkle 6s ease-in-out infinite alternate;
+  }
+  .frame {
+    transition:
+      filter var(--motion-slow) cubic-bezier(0.2, 0, 0, 1),
+      transform var(--motion-slow) cubic-bezier(0.2, 0, 0, 1);
+  }
+}
+:host([data-motion='still']) :is(.drift, .sway, .fog span, .twinkle) {
+  animation-play-state: paused;
+}
+@keyframes drift {
+  to {
+    transform: translateX(-100%);
+  }
+}
+@keyframes sway {
+  from {
+    transform: translateX(calc(-1 * var(--sway, 12px)));
+  }
+  to {
+    transform: translateX(var(--sway, 12px));
+  }
+}
+@keyframes twinkle {
+  to {
+    opacity: 0.35;
+  }
+}
+
+// Scene densities: which clouds show. Clear skies have none; the sun and moon live in the icon.
+.cloud,
+.fog,
+.stars {
+  display: none;
+}
+:host(:is(.scene-empty, .scene-partly)) .few,
+:host(:is(.scene-overcast, .scene-fog, .scene-rain, .scene-snow, .scene-storm)) .cloud,
+:host(.scene-fog) .fog,
+:host(.night:is(.scene-clear, .scene-partly)) .stars {
+  display: block;
+}
+
+// Narrow panels are taller than wide, so the hills keep to a smaller share of the height.
+@media (max-width: 34rem) {
+  .landscape {
+    height: 38%;
+  }
+}

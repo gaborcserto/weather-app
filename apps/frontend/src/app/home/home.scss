@@ -1,0 +1,28 @@
+﻿/*
+ * One gap separates every major section, and the weather row uses the same gap between its
+ * columns. Sections own no outer margins, so optional sections never double the rhythm.
+ */
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-section);
+}
+.weather-row {
+  display: grid;
+  /* The details column needs about 32rem for its three-column grid on desktop widths. */
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  gap: var(--space-section);
+}
+@media (max-width: 48rem) {
+  .weather-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.dashboard > * {
+  min-width: 0;
+}
+/* An optional section that renders nothing leaves no empty grid row and no extra gap. */
+.dashboard > :empty {
+  display: none;
+}

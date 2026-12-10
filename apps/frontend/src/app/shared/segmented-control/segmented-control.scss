@@ -1,0 +1,157 @@
+﻿:host {
+  --segment-size: 44px;
+  display: block;
+  min-width: 0;
+  max-width: 100%;
+}
+fieldset {
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+legend {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/*
+ * No track surface: inactive segments are transparent and only the selected segment is drawn.
+ * The block padding leaves room for the indicator's downward shadow inside scroll containers.
+ */
+.track {
+  --segment-shadow-room: 0.75rem;
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  width: max-content;
+  max-width: 100%;
+  padding-block: 0.125rem var(--segment-shadow-room);
+  margin-block-end: calc(-1 * var(--segment-shadow-room));
+}
+.indicator {
+  position: absolute;
+  top: 0.125rem;
+  left: 0;
+  height: var(--segment-size);
+  width: calc((100% - (var(--count) - 1) * var(--space-1)) / var(--count));
+  border-radius: var(--radius-segment);
+  background: var(--color-segment-indicator);
+  box-shadow: var(--shadow-segment-active);
+  transform: translateX(calc(var(--index) * (100% + var(--space-1))));
+  transition: transform var(--motion-segment) cubic-bezier(0.2, 0, 0, 1);
+  pointer-events: none;
+}
+label {
+  position: relative;
+  min-width: 0;
+  cursor: pointer;
+}
+input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+label > span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: var(--segment-size);
+  min-height: var(--segment-size);
+  padding: 0.4rem min(0.85rem, 13px);
+  border-radius: var(--radius-segment);
+  color: var(--color-segment-text);
+  font-weight: 600;
+  text-align: center;
+  overflow-wrap: anywhere;
+  transition:
+    color var(--motion-normal) ease,
+    background-color var(--motion-normal) ease,
+    transform var(--transition-fast) ease;
+}
+input:checked + span {
+  color: var(--color-segment-active-text);
+}
+label:hover input:not(:checked, :disabled) + span {
+  color: var(--color-segment-hover-text);
+  background: var(--color-segment-hover);
+}
+label:active input:not(:disabled) + span {
+  transform: scale(0.96);
+}
+input:disabled + span {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+/* Icon segments: the visible icon is named by visually hidden text and a tooltip. */
+.icon-segment {
+  padding-inline: 0.75rem;
+}
+.icon-segment ng-icon {
+  font-size: 1.375rem;
+}
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+input:focus-visible + span {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* Scrollable variant: label-sized segments in a horizontally scrolling track. */
+.track.scrollable {
+  display: flex;
+  width: auto;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  // Inline padding keeps the focus ring and shadow of the end segments inside the scroller.
+  padding-inline: 0.25rem;
+  margin-inline: -0.25rem;
+  scroll-padding-inline: 0.25rem;
+}
+.scrollable label {
+  flex: none;
+}
+.scrollable label > span {
+  padding-inline: 1rem;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.scrollable .indicator {
+  width: var(--indicator-width, 0);
+  transform: translateX(var(--indicator-x, 0));
+  transition: none;
+}
+.scrollable.placed .indicator {
+  transition:
+    transform var(--motion-segment) cubic-bezier(0.2, 0, 0, 1),
+    width var(--motion-segment) cubic-bezier(0.2, 0, 0, 1);
+}
+.scrollable::-webkit-scrollbar {
+  display: none;
+}
+.scrollable.clipped-start {
+  mask-image: linear-gradient(to right, transparent, #000 2.5rem);
+}
+.scrollable.clipped-end {
+  mask-image: linear-gradient(to left, transparent, #000 2.5rem);
+}
+.scrollable.clipped-start.clipped-end {
+  mask-image: linear-gradient(to right, transparent, #000 2.5rem calc(100% - 2.5rem), transparent);
+}

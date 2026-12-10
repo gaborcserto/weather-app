@@ -1,10 +1,11 @@
 ﻿import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router } from '@angular/router';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import { App } from './app';
 import { routes } from './app.routes';
 import { LanguageService } from './language.service';
-import { PanelStatus } from './panel-status';
+import { PanelStatus } from './shared/panel-status/panel-status';
 
 describe('localized presentation', () => {
   afterEach(() => {
@@ -21,7 +22,7 @@ describe('localized presentation', () => {
 
     expect(document.documentElement.lang).toBe('hu');
     expect((fixture.nativeElement as HTMLElement).querySelector('h1')?.textContent).toContain(
-      'Időjárás áttekintés',
+      'Kezdéshez válasszon egy helyet',
     );
   });
 

@@ -1,0 +1,34 @@
+<a class="skip" href="#main">{{ locale.text().skip }}</a>
+<div #headerSentinel class="header-sentinel" aria-hidden="true"></div>
+<header class="site-header" [class.scrolled]="scrolled()">
+  <div class="header-inner">
+    <a class="brand" href="/"><ng-icon name="lucideCloudSun" aria-hidden="true" /> Weather</a>
+    <app-location-search class="location-controls" />
+    <div class="controls">
+      <app-theme-toggle />
+      <app-language-menu />
+      <button
+        class="icon-button"
+        type="button"
+        #menuButton
+        aria-controls="navigation-drawer"
+        [attr.aria-expanded]="drawer()?.expanded() ?? false"
+        [attr.aria-label]="drawer()?.expanded() ? locale.text().closeMenu : locale.text().openMenu"
+        [attr.title]="drawer()?.expanded() ? locale.text().closeMenu : locale.text().openMenu"
+        (click)="openDrawer(menuButton)"
+      >
+        <span class="menu-icon" [class.open]="drawer()?.expanded()" aria-hidden="true"
+          ><span></span><span></span><span></span
+        ></span>
+      </button>
+    </div>
+  </div>
+</header>
+<app-navigation-drawer />
+<!-- Always rendered so the live region announces the change, not only its later content. -->
+<div class="connection" role="status">
+  @if (!connectivity.online()) {
+    <p class="offline-banner">{{ locale.text().offlineBanner }}</p>
+  }
+</div>
+<main id="main" tabindex="-1"><router-outlet /></main>

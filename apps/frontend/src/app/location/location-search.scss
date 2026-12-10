@@ -1,0 +1,157 @@
+@use '../../styles/overlay';
+
+:host {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+/* Positioning context for the popup: only the input, never the locate action beside it. */
+.field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+}
+.search {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 48px;
+  padding: 0 0.75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1.5rem;
+  color: var(--color-text-secondary);
+  background: var(--color-surface);
+  transition: border-color var(--transition-fast) ease;
+}
+.search:hover,
+.search.open {
+  border-color: var(--color-control-border);
+}
+.search:focus-within {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.search ng-icon {
+  flex: none;
+  font-size: 20px;
+}
+input {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  outline: 0;
+  color: var(--color-text);
+  background: transparent;
+}
+input::placeholder {
+  color: var(--color-text-secondary);
+  opacity: 1;
+}
+input::-webkit-search-cancel-button {
+  cursor: pointer;
+}
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  background: transparent;
+  font-size: 22px;
+  cursor: pointer;
+  transition: color var(--transition-fast) ease;
+}
+.icon-button:hover {
+  color: var(--color-accent-hover);
+}
+
+/*
+ * The popup is the shared floating overlay surface, positioned against the field so its edges are
+ * exactly the search input's, just below the focus ring.
+ */
+.popup {
+  @include overlay.surface;
+  position: absolute;
+  z-index: 20;
+  inset: calc(100% + 0.5rem) 0 auto;
+}
+
+/*
+ * The list scrolls inside the rounded surface, so the scrollbar never meets the corners. The
+ * gutter is reserved, so rows do not shift when results grow long enough to scroll.
+ */
+ul {
+  --scrollbar-thumb: var(--color-scrollbar-thumb);
+  --scrollbar-track: var(--color-scrollbar-track);
+  position: relative;
+  max-height: min(22rem, 55vh);
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+}
+@media (prefers-contrast: more) {
+  ul {
+    --scrollbar-thumb: var(--color-text);
+  }
+}
+@supports not (scrollbar-color: auto) {
+  ul {
+    scrollbar-width: auto;
+  }
+  ul::-webkit-scrollbar {
+    width: 8px;
+  }
+  ul::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: var(--scrollbar-thumb);
+  }
+  ul::-webkit-scrollbar-track {
+    background: var(--scrollbar-track);
+  }
+}
+li {
+  @include overlay.option;
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.5rem 0.75rem;
+  overflow-wrap: break-word;
+}
+li.active {
+  @include overlay.option-active;
+}
+.name {
+  font-weight: 650;
+  line-height: var(--leading-snug);
+}
+li.active .name {
+  color: var(--color-segment-hover-text);
+}
+.region,
+.message {
+  color: var(--color-text-secondary);
+}
+.region {
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+}
+.message {
+  margin: 0.625rem 0.875rem;
+}
+.retry {
+  min-height: 44px;
+  margin: 0 0.875rem 0.5rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-control-border);
+  border-radius: 999px;
+  color: var(--color-text);
+  background: transparent;
+  cursor: pointer;
+}

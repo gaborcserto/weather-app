@@ -1,0 +1,176 @@
+﻿:host {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+.skip {
+  position: absolute;
+  top: -10rem;
+  left: 1rem;
+  z-index: 10;
+  padding: 0.75rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.skip:focus {
+  top: 1rem;
+}
+.header-sentinel {
+  position: absolute;
+  top: 0;
+  width: 1px;
+  height: 1px;
+  pointer-events: none;
+}
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  /* Flat on the page at the top; it lifts with a shadow only while content scrolls under it. */
+  background: var(--color-surface-header);
+  box-shadow: none;
+  transition:
+    box-shadow var(--motion-normal) ease,
+    background-color var(--motion-normal) ease;
+}
+.site-header.scrolled {
+  box-shadow: var(--shadow-header-scrolled);
+  background: color-mix(in srgb, var(--color-surface-header) 93%, transparent);
+  backdrop-filter: blur(8px);
+}
+.header-inner {
+  max-width: var(--layout-width);
+  min-height: 72px;
+  margin: auto;
+  padding: 0.5rem 1.5rem;
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+}
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--color-text);
+  font-weight: 750;
+  font-size: 1.25rem;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.brand ng-icon {
+  font-size: 26px;
+  color: var(--color-accent);
+}
+.location-controls {
+  flex: 1;
+  min-width: 0;
+  max-width: 36rem;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin-inline-start: auto;
+}
+.icon-button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-text-secondary);
+  background: transparent;
+  font-size: 22px;
+}
+.icon-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+main {
+  width: 100%;
+  max-width: var(--layout-width);
+  margin: 0 auto;
+  padding: 2rem 1.5rem;
+  flex: 1;
+}
+@media (max-width: 48rem) {
+  .header-inner {
+    display: flex;
+    flex-wrap: wrap;
+    gap: min(0.25rem, 4px) min(0.5rem, 8px);
+    padding: 0.5rem min(1rem, 16px);
+  }
+  .location-controls {
+    order: 1;
+    flex-basis: 100%;
+    max-width: none;
+  }
+  main {
+    padding: 1.5rem min(1rem, 16px);
+  }
+}
+
+.icon-button:not(:disabled) {
+  cursor: pointer;
+  color: var(--color-text);
+}
+.icon-button:not(:disabled):hover {
+  color: var(--color-accent-hover);
+}
+
+.icon-button {
+  transition: color var(--transition-fast) ease;
+}
+.menu-icon {
+  position: relative;
+  display: block;
+  width: 22px;
+  height: 22px;
+}
+.menu-icon span {
+  position: absolute;
+  left: 1px;
+  width: 20px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transition:
+    transform var(--motion-segment) ease,
+    opacity var(--motion-segment) ease;
+}
+.menu-icon span:nth-child(1) {
+  top: 5px;
+}
+.menu-icon span:nth-child(2) {
+  top: 10px;
+}
+.menu-icon span:nth-child(3) {
+  top: 15px;
+}
+.menu-icon.open span:nth-child(1) {
+  transform: translateY(5px) rotate(45deg);
+}
+.menu-icon.open span:nth-child(2) {
+  opacity: 0;
+  transform: scaleX(0.3);
+}
+.menu-icon.open span:nth-child(3) {
+  transform: translateY(-5px) rotate(-45deg);
+}
+
+.offline-banner {
+  max-width: var(--layout-width);
+  margin: 1rem auto 0;
+  padding: 0.75rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+  color: var(--color-text);
+  background: var(--color-surface);
+}
+@media (max-width: 48rem) {
+  .offline-banner {
+    margin-inline: min(1rem, 16px);
+  }
+}

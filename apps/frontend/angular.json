@@ -68,7 +68,8 @@
               "buildTarget": "web:build:production"
             },
             "development": {
-              "buildTarget": "web:build:development"
+              "buildTarget": "web:build:development",
+              "proxyConfig": "proxy.conf.json"
             },
             "fixtures": {
               "buildTarget": "web:build:fixtures"

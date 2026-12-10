@@ -1,14 +1,57 @@
 ﻿:root {
   color-scheme: light dark;
-  --color-background: #f3f7fa;
+  --color-background: #f4f7fb;
   --color-surface: #fff;
-  --color-text: #173044;
-  --color-text-secondary: #415b6e;
-  --color-muted: #526b7b;
-  --color-border: #b7c9d2;
+  --color-text: #172033;
+  --color-text-secondary: #526078;
+  --color-muted: #64748b;
+  /* Functional boundaries only: form controls, chart grids and separators, never panel edges. */
+  --color-border: #dce3ed;
   --color-control-border: #667d89;
-  --color-accent: #006a80;
-  --color-accent-hover: #005668;
+  /* Segmented controls: only the selected segment has a surface. White on the indicator is 5.9:1,
+     inactive text on the panel surface 6.4:1, and the indicator against the surface 5.9:1. */
+  --color-segment-indicator: #2c6894;
+  --color-segment-active-text: #fff;
+  --color-segment-text: #526078;
+  --color-segment-hover-text: #1f4565;
+  --color-segment-hover: rgb(44 104 148 / 8%);
+  --shadow-segment-active:
+    0 8px 16px -6px rgb(44 104 148 / 55%), 0 2px 4px -2px rgb(44 104 148 / 35%);
+  --radius-segment: 11px;
+  /*
+   * Surface hierarchy, lowest to highest: the page background, panels and cards (--color-surface),
+   * nested cards inside a panel (--color-surface-muted) and floating overlays
+   * (--color-surface-raised). Surfaces are borderless; lightness and elevation separate them.
+   */
+  --color-surface-muted: #f1f5fa;
+  --color-surface-raised: #fff;
+  /* The header shares the page background in both themes; only its shadow separates it. */
+  --color-surface-header: var(--color-background);
+  /* Hover and active rows in menus and listboxes share the segmented-control palette. */
+  --color-option-hover: var(--color-segment-hover);
+  --color-option-active: rgb(44 104 148 / 14%);
+  /*
+   * Measurement accents for icons, primary values and gauges. Each is at least 4.5:1 on the card
+   * surface; units and notes stay neutral. Risk categories keep the --color-level-* scale.
+   */
+  --accent-humidity: #1f63c4;
+  --accent-wind: #0f6a78;
+  --accent-pressure: #2a4a85;
+  --accent-uv: #985900;
+  --accent-visibility: #4a6580;
+  --accent-precipitation: #00708c;
+  --accent-cloud: #3c6491;
+  --accent-sun: #b2500d;
+  --color-gauge-track: #e3e9f0;
+  /* Ordered risk levels shared by UV and air quality; labels always accompany the colour. */
+  --color-level-1: #2a7a4f;
+  --color-level-2: #2f7a7a;
+  --color-level-3: #8a6400;
+  --color-level-4: #b0561a;
+  --color-level-5: #b0323a;
+  --color-level-6: #7a3f9e;
+  --color-accent: #285574;
+  --color-accent-hover: #1c577d;
   --color-focus: #005fcc;
   --color-success: #176f50;
   --color-warning: #855500;
@@ -17,16 +60,48 @@
   --color-temperature-min: #126d9b;
   --color-temperature-max: #a74816;
   --color-precipitation: #126d9b;
-  --font-body: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Scrollable overlays: a slim blue thumb at 3:1 on the surface, on a transparent track. */
+  --color-scrollbar-thumb: #5f8db1;
+  --color-scrollbar-track: transparent;
+  --font-body: Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  /* Type scale shared by panels; component styles pick from it rather than inventing sizes. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-lg: 1.125rem;
+  --text-section: clamp(1.25rem, 1.7vw, 1.5rem);
+  /* Measurement values on cards; the hero temperature is the only larger reading. */
+  --text-value: clamp(1.625rem, 6cqi, 2.125rem);
+  --leading-tight: 1.2;
+  --leading-snug: 1.4;
   --space-1: 0.25rem;
   --space-2: 0.5rem;
   --space-3: 0.75rem;
   --space-4: 1rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
+  /* One vertical rhythm between major dashboard sections, and one inner padding for panels. */
+  --space-section: 1.5rem;
+  --space-panel: clamp(1.25rem, 2.5vw, 2rem);
   --radius-control: 0.5rem;
-  --radius-panel: 0.75rem;
-  --shadow-panel: 0 2px 8px rgb(18 49 67 / 6%);
+  --radius-card: 1rem;
+  --radius-panel: 1.25rem;
+  /*
+   * Elevation, lowest to highest: measurement cards, major panels, the header and floating
+   * overlays. Each level is one soft, low-contrast shadow pair; nested cards use surface colour
+   * only, and no level draws an outline.
+   */
+  --shadow-card: 0 1px 2px rgb(18 49 67 / 5%), 0 6px 18px -12px rgb(18 49 67 / 18%);
+  --shadow-panel: 0 1px 2px rgb(18 49 67 / 5%), 0 14px 32px -20px rgb(18 49 67 / 22%);
+  --shadow-header-scrolled: 0 1px 3px rgb(15 23 42 / 7%), 0 10px 24px -14px rgb(15 23 42 / 26%);
+  --shadow-overlay: 0 2px 6px rgb(15 23 42 / 6%), 0 16px 36px -12px rgb(15 23 42 / 24%);
   --layout-width: 90rem;
   --transition-fast: 150ms;
+  --motion-normal: 180ms;
+  --motion-segment: 210ms;
+  --motion-slow: 280ms;
+}
+@media (max-width: 48rem) {
+  :root {
+    --space-section: 1rem;
+  }
 }

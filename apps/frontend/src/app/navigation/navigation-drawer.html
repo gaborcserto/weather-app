@@ -1,0 +1,45 @@
+<dialog
+  #dialog
+  id="navigation-drawer"
+  [attr.aria-label]="locale.text().navigation"
+  (cancel)="cancel($event)"
+  (keydown)="containFocus($event)"
+  (close)="closed()"
+  (click)="backdrop($event)"
+>
+  <div class="drawer-panel">
+    <div class="navigation-column">
+      <div class="drawer-heading">{{ locale.text().menu }}</div>
+      <app-navigation-menu [selected]="preview()?.id ?? ''" (activate)="activate($event)" />
+      <div class="unit-picker">
+        <p>{{ locale.text().temperatureUnit }}</p>
+        <app-segmented-control
+          name="temperature-unit"
+          [label]="locale.text().temperatureUnit"
+          [options]="unitOptions"
+          [value]="units.unit()"
+          (valueChange)="units.unit.set($event)"
+        />
+        <small>{{ locale.text().temperatureUnitNote }}</small>
+      </div>
+    </div>
+    <div class="context-column">
+      @if (preview(); as selected) {
+        @for (entry of [selected]; track entry.id) {
+          <app-navigation-preview [item]="entry" (navigate)="navigate($event)" />
+        }
+      } @else {
+        <app-navigation-preview />
+      }
+    </div>
+    <button
+      class="close"
+      type="button"
+      autofocus
+      [attr.aria-label]="locale.text().closeMenu"
+      (click)="dismiss()"
+    >
+      <ng-icon name="lucideX" aria-hidden="true" />
+    </button>
+  </div>
+</dialog>

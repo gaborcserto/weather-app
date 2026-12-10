@@ -1,11 +1,43 @@
-﻿@mixin dark-theme {
-  --color-background: #101e28;
-  --color-surface: #1b303d;
-  --color-text: #edf5f8;
-  --color-text-secondary: #c1d3dc;
-  --color-muted: #abc2ce;
-  --color-border: #627c89;
+﻿// Dark values for the semantic tokens; components never define their own dark palettes.
+@mixin dark-theme {
+  /*
+   * Surfaces step up in lightness from the page (#0b1322) to panels and cards, nested cards and
+   * overlays, so they separate without outlines.
+   */
+  --color-background: #0b1322;
+  --color-surface: #162132;
+  --color-surface-muted: #1f2b3f;
+  --color-surface-raised: #233148;
+  --color-text: #f8fafc;
+  --color-text-secondary: #cbd5e1;
+  --color-muted: #94a3b8;
+  --color-border: #334155;
   --color-control-border: #627c89;
+  /* Dark text on the indicator is 8.7:1, inactive text on the panel surface 9.8:1. */
+  --color-segment-indicator: #86bbe3;
+  --color-segment-active-text: #0f172a;
+  --color-segment-text: #cbd5e1;
+  --color-segment-hover-text: #f8fafc;
+  --color-segment-hover: rgb(134 187 227 / 12%);
+  --shadow-segment-active: 0 8px 18px -6px rgb(134 187 227 / 38%), 0 2px 4px -2px rgb(0 0 0 / 45%);
+  --color-option-active: rgb(134 187 227 / 20%);
+  /* Lighter accents for the dark card surface, each at least 4.5:1 on it. */
+  --accent-humidity: #7aaefa;
+  --accent-wind: #5cc9d4;
+  --accent-pressure: #a6b9f0;
+  --accent-uv: #f0c04f;
+  --accent-visibility: #a9bccf;
+  --accent-precipitation: #4fcfe6;
+  --accent-cloud: #93b8df;
+  --accent-sun: #ffa362;
+  --color-scrollbar-thumb: #6f9fc6;
+  --color-gauge-track: #2b394f;
+  --color-level-1: #7fd6a4;
+  --color-level-2: #84d2d2;
+  --color-level-3: #f0c55a;
+  --color-level-4: #f5a46b;
+  --color-level-5: #ff9aa0;
+  --color-level-6: #cfa2ef;
   --color-accent: #77d2e3;
   --color-accent-hover: #a6e8f1;
   --color-focus: #a5cdff;
@@ -16,7 +48,11 @@
   --color-temperature-min: #8dd3f5;
   --color-temperature-max: #ffc09a;
   --color-precipitation: #8dd3f5;
-  --shadow-panel: none;
+  /* Deeper, slightly stronger shadows than light mode; they still read on the dark page. */
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 28%), 0 8px 20px -12px rgb(0 0 0 / 55%);
+  --shadow-panel: 0 1px 2px rgb(0 0 0 / 30%), 0 18px 36px -20px rgb(0 0 0 / 65%);
+  --shadow-header-scrolled: 0 1px 3px rgb(0 0 0 / 32%), 0 12px 28px -14px rgb(0 0 0 / 70%);
+  --shadow-overlay: 0 2px 6px rgb(0 0 0 / 30%), 0 18px 40px -12px rgb(0 0 0 / 62%);
 }
 
 :root[data-theme='light'] {

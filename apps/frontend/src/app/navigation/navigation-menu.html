@@ -1,0 +1,20 @@
+<nav [attr.aria-label]="locale.text().mainNavigation">
+  @for (entry of items(); track entry.id) {
+    <button
+      type="button"
+      [class.selected]="selected() === entry.id"
+      [attr.aria-pressed]="entry.preview ? selected() === entry.id : null"
+      [attr.aria-current]="
+        currentPath() === entry.path || (entry.id === 'news' && currentPath().startsWith('/news/'))
+          ? 'page'
+          : null
+      "
+      (click)="activate.emit(entry)"
+    >
+      <ng-icon [name]="entry.icon" aria-hidden="true" /><span>{{ entry.label }}</span>
+      @if (entry.preview) {
+        <ng-icon class="arrow" name="lucideChevronRight" aria-hidden="true" />
+      }
+    </button>
+  }
+</nav>

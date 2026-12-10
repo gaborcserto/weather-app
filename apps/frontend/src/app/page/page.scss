@@ -1,0 +1,25 @@
+:host {
+  display: grid;
+  // A single shrinkable column: wide content such as the scrollable source filter scrolls
+  // inside its own track instead of widening the page.
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-section);
+}
+h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 3vw, 2.5rem);
+}
+h2 {
+  margin: 0 0 0.75rem;
+  font-size: var(--text-section);
+}
+section {
+  padding: var(--space-panel);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+.notice p {
+  margin: 0;
+  color: var(--color-text-secondary);
+}

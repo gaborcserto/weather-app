@@ -1,0 +1,92 @@
+@let item = measurement();
+@switch (item.kind) {
+  @case ('humidity') {
+    <!-- A droplet filled from the bottom to the relative humidity. -->
+    <svg class="droplet" viewBox="0 0 48 64" focusable="false">
+      <path class="drop-track" [attr.d]="dropletPath" />
+      <path
+        class="drop-fill"
+        [attr.d]="dropletPath"
+        [style.clip-path]="'inset(' + (100 - (percent() ?? 0)) + '% 0 0 0)'"
+      />
+    </svg>
+  }
+  @case ('cloud-cover') {
+    <span class="bar segmented"><span class="fill" [style.inline-size.%]="percent()"></span></span>
+  }
+  @case ('precipitation') {
+    @if (percent() !== null) {
+      <span class="bar"><span class="fill" [style.inline-size.%]="percent()"></span></span>
+    }
+  }
+  @case ('pressure') {
+    <span class="scale"><span class="marker" [style.inset-inline-start.%]="percent()"></span></span>
+    <span class="ends">
+      <span>{{ item.scaleLabels[0] }}</span>
+      <span>{{ item.scaleLabels[1] }}</span>
+    </span>
+  }
+  @case ('uv') {
+    <!-- WHO categories along the gauge; the current category is emphasized and marked. -->
+    <svg class="arc" viewBox="0 0 100 58" focusable="false">
+      @for (segment of uvSegments; track segment.level) {
+        <path
+          class="band"
+          [class.current]="segment.level === item.level"
+          [attr.data-level]="segment.level"
+          d="M10 50a40 40 0 0 1 80 0"
+          pathLength="100"
+          [attr.stroke-dasharray]="segment.length + ' 100'"
+          [attr.stroke-dashoffset]="-segment.offset"
+        />
+      }
+      @if (arcMarker(); as point) {
+        <circle class="marker" [attr.cx]="point.x" [attr.cy]="point.y" r="6" />
+      }
+    </svg>
+  }
+  @case ('air-quality') {
+    <!-- EEA bands from good to very poor; values above 100 rest at the right end. -->
+    <span class="bands">
+      @for (segment of airQualitySegments; track segment.level) {
+        <span
+          class="band"
+          [class.current]="segment.level === item.level"
+          [attr.data-level]="segment.level"
+          [style.flex-grow]="segment.length"
+        ></span>
+      }
+      @if (percent() !== null) {
+        <span class="marker" [style.inset-inline-start.%]="percent()"></span>
+      }
+    </span>
+  }
+  @case ('wind') {
+    @let rotation = arrowRotation();
+    @if (rotation !== null) {
+      <svg class="compass" viewBox="0 0 100 100" focusable="false">
+        <circle class="dial" cx="50" cy="50" r="44" />
+        <path class="ticks" d="M94 50h-8M50 94v-8M6 50h8" />
+        <path class="north" d="M50 4l5 9h-10Z" />
+        <g [attr.transform]="'rotate(' + rotation + ' 50 50)'">
+          <path class="arrow" d="M50 18l11 26h-7v32h-8V44h-7Z" />
+        </g>
+      </svg>
+    }
+  }
+  @case ('sun') {
+    <svg class="sun-path" viewBox="0 0 100 54" focusable="false">
+      <path class="horizon" d="M2 50h96" />
+      <path class="track" d="M10 50a40 40 0 0 1 80 0" pathLength="100" />
+      @if (arcMarker(); as position) {
+        <path
+          class="elapsed"
+          d="M10 50a40 40 0 0 1 80 0"
+          pathLength="100"
+          [attr.stroke-dasharray]="sunElapsed() + ' 100'"
+        />
+        <circle class="sun" [attr.cx]="position.x" [attr.cy]="position.y" r="6" />
+      }
+    </svg>
+  }
+}

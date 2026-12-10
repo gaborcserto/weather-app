@@ -1,0 +1,78 @@
+@if (catalogState(); as state) {
+  <section [attr.aria-labelledby]="showHeading() ? 'news-heading' : null">
+    @if (showHeading()) {
+      <h2 id="news-heading">{{ locale.text().news }}</h2>
+    }
+    <app-panel-status
+      [state]="state"
+      [message]="
+        state === 'error' ? locale.text().newsCatalogError : locale.text().newsCatalogLoading
+      "
+    />
+    @if (state === 'error') {
+      <button type="button" class="retry" (click)="catalog.retry()">
+        {{ locale.text().retry }}
+      </button>
+    }
+  </section>
+} @else if (sources.activeFilter(); as filter) {
+  <section [attr.aria-labelledby]="showHeading() ? 'news-heading' : null">
+    @if (showHeading() || filterOptions().length) {
+      <div class="heading">
+        @if (showHeading()) {
+          <h2 id="news-heading">{{ locale.text().news }}</h2>
+        }
+        @if (filterOptions().length) {
+          <app-segmented-control
+            class="filter"
+            [name]="showHeading() ? 'news-filter-dashboard' : 'news-filter-page'"
+            [label]="locale.text().newsFilter"
+            [options]="filterOptions()"
+            [value]="filter"
+            [scrollable]="true"
+            (valueChange)="sources.selectFilter($event)"
+          />
+        }
+      </div>
+    }
+    @if (articleState(); as state) {
+      <div class="state">
+        <app-panel-status [state]="state" [message]="articleMessage()" />
+        @if (state !== 'loading') {
+          <button type="button" class="retry" (click)="news.retry()">
+            {{ locale.text().retry }}
+          </button>
+        }
+      </div>
+    }
+    @if (failedSources(); as failed) {
+      <p class="partial" role="status">{{ failed }}</p>
+    }
+    @if (articles().length) {
+      <ul class="grid">
+        @for (article of articles(); track article.id) {
+          <!-- The headline link covers the whole card; the card holds no other interactive element. -->
+          <li>
+            <article>
+              <p class="source">{{ article.source }}</p>
+              <h3>
+                <a [href]="article.url" target="_blank" rel="noopener noreferrer"
+                  >{{ article.title
+                  }}<span class="visually-hidden"> {{ locale.text().opensInNewTab }}</span></a
+                >
+              </h3>
+              <p class="meta">
+                @if (article.published) {
+                  <time [attr.datetime]="article.publishedAt">{{ article.published }}</time>
+                }
+                <span class="external" aria-hidden="true">↗</span>
+              </p>
+            </article>
+          </li>
+        }
+      </ul>
+    } @else if (news.current().status === 'ready') {
+      <p class="empty">{{ locale.text().newsEmpty }}</p>
+    }
+  </section>
+}

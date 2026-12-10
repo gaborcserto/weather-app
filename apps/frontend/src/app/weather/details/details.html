@@ -1,0 +1,60 @@
+﻿<section class="details" aria-labelledby="details-heading">
+  <h2 id="details-heading" class="visually-hidden">{{ locale.text().details }}</h2>
+  @if (weather(); as current) {
+    <ul class="grid">
+      @for (item of current.measurements; track item.kind) {
+        <li
+          class="card"
+          [attr.data-kind]="item.kind"
+          [attr.data-level]="item.level"
+          [class.unavailable]="item.value === null"
+        >
+          <h3 class="label">
+            <span class="icon"><ng-icon [name]="item.icon" aria-hidden="true" /></span>
+            <span>{{ item.label }}</span>
+          </h3>
+          @if (item.value === null) {
+            <p class="missing">{{ locale.text().notAvailable }}</p>
+          } @else if (item.kind === 'sun') {
+            <div class="sun">
+              <app-measurement-visual class="visual" [measurement]="item" />
+              <p class="sun-times">
+                <span
+                  ><span class="time-label">{{ locale.text().sunrise }}</span
+                  ><span class="value">{{ item.sunrise }}</span></span
+                >
+                <span
+                  ><span class="time-label">{{ locale.text().sunset }}</span
+                  ><span class="value">{{ item.sunset }}</span></span
+                >
+              </p>
+            </div>
+          } @else {
+            <div class="body">
+              <div class="reading">
+                <!-- Percent attaches to its number; other units follow a space. -->
+                <p class="value">
+                  {{ item.value }}{{ item.unit && item.unit !== '%' ? ' ' : ''
+                  }}<span class="unit">{{ item.unit }}</span>
+                </p>
+                @if (item.caption) {
+                  <p class="caption" [class.rated]="item.level !== null">{{ item.caption }}</p>
+                }
+              </div>
+              <app-measurement-visual class="visual" [measurement]="item" />
+            </div>
+          }
+          @if (item.value !== null && item.notes.length) {
+            <div class="notes">
+              @for (note of item.notes; track note) {
+                <p>{{ note }}</p>
+              }
+            </div>
+          }
+        </li>
+      }
+    </ul>
+  } @else {
+    <app-panel-status state="empty" [message]="locale.text().detailsEmpty" />
+  }
+</section>

@@ -1,0 +1,69 @@
+<!--
+  Clouds are original flat silhouettes: each is one closed outline over its lobes with one flat
+  fill, so no internal edge or seam can show. The sun and moon come only from the
+  foreground icon.
+-->
+<svg class="defs" width="0" height="0" focusable="false">
+  <defs>
+    @for (silhouette of silhouettes; track silhouette.shape) {
+      <path [attr.id]="'ws-cloud-' + silhouette.shape" [attr.d]="silhouette.outline" />
+    }
+    @for (hill of hills; track hill) {
+      <linearGradient [attr.id]="'ws-hill-' + hill" x1="0" y1="0" x2="0" y2="1">
+        <stop [class]="'hill-top h' + hill" offset="0" />
+        <stop [class]="'hill-bottom h' + hill" offset="1" />
+      </linearGradient>
+    }
+  </defs>
+</svg>
+
+<div class="frame">
+  <div class="layer sky"></div>
+  <div class="layer light"></div>
+  <svg class="layer stars" viewBox="0 0 300 60" preserveAspectRatio="none" focusable="false">
+    <!-- Kept to the top edge and the far right so they never sit behind hero text. -->
+    @for (star of stars; track $index) {
+      <circle
+        [attr.cx]="star[0]"
+        [attr.cy]="star[1]"
+        [attr.r]="star[2]"
+        [class.twinkle]="star[3]"
+      />
+    }
+  </svg>
+
+  @for (layer of cloudLayers; track layer.name) {
+    <div class="layer depth" [class]="'clouds-' + layer.name">
+      <div class="drift">
+        @for (cloud of layer.sprites; track $index) {
+          <svg
+            [class]="'cloud ' + cloud.density"
+            [class.flip]="cloud.flip"
+            [attr.viewBox]="cloud.viewBox"
+            [style.left.%]="cloud.left"
+            [style.top.%]="cloud.top"
+            [style.width.%]="cloud.width"
+            focusable="false"
+          >
+            <use class="body" [attr.href]="'#ws-cloud-' + cloud.shape" />
+          </svg>
+        }
+      </div>
+    </div>
+  }
+
+  <div class="layer depth fog"><span></span><span></span><span></span></div>
+
+  @for (hill of hills; track hill) {
+    <div class="layer depth landscape" [class]="'hill-' + hill">
+      <svg class="sway" viewBox="0 0 300 170" preserveAspectRatio="none" focusable="false">
+        <path [attr.d]="hillPaths[hill - 1]" [attr.fill]="'url(#ws-hill-' + hill + ')'" />
+      </svg>
+    </div>
+  }
+
+  <canvas #particles class="layer particles"></canvas>
+  <div class="layer scrim reading"></div>
+  <div class="layer scrim label"></div>
+  <div class="layer scrim ground"></div>
+</div>

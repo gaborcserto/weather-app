@@ -1,0 +1,41 @@
+:host {
+  display: block;
+}
+.forecast {
+  container-type: inline-size;
+  padding: var(--space-panel);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
+}
+/* Title left, controls right; the shared section-heading pattern also used by News. */
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
+}
+h2 {
+  font-size: var(--text-section);
+  line-height: var(--leading-tight);
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.controls {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: var(--space-4);
+}
+/* A hairline separates the measure and period groups without adding a surface. */
+.controls > app-segmented-control + app-segmented-control {
+  padding-inline-start: var(--space-4);
+  border-inline-start: 1px solid var(--color-border);
+}
+@container (max-width: 32rem) {
+  .heading {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,96 @@
+﻿<section class="hero" [class.has-weather]="weather()" aria-labelledby="current-heading">
+  <app-weather-scene
+    [scene]="weather()?.scene ?? null"
+    [particles]="weather()?.particles ?? null"
+    [intensity]="weather()?.intensity ?? null"
+    [night]="weather()?.night ?? false"
+    [twilight]="weather()?.twilight ?? false"
+    [windDrift]="weather()?.windDrift ?? 0"
+    [active]="!!weather()"
+  />
+  @if (weather(); as current) {
+    <header class="place">
+      <h1 id="current-heading">{{ current.location }}</h1>
+      @if (current.date) {
+        <p class="date">{{ current.date }}</p>
+      }
+      @if (state() !== 'ready') {
+        <app-panel-status [state]="statusState()" [message]="message()" />
+      }
+    </header>
+
+    @if (current.time) {
+      <p class="clock">
+        <span class="label">{{ locale.text().localTime }}</span>
+        <span class="time">{{ current.time }}</span>
+      </p>
+    }
+
+    <div class="reading">
+      @if (current.temperature) {
+        <p class="temperature">{{ current.temperature }}</p>
+      }
+      @if (current.condition) {
+        <p class="condition">{{ current.condition }}</p>
+      }
+      @if (current.apparentTemperature) {
+        <p class="feels-like">{{ locale.text().feelsLike }} {{ current.apparentTemperature }}</p>
+      }
+    </div>
+
+    <div class="sky">
+      @if (current.icon) {
+        <img class="weather-icon" [src]="iconPath(current.icon)" alt="" width="176" height="176" />
+      }
+      @if (current.extremes; as extremes) {
+        <p class="extremes">
+          <span
+            ><span class="arrow" aria-hidden="true">↑</span
+            ><span class="visually-hidden">{{ locale.text().maximum }}: </span
+            >{{ extremes.high }}</span
+          >
+          <span
+            ><span class="arrow" aria-hidden="true">↓</span
+            ><span class="visually-hidden">{{ locale.text().minimum }}: </span
+            >{{ extremes.low }}</span
+          >
+        </p>
+      }
+    </div>
+
+    <!-- Name days left, public holidays right; a missing group leaves no reserved space. -->
+    @if (current.nameDays || current.holidays?.length) {
+      <div class="calendar">
+        @if (current.nameDays) {
+          <p class="name-days">
+            <span class="label">{{ locale.text().nameDays }}</span>
+            <span class="names">{{ current.nameDays }}</span>
+          </p>
+        }
+        @if (current.holidays?.length) {
+          <div class="holidays">
+            <p class="label">{{ locale.text().holidays }}</p>
+            <ul>
+              @for (holiday of current.holidays; track $index) {
+                <li>{{ holiday }}</li>
+              }
+            </ul>
+          </div>
+        }
+      </div>
+    }
+  } @else {
+    <header class="place">
+      <h1 id="current-heading">{{ heading() ?? locale.text().location }}</h1>
+      <app-panel-status [state]="statusState()" [message]="message()" />
+      @if (state() === 'loading') {
+        <div class="skeleton" aria-hidden="true"></div>
+      }
+      @if (state() === 'error' || state() === 'offline') {
+        <button type="button" class="retry" (click)="retry.emit()">
+          {{ locale.text().retry }}
+        </button>
+      }
+    </header>
+  }
+</section>

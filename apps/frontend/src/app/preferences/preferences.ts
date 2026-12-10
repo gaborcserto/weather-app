@@ -1,0 +1,205 @@
+import { NEWS_SOURCE_ID_MAX_LENGTH, NEWS_SOURCE_SELECTION_LIMIT } from '../core/contract-constants';
+import {
+  array,
+  Decoder,
+  field,
+  nullable,
+  number,
+  oneOf,
+  record,
+  string,
+} from '../core/http/decode';
+import { FAVORITES_LIMIT, FavoriteEntry } from '../favorites/favorites-store';
+import { Language } from '../language.service';
+import { ADMINISTRATIVE_AREA_LIMIT, locationId, SavedLocation } from '../location/location';
+import { ThemePreference } from '../theme.service';
+import { TemperatureUnit } from '../weather/temperature';
+
+export const PREFERENCES_KEY = 'weather-app.preferences';
+export const PREFERENCES_VERSION = 1;
+/** Pre-versioned keys written by earlier builds; migrated once, then removed. */
+export const LEGACY_KEYS = {
+  language: 'weather-app.language',
+  theme: 'weather-app.theme',
+} as const;
+
+export interface Preferences {
+  /** Null follows the browser language until the user chooses one. */
+  readonly language: Language | null;
+  readonly theme: ThemePreference;
+  readonly temperatureUnit: TemperatureUnit;
+  readonly lastLocation: SavedLocation | null;
+  readonly favorites: readonly FavoriteEntry[];
+  readonly newsSources: readonly string[];
+}
+
+export const DEFAULT_PREFERENCES: Preferences = {
+  language: null,
+  theme: 'system',
+  temperatureUnit: 'c',
+  lastLocation: null,
+  favorites: [],
+  newsSources: [],
+};
+
+const TEXT_MAX_LENGTH = 100;
+
+function text(value: unknown, path: string): string {
+  const content = string(value, path);
+
+  if (content.length === 0 || content.length > TEXT_MAX_LENGTH) {
+    throw new RangeError(path);
+  }
+
+  return content;
+}
+
+function coordinate(limit: number): Decoder<number> {
+  return (value, path) => {
+    const degrees = number(value, path);
+
+    if (Math.abs(degrees) > limit) {
+      throw new RangeError(path);
+    }
+
+    return degrees;
+  };
+}
+
+function countryCode(value: unknown, path: string): string {
+  const code = string(value, path);
+
+  if (!/^[A-Z]{2}$/.test(code)) {
+    throw new RangeError(path);
+  }
+
+  return code;
+}
+
+/** Rebuilds a stored location; the identity is recomputed rather than trusted from storage. */
+function savedLocation(value: unknown, path: string): SavedLocation {
+  const source = record(value, path);
+  const latitude = field(source, 'latitude', coordinate(90), path);
+  const longitude = field(source, 'longitude', coordinate(180), path);
+  const code = field(source, 'countryCode', countryCode, path);
+
+  return {
+    id: locationId(code, latitude, longitude),
+    name: field(source, 'name', text, path),
+    country: field(source, 'country', text, path),
+    countryCode: code,
+    latitude,
+    longitude,
+    timezone: field(source, 'timezone', nullable(text), path),
+    administrativeAreas: field(
+      source,
+      'administrativeAreas',
+      array(text, ADMINISTRATIVE_AREA_LIMIT),
+      path,
+    ),
+  };
+}
+
+function newsSourceId(value: unknown, path: string): string {
+  const id = string(value, path);
+
+  if (id.length === 0 || id.length > NEWS_SOURCE_ID_MAX_LENGTH) {
+    throw new RangeError(path);
+  }
+
+  return id;
+}
+
+function favoriteEntry(value: unknown, path: string): FavoriteEntry {
+  const source = record(value, path);
+
+  return {
+    location: field(source, 'location', savedLocation, path),
+    visible: source['visible'] !== false,
+  };
+}
+
+/** Decodes each item independently so one corrupt entry does not discard the whole list. */
+function validItems<T>(value: unknown, decode: Decoder<T>, limit: number): T[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return value
+    .flatMap((item: unknown, index) => {
+      try {
+        return [decode(item, `[${index}]`)];
+      } catch {
+        return [];
+      }
+    })
+    .slice(0, limit);
+}
+
+/** Decodes one field, falling back to its default when the stored value is invalid. */
+function orDefault<T>(decode: Decoder<T>, value: unknown, fallback: T): T {
+  try {
+    return decode(value, 'preferences');
+  } catch {
+    return fallback;
+  }
+}
+
+/**
+ * Leniently parses a stored preferences document: every field is validated on its own, so a
+ * corrupt or newer field resets only that preference.
+ */
+export function parsePreferences(raw: unknown): Preferences {
+  if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
+    return DEFAULT_PREFERENCES;
+  }
+
+  const stored = raw as Readonly<Record<string, unknown>>;
+  const defaults = DEFAULT_PREFERENCES;
+
+  return {
+    language: orDefault(
+      nullable(oneOf(['en', 'hu'] as const)),
+      stored['language'],
+      defaults.language,
+    ),
+    theme: orDefault(oneOf(['system', 'light', 'dark'] as const), stored['theme'], defaults.theme),
+    temperatureUnit: orDefault(
+      oneOf(['c', 'f'] as const),
+      stored['temperatureUnit'],
+      defaults.temperatureUnit,
+    ),
+    lastLocation: orDefault(nullable(savedLocation), stored['lastLocation'], defaults.lastLocation),
+    favorites: validItems(stored['favorites'], favoriteEntry, FAVORITES_LIMIT),
+    newsSources: [
+      ...new Set(validItems(stored['newsSources'], newsSourceId, NEWS_SOURCE_SELECTION_LIMIT)),
+    ],
+  };
+}
+
+/** Reads the versioned document, or migrates the legacy per-key values when none exists yet. */
+export function readPreferences(storage: Storage): Preferences {
+  const stored = storage.getItem(PREFERENCES_KEY);
+
+  if (stored !== null) {
+    try {
+      return parsePreferences(JSON.parse(stored));
+    } catch {
+      return DEFAULT_PREFERENCES;
+    }
+  }
+
+  return parsePreferences({
+    language: storage.getItem(LEGACY_KEYS.language),
+    theme: storage.getItem(LEGACY_KEYS.theme) ?? 'system',
+  });
+}
+
+export function writePreferences(storage: Storage, preferences: Preferences): void {
+  storage.setItem(
+    PREFERENCES_KEY,
+    JSON.stringify({ version: PREFERENCES_VERSION, ...preferences }),
+  );
+  storage.removeItem(LEGACY_KEYS.language);
+  storage.removeItem(LEGACY_KEYS.theme);
+}

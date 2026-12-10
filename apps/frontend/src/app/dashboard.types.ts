@@ -1,28 +1,34 @@
-﻿export interface FavoriteLocation {
-  name: string;
-  localTime: string;
-  temperature: string;
-  icon: 'clear-day' | 'clear-night' | 'overcast';
-}
+import type { PrecipitationIntensity } from '@weather-news/contracts';
 
-export interface NewsArticle {
-  title: string;
-  source: string;
-  published: string;
-  category: string;
-  url: string;
-  imageUrl?: string;
-}
+import type { Measurement } from './weather/details/measurements';
+import type { ParticleStyle } from './weather/scene/weather-particles';
+import type { WeatherScene } from './weather/scene/weather-scene';
+import type { WeatherIcon } from './weather/weather-icon';
 
+/** Hero presentation; null fields are unavailable measurements, never estimated values. */
 export interface CurrentWeather {
-  location: string;
-  date: string;
-  time: string;
-  temperature: string;
-  apparentTemperature: string;
-  condition: string;
-  icon: 'clear-day' | 'clear-night' | 'overcast';
-  details: readonly { label: string; value: string }[];
-  nameDays?: string;
-  holidays?: readonly string[];
+  readonly location: string;
+  readonly date: string | null;
+  readonly time: string | null;
+  readonly temperature: string | null;
+  readonly apparentTemperature: string | null;
+  readonly condition: string | null;
+  readonly icon: WeatherIcon | null;
+  /** Background scene for the observed condition; null keeps the neutral landscape. */
+  readonly scene: WeatherScene | null;
+  /** Falling particles for the observed condition; null when dry. */
+  readonly particles: ParticleStyle | null;
+  /** Reported precipitation intensity, which sets particle density and size. */
+  readonly intensity: PrecipitationIntensity | null;
+  /** Observed night at the location; independent of the application theme. */
+  readonly night: boolean;
+  /** Within the dawn or dusk window around today's sunrise or sunset. */
+  readonly twilight: boolean;
+  /** Horizontal slant of falling particles from the observed wind, −1 (west) to 1 (east). */
+  readonly windDrift: number;
+  readonly measurements: readonly Measurement[];
+  /** Today's maximum and minimum, shown only when both are known. */
+  readonly extremes?: { readonly high: string; readonly low: string };
+  readonly nameDays?: string;
+  readonly holidays?: readonly string[];
 }

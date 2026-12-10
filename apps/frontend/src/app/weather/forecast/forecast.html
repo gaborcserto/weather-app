@@ -1,0 +1,35 @@
+﻿<section class="forecast" aria-labelledby="forecast-heading">
+  <div class="heading">
+    <h2 id="forecast-heading">{{ locale.text().forecast }}</h2>
+    <div class="controls">
+      <app-segmented-control
+        name="forecast-metric"
+        [label]="locale.text().measure"
+        [options]="metricOptions()"
+        [value]="metric()"
+        (valueChange)="metric.set($event)"
+      />
+      <app-segmented-control
+        name="forecast-days"
+        [label]="locale.text().days"
+        [options]="dayOptions()"
+        [value]="days()"
+        (valueChange)="days.set($event)"
+      />
+    </div>
+  </div>
+  @if (visibleDays().length && state() !== 'error') {
+    <app-forecast-chart [data]="visibleDays()" [measure]="metric()" [unitSymbol]="unitSymbol()" />
+  } @else {
+    <app-panel-status
+      [state]="state()"
+      [message]="
+        state() === 'error'
+          ? locale.text().forecastError
+          : state() === 'loading'
+            ? locale.text().loading
+            : locale.text().forecastEmpty
+      "
+    />
+  }
+</section>

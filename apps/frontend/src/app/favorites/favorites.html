@@ -1,0 +1,40 @@
+@if (cards().length) {
+  <section aria-labelledby="favorites-heading">
+    <div class="heading">
+      <h2 id="favorites-heading">{{ locale.text().favorites }}</h2>
+      @if (weather.hasUnavailable()) {
+        <button
+          type="button"
+          class="retry"
+          aria-describedby="favorites-heading"
+          (click)="weather.retry()"
+        >
+          {{ locale.text().retry }}
+        </button>
+      }
+    </div>
+    <ul class="grid">
+      @for (card of cards(); track card.id) {
+        <li class="card" [class]="card.tone">
+          <div class="place">
+            <h3>{{ card.name }}</h3>
+            <p>{{ card.detail }}</p>
+            @if (card.localTime) {
+              <p class="time">{{ card.localTime }}</p>
+            }
+          </div>
+          @if (card.icon) {
+            <img [src]="iconPath(card.icon)" alt="" width="64" height="64" />
+          }
+          @if (card.temperature) {
+            <strong>{{ card.temperature }}</strong>
+          } @else if (card.status === 'unavailable') {
+            <span class="unavailable">{{ locale.text().favoriteWeatherUnavailable }}</span>
+          } @else if (card.status === 'loading') {
+            <span class="skeleton" aria-hidden="true"></span>
+          }
+        </li>
+      }
+    </ul>
+  </section>
+}

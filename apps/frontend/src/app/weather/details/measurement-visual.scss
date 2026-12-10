@@ -1,0 +1,146 @@
+// Gauges take --accent, --track, --surface and --ink from their card; risk bands use the levels.
+:host {
+  display: block;
+  min-width: 0;
+  color: var(--accent);
+}
+.bar,
+.scale,
+.bands {
+  position: relative;
+  display: block;
+  border-radius: 999px;
+  background: var(--track);
+}
+.fill {
+  position: absolute;
+  inset-block: 0;
+  inset-inline-start: 0;
+  display: block;
+  border-radius: inherit;
+  background: currentColor;
+}
+// Cloud cover: one continuous fill seen through ten evenly spaced segments; precipitation chance
+// is the same bar without segments.
+.bar {
+  block-size: 0.625rem;
+}
+.segmented {
+  mask: repeating-linear-gradient(90deg, #000 0 calc(10% - 3px), transparent 0 10%);
+}
+// Pressure: a plain scale with a round marker, its ends named in words below.
+.scale {
+  block-size: 0.5rem;
+}
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.375rem;
+  color: var(--ink-secondary);
+  font-size: var(--text-xs);
+  font-weight: 600;
+}
+:is(.scale, .bands) > .marker {
+  position: absolute;
+  inset-block-start: 50%;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin-inline-start: -0.5625rem;
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: currentColor;
+  translate: 0 -50%;
+}
+// Air quality: proportional category segments with the reading's marker.
+.bands {
+  display: flex;
+  gap: 3px;
+  block-size: 0.5rem;
+  background: none;
+}
+.bands .band {
+  flex-basis: 0;
+  border-radius: 999px;
+}
+.bands > .marker {
+  background: var(--ink);
+}
+@each $level in 1, 2, 3, 4, 5, 6 {
+  .band[data-level='#{$level}'] {
+    color: var(--color-level-#{$level});
+    background: currentColor;
+    stroke: currentColor;
+  }
+}
+.band {
+  opacity: 0.32;
+}
+.band.current {
+  opacity: 1;
+}
+
+svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke-linecap: round;
+}
+.droplet {
+  inline-size: 3rem;
+}
+.drop-track {
+  fill: var(--track);
+}
+.drop-fill {
+  fill: currentColor;
+}
+.arc,
+.sun-path {
+  inline-size: 100%;
+}
+.arc .band {
+  stroke-width: 9;
+  stroke-linecap: butt;
+}
+svg .marker,
+.sun {
+  stroke: var(--surface);
+  stroke-width: 3;
+}
+.arc .marker {
+  fill: var(--ink);
+}
+.compass {
+  inline-size: 5rem;
+}
+.track {
+  stroke: var(--track);
+  stroke-width: 2.5;
+  stroke-dasharray: 3 4;
+}
+.elapsed {
+  stroke: currentColor;
+  stroke-width: 3;
+}
+.horizon {
+  stroke: var(--track);
+  stroke-width: 2;
+}
+.sun {
+  fill: currentColor;
+}
+.dial {
+  fill: color-mix(in srgb, currentColor 8%, transparent);
+  stroke: var(--track);
+  stroke-width: 3;
+}
+.ticks {
+  stroke: var(--ink-secondary);
+  stroke-width: 3;
+}
+.north {
+  fill: var(--ink-secondary);
+}
+.arrow {
+  fill: currentColor;
+}

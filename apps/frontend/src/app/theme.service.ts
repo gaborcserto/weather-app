@@ -2,12 +2,12 @@
 import { Injectable, inject, signal } from '@angular/core';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
-const STORAGE_KEY = 'weather-app.theme';
 
+/** Theme state applied to the document; persistence is handled by PreferencesSync. */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
-  readonly preference = signal<ThemePreference>(this.readPreference());
+  readonly preference = signal<ThemePreference>('system');
 
   constructor() {
     this.apply(this.preference());
@@ -16,26 +16,6 @@ export class ThemeService {
   setPreference(preference: ThemePreference): void {
     this.preference.set(preference);
     this.apply(preference);
-
-    try {
-      if (preference === 'system') {
-        this.document.defaultView?.localStorage.removeItem(STORAGE_KEY);
-      } else {
-        this.document.defaultView?.localStorage.setItem(STORAGE_KEY, preference);
-      }
-    } catch {
-      // Storage can be unavailable in private or restricted browsing contexts.
-    }
-  }
-
-  private readPreference(): ThemePreference {
-    try {
-      const stored = this.document.defaultView?.localStorage.getItem(STORAGE_KEY);
-
-      return stored === 'light' || stored === 'dark' ? stored : 'system';
-    } catch {
-      return 'system';
-    }
   }
 
   private apply(preference: ThemePreference): void {

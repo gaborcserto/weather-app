@@ -1,0 +1,49 @@
+// Floating overlays (the language menu and location suggestions) share one borderless surface:
+// raised colour, overlay elevation, one radius family and the same open and close motion.
+$inset: 0.375rem;
+$radius: 0.875rem;
+
+@mixin surface {
+  padding: $inset;
+  border-radius: $radius;
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-overlay);
+  opacity: 0;
+  transform: translateY(-6px);
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity var(--motion-normal) ease,
+    transform var(--motion-normal) ease,
+    visibility 0s var(--motion-normal);
+
+  &.open {
+    opacity: 1;
+    transform: translateY(0);
+    visibility: visible;
+    pointer-events: auto;
+    transition-delay: 0s;
+  }
+}
+
+// One row inside an overlay; its corners follow the surface's radius minus the inset.
+@mixin option {
+  min-height: 44px;
+  border-radius: $radius - $inset;
+  color: var(--color-text);
+  cursor: pointer;
+  transition: background-color var(--transition-fast) ease;
+
+  &:hover {
+    background: var(--color-option-hover);
+  }
+
+  // The focus ring stays inside the surface instead of meeting its rounded edge.
+  &:focus-visible {
+    outline-offset: -3px;
+  }
+}
+
+@mixin option-active {
+  background: var(--color-option-active);
+}

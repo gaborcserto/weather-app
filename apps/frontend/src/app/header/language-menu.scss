@@ -1,0 +1,56 @@
+@use '../../styles/overlay';
+
+:host {
+  position: relative;
+  display: block;
+}
+.trigger {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 48px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-text);
+  background: transparent;
+  cursor: pointer;
+  transition: color var(--transition-fast) ease;
+}
+.trigger:hover {
+  color: var(--color-accent-hover);
+}
+.trigger ng-icon {
+  font-size: 22px;
+}
+.trigger .chevron {
+  font-size: 15px;
+  transition: transform var(--motion-normal) ease;
+}
+.chevron.expanded {
+  transform: rotate(180deg);
+}
+.options {
+  @include overlay.surface;
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 1;
+  width: 10rem;
+}
+.language-option {
+  @include overlay.option;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  padding: 0 0.75rem;
+  border: 0;
+  background: transparent;
+  text-align: left;
+}
+.language-option.selected {
+  @include overlay.option-active;
+  font-weight: 650;
+}
