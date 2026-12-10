@@ -1,4 +1,4 @@
-import type { GeocodingSearchRequest } from './geocoding.contracts';
+import type { GeocodingReverseRequest, GeocodingSearchRequest } from './geocoding.contracts';
 import { GEOCODING_RESULT_LIMIT } from './geocoding.patterns';
 
 export class InvalidGeocodingRequestError extends Error {
@@ -46,4 +46,29 @@ export function validateGeocodingSearch(value: unknown): Omit<GeocodingSearchReq
   }
 
   return { query, language: value.language, limit: value.limit };
+}
+
+function isCoordinate(value: unknown, limit: number): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= limit;
+}
+
+/** Validates WGS84 coordinates in degrees and the preferred language of a reverse lookup. */
+export function validateGeocodingReverse(
+  value: unknown,
+): Omit<GeocodingReverseRequest, 'requestId'> {
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    Array.isArray(value) ||
+    !('latitude' in value) ||
+    !isCoordinate(value.latitude, 90) ||
+    !('longitude' in value) ||
+    !isCoordinate(value.longitude, 180) ||
+    !('language' in value) ||
+    (value.language !== 'hu' && value.language !== 'en')
+  ) {
+    throw new InvalidGeocodingRequestError();
+  }
+
+  return { latitude: value.latitude, longitude: value.longitude, language: value.language };
 }

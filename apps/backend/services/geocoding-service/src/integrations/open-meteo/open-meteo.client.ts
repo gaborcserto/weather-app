@@ -19,7 +19,9 @@ export class OpenMeteoGeocodingClient {
       format: 'json',
     }).toString();
 
-    const payload = await providerJsonRequest(url, signal ? undefined : 2800, signal, 128 * 1024);
+    const payload = await providerJsonRequest(url, signal ? undefined : 2800, signal, {
+      maxBytes: 128 * 1024,
+    });
 
     if (
       !isRecord(payload) ||

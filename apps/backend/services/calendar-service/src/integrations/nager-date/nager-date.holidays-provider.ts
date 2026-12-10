@@ -31,7 +31,9 @@ export class NagerDateHolidaysProvider implements HolidaysProvider {
     const url = new URL(`https://nagerholidays.com/api/v4/Holidays/${request.countryCode}/${year}`);
 
     try {
-      const payload = await providerJsonRequest(url, TIMEOUT_MS, undefined, MAX_RESPONSE_BYTES);
+      const payload = await providerJsonRequest(url, TIMEOUT_MS, undefined, {
+        maxBytes: MAX_RESPONSE_BYTES,
+      });
 
       return { supported: true, holidays: normalizeHolidays(payload, request) };
     } catch (error) {

@@ -15,12 +15,20 @@ export class ProviderTransportError extends Error {
   }
 }
 
+export interface ProviderRequestOptions {
+  /** Rejects larger bodies as invalid; unbounded when omitted. */
+  readonly maxBytes?: number;
+  /** Extra request headers, such as the identifying User-Agent some providers require. */
+  readonly headers?: Readonly<Record<string, string>>;
+}
+
 export async function providerJsonRequest(
   url: URL,
   timeoutMs: number | undefined,
   signal?: AbortSignal,
-  maxBytes?: number,
+  options: ProviderRequestOptions = {},
 ): Promise<unknown> {
+  const { maxBytes, headers } = options;
   const controller = new AbortController();
   const timer =
     timeoutMs === undefined ? undefined : setTimeout(() => controller.abort(), timeoutMs);
@@ -37,7 +45,7 @@ export async function providerJsonRequest(
     let response: Response;
 
     try {
-      response = await fetch(url, { signal: controller.signal, redirect: 'manual' });
+      response = await fetch(url, { signal: controller.signal, redirect: 'manual', headers });
     } catch {
       throw new ProviderTransportError(controller.signal.aborted ? 'TIMEOUT' : 'NETWORK_ERROR');
     }

@@ -9,11 +9,7 @@ import {
 
 import { geocodingCacheConfig } from '../config/geocoding.config';
 import { GeocodingCache } from './geocoding.cache';
-import {
-  GEOCODING_PROVIDER,
-  GeocodingProviderFailure,
-  type GeocodingProvider,
-} from './geocoding.provider';
+import { GEOCODING_PROVIDER, type GeocodingProvider } from './geocoding.provider';
 
 @Injectable()
 export class GeocodingService {
@@ -35,34 +31,8 @@ export class GeocodingService {
       return Promise.resolve(cached.value);
     }
 
-    return this.pending.run(key, () => this.refresh(key, normalized));
-  }
-
-  private async refresh(
-    key: string,
-    request: GeocodingSearchRequest,
-  ): Promise<GeocodingSearchResponse> {
-    try {
-      const locations = await this.provider.search(request);
-
-      return this.cache.store(key, locations);
-    } catch (error) {
-      if (!(error instanceof GeocodingProviderFailure) || !error.recoverable) {
-        throw error;
-      }
-
-      this.logger.warn({
-        event: 'geocoding-provider-failure',
-        code: error.reason,
-      });
-
-      const retained = this.cache.lookup(key);
-
-      if (retained.status === 'expired' && retained.value.locations.length > 0) {
-        return { ...retained.value, freshness: { ...retained.value.freshness, isStale: true } };
-      }
-
-      throw error;
-    }
+    return this.pending.run(key, () =>
+      this.cache.refresh(key, () => this.provider.search(normalized), this.logger),
+    );
   }
 }

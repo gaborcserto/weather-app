@@ -10,9 +10,12 @@ import { expect, it, vi } from 'vitest';
 import { ProviderTransportError } from '@weather-news/backend-common';
 import type { GeocodingLocation, GeocodingSearchRequest } from '@weather-news/contracts';
 
-import { GeocodingController } from './geocoding/geocoding.controller';
-import { GEOCODING_PROVIDER } from './geocoding/geocoding.provider';
+import { GeocodingController, ReverseGeocodingController } from './geocoding/geocoding.controller';
+import { GEOCODING_PROVIDER, REVERSE_GEOCODING_PROVIDER } from './geocoding/geocoding.provider';
 import { GeocodingService } from './geocoding/geocoding.service';
+import { ReverseGeocodingService } from './geocoding/reverse-geocoding.service';
+import { NominatimReverseClient } from './integrations/nominatim/nominatim.client';
+import { NominatimReverseProvider } from './integrations/nominatim/nominatim.reverse-provider';
 import { OpenMeteoGeocodingClient } from './integrations/open-meteo/open-meteo.client';
 import { OpenMeteoGeocodingProvider } from './integrations/open-meteo/open-meteo.geocoding-provider';
 
@@ -20,14 +23,19 @@ const search =
   vi.fn<
     (...args: Parameters<OpenMeteoGeocodingClient['search']>) => Promise<GeocodingLocation[]>
   >();
+const reverse = vi.fn<NominatimReverseClient['reverse']>();
 
 @Module({
-  controllers: [GeocodingController],
+  controllers: [GeocodingController, ReverseGeocodingController],
   providers: [
     GeocodingService,
     OpenMeteoGeocodingProvider,
     { provide: GEOCODING_PROVIDER, useExisting: OpenMeteoGeocodingProvider },
     { provide: OpenMeteoGeocodingClient, useValue: { search } },
+    ReverseGeocodingService,
+    NominatimReverseProvider,
+    { provide: REVERSE_GEOCODING_PROVIDER, useExisting: NominatimReverseProvider },
+    { provide: NominatimReverseClient, useValue: { reverse } },
   ],
 })
 class TestModule {}
@@ -154,10 +162,11 @@ it('closes a server that starts listening after cleanup', async () => {
   }
 });
 
-it('serves geocoding over TCP and recovers after a provider failure', async () => {
+it('serves search and reverse geocoding over TCP and recovers after a provider failure', async () => {
   await withCleanup(async (register) => {
     register(() => {
       search.mockReset();
+      reverse.mockReset();
     });
 
     const app = await NestFactory.createMicroservice<MicroserviceOptions>(TestModule, {
@@ -209,6 +218,31 @@ it('serves geocoding over TCP and recovers after a provider failure', async () =
       firstValueFrom(
         client
           .send('geocoding.search', { ...request, query: 'ab' })
+          .pipe(timeout(requestTimeoutMs)),
+      ),
+    ).rejects.toMatchObject({ code: 'INVALID_GEOCODING_REQUEST' });
+
+    const position = { requestId: 'test', latitude: 47.5, longitude: 19.04, language: 'en' };
+    const place: GeocodingLocation = {
+      name: 'Budapest',
+      latitude: 47.5,
+      longitude: 19.04,
+      country: 'Hungary',
+      countryCode: 'HU',
+      administrativeAreas: [],
+      timezone: null,
+    };
+
+    reverse.mockResolvedValueOnce(place);
+
+    await expect(
+      firstValueFrom(client.send('geocoding.reverse', position).pipe(timeout(requestTimeoutMs))),
+    ).resolves.toMatchObject({ location: place, freshness: { isStale: false } });
+
+    await expect(
+      firstValueFrom(
+        client
+          .send('geocoding.reverse', { ...position, longitude: 181 })
           .pipe(timeout(requestTimeoutMs)),
       ),
     ).rejects.toMatchObject({ code: 'INVALID_GEOCODING_REQUEST' });

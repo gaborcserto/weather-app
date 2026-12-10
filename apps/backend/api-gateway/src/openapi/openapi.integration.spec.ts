@@ -11,6 +11,7 @@ const publicPaths = [
   '/api/v1/calendar/namedays',
   '/api/v1/calendar/ping',
   '/api/v1/geocoding/ping',
+  '/api/v1/geocoding/reverse',
   '/api/v1/geocoding/search',
   '/api/v1/news/articles',
   '/api/v1/news/ping',
@@ -148,6 +149,21 @@ function assertGeocodingAndCalendarSchemas(document: GatewayOpenApiDocument): vo
         name: 'limit',
         required: false,
         schema: { type: 'integer', minimum: 1, maximum: 10, default: 10 },
+      }),
+    ]),
+  );
+  const reverse = document.paths['/api/v1/geocoding/reverse'].get.parameters;
+  expect(reverse).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        name: 'latitude',
+        required: true,
+        schema: { type: 'number', minimum: -90, maximum: 90, example: 47.5 },
+      }),
+      expect.objectContaining({
+        name: 'longitude',
+        required: true,
+        schema: { type: 'number', minimum: -180, maximum: 180, example: 19.04 },
       }),
     ]),
   );

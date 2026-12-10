@@ -8,5 +8,6 @@ export { retry, RetryDeadlineError } from './resilience/retry';
 export type { RetryOptions } from './resilience/retry.types';
 
 export { providerJsonRequest, ProviderTransportError } from './http/provider-json-request';
+export type { ProviderRequestOptions } from './http/provider-json-request';
 
 export { ProviderBudget, ProviderBudgetError } from './budget/provider-budget';

@@ -3,13 +3,21 @@ import { NestFactory } from '@nestjs/core';
 import { of, throwError, type Observable } from 'rxjs';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import type { GeocodingSearchRequest, GeocodingSearchResponse } from '@weather-news/contracts';
+import type {
+  GeocodingReverseRequest,
+  GeocodingReverseResponse,
+  GeocodingSearchRequest,
+  GeocodingSearchResponse,
+} from '@weather-news/contracts';
 
 import { GeocodingController } from './geocoding.controller';
 
 const send =
   vi.fn<
-    (pattern: string, request: GeocodingSearchRequest) => Observable<GeocodingSearchResponse>
+    (
+      pattern: string,
+      request: GeocodingSearchRequest | GeocodingReverseRequest,
+    ) => Observable<GeocodingSearchResponse | GeocodingReverseResponse>
   >();
 
 const response: GeocodingSearchResponse = {
@@ -79,6 +87,7 @@ it('retains both HTTP cleanup failures', async () => {
 describe('geocoding HTTP route', () => {
   let app: INestApplication;
   let url: string;
+  let reverseUrl: string;
 
   beforeAll(async () => {
     app = await NestFactory.create(TestModule, { logger: false });
@@ -92,6 +101,7 @@ describe('geocoding HTTP route', () => {
       }
 
       url = `http://127.0.0.1:${address.port}/api/v1/geocoding/search`;
+      reverseUrl = `http://127.0.0.1:${address.port}/api/v1/geocoding/reverse`;
     } catch (error) {
       try {
         await app.close();
@@ -192,5 +202,62 @@ describe('geocoding HTTP route', () => {
     });
 
     expect(result.status).toBe(503);
+  });
+
+  it('forwards a valid reverse lookup with numeric coordinates and returns its response', async () => {
+    const place: GeocodingReverseResponse = {
+      location: {
+        name: 'Budapest',
+        latitude: 47.5,
+        longitude: -19.04,
+        country: 'Hungary',
+        countryCode: 'HU',
+        timezone: null,
+        administrativeAreas: [],
+      },
+      freshness: response.freshness,
+    };
+    send.mockReturnValue(of(place));
+
+    const result = await fetch(`${reverseUrl}?latitude=47.5&longitude=-19.04&language=en`, {
+      signal: AbortSignal.timeout(3000),
+    });
+
+    expect(result.status).toBe(200);
+    expect(await result.json()).toEqual(place);
+    expect(send).toHaveBeenCalledWith('geocoding.reverse', {
+      requestId: undefined,
+      latitude: 47.5,
+      longitude: -19.04,
+      language: 'en',
+    });
+  });
+
+  it.each([
+    'latitude=91&longitude=19&language=en',
+    'latitude=47.5&longitude=180.5&language=en',
+    'latitude=4.75e1&longitude=19&language=en',
+    'latitude=0x2F&longitude=19&language=en',
+    'latitude=&longitude=19&language=en',
+    'latitude=47.5&longitude=19&language=de',
+    'latitude=47.5&longitude=19&language=en&extra=1',
+    'latitude=47.5&latitude=48&longitude=19&language=en',
+    'longitude=19&language=en',
+  ])('rejects an invalid reverse lookup before sending TCP: %s', async (query) => {
+    const result = await fetch(`${reverseUrl}?${query}`, { signal: AbortSignal.timeout(3000) });
+
+    expect(result.status).toBe(400);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('maps reverse lookup provider failures like search failures', async () => {
+    send.mockReturnValue(throwError(() => ({ code: 'PROVIDER_UNAVAILABLE' })));
+
+    const result = await fetch(`${reverseUrl}?latitude=47.5&longitude=19&language=hu`, {
+      signal: AbortSignal.timeout(3000),
+    });
+
+    expect(result.status).toBe(503);
+    expect(await result.json()).toMatchObject({ code: 'PROVIDER_UNAVAILABLE' });
   });
 });

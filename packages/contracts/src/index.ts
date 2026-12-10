@@ -1,7 +1,7 @@
 export { serviceNames, pingPatterns } from './common/service.contracts';
 export type { ServiceName, PingRequest, PingResponse } from './common/service.contracts';
 export type { ApiErrorResponse } from './common/api-error.contracts';
-export type { GeographicCoordinates } from './common/geographic.contracts';
+export type { GeographicCoordinates, GeographicExtent } from './common/geographic.contracts';
 export type { DataFreshness } from './common/freshness.contracts';
 export type {
   WeatherLocationContext,
@@ -33,12 +33,15 @@ export type {
   GeocodingUnavailableReason,
   GeocodingLanguage,
   GeocodingLocation,
+  GeocodingReverseRequest,
+  GeocodingReverseResponse,
   GeocodingSearchRequest,
   GeocodingSearchResponse,
 } from './geocoding/geocoding.contracts';
 export { geocodingPatterns, GEOCODING_RESULT_LIMIT } from './geocoding/geocoding.patterns';
 export {
   InvalidGeocodingRequestError,
+  validateGeocodingReverse,
   validateGeocodingSearch,
 } from './geocoding/geocoding.validation';
 export type {

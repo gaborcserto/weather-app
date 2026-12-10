@@ -1,5 +1,5 @@
 import type { DataFreshness } from '../common/freshness.contracts';
-import type { GeographicCoordinates } from '../common/geographic.contracts';
+import type { GeographicCoordinates, GeographicExtent } from '../common/geographic.contracts';
 
 /** An empty search is successful; these reasons describe failures with no usable cached result. */
 export type GeocodingUnavailableReason =
@@ -17,6 +17,11 @@ export interface GeocodingLocation extends GeographicCoordinates {
   /** Display names for disambiguation, not fixed levels or subdivision codes. */
   administrativeAreas: string[];
   timezone: string | null;
+  /**
+   * Extent of the named settlement when the provider reports one (reverse lookups). Clients use
+   * it to recognise the same settlement found through search at different coordinates.
+   */
+  extent?: GeographicExtent;
 }
 
 export interface GeocodingSearchRequest {
@@ -32,5 +37,21 @@ export interface GeocodingSearchRequest {
 export interface GeocodingSearchResponse {
   /** Ranked matches; ordering and completeness may vary. Empty means no matches. */
   locations: GeocodingLocation[];
+  freshness: DataFreshness;
+}
+
+export interface GeocodingReverseRequest extends GeographicCoordinates {
+  requestId: string;
+  /** Preferred language; untranslated names may be returned. */
+  language: GeocodingLanguage;
+}
+
+export interface GeocodingReverseResponse {
+  /**
+   * The named place containing the coordinates, or null when no named place is known there (for
+   * example at sea). The location keeps the requested coordinates, not the place's centre, and its
+   * timezone may be null: weather responses supply the authoritative zone.
+   */
+  location: GeocodingLocation | null;
   freshness: DataFreshness;
 }

@@ -36,13 +36,21 @@ import {
   GEOCODING_RESULT_LIMIT,
   geocodingPatterns,
   InvalidGeocodingRequestError,
+  validateGeocodingReverse,
   validateGeocodingSearch,
+  type GeocodingReverseResponse,
   type GeocodingSearchResponse,
 } from '@weather-news/contracts';
 
 import { ApiErrorModel } from '../openapi/models/common.models';
-import { GeocodingResponseModel } from '../openapi/models/geocoding.models';
+import {
+  GeocodingResponseModel,
+  GeocodingReverseResponseModel,
+} from '../openapi/models/geocoding.models';
 import { transportFailureCause } from '../transport-error';
+
+/** A plain decimal degree value: no exponent, hexadecimal, padding or more than 10 decimals. */
+const DECIMAL_DEGREES = /^-?\d{1,3}(?:\.\d{1,10})?$/;
 
 @Controller('api/v1/geocoding')
 @ApiTags('Geocoding')
@@ -150,12 +158,113 @@ export class GeocodingController {
       throw error;
     }
 
-    const payload = { requestId: request.requestId, ...search };
+    return this.send<GeocodingSearchResponse>(geocodingPatterns.search, {
+      requestId: request.requestId,
+      ...search,
+    });
+  }
 
+  @Get('reverse')
+  @ApiOperation({
+    operationId: 'reverseGeocode',
+    summary: 'Name the place containing a position',
+    description:
+      'Resolves WGS84 coordinates to a named, country-qualified place. The returned location keeps the requested coordinates; its timezone may be null.',
+  })
+  @ApiQuery({
+    name: 'latitude',
+    required: true,
+    schema: { type: 'number', minimum: -90, maximum: 90 },
+    example: 47.5,
+  })
+  @ApiQuery({
+    name: 'longitude',
+    required: true,
+    schema: { type: 'number', minimum: -180, maximum: 180 },
+    example: 19.04,
+  })
+  @ApiQuery({ name: 'language', required: true, enum: ['hu', 'en'] })
+  @ApiOkResponse({
+    type: GeocodingReverseResponseModel,
+    description: 'A null location means no named place is known at the position, such as at sea.',
+    examples: {
+      match: {
+        summary: 'Named place',
+        value: {
+          location: {
+            latitude: 47.5,
+            longitude: 19.04,
+            name: 'Budapest',
+            country: 'Hungary',
+            countryCode: 'HU',
+            administrativeAreas: [],
+            timezone: null,
+            extent: { south: 47.35, west: 18.93, north: 47.61, east: 19.34 },
+          },
+          freshness: {
+            retrievedAt: '2026-01-01T10:00:00.000Z',
+            staleAt: '2026-01-02T10:00:00.000Z',
+            isStale: false,
+          },
+        },
+      },
+      noPlace: {
+        summary: 'No named place is a successful null location',
+        value: {
+          location: null,
+          freshness: {
+            retrievedAt: '2026-01-01T10:00:00.000Z',
+            staleAt: '2026-01-01T10:05:00.000Z',
+            isStale: false,
+          },
+        },
+      },
+    },
+  })
+  @ApiBadRequestResponse({ type: ApiErrorModel })
+  @ApiBadGatewayResponse({ type: ApiErrorModel })
+  @ApiInternalServerErrorResponse({ type: ApiErrorModel })
+  @ApiServiceUnavailableResponse({ type: ApiErrorModel })
+  @ApiGatewayTimeoutResponse({ type: ApiErrorModel })
+  reverse(
+    @Query() query: unknown,
+    @Req() request: Request & { requestId: string },
+  ): Promise<GeocodingReverseResponse> {
+    if (
+      !isRecord(query) ||
+      Object.keys(query).some((key) => !['latitude', 'longitude', 'language'].includes(key)) ||
+      !isDecimal(query.latitude) ||
+      !isDecimal(query.longitude)
+    ) {
+      throw new BadRequestException();
+    }
+
+    let position;
+
+    try {
+      position = validateGeocodingReverse({
+        latitude: Number(query.latitude),
+        longitude: Number(query.longitude),
+        language: query.language,
+      });
+    } catch (error) {
+      if (error instanceof InvalidGeocodingRequestError) {
+        throw new BadRequestException();
+      }
+
+      throw error;
+    }
+
+    return this.send<GeocodingReverseResponse>(geocodingPatterns.reverse, {
+      requestId: request.requestId,
+      ...position,
+    });
+  }
+
+  /** Delegates over TCP within the gateway deadline and maps failures to public HTTP errors. */
+  private send<T>(pattern: string, payload: object): Promise<T> {
     return firstValueFrom(
-      defer(() =>
-        this.client.send<GeocodingSearchResponse>(geocodingPatterns.search, payload),
-      ).pipe(
+      defer(() => this.client.send<T>(pattern, payload)).pipe(
         throwIfEmpty(),
         timeout(tcpTimeout()),
         catchError((error: unknown) =>
@@ -168,6 +277,10 @@ export class GeocodingController {
       ),
     );
   }
+}
+
+function isDecimal(value: unknown): value is string {
+  return typeof value === 'string' && DECIMAL_DEGREES.test(value);
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

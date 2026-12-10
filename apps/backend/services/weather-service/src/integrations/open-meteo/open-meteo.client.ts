@@ -190,12 +190,9 @@ export class OpenMeteoClient {
 
   private async request(url: URL, maxBytes: number, signal?: AbortSignal): Promise<unknown> {
     try {
-      return await providerJsonRequest(
-        url,
-        this.timeoutMs ?? (signal ? undefined : 2800),
-        signal,
+      return await providerJsonRequest(url, this.timeoutMs ?? (signal ? undefined : 2800), signal, {
         maxBytes,
-      );
+      });
     } catch (error) {
       if (!(error instanceof ProviderTransportError)) {
         throw error;

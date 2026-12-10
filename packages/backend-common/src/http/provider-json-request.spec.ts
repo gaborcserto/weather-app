@@ -49,4 +49,20 @@ describe('providerJsonRequest', () => {
 
     expect(fetch).toHaveBeenCalledTimes(1);
   });
+
+  it('sends the given headers without following redirects and bounds the body size', async () => {
+    const fetch = vi.spyOn(global, 'fetch').mockResolvedValue(new Response('{"padding":"xxxx"}'));
+    const headers = { 'User-Agent': 'example-agent/1.0' };
+
+    const result = providerJsonRequest(new URL('https://example.com'), 1000, undefined, {
+      headers,
+      maxBytes: 8,
+    });
+
+    await expect(result).rejects.toMatchObject({ code: 'INVALID_RESPONSE' });
+    expect(fetch).toHaveBeenCalledWith(
+      new URL('https://example.com'),
+      expect.objectContaining({ headers, redirect: 'manual' }),
+    );
+  });
 });

@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { InvalidGeocodingRequestError, validateGeocodingSearch } from '../index';
+import {
+  InvalidGeocodingRequestError,
+  validateGeocodingReverse,
+  validateGeocodingSearch,
+} from '../index';
 
 describe('geocoding request validation', () => {
   it('normalizes valid Unicode without changing other values', () => {
@@ -33,5 +37,25 @@ describe('geocoding request validation', () => {
   ])('rejects %s with the public error type and message', (_name, input) => {
     expect(() => validateGeocodingSearch(input)).toThrow(InvalidGeocodingRequestError);
     expect(() => validateGeocodingSearch(input)).toThrow('Invalid geocoding request');
+  });
+});
+
+describe('reverse geocoding request validation', () => {
+  it('accepts coordinates at the WGS84 bounds and drops unknown fields', () => {
+    expect(
+      validateGeocodingReverse({ latitude: -90, longitude: 180, language: 'hu', extra: true }),
+    ).toEqual({ latitude: -90, longitude: 180, language: 'hu' });
+  });
+
+  it.each([
+    ['latitude above 90', { latitude: 90.01, longitude: 0, language: 'en' }],
+    ['longitude below -180', { latitude: 0, longitude: -180.5, language: 'en' }],
+    ['non-finite latitude', { latitude: Number.NaN, longitude: 0, language: 'en' }],
+    ['string coordinate', { latitude: '47.5', longitude: 19, language: 'en' }],
+    ['missing longitude', { latitude: 47.5, language: 'en' }],
+    ['unsupported language', { latitude: 47.5, longitude: 19, language: 'de' }],
+    ['array payload', [47.5, 19]],
+  ])('rejects %s', (_name, input) => {
+    expect(() => validateGeocodingReverse(input)).toThrow(InvalidGeocodingRequestError);
   });
 });
