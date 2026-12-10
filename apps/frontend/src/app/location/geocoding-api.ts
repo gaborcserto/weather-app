@@ -1,7 +1,11 @@
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 
-import type { GeocodingLocation, GeocodingSearchResponse } from '@weather-news/contracts';
+import type {
+  GeocodingLocation,
+  GeocodingReverseResponse,
+  GeocodingSearchResponse,
+} from '@weather-news/contracts';
 
 import {
   GEOCODING_QUERY_MAX_LENGTH,
@@ -13,12 +17,14 @@ import { freshness } from '../core/http/freshness';
 import { Gateway } from '../core/http/gateway';
 import { Language } from '../language.service';
 import { ADMINISTRATIVE_AREA_LIMIT } from './location';
+import { optionalExtent } from './location-identity';
 
 /** Unpaired UTF-16 surrogates, which the Gateway rejects. */
 const LONE_SURROGATE = /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/;
 
 function location(value: unknown, path: string): GeocodingLocation {
   const source = record(value, path);
+  const extent = field(source, 'extent', optionalExtent, path);
 
   return {
     latitude: field(source, 'latitude', number, path),
@@ -33,6 +39,7 @@ function location(value: unknown, path: string): GeocodingLocation {
       path,
     ),
     timezone: field(source, 'timezone', nullable(string), path),
+    ...(extent ? { extent } : {}),
   };
 }
 
@@ -41,6 +48,15 @@ export const decodeGeocodingSearch: Decoder<GeocodingSearchResponse> = (value, p
 
   return {
     locations: field(source, 'locations', array(location, GEOCODING_RESULT_LIMIT), path),
+    freshness: field(source, 'freshness', freshness, path),
+  };
+};
+
+export const decodeGeocodingReverse: Decoder<GeocodingReverseResponse> = (value, path) => {
+  const source = record(value, path);
+
+  return {
+    location: field(source, 'location', nullable(location), path),
     freshness: field(source, 'freshness', freshness, path),
   };
 };
@@ -75,6 +91,19 @@ export class GeocodingApi {
       '/v1/geocoding/search',
       { query, language, limit },
       decodeGeocodingSearch,
+    );
+  }
+
+  /** Names the place containing a position; a null location means no named place is known. */
+  reverse(
+    latitude: number,
+    longitude: number,
+    language: Language,
+  ): Observable<GeocodingReverseResponse> {
+    return this.gateway.get(
+      '/v1/geocoding/reverse',
+      { latitude, longitude, language },
+      decodeGeocodingReverse,
     );
   }
 }

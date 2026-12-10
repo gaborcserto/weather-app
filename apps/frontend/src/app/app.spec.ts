@@ -23,7 +23,7 @@ describe('application shell', () => {
     expect(element.querySelectorAll('header select').length).toBe(0);
     expect(element.querySelectorAll('app-forecast input[type=radio]').length).toBe(4);
     expect(element.querySelectorAll('app-forecast input[type=radio]:checked').length).toBe(2);
-    expect(element.querySelector('footer')).toBeNull();
+    expect(element.querySelector('footer')).not.toBeNull();
   });
 
   it('lifts the header only while the top sentinel is scrolled out of view', async () => {

@@ -339,14 +339,15 @@ describe('dashboard optional sections', () => {
     expect(!!element.querySelector('#news-heading')).toBe(news);
   });
 
-  it('hides favorites that are saved but not selected for the dashboard', async () => {
+  it('shows saved favorites on the dashboard', async () => {
     const store = TestBed.inject(FavoritesStore);
     store.add(exampleLocation);
-    store.setVisible(exampleLocation.id, false);
     const fixture = TestBed.createComponent(Home);
     await fixture.whenStable();
 
-    expect((fixture.nativeElement as HTMLElement).querySelector('#favorites-heading')).toBeNull();
+    expect(
+      (fixture.nativeElement as HTMLElement).querySelector('#favorites-heading'),
+    ).not.toBeNull();
     expect(store.entries()).toHaveLength(1);
   });
 });

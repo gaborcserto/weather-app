@@ -1,3 +1,4 @@
+import { createEnvironmentInjector, DestroyRef, EnvironmentInjector } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { Observable, of, Subject, throwError } from 'rxjs';
 import { describe, expect, it, vi } from 'vitest';
@@ -65,6 +66,14 @@ function temperatures(weather: FavoriteWeather): (number | null | string)[] {
   );
 }
 
+/** Includes hidden favorites for the lifetime of a view; the returned function ends it. */
+function includeHidden(weather: FavoriteWeather): () => void {
+  const view = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
+  weather.includeHidden(view.get(DestroyRef));
+
+  return () => view.destroy();
+}
+
 describe('batches', () => {
   it('splits into request-sized groups in order', () => {
     expect(batches([1, 2, 3, 4, 5], 2)).toEqual([[1, 2], [3, 4], [5]]);
@@ -84,25 +93,86 @@ describe('FavoriteWeather', () => {
 
     store.add(place(1));
     store.add(place(2));
-    store.setVisible(place(2).id, false);
     TestBed.tick();
 
     expect(currentBatch).toHaveBeenCalledTimes(1);
-    expect(currentBatch.mock.calls[0]?.[0].map((location) => location.name)).toEqual(['Example 1']);
+    expect(currentBatch.mock.calls[0]?.[0].map((location) => location.name)).toEqual([
+      'Example 1',
+      'Example 2',
+    ]);
   });
 
-  it('splits more than ten visible favorites into bounded batch requests', () => {
+  it('splits more than ten favorites of a page view into bounded batch requests', () => {
     const { currentBatch, store, weather } = setup((locations) =>
       of(locations.map((location) => available(location.latitude))),
     );
-    store.restore(
-      Array.from({ length: 12 }, (_, index) => ({ location: place(index), visible: true })),
-    );
+    store.restore(Array.from({ length: 12 }, (_, index) => ({ location: place(index) })));
     weather.summaries();
+    includeHidden(weather);
     TestBed.tick();
 
     expect(currentBatch.mock.calls.map(([locations]) => locations.length)).toEqual([10, 2]);
     expect(temperatures(weather)).toEqual(Array.from({ length: 12 }, (_, index) => index));
+  });
+
+  it('requests only the first four visible favorites the dashboard shows', () => {
+    const { currentBatch, store, weather } = setup((locations) =>
+      of(locations.map((location) => available(location.latitude))),
+    );
+    store.restore(Array.from({ length: 8 }, (_, index) => ({ location: place(index) })));
+    weather.summaries();
+    TestBed.tick();
+
+    expect(currentBatch).toHaveBeenCalledTimes(1);
+    expect(currentBatch.mock.calls[0]?.[0].map((location) => location.latitude)).toEqual([
+      0, 1, 2, 3,
+    ]);
+    expect(weather.summaries().has(place(5).id)).toBe(false);
+  });
+
+  it('requests only the favorite a reorder brings onto the dashboard', () => {
+    const { currentBatch, store, weather } = setup((locations) =>
+      of(locations.map((location) => available(location.latitude))),
+    );
+    store.restore(Array.from({ length: 6 }, (_, index) => ({ location: place(index) })));
+    weather.summaries();
+    TestBed.tick();
+    store.move(1, 0);
+    TestBed.tick();
+
+    expect(currentBatch).toHaveBeenCalledTimes(1);
+
+    store.move(5, 0);
+    TestBed.tick();
+
+    expect(currentBatch).toHaveBeenCalledTimes(2);
+    expect(currentBatch.mock.calls[1]?.[0].map((location) => location.latitude)).toEqual([5]);
+
+    // The favorite that left the dashboard keeps its weather, so moving it back needs no request.
+    store.move(0, 5);
+    TestBed.tick();
+
+    expect(currentBatch).toHaveBeenCalledTimes(2);
+    expect(weather.summaries().get(place(3).id)?.status).toBe('available');
+  });
+
+  it('requests the next eligible favorite when a shown one is hidden or removed', () => {
+    const { currentBatch, store, weather } = setup((locations) =>
+      of(locations.map((location) => available(location.latitude))),
+    );
+    store.restore(Array.from({ length: 6 }, (_, index) => ({ location: place(index) })));
+    weather.summaries();
+    TestBed.tick();
+    store.remove(place(1).id);
+    TestBed.tick();
+    store.remove(place(0).id);
+    TestBed.tick();
+
+    expect(currentBatch.mock.calls.map(([locations]) => locations.map((l) => l.latitude))).toEqual([
+      [0, 1, 2, 3],
+      [4],
+      [5],
+    ]);
   });
 
   it('keeps earlier weather when a refresh fails and retries on request', () => {
@@ -153,9 +223,140 @@ describe('FavoriteWeather', () => {
     store.add(place(2));
     weather.summaries();
     TestBed.tick();
-    store.setVisible(place(2).id, false);
     TestBed.tick();
 
     expect(currentBatch).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not request weather when favorites are reordered', () => {
+    const { currentBatch, store, weather } = setup((locations) =>
+      of(locations.map((_, index) => available(index))),
+    );
+    store.add(place(1));
+    store.add(place(2));
+    weather.summaries();
+    TestBed.tick();
+    store.move(1, 0);
+    TestBed.tick();
+
+    expect(currentBatch).toHaveBeenCalledTimes(1);
+    expect(weather.summaries().get(place(2).id)?.status).toBe('available');
+  });
+
+  it('requests only a newly added favorite while the others have fresh weather', () => {
+    const { currentBatch, store, weather } = setup((locations) =>
+      of(locations.map((location) => available(location.latitude))),
+    );
+    store.add(place(1));
+    store.add(place(2));
+    weather.summaries();
+    TestBed.tick();
+    store.add(place(3));
+    TestBed.tick();
+
+    expect(currentBatch).toHaveBeenCalledTimes(2);
+    expect(currentBatch.mock.calls[1]?.[0].map((location) => location.latitude)).toEqual([3]);
+    expect(temperatures(weather)).toEqual([1, 2, 3]);
+  });
+
+  it('refreshes every visible favorite on the next trigger after a partial load', () => {
+    const { currentBatch, store, weather } = setup((locations) =>
+      of(locations.map(() => available(5))),
+    );
+    store.add(place(1));
+    weather.summaries();
+    TestBed.tick();
+    store.add(place(2));
+    TestBed.tick();
+    weather.retry();
+    TestBed.tick();
+
+    expect(currentBatch.mock.calls.map(([locations]) => locations.length)).toEqual([1, 1, 2]);
+  });
+});
+
+describe('FavoriteWeather with hidden favorites included', () => {
+  it('requests only the hidden favorites a view adds, then none after it ends', () => {
+    const { currentBatch, store, weather } = setup((locations) =>
+      of(locations.map((location) => available(location.latitude))),
+    );
+    for (let index = 1; index <= 5; index++) {
+      store.add(place(index));
+    }
+    weather.summaries();
+    TestBed.tick();
+    const release = includeHidden(weather);
+    TestBed.tick();
+
+    expect(currentBatch.mock.calls.map(([locations]) => locations.map((l) => l.latitude))).toEqual([
+      [1, 2, 3, 4],
+      [5],
+    ]);
+    expect(temperatures(weather)).toEqual([1, 2, 3, 4, 5]);
+
+    store.move(1, 0);
+    TestBed.tick();
+    release();
+    TestBed.tick();
+
+    expect(currentBatch).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps weather of hidden favorites for the next view and drops removed ones', () => {
+    const { currentBatch, store, weather } = setup((locations) =>
+      of(locations.map((location) => available(location.latitude))),
+    );
+    for (let index = 1; index <= 5; index++) {
+      store.add(place(index));
+    }
+    weather.summaries();
+    const release = includeHidden(weather);
+    TestBed.tick();
+    release();
+    weather.retry();
+    TestBed.tick();
+
+    expect(weather.summaries().get(place(2).id)?.status).toBe('available');
+
+    includeHidden(weather);
+    TestBed.tick();
+
+    expect(currentBatch).toHaveBeenCalledTimes(2);
+
+    store.remove(place(5).id);
+    weather.retry();
+    TestBed.tick();
+
+    expect([...weather.summaries().keys()]).toEqual([
+      place(1).id,
+      place(2).id,
+      place(3).id,
+      place(4).id,
+    ]);
+  });
+
+  it('reports unavailability only for favorites the current view requests', () => {
+    const { store, weather } = setup((locations) =>
+      of(
+        locations.map((location): WeatherBatchItem =>
+          location.latitude === 5
+            ? { status: 'unavailable', reason: 'PROVIDER_TIMEOUT' }
+            : available(1),
+        ),
+      ),
+    );
+    for (let index = 1; index <= 5; index++) {
+      store.add(place(index));
+    }
+    weather.summaries();
+    const release = includeHidden(weather);
+    TestBed.tick();
+
+    expect(weather.hasUnavailable()).toBe(true);
+
+    release();
+    TestBed.tick();
+
+    expect(weather.hasUnavailable()).toBe(false);
   });
 });

@@ -1,0 +1,75 @@
+:host {
+  display: block;
+  flex: none;
+}
+/*
+ * A 44 px circle on the weather scene: a white heart over a soft translucent disc whose backdrop
+ * blur and slight dimming keep it legible over bright clouds, snow and fog as well as night skies.
+ * Its size and surface are the same in both states; only the heart's fill changes.
+ */
+button {
+  display: grid;
+  place-items: center;
+  width: var(--favorite-size, 44px);
+  height: var(--favorite-size, 44px);
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  background: rgb(255 255 255 / 18%);
+  backdrop-filter: blur(6px) brightness(0.88);
+  box-shadow: 0 1px 3px rgb(4 20 38 / 18%);
+  font-size: 22px;
+  cursor: pointer;
+  transition: background-color var(--transition-fast) ease;
+}
+button:hover {
+  background: rgb(255 255 255 / 28%);
+}
+/* On the weather scene, under white type, the ring is white like the text around it. */
+button:focus-visible {
+  outline-color: #fff;
+}
+ng-icon {
+  display: grid;
+  filter: drop-shadow(0 1px 1px rgb(4 20 38 / 35%));
+}
+
+/* Press feedback only: transforms on the icon never change the button's or the panel's layout. */
+.added {
+  animation: favorite-added 360ms cubic-bezier(0.3, 0, 0.2, 1);
+}
+.removed {
+  animation: favorite-removed 200ms ease-out;
+}
+@keyframes favorite-added {
+  0% {
+    transform: scale(1);
+  }
+  25% {
+    transform: scale(0.78);
+  }
+  60% {
+    transform: scale(1.18);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes favorite-removed {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(0.84);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .added,
+  .removed {
+    animation: none;
+  }
+}

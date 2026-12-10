@@ -1,5 +1,8 @@
 @if (catalogState(); as state) {
   <section [attr.aria-labelledby]="showHeading() ? 'news-heading' : null">
+    @if (pageHeading()) {
+      <h1>{{ locale.text().news }}</h1>
+    }
     @if (showHeading()) {
       <h2 id="news-heading">{{ locale.text().news }}</h2>
     }
@@ -17,6 +20,9 @@
   </section>
 } @else if (sources.activeFilter(); as filter) {
   <section [attr.aria-labelledby]="showHeading() ? 'news-heading' : null">
+    @if (pageHeading()) {
+      <h1>{{ locale.text().news }}</h1>
+    }
     @if (showHeading() || filterOptions().length) {
       <div class="heading">
         @if (showHeading()) {

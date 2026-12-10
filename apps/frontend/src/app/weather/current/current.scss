@@ -1,7 +1,13 @@
 ﻿:host {
-  display: block;
+  display: flex;
+  flex-direction: column;
   min-width: 0;
   container-type: inline-size;
+}
+// A position-named place credits OpenStreetMap just below the panel.
+.attribution {
+  margin-top: var(--space-2);
+  padding-inline: var(--space-2);
 }
 
 /*
@@ -14,8 +20,8 @@
   position: relative;
   isolation: isolate;
   overflow: hidden;
+  flex: 1 0 auto;
   min-height: 30rem;
-  height: 100%;
   padding: var(--space-panel);
   border-radius: var(--radius-panel);
   // Light type throughout; the scene palettes and their contrast scrim keep it legible.
@@ -23,6 +29,7 @@
   background: #2d6699;
   box-shadow: var(--shadow-panel);
   text-shadow: 0 1px 2px rgb(4 20 38 / 22%);
+  --favorite-size: 44px;
   display: grid;
   grid-template:
     'place clock' auto
@@ -61,6 +68,7 @@ ul {
   grid-area: place;
 }
 h1 {
+  min-width: 0;
   margin: 0;
   font-size: clamp(1.5rem, 5cqi, 2.125rem);
   line-height: var(--leading-tight);
@@ -138,13 +146,24 @@ h1 {
   opacity: 0.92;
 }
 
-// Bottom: name days start the row and holidays end it, wrapping when either runs long.
+// Bottom: name days start the row and holidays end it, wrapping when either runs long. The end
+// keeps room for the favorite control, so holidays sit beside it and are never covered.
 .calendar {
   grid-area: calendar;
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   gap: var(--space-2) var(--space-8);
+  padding-inline-end: calc(var(--favorite-size) + var(--space-3));
+}
+// The favorite control shares the bottom row and is pinned to its end, so its position follows
+// the panel's padding only: never the name, reading, language or calendar content. Without
+// calendar information the row is just the control's height.
+.favorite {
+  grid-area: calendar;
+  justify-self: end;
+  align-self: end;
+  position: relative;
 }
 .names,
 .holidays li {

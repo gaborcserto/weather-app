@@ -141,6 +141,43 @@ describe('scrollable segmented control', () => {
     expect(track.classList).toContain('placed');
     expect(scrollTo).toHaveBeenLastCalledWith({ left: 154, behavior: 'smooth' });
   });
+
+  it('keeps the selected segment in view when the track is resized', async () => {
+    let resized: (() => void) | undefined;
+    vi.stubGlobal(
+      'ResizeObserver',
+      class {
+        constructor(callback: () => void) {
+          resized = callback;
+        }
+        observe(): void {}
+        disconnect(): void {}
+      },
+    );
+
+    try {
+      const fixture = render('long');
+      await fixture.whenStable();
+      const element = fixture.nativeElement as HTMLElement;
+      const track = element.querySelector<HTMLElement>('.track');
+      const target = element.querySelectorAll<HTMLElement>('label')[1];
+
+      if (!track || !target || !resized) {
+        throw new Error('Expected an observed track with two segments');
+      }
+
+      // The filter wrapped onto a narrower row, so the selected label now ends past the view.
+      setGeometry(track, { clientWidth: 120, scrollLeft: 0, scrollWidth: 300 });
+      setGeometry(target, { offsetLeft: 60, offsetWidth: 200 });
+      resized();
+
+      expect(track.style.getPropertyValue('--indicator-x')).toBe('60px');
+      expect(scrollTo).toHaveBeenLastCalledWith({ left: 164, behavior: 'smooth' });
+      expect(track.classList).toContain('clipped-end');
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
 });
 
 describe('icon segmented control', () => {

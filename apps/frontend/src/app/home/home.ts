@@ -27,11 +27,13 @@ export class Home {
   private readonly clock = inject(Clock);
   private readonly unit = inject(TemperatureUnitPreference).unit;
 
-  readonly heading = computed(() => {
+  readonly location = computed(() => {
     const state = this.data.state();
 
-    return state.status === 'idle' ? null : state.location.name;
+    return state.status === 'idle' ? null : state.location;
   });
+
+  readonly heading = computed(() => this.location()?.name ?? null);
 
   readonly weather = computed(() => {
     const state = this.data.state();

@@ -16,15 +16,9 @@ button:hover {
   background: var(--color-surface);
   color: var(--color-accent-hover);
 }
-button.selected {
-  background: var(--color-border);
-}
 button[aria-current='page'] {
   font-weight: 800;
   background: var(--color-surface);
-}
-button.selected[aria-current='page'] {
-  background: var(--color-border);
 }
 button span {
   flex: 1;
@@ -34,7 +28,4 @@ button span {
 ng-icon {
   flex: none;
   font-size: 19px;
-}
-.arrow {
-  font-size: 16px;
 }

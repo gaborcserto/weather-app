@@ -45,9 +45,13 @@ select {
   font: inherit;
   font-size: 1rem;
 }
+/*
+ * The one keyboard focus ring. Components rely on it and adjust only what their geometry needs,
+ * such as an inset offset inside clipped cards, or the ring drawn on a visible proxy element.
+ */
 :focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 3px;
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
 }
 @media (prefers-reduced-motion: reduce) {
   *,
@@ -66,4 +70,8 @@ select {
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+/* Fills an outline system icon, such as a saved favorite's heart; ng-icon renders unscoped SVG. */
+.icon-filled svg {
+  fill: currentColor;
 }

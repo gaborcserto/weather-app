@@ -7,15 +7,20 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-section);
 }
+/*
+ * Below desktop widths the current-weather panel takes a full-width row and the details follow it,
+ * so the panel keeps its own height instead of stretching beside nine stacked cards. From 75rem
+ * they sit side by side; the details column never drops under the 32rem its three-column grid
+ * needs, even when a classic scrollbar narrows the content.
+ */
 .weather-row {
   display: grid;
-  /* The details column needs about 32rem for its three-column grid on desktop widths. */
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
   gap: var(--space-section);
 }
-@media (max-width: 48rem) {
+@media (min-width: 75rem) {
   .weather-row {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1.2fr) minmax(32rem, 1fr);
   }
 }
 

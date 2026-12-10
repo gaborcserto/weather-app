@@ -8,6 +8,8 @@
   --color-surface: #162132;
   --color-surface-muted: #1f2b3f;
   --color-surface-raised: #233148;
+  --atmosphere-tint: 40%;
+  --atmosphere-highlight: rgb(255 255 255 / 12%);
   --color-text: #f8fafc;
   --color-text-secondary: #cbd5e1;
   --color-muted: #94a3b8;
@@ -42,6 +44,7 @@
   --color-accent: #77d2e3;
   --color-accent-hover: #a6e8f1;
   --color-focus: #a5cdff;
+  --color-focus-halo: rgb(165 205 255 / 26%);
   --color-success: #8dd9b9;
   --color-warning: #ffcd78;
   --color-error: #ffadb0;

@@ -28,7 +28,10 @@ import type { GeocodingLocation } from '@weather-news/contracts';
 
 import { ApiFailure } from '../core/http/api-failure';
 import { Language, LanguageService } from '../language.service';
+import { Spinner } from '../shared/spinner/spinner';
+import { CurrentLocation, GeolocationFailure } from './current-location';
 import { GeocodingApi, normalizeGeocodingQuery } from './geocoding-api';
+import { GeolocationErrorDialog } from './geolocation-error-dialog';
 import { locationDetail, SavedLocation, toSavedLocation } from './location';
 import { SelectedLocation } from './selected-location';
 
@@ -95,7 +98,7 @@ export function keepOptionInView(list: HTMLElement, option: HTMLElement, margin 
 /** Header location search following the ARIA combobox pattern with a listbox popup. */
 @Component({
   selector: 'app-location-search',
-  imports: [NgIcon],
+  imports: [GeolocationErrorDialog, NgIcon, Spinner],
   providers: [provideIcons({ lucideLocateFixed, lucideSearch })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './location-search.html',
@@ -107,12 +110,13 @@ export class LocationSearch {
   private readonly selected = inject(SelectedLocation);
   private readonly router = inject(Router);
   readonly locale = inject(LanguageService);
+  readonly geolocation = inject(CurrentLocation);
 
   readonly query = signal('');
   readonly expanded = signal(false);
   readonly activeIndex = signal(-1);
-  /** A transient explanation shown in the popup, such as the geolocation limitation. */
-  readonly notice = signal<string | null>(null);
+  /** Why the last locate request failed; the error dialog is open while it is set. */
+  readonly geolocationFailure = signal<GeolocationFailure | null>(null);
   /** Announces selections, which happen after the popup has closed. */
   private readonly confirmation = signal('');
   private readonly attempt = signal(0);
@@ -123,19 +127,16 @@ export class LocationSearch {
 
     return state.status === 'results' ? state.locations : [];
   });
-  readonly popupOpen = computed(
-    () => this.expanded() && (this.notice() !== null || this.state().status !== 'idle'),
-  );
+  readonly popupOpen = computed(() => this.expanded() && this.state().status !== 'idle');
   readonly activeId = computed(() =>
     this.popupOpen() && this.activeIndex() >= 0 ? this.optionId(this.activeIndex()) : null,
   );
   readonly statusMessage = computed(() => {
     const text = this.locale.text();
     const state = this.state();
-    const notice = this.notice();
 
-    if (notice !== null) {
-      return notice;
+    if (this.geolocation.pending()) {
+      return text.geolocating;
     }
 
     if (!this.popupOpen()) {
@@ -159,7 +160,6 @@ export class LocationSearch {
   readonly detail = locationDetail;
 
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
-  private readonly input = viewChild.required<ElementRef<HTMLInputElement>>('input');
 
   constructor() {
     // Keyboard navigation moves aria-activedescendant, not focus, so the list follows it.
@@ -180,7 +180,6 @@ export class LocationSearch {
 
   onInput(value: string): void {
     this.query.set(value);
-    this.notice.set(null);
     this.activeIndex.set(-1);
     this.expanded.set(true);
   }
@@ -203,6 +202,7 @@ export class LocationSearch {
 
   choose(location: SavedLocation): void {
     this.selected.select(location);
+    this.geolocationFailure.set(null);
     this.query.set('');
     this.close();
     this.confirmation.set(this.locale.format('locationSelected', { name: location.name }));
@@ -217,15 +217,31 @@ export class LocationSearch {
   }
 
   /**
-   * Reverse geocoding is unavailable (the geocoding provider has no reverse endpoint), so a device
-   * position cannot be turned into the named, country-qualified location weather requires. The
-   * position is therefore never requested and the current location is kept. The notice opens
-   * under the search field, which takes focus so the user can type a city straight away.
+   * Selects the device's location through the same flow as a search result. Failures keep the
+   * current location and open the error dialog, from which the user can retry or return to the
+   * search. A click while a request runs is ignored; search stays usable meanwhile.
    */
-  explainGeolocation(): void {
-    this.notice.set(this.locale.text().geolocationUnavailable);
-    this.expanded.set(true);
-    this.input().nativeElement.focus();
+  async useCurrentLocation(): Promise<void> {
+    if (this.geolocation.pending()) {
+      return;
+    }
+
+    this.geolocationFailure.set(null);
+    this.close();
+
+    const outcome = await this.geolocation.locate();
+
+    if (outcome.status === 'located') {
+      this.choose(outcome.location);
+    } else if (outcome.status === 'failed') {
+      this.geolocationFailure.set(outcome.reason);
+    }
+  }
+
+  /** Closes the error dialog and asks for the position again. */
+  retryLocation(): void {
+    this.geolocationFailure.set(null);
+    void this.useCurrentLocation();
   }
 
   onFocusOut(event: FocusEvent): void {
@@ -240,7 +256,6 @@ export class LocationSearch {
   private close(): void {
     this.expanded.set(false);
     this.activeIndex.set(-1);
-    this.notice.set(null);
   }
 
   private moveActive(step: 1 | -1): void {

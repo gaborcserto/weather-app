@@ -1,46 +1,104 @@
 @if (store.entries().length) {
-  <p class="summary">
-    {{
-      store.visibleEntries().length
-        ? locale.format('favoritesVisibleCount', {
-            visible: store.visibleEntries().length,
-            total: store.entries().length,
-          })
-        : locale.text().favoritesNoneVisible
-    }}
-  </p>
-  <ul class="list" [class.compact]="compact()">
-    @for (entry of store.entries(); track entry.location.id) {
-      <li #row>
-        <label>
-          <input
-            type="checkbox"
-            [checked]="entry.visible"
-            [attr.aria-label]="locale.format('favoriteShow', { name: entry.location.name })"
-            (change)="toggle(entry.location, $event)"
-          />
-          <span class="place">
-            <strong>{{ entry.location.name }}</strong>
-            <small>{{ detail(entry.location) }}</small>
-          </span>
-          @if (!compact()) {
-            <span class="visibility" aria-hidden="true">{{ locale.text().showOnDashboard }}</span>
+  <div class="status">
+    <p class="summary">{{ locale.text().favoriteMoveHint }}</p>
+    @if (weather.hasUnavailable()) {
+      <button type="button" class="retry" (click)="weather.retry()">
+        {{ locale.text().retry }}
+      </button>
+    }
+  </div>
+  @if (reorderable()) {
+    <p id="favorite-move-hint" class="hint">{{ locale.text().favoriteKeyboardMoveHint }}</p>
+  }
+  <!-- Cards move only from their handle, so the rest of each card still scrolls the page on touch. -->
+  <ul
+    class="list"
+    cdkDropList
+    cdkDropListLockAxis="y"
+    [cdkDropListDisabled]="!reorderable()"
+    (cdkDropListDropped)="drop($event)"
+  >
+    @for (row of rows(); track row.entry.location.id; let index = $index, count = $count) {
+      @let entry = row.entry;
+      @let card = row.card;
+      @if (index === 4) {
+        <li class="section-divider" aria-hidden="true"><span></span></li>
+      }
+      <li #item cdkDrag class="card" [class.reorderable]="reorderable()">
+        <app-favorite-atmosphere [atmosphere]="card.atmosphere" />
+        <div class="drag-group">
+          @if (reorderable()) {
+            <button
+              type="button"
+              class="handle"
+              cdkDragHandle
+              aria-describedby="favorite-move-hint"
+              [id]="handleId(entry.location)"
+              [attr.aria-label]="
+                locale.format('favoriteMove', {
+                  name: entry.location.name,
+                  position: index + 1,
+                  total: count,
+                })
+              "
+              (keydown)="onHandleKeydown($event, entry.location)"
+            >
+              <ng-icon name="lucideGripVertical" aria-hidden="true" />
+            </button>
           }
-        </label>
-        @if (!compact()) {
-          <button
-            type="button"
-            class="remove"
-            [attr.aria-label]="locale.format('favoriteRemove', { name: entry.location.name })"
-            [attr.title]="locale.format('favoriteRemove', { name: entry.location.name })"
-            (click)="remove(entry.location, row)"
-          >
-            <ng-icon name="lucideTrash2" aria-hidden="true" />
-          </button>
-        }
+          <span class="separator" aria-hidden="true"></span>
+        </div>
+        <div class="place">
+          <strong>{{ card.name }}</strong>
+          <span class="detail">{{ card.detail }}</span>
+          @if (card.localTime) {
+            <span class="time">{{ card.localTime }}</span>
+          }
+        </div>
+        <div class="weather-actions">
+          <div class="weather-condition">
+            @if (card.icon) {
+              <img [src]="iconPath(card.icon)" alt="" width="48" height="48" />
+            }
+            @if (card.condition) {
+              <span class="condition">{{ card.condition }}</span>
+            }
+          </div>
+          @if (card.temperature) {
+            <strong class="temperature">{{ card.temperature }}</strong>
+          } @else if (card.status === 'unavailable') {
+            <span class="weather-unavailable">{{ locale.text().favoriteWeatherUnavailable }}</span>
+          } @else {
+            <span class="skeleton" aria-hidden="true"></span>
+          }
+          <span class="separator-temperature" aria-hidden="true"></span>
+          <div class="actions">
+            <button
+              type="button"
+              class="action"
+              [attr.aria-label]="locale.format('favoriteOpen', { name: entry.location.name })"
+              [attr.title]="locale.format('favoriteOpen', { name: entry.location.name })"
+              (click)="open(entry.location)"
+            >
+              <ng-icon name="lucideArrowRight" aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              class="action remove"
+              [attr.aria-label]="locale.format('favoriteRemove', { name: entry.location.name })"
+              [attr.title]="locale.format('favoriteRemove', { name: entry.location.name })"
+              (click)="remove(entry.location, item)"
+            >
+              <ng-icon name="lucideTrash2" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
       </li>
     }
   </ul>
+  @if (positionNamed()) {
+    <app-place-attribution class="attribution" />
+  }
 } @else {
   <div class="empty">
     <p>{{ locale.text().favoritesEmpty }}</p>

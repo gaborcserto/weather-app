@@ -1,0 +1,30 @@
+// Shared states of the segmented-control family: segments and the news source tags. Only the
+// selected state has a surface; the others are transparent text. Every state keeps the same box,
+// so a selection change never moves or resizes anything.
+
+@mixin item {
+  border-radius: var(--radius-segment);
+  color: var(--color-segment-text);
+  font-weight: 600;
+  transition:
+    color var(--motion-normal) ease,
+    background-color var(--motion-normal) ease,
+    box-shadow var(--motion-normal) ease,
+    transform var(--transition-fast) ease;
+}
+
+// The selected surface: the deep blue indicator with its soft downward shadow.
+@mixin selected-surface {
+  border-radius: var(--radius-segment);
+  background: var(--color-segment-indicator);
+  box-shadow: var(--shadow-segment-active);
+}
+
+@mixin selected-text {
+  color: var(--color-segment-active-text);
+}
+
+@mixin hover {
+  color: var(--color-segment-hover-text);
+  background: var(--color-segment-hover);
+}

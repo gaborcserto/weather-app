@@ -30,10 +30,10 @@ const days: ForecastDay[] = [
   },
 ];
 
-async function render(language: 'en' | 'hu' = 'en') {
+async function render(language: 'en' | 'hu' = 'en', data: readonly ForecastDay[] = days) {
   TestBed.inject(LanguageService).setLanguage(language);
   const fixture = TestBed.createComponent(ForecastChart);
-  fixture.componentRef.setInput('data', days);
+  fixture.componentRef.setInput('data', data);
   fixture.componentRef.setInput('measure', 'temperature');
   await fixture.whenStable();
 
@@ -79,5 +79,86 @@ describe('ForecastChart', () => {
     );
     expect(region?.getAttribute('tabindex')).toBe('0');
     expect(element.querySelector('canvas')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  describe('table disclosure', () => {
+    function disclosure(element: HTMLElement): HTMLDetailsElement {
+      const details = element.querySelector('details');
+
+      if (!details) {
+        throw new Error('Missing table disclosure');
+      }
+
+      return details;
+    }
+
+    function summary(element: HTMLElement): HTMLElement {
+      const control = disclosure(element).querySelector('summary');
+
+      if (!control) {
+        throw new Error('Missing disclosure summary');
+      }
+
+      return control;
+    }
+
+    it('uses the native disclosure, whose summary is the keyboard control, with a decorative chevron', async () => {
+      const element = await render();
+      const control = summary(element);
+
+      expect(disclosure(element).firstElementChild).toBe(control);
+      expect(control.hasAttribute('role')).toBe(false);
+      expect(control.hasAttribute('tabindex')).toBe(false);
+      expect(control.textContent?.trim()).toBe('Forecast as a table');
+      const chevron = control.querySelector('ng-icon[name="lucideChevronDown"]');
+      expect(chevron?.getAttribute('aria-hidden')).toBe('true');
+      // The chevron is the row's last item, at its end.
+      expect(control.lastElementChild).toBe(chevron);
+    });
+
+    it('starts collapsed and expands and collapses from the summary', async () => {
+      const element = await render();
+
+      expect(disclosure(element).open).toBe(false);
+
+      summary(element).click();
+      expect(disclosure(element).open).toBe(true);
+
+      summary(element).click();
+      expect(disclosure(element).open).toBe(false);
+    });
+
+    it('settles in the last requested state after rapid toggling and keeps its table intact', async () => {
+      const element = await render();
+      const before = rows(element);
+
+      for (let toggle = 0; toggle < 7; toggle++) {
+        summary(element).click();
+      }
+
+      expect(disclosure(element).open).toBe(true);
+      expect(rows(element)).toEqual(before);
+      expect(element.querySelectorAll('details table')).toHaveLength(1);
+    });
+
+    it.each([7, 14])('discloses every row of a %i-day forecast', async (count) => {
+      const [template] = days;
+
+      if (!template) {
+        throw new Error('Missing forecast fixture');
+      }
+
+      const forecast = Array.from({ length: count }, (_, index): ForecastDay => ({
+        ...template,
+        date: `2026-12-${String(index + 1).padStart(2, '0')}`,
+        dateLabel: `Dec ${index + 1}`,
+      }));
+      const element = await render('en', forecast);
+
+      summary(element).click();
+
+      expect(disclosure(element).open).toBe(true);
+      expect(rows(element)).toHaveLength(count);
+    });
   });
 });

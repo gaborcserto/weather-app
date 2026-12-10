@@ -35,6 +35,17 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+/*
+ * Two columns on a phone leave cards too narrow for a dial or droplet beside the reading, so the
+ * visual moves under it and the reading keeps the full card width.
+ */
+@container (max-width: 26rem) {
+  .body {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+  }
+}
 
 /*
  * Every card shares one neutral surface and card elevation. Its accent colours the icon, the
@@ -138,6 +149,8 @@ p {
   font-weight: 750;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
+  // A number never parts from its unit.
+  white-space: nowrap;
 }
 .unit {
   color: var(--ink-secondary);

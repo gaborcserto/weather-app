@@ -1,76 +1,264 @@
+@use 'favorite-card';
+
 :host {
   display: block;
 }
 .summary,
+.hint,
 .empty p {
   margin: 0 0 0.75rem;
   color: var(--color-text-secondary);
   font-size: 0.9rem;
 }
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--space-4);
+}
+.retry {
+  min-height: 44px;
+  margin-bottom: 0.75rem;
+  padding: 0.5rem 1.25rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-text);
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
 .list {
+  container-type: inline-size;
   margin: 0;
   padding: 0;
   list-style: none;
 }
-li {
+/*
+ * One compact card per favorite: management controls on the left and right edges, the place and
+ * its weather between them. Below 34rem the controls drop to a second row under the place.
+ */
+.card {
+  @include favorite-card.surface;
+
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  border-bottom: 1px solid var(--color-border);
+  gap: var(--space-3);
+  min-height: 4rem;
+  margin-block-end: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  // The row's corner holds the actions; the tint and its other details stay.
+  --atmosphere-cloud-display: none;
 }
-label {
+.card:last-child {
+  margin-block-end: 0;
+}
+.drag-group {
   display: flex;
-  flex: 1;
+  flex: 0 0 auto;
   align-items: center;
-  gap: 0.75rem;
+  gap: var(--space-3);
+}
+.handle {
+  color: var(--favorite-text-secondary);
+}
+.separator {
+  align-self: stretch;
+  inline-size: 1px;
+  min-block-size: 2.75rem;
+  margin-block: var(--space-1);
+  background: var(--favorite-text-secondary);
+}
+.separator-temperature {
+  align-self: stretch;
+  inline-size: 1px;
+  min-block-size: 2.75rem;
+  margin-block: var(--space-1);
+  background: var(--favorite-text-secondary);
+}
+.place {
+  flex: 1 1 0;
   min-width: 0;
-  min-height: 3.5rem;
-  padding: 0.5rem 0;
-  cursor: pointer;
 }
-input {
-  flex: none;
-  width: 1.25rem;
-  height: 1.25rem;
-  margin: 0;
-  accent-color: var(--color-accent);
+.weather-actions {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  align-self: center;
+  gap: var(--space-3);
+}
+/*
+ * Narrow lists stack each side: the handle over the visibility checkbox (its label text hidden, as
+ * the checkbox keeps its accessible name) and the weather over the actions, with the place between.
+ */
+@container (max-width: 34rem) {
+  .card {
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    padding-inline: 0.5rem;
+  }
+  .drag-group {
+    gap: var(--space-2);
+  }
+  .place {
+    flex: 1 1 calc(100% - 4rem);
+  }
+  .weather-actions {
+    margin-inline-start: auto;
+    gap: var(--space-2);
+  }
+  .weather-condition {
+    flex-basis: 5.5rem;
+  }
+  .weather-condition img {
+    width: 2.5rem;
+    height: 2.5rem;
+  }
+  .temperature {
+    font-size: 1.25rem;
+  }
 }
 .place {
   display: grid;
-  flex: 1;
   min-width: 0;
+  // A bounded column lets long names hyphenate in the document language, or break when a word
+  // cannot fit, instead of widening the row.
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: break-word;
+  hyphens: auto;
+}
+.place strong {
+  font-size: 1rem;
+}
+.detail,
+.time,
+.condition,
+.unavailable {
+  @include favorite-card.secondary-text;
+
+  font-size: 0.8rem;
+}
+.time {
+  font-variant-numeric: tabular-nums;
+}
+.weather-condition {
+  display: grid;
+  flex: 0 0 7.5rem;
+  justify-items: center;
+  align-content: center;
+  min-width: 0;
+  text-align: center;
+}
+.weather-condition img {
+  display: block;
+  width: 3rem;
+  height: 3rem;
+}
+.weather-condition .condition {
+  max-width: 100%;
+  overflow-wrap: normal;
+  word-break: normal;
+  hyphens: auto;
+}
+.weather-unavailable,
+.skeleton {
+  justify-self: center;
+}
+.weather-unavailable {
+  text-align: center;
   overflow-wrap: anywhere;
 }
-small {
-  color: var(--color-text-secondary);
-  font-size: 0.8rem;
+.temperature {
+  display: block;
+  flex: 0 0 3rem;
+  font-size: 1.375rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  line-height: 1.1;
 }
-.visibility {
-  color: var(--color-text-secondary);
-  font-size: 0.8rem;
+.skeleton {
+  width: 4.5rem;
+  height: 1.75rem;
+  border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--color-text) 10%, transparent);
 }
-.remove {
-  display: grid;
+.actions {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: nowrap;
+  align-items: center;
+  align-self: center;
+  line-height: 0;
+  gap: var(--space-2);
+}
+.section-divider {
+  display: flex;
+  align-items: center;
+  height: 1px;
+  margin-block: var(--space-3);
+}
+.section-divider span {
+  width: 100%;
+  border-block-start: 1px solid var(--color-border);
+}
+/* Management controls share one quiet style, distinct from the weather reading. */
+.action,
+.handle {
+  display: inline-flex;
   flex: none;
-  place-items: center;
+  align-items: center;
+  justify-content: center;
   width: 44px;
   height: 44px;
   border: 0;
   border-radius: var(--radius-control);
-  color: var(--color-text-secondary);
+  color: var(--favorite-text-secondary);
   background: transparent;
   font-size: 1.15rem;
   cursor: pointer;
-  transition: color var(--transition-fast) ease;
+  transition:
+    color var(--transition-fast) ease,
+    background-color var(--transition-fast) ease;
+}
+.action:hover,
+.handle:hover {
+  color: var(--color-text);
+  background: transparent;
+}
+.action ng-icon,
+.handle ng-icon,
+.action svg,
+.handle svg {
+  display: grid;
+  place-items: center;
+  flex: none;
+  line-height: 0;
 }
 .remove:hover {
   color: var(--color-error);
 }
-.compact label {
-  min-height: 3rem;
+/* Only the handle starts a drag, so touch scrolling elsewhere in the card keeps working. */
+.handle {
+  touch-action: none;
+  cursor: grab;
 }
-@media (max-width: 30rem) {
-  .visibility {
-    display: none;
-  }
+/* The dragged card follows the pointer as a raised copy; its slot stays visible as a gap. */
+.cdk-drag-preview {
+  box-sizing: border-box;
+  box-shadow: var(--shadow-overlay);
+  cursor: grabbing;
+}
+.cdk-drag-preview .handle {
+  cursor: grabbing;
+}
+.cdk-drag-placeholder {
+  opacity: 0.35;
+}
+.cdk-drag-animating,
+.list.cdk-drop-list-dragging .card:not(.cdk-drag-placeholder) {
+  transition: transform var(--motion-normal) cubic-bezier(0, 0, 0.2, 1);
+}
+.attribution {
+  margin-top: var(--space-3);
 }

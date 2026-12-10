@@ -1,0 +1,41 @@
+@use '../../../styles/segment';
+
+// Buttons projected into app-modal-dialog's action row. The owner styles its own buttons, because
+// projected content keeps its owner's style scope; these mixins keep every dialog consistent.
+
+@mixin action {
+  display: inline-flex;
+  flex: 1 1 8rem;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-segment);
+  color: var(--color-text);
+  background: transparent;
+  font-weight: 650;
+  cursor: pointer;
+  transition:
+    color var(--transition-fast) ease,
+    background-color var(--transition-fast) ease,
+    border-color var(--transition-fast) ease;
+
+  &:hover {
+    @include segment.hover;
+  }
+}
+
+// The deep blue selected surface of the segmented controls: 5.9:1 in light, 8.7:1 in dark.
+@mixin primary-action {
+  @include action;
+  @include segment.selected-surface;
+  @include segment.selected-text;
+  border-color: transparent;
+
+  &:hover {
+    @include segment.selected-text;
+    background: var(--color-segment-indicator);
+    filter: brightness(1.08);
+  }
+}

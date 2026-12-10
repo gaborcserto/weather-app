@@ -1,0 +1,112 @@
+// The dialog fills the viewport only while open; closed, the UA keeps it display: none.
+dialog {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: max(var(--space-4), env(safe-area-inset-top))
+    max(var(--space-4), env(safe-area-inset-right)) max(var(--space-4), env(safe-area-inset-bottom))
+    max(var(--space-4), env(safe-area-inset-left));
+  border: 0;
+  background: transparent;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+dialog[open] {
+  display: grid;
+  place-items: center;
+}
+// The same dimmed, blurred backdrop as the navigation drawer.
+dialog::backdrop {
+  background: rgb(8 20 34 / 0%);
+  backdrop-filter: blur(0);
+  transition:
+    background-color var(--motion-normal) ease,
+    backdrop-filter var(--motion-normal) ease;
+}
+dialog.visible::backdrop {
+  background: rgb(8 20 34 / 38%);
+  backdrop-filter: blur(5px);
+}
+.panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: min(25rem, 100%);
+  padding: var(--space-8) var(--space-6) var(--space-6);
+  border-radius: var(--radius-panel);
+  color: var(--color-text);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-overlay);
+  text-align: center;
+  opacity: 0;
+  transform: translateY(8px) scale(0.98);
+  transition:
+    opacity var(--motion-normal) ease,
+    transform var(--motion-normal) cubic-bezier(0.2, 0, 0, 1);
+}
+dialog.visible .panel {
+  opacity: 1;
+  transform: none;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  color: var(--color-segment-indicator);
+  background: var(--color-segment-hover);
+  font-size: 28px;
+}
+.icon:empty {
+  display: none;
+}
+h2 {
+  margin: var(--space-4) 0 0;
+  font-size: 1.25rem;
+  font-weight: 750;
+  line-height: var(--leading-tight);
+  text-wrap: balance;
+}
+p {
+  margin: var(--space-2) 0 0;
+  color: var(--color-text-secondary);
+  line-height: var(--leading-snug);
+  text-wrap: pretty;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+  width: 100%;
+  margin-top: var(--space-6);
+}
+.close {
+  position: absolute;
+  inset: var(--space-2) var(--space-2) auto auto;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: var(--radius-control);
+  color: var(--color-text-secondary);
+  background: transparent;
+  font-size: 20px;
+  cursor: pointer;
+  transition: color var(--transition-fast) ease;
+}
+.close:hover {
+  color: var(--color-accent-hover);
+}
+@media (forced-colors: active) {
+  .panel {
+    border: 1px solid CanvasText;
+  }
+}

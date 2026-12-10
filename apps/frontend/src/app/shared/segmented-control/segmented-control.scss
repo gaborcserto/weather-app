@@ -1,4 +1,6 @@
-﻿:host {
+@use '../../../styles/segment';
+
+:host {
   --segment-size: 44px;
   display: block;
   min-width: 0;
@@ -41,9 +43,7 @@ legend {
   left: 0;
   height: var(--segment-size);
   width: calc((100% - (var(--count) - 1) * var(--space-1)) / var(--count));
-  border-radius: var(--radius-segment);
-  background: var(--color-segment-indicator);
-  box-shadow: var(--shadow-segment-active);
+  @include segment.selected-surface;
   transform: translateX(calc(var(--index) * (100% + var(--space-1))));
   transition: transform var(--motion-segment) cubic-bezier(0.2, 0, 0, 1);
   pointer-events: none;
@@ -68,22 +68,15 @@ label > span {
   min-width: var(--segment-size);
   min-height: var(--segment-size);
   padding: 0.4rem min(0.85rem, 13px);
-  border-radius: var(--radius-segment);
-  color: var(--color-segment-text);
-  font-weight: 600;
+  @include segment.item;
   text-align: center;
   overflow-wrap: anywhere;
-  transition:
-    color var(--motion-normal) ease,
-    background-color var(--motion-normal) ease,
-    transform var(--transition-fast) ease;
 }
 input:checked + span {
-  color: var(--color-segment-active-text);
+  @include segment.selected-text;
 }
 label:hover input:not(:checked, :disabled) + span {
-  color: var(--color-segment-hover-text);
-  background: var(--color-segment-hover);
+  @include segment.hover;
 }
 label:active input:not(:disabled) + span {
   transform: scale(0.96);
@@ -109,8 +102,8 @@ input:disabled + span {
   white-space: nowrap;
 }
 input:focus-visible + span {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: var(--focus-ring-offset);
 }
 
 /* Scrollable variant: label-sized segments in a horizontally scrolling track. */

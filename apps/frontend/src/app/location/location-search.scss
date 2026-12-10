@@ -21,20 +21,33 @@
   border-radius: 1.5rem;
   color: var(--color-text-secondary);
   background: var(--color-surface);
-  transition: border-color var(--transition-fast) ease;
+  transition:
+    border-color var(--transition-fast) ease,
+    box-shadow var(--transition-fast) ease;
 }
 .search:hover,
 .search.open {
   border-color: var(--color-control-border);
 }
+/*
+ * The field draws its own focus: its border turns the focus blue inside a soft halo. Neither
+ * changes the box, and the input inside has no ring of its own, so there is exactly one indicator.
+ */
 .search:focus-within {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
+  border-color: var(--color-focus);
+  box-shadow: var(--focus-halo);
+}
+@media (forced-colors: active) {
+  .search:focus-within {
+    outline: 2px solid Highlight;
+    outline-offset: 1px;
+  }
 }
 .search ng-icon {
   flex: none;
   font-size: 20px;
 }
+/* The field's own focus style replaces the input's; see .search:focus-within. */
 input {
   width: 100%;
   min-width: 0;
@@ -66,6 +79,9 @@ input::-webkit-search-cancel-button {
 }
 .icon-button:hover {
   color: var(--color-accent-hover);
+}
+.icon-button[aria-disabled='true'] {
+  cursor: progress;
 }
 
 /*

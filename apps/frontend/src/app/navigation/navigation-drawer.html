@@ -8,9 +8,24 @@
   (click)="backdrop($event)"
 >
   <div class="drawer-panel">
-    <div class="navigation-column">
+    <div class="drawer-header">
       <div class="drawer-heading">{{ locale.text().menu }}</div>
-      <app-navigation-menu [selected]="preview()?.id ?? ''" (activate)="activate($event)" />
+      <button
+        class="close"
+        type="button"
+        autofocus
+        [attr.aria-label]="locale.text().closeMenu"
+        (click)="dismiss()"
+      >
+        <ng-icon name="lucideX" aria-hidden="true" />
+      </button>
+    </div>
+    <div class="drawer-content">
+      <app-navigation-menu (activate)="navigate($event.path)" />
+      <!-- Rendered from the first opening, so the source catalog loads only once the menu is used. -->
+      @if (opened()) {
+        <app-news-source-tags class="news-sources" />
+      }
       <div class="unit-picker">
         <p>{{ locale.text().temperatureUnit }}</p>
         <app-segmented-control
@@ -23,23 +38,5 @@
         <small>{{ locale.text().temperatureUnitNote }}</small>
       </div>
     </div>
-    <div class="context-column">
-      @if (preview(); as selected) {
-        @for (entry of [selected]; track entry.id) {
-          <app-navigation-preview [item]="entry" (navigate)="navigate($event)" />
-        }
-      } @else {
-        <app-navigation-preview />
-      }
-    </div>
-    <button
-      class="close"
-      type="button"
-      autofocus
-      [attr.aria-label]="locale.text().closeMenu"
-      (click)="dismiss()"
-    >
-      <ng-icon name="lucideX" aria-hidden="true" />
-    </button>
   </div>
 </dialog>

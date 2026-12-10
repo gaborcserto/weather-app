@@ -1,20 +1,40 @@
 import { TestBed } from '@angular/core/testing';
-import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
+import { of } from 'rxjs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { FavoritesStore } from '../favorites/favorites-store';
+import { NewsApi } from '../news/news-api';
 import { NewsSources } from '../news/news-sources';
+import { TemperatureUnitPreference } from '../weather/temperature';
 import { NavigationDrawer } from './navigation-drawer';
-import { NavigationMenu } from './navigation-menu';
 
-const source = {
-  id: 'example',
-  name: 'Example source',
-  language: 'hu',
-  category: null,
-  region: 'domestic' as const,
-};
+const sources = [
+  { id: 'telex', name: 'Telex', language: 'hu', category: null, region: 'domestic' as const },
+  { id: 'cnn', name: 'CNN', language: 'en', category: null, region: 'global' as const },
+];
+
+/** A drawer whose native dialog methods are replaced, as jsdom-style environments lack them. */
+function setup(matchesMedia = true) {
+  vi.stubGlobal('matchMedia', () => ({ matches: matchesMedia }));
+  TestBed.configureTestingModule({
+    providers: [
+      provideRouter([]),
+      { provide: NewsApi, useValue: { sources: () => of({ sources }) } },
+    ],
+  });
+  const fixture = TestBed.createComponent(NavigationDrawer);
+  fixture.detectChanges();
+  const element = fixture.nativeElement as HTMLElement;
+  const dialog = element.querySelector('dialog') as HTMLDialogElement;
+
+  dialog.showModal = () => dialog.setAttribute('open', '');
+  dialog.close = () => {
+    dialog.removeAttribute('open');
+    dialog.dispatchEvent(new Event('close'));
+  };
+
+  return { fixture, element, drawer: fixture.componentInstance };
+}
 
 describe('navigation behavior', () => {
   afterEach(() => {
@@ -22,103 +42,64 @@ describe('navigation behavior', () => {
     document.documentElement.style.overflow = '';
   });
 
-  it('shows only main entries and selects desktop previews without navigating', () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true }));
-    TestBed.configureTestingModule({
-      providers: [provideRouter([])],
-    });
-    TestBed.inject(NewsSources).setCatalog([source]);
-    const fixture = TestBed.createComponent(NavigationDrawer);
+  it('shows one level of direct entries without previews or submenu arrows', () => {
+    const { fixture, element, drawer } = setup();
+
+    drawer.open(document.createElement('button'));
     fixture.detectChanges();
-    const router = TestBed.inject(Router);
-    const navigate = vi.spyOn(router, 'navigateByUrl');
-    const item = {
-      id: 'favorites' as const,
-      label: 'Favorites',
-      path: '/favorites',
-      icon: 'lucideHeart',
-      preview: true,
-    };
-    fixture.componentInstance.activate(item);
-    fixture.detectChanges();
-    expect(fixture.componentInstance.preview()).toEqual(item);
-    const navigation = fixture.nativeElement.querySelector('app-navigation-menu') as HTMLElement;
-    expect(navigation.querySelectorAll('button').length).toBe(3);
-    expect(navigation.textContent).not.toContain('Example source');
-    expect(navigation.textContent).not.toContain('Settings');
-    expect(navigate).not.toHaveBeenCalled();
+
+    const entries = element.querySelectorAll<HTMLButtonElement>('app-navigation-menu button');
+
+    expect([...entries].map((entry) => entry.textContent?.trim())).toEqual([
+      'Weather dashboard',
+      'Favorite locations',
+      'News',
+    ]);
+    expect([...entries].some((entry) => entry.hasAttribute('aria-pressed'))).toBe(false);
+    expect(element.querySelector('app-navigation-preview, .context-column, .arrow')).toBeNull();
   });
 
-  it('manages favorites visibility and news sources in the desktop panel using shared state', () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: true }));
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
-    const favorites = TestBed.inject(FavoritesStore);
-    favorites.add({
-      id: 'XX:1.0000:2.0000',
-      name: 'Example city',
-      country: 'Example country',
-      countryCode: 'XX',
-      latitude: 1,
-      longitude: 2,
-      timezone: null,
-      administrativeAreas: [],
-    });
-    const sources = TestBed.inject(NewsSources);
-    sources.setCatalog([source]);
-    const fixture = TestBed.createComponent(NavigationDrawer);
-    fixture.detectChanges();
-    const [, favoritesItem, newsItem] = fixture.debugElement
-      .query(By.directive(NavigationMenu))
-      .injector.get(NavigationMenu)
-      .items();
-
-    if (!favoritesItem || !newsItem) {
-      throw new Error('Missing navigation items');
-    }
-
-    fixture.componentInstance.activate(favoritesItem);
-    fixture.detectChanges();
-    const element = fixture.nativeElement as HTMLElement;
-    const visibility = element.querySelector<HTMLInputElement>('app-favorites-manager input');
-    visibility?.click();
-
-    expect(favorites.entries()[0]?.visible).toBe(false);
-    expect(element.querySelector('app-favorites-manager .remove')).toBeNull();
-
-    fixture.componentInstance.activate(newsItem);
-    fixture.detectChanges();
-    element.querySelector<HTMLInputElement>('app-news-source-manager input')?.click();
-
-    expect(sources.enabledIds()).toEqual(['example']);
-  });
-
-  it('navigates directly on smaller screens and dismisses after success', async () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: false }));
-    TestBed.configureTestingModule({ providers: [provideRouter([])] });
-    const fixture = TestBed.createComponent(NavigationDrawer);
-    fixture.detectChanges();
-    const dialog = fixture.nativeElement.querySelector('dialog') as HTMLDialogElement;
+  it('navigates directly from every viewport size and closes after navigation', async () => {
+    const { fixture, element, drawer } = setup(true);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
 
-    dialog.showModal = () => dialog.setAttribute('open', '');
-    dialog.close = () => {
-      dialog.removeAttribute('open');
-      dialog.dispatchEvent(new Event('close'));
-    };
-
-    fixture.componentInstance.open(document.createElement('button'));
-    fixture.componentInstance.activate({
-      id: 'favorites',
-      label: 'Favorites',
-      path: '/favorites',
-      preview: true,
-      icon: 'lucideHeart',
-    });
+    drawer.open(document.createElement('button'));
+    fixture.detectChanges();
+    element.querySelectorAll<HTMLButtonElement>('app-navigation-menu button')[1]?.click();
     await Promise.resolve();
 
     expect(navigate).toHaveBeenCalledWith('/favorites');
-    expect(fixture.componentInstance.expanded()).toBe(false);
+    expect(drawer.expanded()).toBe(false);
 
     fixture.destroy();
+  });
+
+  it('keeps the drawer open while news sources and the temperature unit change', () => {
+    const { fixture, element, drawer } = setup();
+    const news = TestBed.inject(NewsSources);
+    const units = TestBed.inject(TemperatureUnitPreference);
+
+    drawer.open(document.createElement('button'));
+    fixture.detectChanges();
+    element.querySelector<HTMLButtonElement>('app-news-source-tags button')?.click();
+    element.querySelectorAll<HTMLInputElement>('app-segmented-control input')[1]?.click();
+    fixture.detectChanges();
+
+    expect(news.enabledIds()).toEqual(['telex']);
+    expect(units.unit()).toBe('f');
+    expect(drawer.expanded()).toBe(true);
+  });
+
+  it('loads the news source catalog only once the drawer has been opened', () => {
+    const { fixture, element, drawer } = setup();
+
+    expect(element.querySelector('app-news-source-tags')).toBeNull();
+    expect(TestBed.inject(NewsSources).catalog()).toEqual([]);
+
+    drawer.open(document.createElement('button'));
+    fixture.detectChanges();
+
+    expect(element.querySelector('app-news-source-tags')).not.toBeNull();
+    expect(TestBed.inject(NewsSources).catalog()).toEqual(sources);
   });
 });

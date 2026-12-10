@@ -71,7 +71,32 @@ describe('preferences', () => {
 
     expect(preferences.lastLocation?.id).toBe('HU:47.4980:19.0399');
     expect(preferences.favorites).toHaveLength(1);
-    expect(preferences.favorites[0]?.visible).toBe(false);
+    expect(preferences.favorites[0]).not.toHaveProperty('visible');
+  });
+
+  it('keeps a stored settlement extent and origin, and drops only a corrupt extent', () => {
+    const extent = { south: 47.35, west: 18.93, north: 47.61, east: 19.34 };
+    const preferences = parsePreferences({
+      lastLocation: { ...budapest, extent, origin: 'position' },
+      favorites: [
+        { location: { ...budapest, extent: { ...extent, north: 'far' } }, visible: true },
+        { location: { ...budapest, origin: 'satellite' }, visible: true },
+      ],
+    });
+
+    expect(preferences.lastLocation).toMatchObject({ extent, origin: 'position' });
+    expect(preferences.favorites.map((entry) => entry.location)).toEqual([
+      expect.not.objectContaining({ extent: expect.anything() }),
+      expect.not.objectContaining({ origin: expect.anything() }),
+    ]);
+  });
+
+  it('keeps the stored news source selection order', () => {
+    expect(parsePreferences({ newsSources: ['telex', 'cnn', '444'] }).newsSources).toEqual([
+      'telex',
+      'cnn',
+      '444',
+    ]);
   });
 
   it('bounds stored lists to their limits', () => {
@@ -119,9 +144,7 @@ describe('preferences', () => {
     TestBed.inject(PreferencesSync).start();
     TestBed.tick();
     TestBed.inject(TemperatureUnitPreference).unit.set('f');
-    TestBed.inject(FavoritesStore).restore([
-      { location: { ...budapest, id: 'HU:x' }, visible: true },
-    ]);
+    TestBed.inject(FavoritesStore).restore([{ location: { ...budapest, id: 'HU:x' } }]);
     TestBed.inject(SelectedLocation).select({ ...budapest, id: 'HU:x' });
     TestBed.inject(NewsSources).restoreEnabled(['dw-en']);
     TestBed.tick();
@@ -131,6 +154,54 @@ describe('preferences', () => {
     expect(document['newsSources']).toEqual(['dw-en']);
     expect(parsePreferences(document).favorites[0]?.location.name).toBe('Budapest');
     expect(parsePreferences(document).lastLocation?.countryCode).toBe('HU');
+  });
+
+  it('persists the favorites order and restores it, with an existing document left intact', () => {
+    const located = { ...budapest, latitude: 47.5, longitude: 19.04, timezone: null };
+    const szeged = { ...budapest, name: 'Szeged', latitude: 46.253, longitude: 20.1414 };
+    localStorage.setItem(
+      PREFERENCES_KEY,
+      JSON.stringify({
+        version: 1,
+        theme: 'dark',
+        lastLocation: located,
+        favorites: [{ location: budapest, visible: false }, { location: szeged }],
+      }),
+    );
+    TestBed.inject(PreferencesSync).start();
+    TestBed.tick();
+    const store = TestBed.inject(FavoritesStore);
+
+    expect(store.entries().map((entry) => entry.location.name)).toEqual(['Budapest', 'Szeged']);
+    expect(TestBed.inject(SelectedLocation).location()).toMatchObject({ timezone: null });
+
+    store.move(1, 0);
+    store.add({ ...located, id: 'HU:47.5000:19.0400', name: 'Budapest (located)' });
+    TestBed.tick();
+
+    const restored = parsePreferences(stored());
+    expect(stored()).toMatchObject({ theme: 'dark' });
+    expect(restored.favorites.map((entry) => entry.location.name)).toEqual([
+      'Szeged',
+      'Budapest',
+      'Budapest (located)',
+    ]);
+    expect(stored()['favorites']).toHaveLength(3);
+  });
+
+  it('starts without storage when browser storage is blocked', () => {
+    const storage = vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('Blocked', 'SecurityError');
+    });
+
+    try {
+      expect(() => TestBed.inject(PreferencesSync).start()).not.toThrow();
+      TestBed.inject(FavoritesStore).add({ ...budapest, id: 'HU:x' });
+      expect(() => TestBed.tick()).not.toThrow();
+      expect(TestBed.inject(FavoritesStore).entries()).toHaveLength(1);
+    } finally {
+      storage.mockRestore();
+    }
   });
 
   it('keeps working when storage writes fail', () => {

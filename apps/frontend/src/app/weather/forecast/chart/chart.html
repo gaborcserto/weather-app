@@ -13,8 +13,15 @@
     </div>
   </div>
 }
+<!--
+  Native disclosure: <summary> is the keyboard-operable control and exposes the expanded state, so
+  the chevron is decorative. The closed content stays hidden from focus and assistive technology.
+-->
 <details class="table" [open]="failed()">
-  <summary>{{ locale.text().forecastTable }}</summary>
+  <summary>
+    <span>{{ locale.text().forecastTable }}</span>
+    <ng-icon class="chevron" name="lucideChevronDown" aria-hidden="true" />
+  </summary>
   <div
     class="table-scroll"
     tabindex="0"

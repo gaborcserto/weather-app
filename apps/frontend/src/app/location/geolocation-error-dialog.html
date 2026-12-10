@@ -1,0 +1,23 @@
+@let message = content();
+<app-modal-dialog
+  role="alertdialog"
+  [open]="open()"
+  [heading]="message.title"
+  [description]="message.description"
+  [closeLabel]="locale.text().close"
+  (dismiss)="dismiss.emit()"
+>
+  <ng-icon icon name="lucideMapPinOff" aria-hidden="true" />
+  @if (message.retry) {
+    <button class="secondary" type="button" (click)="dismiss.emit()">
+      {{ locale.text().cancel }}
+    </button>
+    <button class="primary" type="button" autofocus (click)="retry.emit()">
+      {{ locale.text().retry }}
+    </button>
+  } @else {
+    <button class="primary" type="button" autofocus (click)="dismiss.emit()">
+      {{ locale.text().close }}
+    </button>
+  }
+</app-modal-dialog>

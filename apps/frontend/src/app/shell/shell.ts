@@ -28,6 +28,7 @@ import { NavigationDrawer } from '../navigation/navigation-drawer';
   templateUrl: './shell.html',
 })
 export class Shell {
+  readonly currentYear = new Date().getFullYear();
   private readonly sentinel = viewChild.required<ElementRef<HTMLElement>>('headerSentinel');
   private readonly destroyRef = inject(DestroyRef);
   readonly drawer = viewChild(NavigationDrawer);

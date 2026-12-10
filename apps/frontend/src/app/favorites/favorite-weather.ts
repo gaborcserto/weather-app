@@ -1,4 +1,4 @@
-import { computed, inject, Injectable } from '@angular/core';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import {
   catchError,
@@ -25,7 +25,12 @@ import { FavoritesStore } from './favorites-store';
 
 export type FavoriteWeatherState =
   | { readonly status: 'loading' }
-  | { readonly status: 'available'; readonly summary: CurrentWeatherSummary }
+  | {
+      readonly status: 'available';
+      readonly summary: CurrentWeatherSummary;
+      /** When this summary arrived, in epoch milliseconds; it decides whether to reload it. */
+      readonly receivedAt: number;
+    }
   | { readonly status: 'unavailable' };
 
 export type FavoriteSummaries = ReadonlyMap<string, FavoriteWeatherState>;
@@ -47,16 +52,60 @@ export function batches<T>(items: readonly T[], size = WEATHER_BATCH_LIMIT): T[]
   return groups;
 }
 
+/** Equal when both lists hold the same location identities, in any order. */
+export function sameLocations(a: readonly SavedLocation[], b: readonly SavedLocation[]): boolean {
+  const ids = new Set(a.map((location) => location.id));
+
+  return a.length === b.length && b.every((location) => ids.has(location.id));
+}
+
+/** Weather received within one refresh cadence, which a load can reuse instead of requesting. */
+function hasFreshWeather(state: FavoriteWeatherState | undefined, now: number): boolean {
+  return state?.status === 'available' && now - state.receivedAt < WEATHER_REFRESH_MS;
+}
+
+/** Locations without fresh weather to show, such as a newly added or newly shown favorite. */
+function withoutFreshWeather(
+  locations: readonly SavedLocation[],
+  known: FavoriteSummaries,
+  now: number,
+): readonly SavedLocation[] {
+  return locations.filter((location) => !hasFreshWeather(known.get(location.id), now));
+}
+
+/** Weather of saved favorites outside the requested set, kept so a later view can reuse it. */
+function retainedOutside(
+  previous: FavoriteSummaries,
+  locations: readonly SavedLocation[],
+  saved: ReadonlySet<string>,
+): Map<string, FavoriteWeatherState> {
+  const requested = new Set(locations.map((location) => location.id));
+
+  return new Map(
+    [...previous].filter(
+      ([id, state]) => saved.has(id) && !requested.has(id) && state.status === 'available',
+    ),
+  );
+}
+
+/** What a reduction needs besides the outcomes: saved favorite ids and the arrival time. */
+export interface ReduceContext {
+  readonly saved: ReadonlySet<string>;
+  readonly now: number;
+}
+
 /**
  * Applies batch outcomes to the previous summaries for the requested locations. A failed or
  * unavailable result keeps earlier valid weather; only locations without it become unavailable.
+ * Weather of other saved favorites is kept; removed favorites are dropped.
  */
 export function reduceSummaries(
   previous: FavoriteSummaries,
   locations: readonly SavedLocation[],
   outcomes: readonly BatchOutcome[],
+  context: ReduceContext,
 ): FavoriteSummaries {
-  const next = new Map<string, FavoriteWeatherState>();
+  const next = retainedOutside(previous, locations, context.saved);
   const results = new Map<string, WeatherBatchItem | null>();
 
   for (const outcome of outcomes) {
@@ -65,12 +114,13 @@ export function reduceSummaries(
     );
   }
 
-  for (const location of locations) {
+  // A favorite removed while its request ran is not brought back.
+  for (const location of locations.filter(({ id }) => context.saved.has(id))) {
     const result = results.get(location.id);
     const earlier = previous.get(location.id);
 
     if (result?.status === 'available') {
-      next.set(location.id, { status: 'available', summary: result.data });
+      next.set(location.id, { status: 'available', summary: result.data, receivedAt: context.now });
     } else if (earlier?.status === 'available') {
       next.set(location.id, earlier);
     } else {
@@ -82,9 +132,10 @@ export function reduceSummaries(
 }
 
 /**
- * Owns current-weather summaries for favorites shown on the dashboard. Hidden favorites are never
- * requested and no request is made without visible favorites. Root scope keeps summaries while
- * the user visits other routes.
+ * Owns current-weather summaries for favorites. The dashboard requests only favorites shown on it;
+ * while a view such as the Favorites page includes hidden favorites, they are requested too. No
+ * request is made without favorites to show. Root scope keeps summaries across routes, so each
+ * view reuses weather another one already received.
  */
 @Injectable({ providedIn: 'root' })
 export class FavoriteWeather {
@@ -93,43 +144,82 @@ export class FavoriteWeather {
   private readonly refresh = inject(RefreshTriggers);
   private readonly retries = new Subject<void>();
   private loadedAt = 0;
+  /** Number of live views that show hidden favorites too. */
+  private readonly includingHidden = signal(0);
 
+  /**
+   * The requested set: every favorite while a view includes hidden ones, otherwise the ones the
+   * dashboard shows. Reordering within the same set keeps it equal, so it never triggers a request;
+   * a reorder that brings another favorite onto the dashboard requests only that one.
+   */
   private readonly locations = computed(
-    () => this.store.visibleEntries().map((entry) => entry.location),
-    {
-      equal: (a, b) => a.length === b.length && a.every((location, i) => location.id === b[i]?.id),
-    },
+    () =>
+      (this.includingHidden() ? this.store.entries() : this.store.dashboardEntries()).map(
+        (entry) => entry.location,
+      ),
+    { equal: sameLocations },
   );
 
   readonly summaries = toSignal(this.summaryStates(), {
     initialValue: new Map() as FavoriteSummaries,
   });
 
-  /** True when at least one visible favorite has no weather to show. */
-  readonly hasUnavailable = computed(() =>
-    [...this.summaries().values()].some((state) => state.status === 'unavailable'),
-  );
+  /** True when at least one requested favorite has no weather to show. */
+  readonly hasUnavailable = computed(() => {
+    const summaries = this.summaries();
+
+    return this.locations().some(
+      (location) => summaries.get(location.id)?.status === 'unavailable',
+    );
+  });
 
   retry(): void {
     this.retries.next();
+  }
+
+  /**
+   * Requests hidden favorites too until the calling view is destroyed; the Favorites page calls it
+   * from its injection context. Afterwards refreshes cover the dashboard's favorites again.
+   */
+  includeHidden(destroyRef = inject(DestroyRef)): void {
+    this.includingHidden.update((count) => count + 1);
+    destroyRef.onDestroy(() => this.includingHidden.update((count) => count - 1));
+  }
+
+  private savedIds(): ReadonlySet<string> {
+    return new Set(this.store.entries().map((entry) => entry.location.id));
   }
 
   private summaryStates(): Observable<FavoriteSummaries> {
     let latest: FavoriteSummaries = new Map();
 
     return toObservable(this.locations).pipe(
-      switchMap((locations) =>
-        locations.length
-          ? this.refreshTriggers(locations, latest).pipe(
-              exhaustMap(() => this.load(locations)),
-              scan(
-                (previous: FavoriteSummaries, outcomes) =>
-                  outcomes ? reduceSummaries(previous, locations, outcomes) : previous,
-                latest,
-              ),
-            )
-          : of(new Map() as FavoriteSummaries),
-      ),
+      switchMap((locations) => {
+        if (!locations.length) {
+          return of<FavoriteSummaries>(retainedOutside(latest, locations, this.savedIds()));
+        }
+
+        // While earlier weather is fresh, the first load fetches only favorites without fresh
+        // weather, so adding or showing one does not reload the others; later triggers refresh
+        // the whole requested set.
+        const first = isStale(this.loadedAt, WEATHER_REFRESH_MS)
+          ? locations
+          : withoutFreshWeather(locations, latest, Date.now());
+
+        return this.refreshTriggers(locations, latest).pipe(
+          exhaustMap((_, index) => this.load(index === 0 && first.length ? first : locations)),
+          scan(
+            (previous: FavoriteSummaries, outcomes) =>
+              outcomes
+                ? reduceSummaries(previous, locations, outcomes, {
+                    saved: this.savedIds(),
+                    now: Date.now(),
+                  })
+                : previous,
+            latest,
+          ),
+        );
+      }),
       tap((summaries) => {
         latest = summaries;
       }),
@@ -138,13 +228,13 @@ export class FavoriteWeather {
 
   /**
    * Loads at once unless every location already has fresh weather (for example after hiding a
-   * favorite), then follows the shared refresh policy.
+   * favorite or leaving the Favorites page), then follows the shared refresh policy.
    */
   private refreshTriggers(
     locations: readonly SavedLocation[],
     known: FavoriteSummaries,
   ): Observable<void> {
-    const covered = locations.every((location) => known.get(location.id)?.status === 'available');
+    const covered = withoutFreshWeather(locations, known, Date.now()).length === 0;
 
     return this.refresh.watch({
       cadenceMs: WEATHER_REFRESH_MS,
@@ -154,8 +244,12 @@ export class FavoriteWeather {
     });
   }
 
-  /** Emits null when the load starts (keeping current summaries), then every batch outcome. */
+  /**
+   * Emits null when the load starts (keeping current summaries), then every batch outcome. Only a
+   * load covering every requested favorite counts as the refresh that `loadedAt` records.
+   */
   private load(locations: readonly SavedLocation[]): Observable<readonly BatchOutcome[] | null> {
+    const complete = sameLocations(locations, this.locations());
     const requests = batches(locations).map((group) =>
       this.api.currentBatch(group).pipe(
         map((results): BatchOutcome => ({ locations: group, results })),
@@ -165,7 +259,7 @@ export class FavoriteWeather {
 
     return forkJoin(requests).pipe(
       tap((outcomes) => {
-        if (outcomes.some((outcome) => outcome.results)) {
+        if (complete && outcomes.some((outcome) => outcome.results)) {
           this.loadedAt = Date.now();
         }
       }),

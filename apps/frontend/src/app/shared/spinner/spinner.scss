@@ -1,0 +1,45 @@
+// The host is the ring itself: no wrapper, no SVG and no icon. The radial mask cuts a stroke of
+// --spinner-stroke from the conic gradient, which fades from transparent to the current colour.
+:host {
+  --spinner-size: 20px;
+  --spinner-stroke: 2px;
+  display: inline-block;
+  flex: none;
+  width: var(--spinner-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: conic-gradient(transparent 5%, currentColor);
+  mask: radial-gradient(
+    farthest-side,
+    transparent calc(100% - var(--spinner-stroke)),
+    #000 calc(100% - var(--spinner-stroke) + 0.5px)
+  );
+  transform-origin: center;
+  animation: spinner-rotate 850ms linear infinite;
+}
+:host(.spinner-small) {
+  --spinner-size: 16px;
+}
+:host(.spinner-large) {
+  --spinner-size: 28px;
+  --spinner-stroke: 2.5px;
+}
+@keyframes spinner-rotate {
+  to {
+    transform: rotate(1turn);
+  }
+}
+// A still, fading ring remains a recognisable loading mark.
+@media (prefers-reduced-motion: reduce) {
+  :host {
+    animation: none;
+  }
+}
+// Forced colours drop background images; a ring border keeps the indicator visible.
+@media (forced-colors: active) {
+  :host {
+    border: var(--spinner-stroke) solid CanvasText;
+    background: none;
+    mask: none;
+  }
+}

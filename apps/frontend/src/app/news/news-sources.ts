@@ -14,7 +14,9 @@ export interface NewsSourceGroup {
 
 /**
  * Keeps three concepts apart: the catalog of sources the backend makes available, the user's
- * enabled-source preference, and the active presentation filter.
+ * enabled-source preference, and the active presentation filter. The preference is ordered by
+ * selection: enabling appends, disabling removes without reordering the rest. Source lists keep the
+ * catalog's order; the presentation filter follows the selection order.
  */
 @Injectable({ providedIn: 'root' })
 export class NewsSources {
@@ -23,15 +25,18 @@ export class NewsSources {
   private readonly filterState = signal<NewsFilter>('all');
 
   readonly catalog = this.catalogState.asReadonly();
-  /** Stored preference; may contain IDs the current catalog no longer offers until reconciled. */
+  /**
+   * Stored preference in selection order; may contain IDs the current catalog no longer offers,
+   * which are kept so a temporarily missing source returns in its place.
+   */
   readonly enabledIds = this.enabledState.asReadonly();
   readonly limit = NEWS_SOURCE_SELECTION_LIMIT;
 
-  /** Enabled sources that are actually available, in catalog order. */
+  /** Enabled sources that are actually available, in selection order. */
   readonly enabledSources = computed(() => {
-    const enabled = new Set(this.enabledState());
+    const available = new Map(this.catalogState().map((source) => [source.id, source]));
 
-    return this.catalogState().filter((source) => enabled.has(source.id));
+    return this.enabledState().flatMap((id) => available.get(id) ?? []);
   });
 
   readonly limitReached = computed(() => this.enabledSources().length >= this.limit);

@@ -1,4 +1,5 @@
 import { TestBed } from '@angular/core/testing';
+import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { Observable, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -13,7 +14,7 @@ import { NewsFeed } from './news';
 import { NewsApi } from './news-api';
 import { NewsArticles } from './news-articles';
 import { NewsCatalog } from './news-catalog';
-import { NewsSourceManager } from './news-source-manager';
+import { NewsPage } from './news-page';
 import { NewsSources } from './news-sources';
 
 const catalog: readonly NewsSource[] = [
@@ -139,6 +140,28 @@ describe('news feed', () => {
     expect(api.articles.mock.calls.map(([ids]) => ids.join())).toEqual(['a,b', 'a']);
   });
 
+  it('orders the source filter by selection and requests one key for the same set', async () => {
+    const sources = seed();
+    sources.restoreEnabled(['b', 'a']);
+    const fixture = TestBed.createComponent(NewsFeed);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const labels = () =>
+      [...element.querySelectorAll('app-segmented-control label')].map((label) =>
+        label.textContent?.trim(),
+      );
+
+    expect(labels()).toEqual(['All', 'Example B', 'Example A']);
+    expect(api.articles.mock.calls.map(([ids]) => ids.join())).toEqual(['a,b']);
+
+    sources.setEnabled('b', false);
+    sources.setEnabled('b', true);
+    await fixture.whenStable();
+
+    expect(labels()).toEqual(['All', 'Example A', 'Example B']);
+    expect(api.articles).toHaveBeenCalledTimes(1);
+  });
+
   it('requests once per followed set; changing the filter does not request', async () => {
     const sources = seed();
     sources.restoreEnabled(['a', 'b']);
@@ -214,22 +237,18 @@ describe('news feed', () => {
   });
 });
 
-describe('news source management', () => {
-  it('groups sources by region and toggles enabled state', async () => {
-    const sources = seed();
-    const fixture = TestBed.createComponent(NewsSourceManager);
+describe('news page', () => {
+  it('shows the source filter and articles without a source configuration panel', async () => {
+    TestBed.overrideProvider(ActivatedRoute, { useValue: { paramMap: of(convertToParamMap({})) } });
+    seed().restoreEnabled(['a', 'b']);
+    const fixture = TestBed.createComponent(NewsPage);
     await fixture.whenStable();
     const element = fixture.nativeElement as HTMLElement;
 
-    expect([...element.querySelectorAll('legend')].map((legend) => legend.textContent)).toEqual([
-      'Hungarian',
-      'International',
-    ]);
-
-    element.querySelector<HTMLInputElement>('input[type=checkbox]')?.click();
-    await fixture.whenStable();
-
-    expect(sources.enabledIds()).toEqual(['a']);
-    expect(element.querySelector('.summary')?.textContent).toContain('1 of 2');
+    expect(element.querySelector('h1')?.textContent).toContain('News');
+    expect(element.querySelector('app-segmented-control')?.textContent).toContain('All');
+    expect(element.textContent).toContain('Headline A');
+    expect(element.querySelector('app-news-source-manager')).toBeNull();
+    expect(element.querySelector('#news-sources-heading')).toBeNull();
   });
 });

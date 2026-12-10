@@ -23,20 +23,16 @@
     />
   </div>
   <div class="popup" [class.open]="popupOpen()" (mousedown)="$event.preventDefault()">
-    @if (notice(); as message) {
-      <p class="message">{{ message }}</p>
-    } @else {
-      @switch (state().status) {
-        @case ('loading') {
-          <p class="message">{{ locale.text().searchLoading }}</p>
-        }
-        @case ('empty') {
-          <p class="message">{{ locale.text().searchEmpty }}</p>
-        }
-        @case ('error') {
-          <p class="message">{{ statusMessage() }}</p>
-          <button type="button" class="retry" (click)="retry()">{{ locale.text().retry }}</button>
-        }
+    @switch (state().status) {
+      @case ('loading') {
+        <p class="message">{{ locale.text().searchLoading }}</p>
+      }
+      @case ('empty') {
+        <p class="message">{{ locale.text().searchEmpty }}</p>
+      }
+      @case ('error') {
+        <p class="message">{{ statusMessage() }}</p>
+        <button type="button" class="retry" (click)="retry()">{{ locale.text().retry }}</button>
       }
     }
     <ul
@@ -44,7 +40,7 @@
       id="location-suggestions"
       role="listbox"
       [attr.aria-label]="locale.text().searchSuggestions"
-      [hidden]="notice() !== null || locations().length === 0"
+      [hidden]="locations().length === 0"
     >
       @for (location of locations(); track location.id; let index = $index) {
         <li
@@ -62,13 +58,28 @@
   </div>
 </div>
 <span id="location-hint" class="visually-hidden">{{ locale.text().searchHint }}</span>
+<!--
+  Stays focusable while locating (aria-disabled, not disabled) so keyboard focus is kept. The icon
+  and the spinner share one centred grid cell, so swapping them never moves the button.
+-->
 <button
   class="icon-button"
   type="button"
-  [attr.aria-label]="locale.text().geolocate"
-  [attr.title]="locale.text().geolocate"
-  (click)="explainGeolocation()"
+  [attr.aria-label]="geolocation.pending() ? locale.text().geolocating : locale.text().geolocate"
+  [attr.title]="geolocation.pending() ? locale.text().geolocating : locale.text().geolocate"
+  [attr.aria-disabled]="geolocation.pending()"
+  [attr.aria-busy]="geolocation.pending()"
+  (click)="useCurrentLocation()"
 >
-  <ng-icon name="lucideLocateFixed" aria-hidden="true" />
+  @if (geolocation.pending()) {
+    <app-spinner />
+  } @else {
+    <ng-icon name="lucideLocateFixed" aria-hidden="true" />
+  }
 </button>
 <p class="visually-hidden" role="status">{{ statusMessage() }}</p>
+<app-geolocation-error-dialog
+  [failure]="geolocationFailure()"
+  (retry)="retryLocation()"
+  (dismiss)="geolocationFailure.set(null)"
+/>

@@ -1,0 +1,20 @@
+<dialog
+  #dialog
+  [attr.role]="role() === 'alertdialog' ? 'alertdialog' : null"
+  [attr.aria-labelledby]="headingId"
+  [attr.aria-describedby]="descriptionId"
+  (cancel)="cancel($event)"
+  (close)="closed()"
+  (keydown)="containFocus($event)"
+>
+  <div class="panel">
+    <span class="icon" aria-hidden="true"><ng-content select="[icon]" /></span>
+    <h2 [id]="headingId">{{ heading() }}</h2>
+    <p [id]="descriptionId">{{ description() }}</p>
+    <div class="actions"><ng-content /></div>
+    <!-- Last in the DOM, so the actions come first for Tab and screen readers; drawn top-right. -->
+    <button class="close" type="button" [attr.aria-label]="closeLabel()" (click)="dismiss.emit()">
+      <ng-icon name="lucideX" aria-hidden="true" />
+    </button>
+  </div>
+</dialog>

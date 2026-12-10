@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 
 import type { CurrentWeather } from '../../dashboard.types';
 import { LanguageService } from '../../language.service';
+import { SavedLocation } from '../../location/location';
 import { CurrentWeatherPanel } from './current';
 
 const weather: CurrentWeather = {
@@ -25,11 +26,26 @@ const weather: CurrentWeather = {
   extremes: { high: '20°', low: '12°' },
 };
 
-async function render(value: CurrentWeather): Promise<HTMLElement> {
+const place: SavedLocation = {
+  id: 'XX:1.0000:2.0000',
+  name: 'Example city',
+  country: 'Example country',
+  countryCode: 'XX',
+  latitude: 1,
+  longitude: 2,
+  timezone: null,
+  administrativeAreas: [],
+};
+
+async function render(
+  value: CurrentWeather,
+  location: SavedLocation | null = null,
+): Promise<HTMLElement> {
   TestBed.inject(LanguageService).setLanguage('en');
   const fixture = TestBed.createComponent(CurrentWeatherPanel);
   fixture.componentRef.setInput('state', 'ready');
   fixture.componentRef.setInput('weather', value);
+  fixture.componentRef.setInput('location', location);
   await fixture.whenStable();
 
   return fixture.nativeElement as HTMLElement;
@@ -50,6 +66,30 @@ describe('CurrentWeatherPanel', () => {
       'sky',
       'calendar',
     ]);
+  });
+
+  it('places the favorite control last in the panel, outside the heading', async () => {
+    const element = await render(weather, place);
+    const hero = element.querySelector('.hero');
+
+    expect(hero?.lastElementChild?.tagName).toBe('APP-FAVORITE-TOGGLE');
+    expect(hero?.lastElementChild?.classList).toContain('favorite');
+    expect(element.querySelector('.place app-favorite-toggle')).toBeNull();
+    expect(element.querySelector('.holidays')?.textContent).toContain('Holiday');
+  });
+
+  it('credits OpenStreetMap only for a place named from the device position', async () => {
+    const searched = await render(weather, place);
+
+    expect(searched.querySelector('app-place-attribution')).toBeNull();
+
+    TestBed.resetTestingModule();
+    const located = await render(weather, { ...place, origin: 'position' });
+    const link = located.querySelector<HTMLAnchorElement>('app-place-attribution a');
+
+    expect(located.querySelector('app-place-attribution')?.textContent).toContain('OpenStreetMap');
+    expect(link?.href).toBe('https://www.openstreetmap.org/copyright');
+    expect(link?.rel).toBe('noopener noreferrer');
   });
 
   it('shows the place and date on the left and the labelled local time on the right', async () => {

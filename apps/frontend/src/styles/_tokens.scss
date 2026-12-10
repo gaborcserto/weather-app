@@ -25,6 +25,12 @@
    */
   --color-surface-muted: #f1f5fa;
   --color-surface-raised: #fff;
+  /*
+   * Favorite cards tint the nested card surface with their weather scene's sky by this share, and
+   * draw clouds, stars, snow and fog in the highlight. Text contrast is checked on every palette.
+   */
+  --atmosphere-tint: 22%;
+  --atmosphere-highlight: rgb(255 255 255 / 70%);
   /* The header shares the page background in both themes; only its shadow separates it. */
   --color-surface-header: var(--color-background);
   /* Hover and active rows in menus and listboxes share the segmented-control palette. */
@@ -53,6 +59,14 @@
   --color-accent: #285574;
   --color-accent-hover: #1c577d;
   --color-focus: #005fcc;
+  /*
+   * Focus: controls take a 3px --color-focus outline on :focus-visible (styles.scss). Text fields
+   * draw their focus inside their own box instead: a --color-focus border in this soft halo.
+   */
+  --focus-ring-width: 3px;
+  --focus-ring-offset: 2px;
+  --color-focus-halo: rgb(0 95 204 / 22%);
+  --focus-halo: 0 0 0 3px var(--color-focus-halo);
   --color-success: #176f50;
   --color-warning: #855500;
   --color-error: #ac3036;

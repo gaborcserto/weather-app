@@ -12,6 +12,7 @@ import {
 import { FAVORITES_LIMIT, FavoriteEntry } from '../favorites/favorites-store';
 import { Language } from '../language.service';
 import { ADMINISTRATIVE_AREA_LIMIT, locationId, SavedLocation } from '../location/location';
+import { optionalExtent } from '../location/location-identity';
 import { ThemePreference } from '../theme.service';
 import { TemperatureUnit } from '../weather/temperature';
 
@@ -76,12 +77,26 @@ function countryCode(value: unknown, path: string): string {
   return code;
 }
 
-/** Rebuilds a stored location; the identity is recomputed rather than trusted from storage. */
+/** Decodes one field, falling back to its default when the stored value is invalid. */
+function orDefault<T>(decode: Decoder<T>, value: unknown, fallback: T): T {
+  try {
+    return decode(value, 'preferences');
+  } catch {
+    return fallback;
+  }
+}
+
+/**
+ * Rebuilds a stored location; the identity is recomputed rather than trusted from storage. The
+ * extent and origin were added later: documents without them stay valid, and a corrupt extent is
+ * dropped rather than discarding the location.
+ */
 function savedLocation(value: unknown, path: string): SavedLocation {
   const source = record(value, path);
   const latitude = field(source, 'latitude', coordinate(90), path);
   const longitude = field(source, 'longitude', coordinate(180), path);
   const code = field(source, 'countryCode', countryCode, path);
+  const extent = orDefault(optionalExtent, source['extent'], undefined);
 
   return {
     id: locationId(code, latitude, longitude),
@@ -97,6 +112,8 @@ function savedLocation(value: unknown, path: string): SavedLocation {
       array(text, ADMINISTRATIVE_AREA_LIMIT),
       path,
     ),
+    ...(extent ? { extent } : {}),
+    ...(source['origin'] === 'position' ? { origin: 'position' as const } : {}),
   };
 }
 
@@ -115,7 +132,6 @@ function favoriteEntry(value: unknown, path: string): FavoriteEntry {
 
   return {
     location: field(source, 'location', savedLocation, path),
-    visible: source['visible'] !== false,
   };
 }
 
@@ -134,15 +150,6 @@ function validItems<T>(value: unknown, decode: Decoder<T>, limit: number): T[] {
       }
     })
     .slice(0, limit);
-}
-
-/** Decodes one field, falling back to its default when the stored value is invalid. */
-function orDefault<T>(decode: Decoder<T>, value: unknown, fallback: T): T {
-  try {
-    return decode(value, 'preferences');
-  } catch {
-    return fallback;
-  }
 }
 
 /**

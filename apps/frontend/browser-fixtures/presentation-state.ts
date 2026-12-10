@@ -130,6 +130,58 @@ const HEADLINES = [
   'Városi kertek: példa főcím a vizuális ellenőrzéshez',
 ];
 
+function exampleCity(
+  name: string,
+  index: number,
+  weather: FixtureCity['weather'],
+  timezone = 'Europe/Budapest',
+): FixtureCity {
+  return {
+    name,
+    country: 'Example Country',
+    countryCode: 'XX',
+    latitude: 10 + index,
+    longitude: 10 + index,
+    timezone,
+    areas: ['Example Region'],
+    weather,
+  };
+}
+
+/**
+ * "favorites=conditions": one invented favorite per card background family (day and night) and a
+ * long name, for reviewing every favorite card tint.
+ */
+const CONDITION_CITIES: readonly FixtureCity[] = [
+  exampleCity('Example Clear', 0, [21, 'clear', true]),
+  exampleCity('Example Partly', 1, [17, 'partly-cloudy', true]),
+  exampleCity('Example Overcast', 2, [9, 'overcast', true]),
+  exampleCity('Example Fog', 3, [4, 'fog', true]),
+  exampleCity('Example Rain', 4, [7, 'rain', true]),
+  exampleCity('Example Snow', 5, [-4, 'snow', true]),
+  exampleCity('Example Storm', 6, [19, 'thunderstorm', true]),
+  exampleCity('Example Clear Night', 7, [3, 'clear', false], 'Asia/Tokyo'),
+  exampleCity('Example Partly Night', 8, [5, 'partly-cloudy', false], 'Asia/Tokyo'),
+  exampleCity('Example Rain Night', 9, [6, 'rain', false], 'Asia/Tokyo'),
+  exampleCity('Example Snow Night', 10, [-8, 'snow', false], 'Asia/Tokyo'),
+  exampleCity('Example Considerably Longer Settlement Name For Wrapping', 11, [12, 'fog', false]),
+];
+
+/**
+ * "favorites=conditions" seeds every condition city; a count such as "favorites=3" seeds that many
+ * of them, for reviewing the dashboard layout per number of cards; any other value seeds CITIES.
+ */
+function favoriteCities(params: URLSearchParams): readonly FixtureCity[] {
+  const value = params.get('favorites') ?? '';
+  const count = /^\d+$/.test(value) ? Number(value) : null;
+
+  if (count !== null) {
+    return CONDITION_CITIES.slice(0, count);
+  }
+
+  return value === 'conditions' ? CONDITION_CITIES : CITIES;
+}
+
 function savedLocation(city: FixtureCity): SavedLocation {
   return {
     id: locationId(city.countryCode, city.latitude, city.longitude),
@@ -180,7 +232,7 @@ export function fixtureBatch(requested: readonly { latitude: number; longitude: 
 } {
   return {
     results: requested.map((location) => {
-      const city = CITIES.find(
+      const city = [...CITIES, ...CONDITION_CITIES].find(
         (candidate) =>
           candidate.latitude === location.latitude && candidate.longitude === location.longitude,
       );
@@ -195,12 +247,10 @@ export function fixtureBatch(requested: readonly { latitude: number; longitude: 
 function seedFavorites(params: URLSearchParams): void {
   const store = inject(FavoritesStore);
 
-  for (const [index, city] of CITIES.entries()) {
+  for (const city of favoriteCities(params)) {
     const location = savedLocation(city);
 
     store.add(location);
-    // "favorites=hidden" leaves one favorite saved but hidden from the dashboard.
-    store.setVisible(location.id, !(params.get('favorites') === 'hidden' && index === 3));
   }
 }
 

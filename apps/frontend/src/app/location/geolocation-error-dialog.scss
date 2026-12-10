@@ -1,0 +1,8 @@
+@use '../shared/modal/modal-actions';
+
+.secondary {
+  @include modal-actions.action;
+}
+.primary {
+  @include modal-actions.primary-action;
+}

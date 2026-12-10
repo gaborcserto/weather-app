@@ -93,4 +93,11 @@
       }
     </header>
   }
+  <!-- Anchored to the panel's bottom-right corner, after the content it may share a row with. -->
+  @if (location(); as place) {
+    <app-favorite-toggle class="favorite" [location]="place" />
+  }
 </section>
+@if (location()?.origin === 'position') {
+  <app-place-attribution class="attribution" />
+}

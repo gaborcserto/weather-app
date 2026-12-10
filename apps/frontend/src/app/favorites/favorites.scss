@@ -1,13 +1,23 @@
+@use 'favorite-card';
+
 :host {
   display: block;
+}
+/* The same panel surface, padding, radius and elevation as Forecast and News. */
+.panel {
+  container: favorites / inline-size;
+  padding: var(--space-panel);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-panel);
 }
 .heading {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.5rem 1rem;
-  margin-bottom: 1rem;
+  gap: var(--space-3) var(--space-4);
+  margin-bottom: var(--space-4);
 }
 .retry {
   min-height: 44px;
@@ -19,27 +29,43 @@
   font: inherit;
   cursor: pointer;
 }
-.retry:focus-visible {
-  outline: 3px solid var(--color-focus);
-  outline-offset: 2px;
-}
 h2 {
   font-size: var(--text-section);
   line-height: var(--leading-tight);
   margin: 0;
 }
+/*
+ * Columns follow the number of cards (at most four), so a row never holds one orphaned card: two
+ * and four cards pair up from 29rem, three share a row from 44rem and four from 59rem, the widths
+ * at which every card keeps 14rem. Otherwise the cards stack in one column.
+ */
 .grid {
+  --columns: 1;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
   gap: 1rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
+@container favorites (width >= 29rem) {
+  .grid:is([data-count='2'], [data-count='4']) {
+    --columns: 2;
+  }
+}
+@container favorites (width >= 44rem) {
+  .grid[data-count='3'] {
+    --columns: 3;
+  }
+}
+@container favorites (width >= 59rem) {
+  .grid[data-count='4'] {
+    --columns: 4;
+  }
+}
 .card {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
+  @include favorite-card.surface;
+
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -48,33 +74,10 @@ h2 {
   min-width: 0;
   min-height: 8rem;
   padding: 1.25rem;
-  border-radius: var(--radius-panel);
-  background: linear-gradient(150deg, #285574, #386f78);
-  color: white;
+  transition: box-shadow var(--transition-fast) ease;
 }
-.card::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  width: 140%;
-  height: 55%;
-  bottom: -30%;
-  left: -20%;
-  border-radius: 50% 50% 0 0;
-  background: #487964;
-  transform: rotate(-5deg);
-}
-.card.cloudy {
-  background: linear-gradient(150deg, #305a78, #527d94);
-}
-.card.night {
-  background: linear-gradient(150deg, #263d60, #496585);
-}
-.card.cloudy::after {
-  background: #355f55;
-}
-.card.night::after {
-  background: #304d49;
+.card:hover {
+  box-shadow: var(--shadow-card);
 }
 h3,
 p {
@@ -84,9 +87,35 @@ h3 {
   font-size: var(--text-lg);
   overflow-wrap: anywhere;
 }
+.open {
+  padding: 0;
+  border: 0;
+  color: inherit;
+  background: none;
+  font: inherit;
+  text-align: start;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+/* Stretches the target over the card; the card clips overflow, so the focus ring is inset. */
+.open::before {
+  content: '';
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  border-radius: inherit;
+}
+.open:focus-visible {
+  outline: none;
+}
+.open:focus-visible::before {
+  outline: var(--focus-ring-width) solid var(--color-focus);
+  outline-offset: -4px;
+}
 p {
+  @include favorite-card.secondary-text;
+
   margin-top: 0.25rem;
-  font-size: var(--text-sm);
 }
 .time {
   font-variant-numeric: tabular-nums;
@@ -106,11 +135,57 @@ strong {
   font-variant-numeric: tabular-nums;
 }
 .unavailable {
-  font-size: var(--text-sm);
+  @include favorite-card.secondary-text;
 }
 .skeleton {
   width: 3.5rem;
   height: 2rem;
   border-radius: var(--radius-control);
-  background: rgb(255 255 255 / 25%);
+  background: color-mix(in srgb, var(--color-text) 10%, transparent);
+}
+.attribution {
+  margin-top: var(--space-3);
+}
+
+/*
+ * Phones: one compact row per card, the place beside its icon and temperature. The place takes the
+ * remaining width and wraps long names; the whole card stays the selection target.
+ */
+@container favorites (width < 29rem) {
+  .card {
+    flex-wrap: nowrap;
+    gap: var(--space-3);
+    min-height: 0;
+    padding: var(--space-3) var(--space-4);
+  }
+  .place {
+    flex: 1 1 0;
+  }
+  img {
+    flex: none;
+    width: 3rem;
+    max-width: none;
+  }
+  strong {
+    flex: none;
+    font-size: 1.5rem;
+  }
+  .unavailable {
+    flex: 0 1 auto;
+    max-width: 45%;
+    text-align: end;
+  }
+}
+// The smallest phones give the place text the room that spacing and the icon would take.
+@container favorites (width < 17rem) {
+  .card {
+    gap: var(--space-2);
+    padding-inline: var(--space-3);
+  }
+  img {
+    width: 2.5rem;
+  }
+  strong {
+    font-size: 1.375rem;
+  }
 }

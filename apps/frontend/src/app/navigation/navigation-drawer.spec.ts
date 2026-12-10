@@ -1,7 +1,9 @@
 ﻿import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
+import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
 
+import { NewsApi } from '../news/news-api';
 import { NavigationDrawer } from './navigation-drawer';
 
 interface Drawer {
@@ -43,7 +45,14 @@ function attach(element: HTMLElement): void {
 }
 
 describe('navigation drawer', () => {
-  beforeEach(() => TestBed.configureTestingModule({ providers: [provideRouter([])] }));
+  beforeEach(() =>
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter([]),
+        { provide: NewsApi, useValue: { sources: () => of({ sources: [] }) } },
+      ],
+    }),
+  );
 
   afterEach(() => {
     vi.useRealTimers();
@@ -57,13 +66,14 @@ describe('navigation drawer', () => {
     expect(() => fixture.destroy()).not.toThrow();
   });
 
-  it('wraps keyboard focus from the close button to the first navigation item', () => {
+  it('wraps keyboard focus between the close button and the temperature unit', () => {
     const { fixture, element, dialog } = renderDrawer();
     attach(element);
-    const first = query<HTMLButtonElement>(element, 'app-navigation-menu button');
     const close = query<HTMLButtonElement>(element, '.close');
 
     fixture.componentInstance.open(document.createElement('button'));
+    fixture.detectChanges();
+    const unit = query<HTMLInputElement>(element, 'app-segmented-control input:checked');
 
     // jsdom has no layout; every control counts as rendered.
     for (const control of dialog.querySelectorAll<HTMLElement>('button, input')) {
@@ -72,10 +82,16 @@ describe('navigation drawer', () => {
 
     close.focus();
     close.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Tab', shiftKey: true, bubbles: true, cancelable: true }),
+    );
+
+    expect(document.activeElement).toBe(unit);
+
+    unit.dispatchEvent(
       new KeyboardEvent('keydown', { key: 'Tab', bubbles: true, cancelable: true }),
     );
 
-    expect(document.activeElement).toBe(first);
+    expect(document.activeElement).toBe(close);
   });
 
   it('restores scroll styles if opening the native dialog fails', () => {

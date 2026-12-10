@@ -32,3 +32,14 @@
   }
 </div>
 <main id="main" tabindex="-1"><router-outlet /></main>
+<footer class="site-footer">
+  <p>
+    {{ locale.text().weatherDataProvidedBy }}
+    <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo</a>
+    · ©
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">
+      OpenStreetMap {{ locale.text().contributors }}
+    </a>
+  </p>
+  <p>© {{ currentYear }} Weather</p>
+</footer>

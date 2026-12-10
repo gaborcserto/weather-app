@@ -24,6 +24,7 @@ export class NewsFeed {
   readonly news = inject(NewsArticles);
   readonly catalog = inject(NewsCatalog);
   readonly showHeading = input(true);
+  readonly pageHeading = input(false);
   /** Maximum headlines shown; the dashboard shows a short selection. */
   readonly limit = input<number | null>(null);
 

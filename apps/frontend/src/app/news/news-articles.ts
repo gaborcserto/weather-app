@@ -67,8 +67,13 @@ export class NewsArticles {
   private readonly retries = new Subject<void>();
   private loadedAt = 0;
 
+  /** The followed set in a fixed order, so a different selection order alone never requests. */
   private readonly sourceIds = computed(
-    () => this.sources.enabledSources().map((source) => source.id),
+    () =>
+      this.sources
+        .enabledSources()
+        .map((source) => source.id)
+        .sort((a, b) => a.localeCompare(b)),
     { equal: (a, b) => a.join() === b.join() },
   );
 

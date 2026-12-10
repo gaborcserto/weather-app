@@ -77,7 +77,9 @@ export class SegmentedControl<T extends string | number> {
         typeof ResizeObserver === 'undefined'
           ? undefined
           : new ResizeObserver(() => {
-              this.placeIndicator(false);
+              // A new track width, such as the filter wrapping under its heading, keeps the
+              // selected segment in view.
+              this.placeIndicator(true);
               updateEdges();
             });
 

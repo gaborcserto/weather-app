@@ -1,8 +1,8 @@
-﻿import { ChangeDetectionStrategy, Component, computed, inject, input, output } from '@angular/core';
+﻿import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Router } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
-import { lucideCloudSun, lucideHeart, lucideNewspaper, lucideChevronRight } from '@ng-icons/lucide';
+import { lucideCloudSun, lucideHeart, lucideNewspaper } from '@ng-icons/lucide';
 import { map } from 'rxjs';
 
 import { LanguageService } from '../language.service';
@@ -12,13 +12,13 @@ export interface NavigationItem {
   path: string;
   label: string;
   icon: string;
-  preview: boolean;
 }
 
+/** Single-level drawer navigation: each entry goes straight to its page. */
 @Component({
   selector: 'app-navigation-menu',
   imports: [NgIcon],
-  providers: [provideIcons({ lucideCloudSun, lucideHeart, lucideNewspaper, lucideChevronRight })],
+  providers: [provideIcons({ lucideCloudSun, lucideHeart, lucideNewspaper })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './navigation-menu.html',
   styleUrl: './navigation-menu.scss',
@@ -32,7 +32,6 @@ export class NavigationMenu {
   readonly currentPath = computed(
     () => '/' + this.router.parseUrl(this.currentUrl()).root.toString(),
   );
-  readonly selected = input('');
   readonly activate = output<NavigationItem>();
   readonly items = computed<readonly NavigationItem[]>(() => [
     {
@@ -40,21 +39,18 @@ export class NavigationMenu {
       path: '/',
       label: this.locale.text().dashboard,
       icon: 'lucideCloudSun',
-      preview: false,
     },
     {
       id: 'favorites',
       path: '/favorites',
       label: this.locale.text().favorites,
       icon: 'lucideHeart',
-      preview: true,
     },
     {
       id: 'news',
       path: '/news',
       label: this.locale.text().news,
       icon: 'lucideNewspaper',
-      preview: true,
     },
   ]);
 }

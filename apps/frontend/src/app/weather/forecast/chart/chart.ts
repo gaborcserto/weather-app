@@ -12,6 +12,8 @@
   untracked,
   viewChild,
 } from '@angular/core';
+import { NgIcon, provideIcons } from '@ng-icons/core';
+import { lucideChevronDown } from '@ng-icons/lucide';
 import type { Chart } from 'chart.js';
 
 import { mediaQuery } from '../../../core/media-query';
@@ -23,6 +25,8 @@ import { ChartStyle, forecastChartConfiguration, ICON_SIZE } from './chart-confi
 
 @Component({
   selector: 'app-forecast-chart',
+  imports: [NgIcon],
+  providers: [provideIcons({ lucideChevronDown })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './chart.html',
   styleUrl: './chart.scss',

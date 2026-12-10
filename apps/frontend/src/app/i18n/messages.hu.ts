@@ -12,8 +12,34 @@ export const hu: Messages = {
   searchOffline: 'Nincs internetkapcsolat. A helykereséshez kapcsolat szükséges.',
   searchResults: '{count} találat. A nyílbillentyűkkel választhat.',
   locationSelected: '{name} kiválasztva.',
+  geolocating: 'Helymeghatározás…',
+  geolocationUnsupportedTitle: 'A helymeghatározás nem érhető el',
+  geolocationUnsupported:
+    'Ez a böngésző nem tudja megosztani a helyét. Keressen rá egy településre.',
+  geolocationInsecure:
+    'A helye csak biztonságos (HTTPS) kapcsolaton használható. Keressen rá egy településre.',
+  geolocationDeniedTitle: 'A helyhozzáférés le van tiltva',
+  geolocationDenied:
+    'Ez a webhely nem használhatja a helyét. Engedélyezze a helyhozzáférést a böngésző webhelybeállításaiban, majd próbálja újra, vagy keressen rá egy településre.',
+  geolocationDismissedTitle: 'Engedély szükséges',
+  geolocationDismissed:
+    'A jelenlegi helye használatához engedélyezze a helyhozzáférést, amikor a böngésző rákérdez. Egy településre is rákereshet.',
+  geolocationUnavailableTitle: 'A hely nem érhető el',
   geolocationUnavailable:
-    'A jelenlegi hely használata még nem érhető el. Keressen rá egy településre.',
+    'Nem sikerült meghatározni a jelenlegi helyét. Ellenőrizze, hogy be van-e kapcsolva a helymeghatározás az eszközén, majd próbálja újra, vagy keressen rá egy településre.',
+  geolocationTimeout:
+    'Nem sikerült időben meghatározni a jelenlegi helyét. Ellenőrizze, hogy be van-e kapcsolva a helymeghatározás az eszközén, majd próbálja újra, vagy keressen rá egy településre.',
+  geolocationNotFoundTitle: 'Nem található település',
+  geolocationNotFound:
+    'A helyzeténél nem található elnevezett település. Keressen rá egy településre.',
+  geolocationFailedTitle: 'A hely nem nevezhető meg',
+  geolocationFailed:
+    'A helyzetét meghatároztuk, de a település neve most nem kérdezhető le. Próbálja újra, vagy keressen rá egy településre.',
+  geolocationOfflineTitle: 'Nincs internetkapcsolat',
+  geolocationOffline:
+    'A helye használatához internetkapcsolat szükséges. Kapcsolódjon az internethez, majd próbálja újra.',
+  close: 'Bezárás',
+  cancel: 'Mégse',
   language: 'Nyelv',
   theme: 'Téma',
   system: 'Rendszer',
@@ -22,6 +48,8 @@ export const hu: Messages = {
   switchToLight: 'Világos téma bekapcsolása',
   switchToDark: 'Sötét téma bekapcsolása',
   dashboard: 'Időjárás áttekintés',
+  weatherDataProvidedBy: 'Időjárási adatokat szolgáltatja:',
+  contributors: 'közreműködők',
   location: 'Kezdéshez válasszon egy helyet',
   feelsLike: 'Hőérzet',
   localTime: 'Helyi idő',
@@ -143,22 +171,30 @@ export const hu: Messages = {
   closeMenu: 'Menü bezárása',
   navigation: 'Navigáció',
   mainNavigation: 'Fő navigáció',
-  previewHint: 'Válasszon egy menüpontot az előnézethez.',
-  viewAll: 'Összes megtekintése',
   temperatureUnit: 'Hőmérséklet mértékegysége',
   temperatureUnitNote: 'Csak a hőmérsékletre vonatkozik; a többi mérték metrikus marad.',
 
   favoritesEmpty: 'Még nincsenek kedvenc helyek.',
   favoritesEmptyHint: 'Keressen egy települést, és mentse el a szív gombbal.',
   favoritesManage: 'Kedvencek kezelése',
-  favoritesVisibleCount: '{total} helyből {visible} látható az áttekintésben',
-  favoritesNoneVisible: 'Egy kedvenc hely sem látható az áttekintésben.',
-  favoriteShow: '{name} megjelenítése az áttekintésben',
+  favoritesDashboardShown: 'Megjelenik az áttekintő oldalon',
+  otherFavorites: 'További kedvenc helyek',
   favoriteRemove: '{name} eltávolítása a kedvencek közül',
   favoriteRemoved: '{name} eltávolítva a kedvencek közül.',
   favoriteWeatherUnavailable: 'Időjárás nem elérhető',
+  favoriteAdd: '{name} hozzáadása a kedvencekhez',
+  favoriteAdded: '{name} hozzáadva a kedvencekhez.',
+  favoritesFull: 'A kedvencek listája megtelt ({limit}). Töröljön egyet {name} hozzáadásához.',
+  favoriteOpen: '{name} időjárásának megjelenítése',
+  favoriteMove: '{name} áthelyezése, {total} közül a(z) {position}. hely',
+  favoriteMoveHint:
+    'Az első négy kedvenc jelenik meg az áttekintő oldalon. Húzással módosíthatod a sorrendjüket.',
+  favoriteKeyboardMoveHint:
+    'A fel és le nyílbillentyűkkel, illetve a Home és End billentyűkkel rendezheted át a kedvenceket.',
+  favoriteMoved: '{name} áthelyezve: {total} közül a(z) {position}. hely.',
+  placeAttributionBefore: 'A pozíció alapján megnevezett helyek: ©',
+  placeAttributionAfter: 'közreműködők',
   remove: 'Eltávolítás',
-  showOnDashboard: 'Áttekintésben',
 
   newsLoading: 'Hírek betöltése…',
   newsError: 'A hírek nem tölthetők be.',
@@ -174,11 +210,7 @@ export const hu: Messages = {
   newsSourcesLimit: 'Legfeljebb {limit} forrást követhet.',
   newsSourcesNone: 'Nincsenek elérhető hírforrások.',
   newsNoneEnabled: 'A hírek megjelenítéséhez kövessen legalább egy forrást.',
-  newsEnabledCount: '{total} forrásból {count} követve',
   newsFilter: 'Szűrés forrás szerint',
   newsAll: 'Összes',
-  newsRegionDomestic: 'Magyar',
-  newsRegionEuropean: 'Európai',
-  newsRegionGlobal: 'Nemzetközi',
   opensInNewTab: '(új lapon nyílik meg)',
 };

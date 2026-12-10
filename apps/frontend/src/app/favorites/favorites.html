@@ -1,5 +1,5 @@
 @if (cards().length) {
-  <section aria-labelledby="favorites-heading">
+  <section class="panel" aria-labelledby="favorites-heading">
     <div class="heading">
       <h2 id="favorites-heading">{{ locale.text().favorites }}</h2>
       @if (weather.hasUnavailable()) {
@@ -13,18 +13,35 @@
         </button>
       }
     </div>
-    <ul class="grid">
+    <!-- The count picks a balanced column layout; see favorites.scss. -->
+    <ul class="grid" [attr.data-count]="cards().length">
       @for (card of cards(); track card.id) {
-        <li class="card" [class]="card.tone">
+        <li class="card">
+          <app-favorite-atmosphere [atmosphere]="card.atmosphere" />
           <div class="place">
-            <h3>{{ card.name }}</h3>
+            <h3>
+              <!-- The button's target covers the whole card; the card has no other control. -->
+              <button
+                type="button"
+                class="open"
+                [attr.aria-label]="locale.format('favoriteOpen', { name: card.name })"
+                (click)="open(card.id)"
+              >
+                {{ card.name }}
+              </button>
+            </h3>
             <p>{{ card.detail }}</p>
             @if (card.localTime) {
               <p class="time">{{ card.localTime }}</p>
             }
           </div>
           @if (card.icon) {
-            <img [src]="iconPath(card.icon)" alt="" width="64" height="64" />
+            <img
+              [src]="iconPath(card.icon)"
+              [attr.alt]="card.condition ?? ''"
+              width="64"
+              height="64"
+            />
           }
           @if (card.temperature) {
             <strong>{{ card.temperature }}</strong>
@@ -36,5 +53,9 @@
         </li>
       }
     </ul>
+    @if (positionNamed()) {
+      <app-place-attribution class="attribution" />
+    }
+    <p class="visually-hidden" role="status">{{ announcement() }}</p>
   </section>
 }

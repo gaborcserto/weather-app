@@ -15,26 +15,19 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideX } from '@ng-icons/lucide';
 
 import { LanguageService } from '../language.service';
+import { NewsSourceTags } from '../news/news-source-tags';
+import {
+  containTabFocus,
+  lockPageScroll,
+  prefersReducedMotion,
+} from '../shared/modal/modal-support';
 import { SegmentedControl } from '../shared/segmented-control/segmented-control';
 import { TemperatureUnitPreference } from '../weather/temperature';
-import { NavigationItem, NavigationMenu } from './navigation-menu';
-import { NavigationPreview } from './navigation-preview';
-
-const FOCUSABLE =
-  'button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled])';
-
-/** Rendered controls that Tab reaches; only the checked radio of a group is a tab stop. */
-function tabStops(dialog: HTMLDialogElement): HTMLElement[] {
-  return Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE)).filter(
-    (control) =>
-      control.getClientRects().length > 0 &&
-      !(control instanceof HTMLInputElement && control.type === 'radio' && !control.checked),
-  );
-}
+import { NavigationMenu } from './navigation-menu';
 
 @Component({
   selector: 'app-navigation-drawer',
-  imports: [NgIcon, NavigationMenu, NavigationPreview, SegmentedControl],
+  imports: [NgIcon, NavigationMenu, NewsSourceTags, SegmentedControl],
   providers: [provideIcons({ lucideX })],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './navigation-drawer.html',
@@ -48,7 +41,8 @@ export class NavigationDrawer {
     { value: 'f' as const, label: '°F' },
   ];
   readonly expanded = signal(false);
-  readonly preview = signal<NavigationItem | undefined>(undefined);
+  /** Becomes true at the first opening and stays true, keeping the drawer content mounted. */
+  readonly opened = signal(false);
 
   private readonly router = inject(Router);
   private readonly dialog = viewChild<ElementRef<HTMLDialogElement>>('dialog');
@@ -58,8 +52,7 @@ export class NavigationDrawer {
   private navigating = false;
   private closingTimer: ReturnType<typeof setTimeout> | undefined;
   private frame = 0;
-  private previousOverflow = '';
-  private previousPadding = '';
+  private restoreScroll: (() => void) | undefined;
   private invoker: HTMLButtonElement | undefined;
 
   constructor() {
@@ -92,7 +85,7 @@ export class NavigationDrawer {
 
     this.invoker = invoker;
     this.navigating = false;
-    this.preview.set(undefined);
+    this.opened.set(true);
     this.cancelPending();
 
     if (!dialog.open) {
@@ -104,14 +97,6 @@ export class NavigationDrawer {
     this.frame = requestAnimationFrame(() => {
       this.frame = requestAnimationFrame(() => dialog.classList.add('visible'));
     });
-  }
-
-  activate(item: NavigationItem): void {
-    if (item.preview && this.document.defaultView?.matchMedia?.('(min-width: 1200px)').matches) {
-      this.preview.set(item);
-    } else {
-      void this.navigate(item.path);
-    }
   }
 
   async navigate(path: string): Promise<void> {
@@ -138,7 +123,7 @@ export class NavigationDrawer {
     this.expanded.set(false);
     dialog.classList.remove('visible');
 
-    if (this.document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches) {
+    if (prefersReducedMotion(this.document)) {
       this.finishClose();
     } else {
       this.closingTimer = setTimeout(() => this.finishClose(), 300);
@@ -153,21 +138,8 @@ export class NavigationDrawer {
   containFocus(event: KeyboardEvent): void {
     const dialog = this.dialog()?.nativeElement;
 
-    if (event.key !== 'Tab' || !dialog) {
-      return;
-    }
-
-    const controls = tabStops(dialog);
-    const first = controls[0];
-    const last = controls.at(-1);
-    const active = this.document.activeElement;
-
-    if (event.shiftKey && active === first && last) {
-      event.preventDefault();
-      last.focus();
-    } else if (!event.shiftKey && active === last && first) {
-      event.preventDefault();
-      first.focus();
+    if (dialog) {
+      containTabFocus(dialog, event);
     }
   }
 
@@ -194,27 +166,11 @@ export class NavigationDrawer {
     } else {
       this.invoker?.focus();
     }
-
-    this.preview.set(undefined);
   }
 
-  /** Opens the modal with page scrolling locked; the scrollbar's width is kept as padding. */
+  /** Opens the modal with page scrolling locked. */
   private showModal(dialog: HTMLDialogElement): void {
-    const root = this.document.documentElement;
-    const body = this.document.body;
-    const view = this.document.defaultView;
-    const gap = (view?.innerWidth ?? 0) - root.clientWidth;
-
-    this.previousOverflow = root.style.overflow;
-    this.previousPadding = body.style.paddingRight;
-
-    if (gap > 0) {
-      const padding = Number.parseFloat(view?.getComputedStyle(body).paddingRight ?? '0') || 0;
-
-      body.style.paddingRight = `${padding + gap}px`;
-    }
-
-    root.style.overflow = 'hidden';
+    this.restoreScroll = lockPageScroll(this.document);
 
     try {
       dialog.showModal();
@@ -235,8 +191,8 @@ export class NavigationDrawer {
   }
 
   private unlockScroll(): void {
-    this.document.documentElement.style.overflow = this.previousOverflow;
-    this.document.body.style.paddingRight = this.previousPadding;
+    this.restoreScroll?.();
+    this.restoreScroll = undefined;
   }
 
   private cancelPending(): void {

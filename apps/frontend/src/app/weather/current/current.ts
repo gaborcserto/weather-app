@@ -1,7 +1,10 @@
 ﻿import { ChangeDetectionStrategy, Component, inject, input, output } from '@angular/core';
 
 import { CurrentWeather } from '../../dashboard.types';
+import { FavoriteToggle } from '../../favorites/favorite-toggle';
 import { LanguageService } from '../../language.service';
+import { SavedLocation } from '../../location/location';
+import { PlaceAttribution } from '../../location/place-attribution';
 import { PanelState, PanelStatus } from '../../shared/panel-status/panel-status';
 import { WeatherSceneLayers } from '../scene/weather-scene';
 import { weatherIconPath } from '../weather-icon';
@@ -12,7 +15,7 @@ import { weatherIconPath } from '../weather-icon';
  */
 @Component({
   selector: 'app-current-weather',
-  imports: [PanelStatus, WeatherSceneLayers],
+  imports: [FavoriteToggle, PanelStatus, PlaceAttribution, WeatherSceneLayers],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './current.html',
   styleUrl: './current.scss',
@@ -24,6 +27,8 @@ export class CurrentWeatherPanel {
   readonly message = input('');
   /** Known location name while its weather is loading or failed. */
   readonly heading = input<string | null>(null);
+  /** The shown location, which the favorite control saves; null before a location is chosen. */
+  readonly location = input<SavedLocation | null>(null);
   readonly retry = output();
   readonly iconPath = weatherIconPath;
 

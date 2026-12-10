@@ -1,4 +1,7 @@
-import type { GeocodingLocation } from '@weather-news/contracts';
+import type { GeocodingLocation, GeographicExtent } from '@weather-news/contracts';
+
+/** How a location was found; absent means search. Position-named places come from OpenStreetMap. */
+export type LocationOrigin = 'search' | 'position';
 
 /**
  * A location that can be used for weather requests. Weather requires a country identity, so
@@ -15,6 +18,10 @@ export interface SavedLocation {
   readonly timezone: string | null;
   /** Display names for disambiguation, as returned by Geocoding. */
   readonly administrativeAreas: readonly string[];
+  /** The settlement's extent when Geocoding reported one; see {@link sameLocality}. */
+  readonly extent?: GeographicExtent;
+  /** Present only for locations named from the device position. */
+  readonly origin?: 'position';
 }
 
 /** Administrative-area names are bounded so a hostile response or stored value cannot flood the list. */
@@ -22,7 +29,10 @@ export const ADMINISTRATIVE_AREA_LIMIT = 10;
 
 const COORDINATE_PRECISION = 4;
 
-/** Stable identity: country plus coordinates rounded to about 11 m, never the display name alone. */
+/**
+ * Stable identity of the exact place: country plus coordinates rounded to about 11 m, never the
+ * display name alone. Settlement equivalence across differing coordinates is {@link sameLocality}.
+ */
 export function locationId(countryCode: string, latitude: number, longitude: number): string {
   return [
     countryCode.toUpperCase(),
@@ -44,8 +54,11 @@ export function locationDetail(
  * Converts a geocoding match into a saved location, or null when it lacks the country identity
  * weather requests require. Names are kept exactly as returned; they are not translated.
  */
-export function toSavedLocation(match: GeocodingLocation): SavedLocation | null {
-  const { name, country, countryCode, latitude, longitude, timezone } = match;
+export function toSavedLocation(
+  match: GeocodingLocation,
+  origin: LocationOrigin = 'search',
+): SavedLocation | null {
+  const { name, country, countryCode, latitude, longitude, timezone, extent } = match;
 
   if (!country || !countryCode || !/^[A-Z]{2}$/i.test(countryCode)) {
     return null;
@@ -62,5 +75,7 @@ export function toSavedLocation(match: GeocodingLocation): SavedLocation | null 
     longitude,
     timezone,
     administrativeAreas: match.administrativeAreas,
+    ...(extent ? { extent } : {}),
+    ...(origin === 'position' ? { origin } : {}),
   };
 }

@@ -1,7 +1,10 @@
 import { formatLocalTime } from '../core/clock';
+import { Messages } from '../i18n/messages.en';
 import { locationDetail } from '../location/location';
+import { CONDITION_LABELS } from '../weather/current-presentation';
 import { formatTemperature, TemperatureUnit } from '../weather/temperature';
 import { weatherIcon, WeatherIcon } from '../weather/weather-icon';
+import { favoriteAtmosphere, FavoriteAtmosphereView } from './favorite-atmosphere';
 import { FavoriteWeatherState } from './favorite-weather';
 import { FavoriteEntry } from './favorites-store';
 
@@ -12,35 +15,24 @@ export interface FavoriteCard {
   readonly localTime: string | null;
   readonly temperature: string | null;
   readonly icon: WeatherIcon | null;
+  /** The localized condition, as the current-weather panel names it. */
+  readonly condition: string | null;
   readonly status: FavoriteWeatherState['status'];
-  /** Restrained illustration tone for the compact card. */
-  readonly tone: 'day' | 'night' | 'cloudy';
+  /** Weather tint of the card; null shows the neutral card surface. */
+  readonly atmosphere: FavoriteAtmosphereView | null;
 }
 
 export interface FavoriteCardContext {
   readonly now: number;
   readonly unit: TemperatureUnit;
   readonly locale: string;
+  readonly text: Messages;
 }
 
-const CLOUDY_ICONS: ReadonlySet<WeatherIcon> = new Set([
-  'overcast',
-  'fog',
-  'drizzle',
-  'rain',
-  'sleet',
-  'snow',
-  'thunderstorms',
-]);
-
-function cardTone(icon: WeatherIcon | null, isDay: boolean | null): FavoriteCard['tone'] {
-  if (isDay === false) {
-    return 'night';
-  }
-
-  return icon && CLOUDY_ICONS.has(icon) ? 'cloudy' : 'day';
-}
-
+/**
+ * Presentation of one favorite for both the dashboard card and the Favorites page row, so they
+ * share formatting: name and detail always, weather only when it is available.
+ */
 export function favoriteCard(
   entry: FavoriteEntry,
   weather: FavoriteWeatherState | undefined,
@@ -59,7 +51,8 @@ export function favoriteCard(
       ? formatTemperature(summary.temperature, context.unit, context.locale)
       : null,
     icon,
+    condition: summary ? context.text[CONDITION_LABELS[summary.weather.condition]] : null,
     status: weather?.status ?? 'loading',
-    tone: cardTone(icon, summary?.weather.isDay ?? null),
+    atmosphere: summary ? favoriteAtmosphere(summary.weather) : null,
   };
 }

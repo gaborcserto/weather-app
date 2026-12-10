@@ -60,4 +60,56 @@ describe('GeocodingApi', () => {
 
     await expect(result).resolves.toMatchObject({ locations: [{ country: null }] });
   });
+
+  it('names a position through the reverse endpoint and accepts a null location', async () => {
+    const { http } = setup();
+    const api = TestBed.inject(GeocodingApi);
+    const named = firstValueFrom(api.reverse(47.5, 19.04, 'hu'));
+    const request = http.expectOne((candidate) => candidate.url === '/api/v1/geocoding/reverse');
+
+    expect(request.request.params.get('latitude')).toBe('47.5');
+    expect(request.request.params.get('longitude')).toBe('19.04');
+    expect(request.request.params.get('language')).toBe('hu');
+    request.flush({
+      location: {
+        latitude: 47.5,
+        longitude: 19.04,
+        name: 'Budapest',
+        country: 'Magyarország',
+        countryCode: 'HU',
+        administrativeAreas: [],
+        timezone: null,
+        extent: { south: 47.35, west: 18.93, north: 47.61, east: 19.34 },
+      },
+      freshness,
+    });
+
+    await expect(named).resolves.toMatchObject({
+      location: {
+        name: 'Budapest',
+        extent: { south: 47.35, west: 18.93, north: 47.61, east: 19.34 },
+      },
+    });
+
+    const empty = firstValueFrom(api.reverse(40, -30, 'en'));
+    http
+      .expectOne((candidate) => candidate.url === '/api/v1/geocoding/reverse')
+      .flush({
+        location: null,
+        freshness,
+      });
+
+    await expect(empty).resolves.toMatchObject({ location: null });
+  });
+
+  it('rejects a malformed reverse response', async () => {
+    const { http } = setup();
+    const result = firstValueFrom(TestBed.inject(GeocodingApi).reverse(47.5, 19.04, 'en'));
+
+    http
+      .expectOne((candidate) => candidate.url === '/api/v1/geocoding/reverse')
+      .flush({ location: { name: 'Budapest' }, freshness });
+
+    await expect(result).rejects.toBeDefined();
+  });
 });

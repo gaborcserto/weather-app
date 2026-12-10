@@ -1,0 +1,16 @@
+// The surface both favorite card variants share: the dashboard card and the Favorites page row.
+// The weather tint itself is `app-favorite-atmosphere`, placed as the card's first child.
+@mixin surface {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  border-radius: var(--radius-card);
+  color: var(--color-text);
+  // Slightly stronger than the theme's secondary text, so it keeps 4.5:1 on every weather tint.
+  --favorite-text-secondary: color-mix(in srgb, var(--color-text) 55%, var(--color-text-secondary));
+}
+
+@mixin secondary-text {
+  color: var(--favorite-text-secondary);
+  font-size: var(--text-sm);
+}

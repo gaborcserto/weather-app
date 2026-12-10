@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { ThemeService } from '../../theme.service';
 import { particleStyle, WeatherSceneLayers, weatherScene } from './weather-scene';
@@ -34,6 +34,14 @@ describe('particleStyle', () => {
 });
 
 describe('WeatherSceneLayers', () => {
+  beforeEach(() => {
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('is decorative and reflects scene, time of day and focus', async () => {
     const fixture = TestBed.createComponent(WeatherSceneLayers);
     const host = fixture.nativeElement as HTMLElement;

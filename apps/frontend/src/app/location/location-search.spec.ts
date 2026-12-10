@@ -1,7 +1,7 @@
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { provideGateway } from '../core/http/gateway';
 import { LanguageService } from '../language.service';
@@ -81,6 +81,90 @@ function press(harness: Harness, key: string): void {
 }
 
 const isSearch = (request: { url: string }): boolean => request.url === '/api/v1/geocoding/search';
+const isReverse = (request: { url: string }): boolean =>
+  request.url === '/api/v1/geocoding/reverse';
+
+function locateButton(harness: Harness): HTMLButtonElement {
+  const button = harness.element.querySelector<HTMLButtonElement>('.icon-button');
+
+  if (!button) {
+    throw new Error('Missing location button');
+  }
+
+  return button;
+}
+
+/** A device whose position watch is answered explicitly by the test. */
+function stubDevice(permission: PermissionState = 'granted') {
+  let success: (position: GeolocationPosition) => void = () => undefined;
+  let failure: ((error: GeolocationPositionError) => void) | null | undefined;
+  let watches = 0;
+  const watchPosition = vi.fn<Geolocation['watchPosition']>((onSuccess, onError) => {
+    success = onSuccess;
+    failure = onError;
+
+    return ++watches;
+  });
+
+  Object.defineProperty(window.navigator, 'geolocation', {
+    configurable: true,
+    value: { watchPosition, clearWatch: vi.fn<Geolocation['clearWatch']>() },
+  });
+  Object.defineProperty(window.navigator, 'permissions', {
+    configurable: true,
+    value: { query: () => Promise.resolve({ state: permission }) },
+  });
+
+  return {
+    watchPosition,
+    succeed: (latitude: number, longitude: number) =>
+      success({ coords: { latitude, longitude } } as GeolocationPosition),
+    fail: (code: number) => failure?.({ code } as GeolocationPositionError),
+  };
+}
+
+/** jsdom has no modal dialogs; a stand-in toggles `open` and fires `close` like a browser. */
+function stubModalDialogs(): void {
+  Object.defineProperties(HTMLDialogElement.prototype, {
+    showModal: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.setAttribute('open', '');
+      },
+    },
+    close: {
+      configurable: true,
+      value(this: HTMLDialogElement) {
+        this.removeAttribute('open');
+        this.dispatchEvent(new Event('close'));
+      },
+    },
+  });
+}
+
+function errorDialog(harness: Harness): HTMLDialogElement {
+  const dialog = harness.element.querySelector<HTMLDialogElement>(
+    'app-geolocation-error-dialog dialog',
+  );
+
+  if (!dialog) {
+    throw new Error('Missing geolocation error dialog');
+  }
+
+  return dialog;
+}
+
+function dialogButton(harness: Harness, label: string): HTMLButtonElement {
+  const button = [...errorDialog(harness).querySelectorAll('button')].find(
+    (candidate) => candidate.textContent?.trim() === label,
+  );
+
+  if (!button) {
+    throw new Error(`Missing dialog button ${label}`);
+  }
+
+  return button;
+}
 
 describe('toSavedLocation', () => {
   it('requires a country identity and normalizes the code', () => {
@@ -135,13 +219,24 @@ describe('keepOptionInView', () => {
 });
 
 describe('LocationSearch', () => {
+  // Fixtures are destroyed after each test's own teardown, so the stand-in outlives every test.
+  beforeAll(stubModalDialogs);
+
+  afterAll(() => {
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'showModal');
+    Reflect.deleteProperty(HTMLDialogElement.prototype, 'close');
+  });
+
   beforeEach(() => {
     vi.useFakeTimers();
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
   });
 
   afterEach(() => {
     vi.useRealTimers();
     vi.unstubAllGlobals();
+    Reflect.deleteProperty(window.navigator, 'geolocation');
+    Reflect.deleteProperty(window.navigator, 'permissions');
   });
 
   it('waits for three characters and a typing pause before one request', async () => {
@@ -299,35 +394,143 @@ describe('LocationSearch', () => {
     harness.http.expectOne(isSearch).flush({ locations: [budapest], freshness });
   });
 
-  it('explains the geolocation limitation without requesting a position', async () => {
+  it('selects the device location through the search selection flow', async () => {
     const harness = await setup();
-    const selected = TestBed.inject(SelectedLocation);
-    const before = selected.location();
-    const getCurrentPosition = vi.fn();
-    vi.stubGlobal('navigator', { ...navigator, geolocation: { getCurrentPosition } });
-    harness.element.querySelector<HTMLButtonElement>('.icon-button')?.click();
+    const device = stubDevice();
+    const button = locateButton(harness);
+
+    button.click();
+    button.click();
     await stable(harness.fixture);
 
-    expect(getCurrentPosition).not.toHaveBeenCalled();
-    expect(harness.element.querySelector('.popup.open')?.textContent).toContain(
-      'not available yet',
+    expect(device.watchPosition).toHaveBeenCalledTimes(1);
+    expect(button.getAttribute('aria-busy')).toBe('true');
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(button.getAttribute('aria-label')).toBe('Finding your location…');
+    expect(harness.element.querySelector('[role="status"]')?.textContent).toContain(
+      'Finding your location…',
     );
-    expect(selected.location()).toBe(before);
-    harness.http.expectNone(() => true);
+
+    device.succeed(47.4979, 19.0402);
+    await vi.advanceTimersByTimeAsync(0);
+    harness.http.expectOne(isReverse).flush({ location: budapest, freshness });
+    await stable(harness.fixture);
+
+    expect(TestBed.inject(SelectedLocation).location()).toMatchObject({
+      name: 'Budapest',
+      latitude: 47.5,
+      longitude: 19.04,
+    });
+    expect(button.getAttribute('aria-busy')).toBe('false');
+    expect(harness.element.querySelector('[role="status"]')?.textContent).toContain(
+      'Budapest selected.',
+    );
+    expect(errorDialog(harness).open).toBe(false);
   });
 
-  it('moves focus to the search field after the geolocation notice, and typing replaces it', async () => {
+  it('swaps the locate icon for the shared spinner inside the same button while locating', async () => {
     const harness = await setup();
-    harness.element.querySelector<HTMLButtonElement>('.icon-button')?.click();
+    const device = stubDevice();
+    const button = locateButton(harness);
+
+    expect(button.querySelector('ng-icon[name="lucideLocateFixed"]')).not.toBeNull();
+    expect(button.querySelector('app-spinner')).toBeNull();
+
+    button.click();
     await stable(harness.fixture);
 
-    expect(document.activeElement).toBe(harness.input);
-    expect(harness.input.getAttribute('aria-expanded')).toBe('true');
+    // The same button element stays in place; only its single centred child changes.
+    expect(locateButton(harness)).toBe(button);
+    expect(button.children).toHaveLength(1);
+    expect(button.querySelector('app-spinner')?.getAttribute('aria-hidden')).toBe('true');
+    expect(button.querySelector('ng-icon')).toBeNull();
 
-    harness.input.value = 'Bud';
-    harness.input.dispatchEvent(new Event('input'));
+    device.fail(2);
     await stable(harness.fixture);
 
-    expect(harness.element.querySelector('.popup')?.textContent).not.toContain('not available yet');
+    expect(button.children).toHaveLength(1);
+    expect(button.querySelector('app-spinner')).toBeNull();
+    expect(button.querySelector('ng-icon[name="lucideLocateFixed"]')).not.toBeNull();
+  });
+
+  it('keeps the location and explains a blocked permission in a dialog without a retry loop', async () => {
+    const harness = await setup();
+    const device = stubDevice('denied');
+    const selected = TestBed.inject(SelectedLocation);
+    const earlier = toSavedLocation(budakeszi);
+    selected.select(earlier);
+
+    locateButton(harness).click();
+    device.fail(1);
+    await stable(harness.fixture);
+
+    const dialog = errorDialog(harness);
+
+    expect(dialog.open).toBe(true);
+    expect(dialog.textContent).toContain('Location access is blocked');
+    expect(dialog.textContent).toContain("browser's site settings");
+    expect(
+      [...dialog.querySelectorAll('.actions button')].map((b) => b.textContent?.trim()),
+    ).toEqual(['Close']);
+    expect(selected.location()).toBe(earlier);
+    expect(locateButton(harness).getAttribute('aria-disabled')).toBe('false');
+    // The failure is never shown inline next to the search field.
+    expect(harness.element.querySelector('.popup')?.textContent).not.toContain('blocked');
+    harness.http.expectNone(isReverse);
+
+    dialogButton(harness, 'Close').click();
+    await stable(harness.fixture);
+
+    expect(dialog.open).toBe(false);
+  });
+
+  it('retries from the dialog: it closes and a fresh request starts', async () => {
+    const harness = await setup();
+    const device = stubDevice();
+
+    locateButton(harness).click();
+    device.fail(3);
+    await stable(harness.fixture);
+
+    expect(errorDialog(harness).textContent).toContain('Location unavailable');
+    dialogButton(harness, 'Try again').click();
+    await stable(harness.fixture);
+
+    expect(errorDialog(harness).open).toBe(false);
+    expect(device.watchPosition).toHaveBeenCalledTimes(2);
+    expect(locateButton(harness).getAttribute('aria-busy')).toBe('true');
+
+    device.succeed(47.4979, 19.0402);
+    await vi.advanceTimersByTimeAsync(0);
+    harness.http.expectOne(isReverse).flush({ location: budapest, freshness });
+    await stable(harness.fixture);
+
+    expect(TestBed.inject(SelectedLocation).location()?.name).toBe('Budapest');
+    expect(errorDialog(harness).open).toBe(false);
+  });
+
+  it('keeps search usable while locating and lets a chosen result win over a late position', async () => {
+    const harness = await setup();
+    const device = stubDevice('prompt');
+
+    locateButton(harness).click();
+    await stable(harness.fixture);
+    await type(harness, 'Bud');
+    await settle(harness);
+    harness.http.expectOne(isSearch).flush({ locations: [budapest, budakeszi], freshness });
+    await stable(harness.fixture);
+    press(harness, 'ArrowDown');
+    press(harness, 'ArrowDown');
+    press(harness, 'Enter');
+    await stable(harness.fixture);
+
+    expect(TestBed.inject(SelectedLocation).location()?.name).toBe('Budakeszi');
+    expect(locateButton(harness).getAttribute('aria-busy')).toBe('false');
+
+    device.succeed(47.4979, 19.0402);
+    await vi.advanceTimersByTimeAsync(0);
+    harness.http.expectNone(isReverse);
+    expect(TestBed.inject(SelectedLocation).location()?.name).toBe('Budakeszi');
+    expect(errorDialog(harness).open).toBe(false);
   });
 });

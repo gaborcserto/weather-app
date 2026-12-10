@@ -1,0 +1,12 @@
+@if (starry()) {
+  <svg class="stars" viewBox="0 0 300 60" preserveAspectRatio="xMaxYMin meet" focusable="false">
+    @for (star of stars; track $index) {
+      <circle [attr.cx]="star[0]" [attr.cy]="star[1]" [attr.r]="star[2] * 2" />
+    }
+  </svg>
+}
+@for (cloud of clouds(); track cloud.shape) {
+  <svg class="cloud" [class]="cloud.shape" [attr.viewBox]="cloud.viewBox" focusable="false">
+    <path [attr.d]="cloud.path" />
+  </svg>
+}
