@@ -16,6 +16,13 @@
       ],
       "cwd": "apps/frontend",
       "port": 4300
+    },
+    {
+      "name": "frontend-dev",
+      "runtimeExecutable": "npx",
+      "runtimeArgs": ["ng", "serve", "--port", "4310", "--project", "web"],
+      "cwd": "apps/frontend",
+      "port": 4310
     }
   ]
 }

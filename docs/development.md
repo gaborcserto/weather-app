@@ -38,6 +38,15 @@ Queries are normalized to Unicode NFC before searching and caching; length is me
 
 Geocoding settings in `.env.example` are validated at startup. The provider deadline must be shorter than `TCP_TIMEOUT_MS` and bounds both attempts. Cache retention must be at least the positive TTL.
 
+## Reverse geocoding
+
+`GET /api/v1/geocoding/reverse?latitude=47.68&longitude=17.63&language=hu` names a device position through the public Nominatim service (OpenStreetMap data). Its [usage policy](https://operations.osmfoundation.org/policies/nominatim/) allows at most one request per second per application, requires an identifying User-Agent, asks for caching, and forbids autocomplete use; the app only reverse-geocodes on an explicit locate action.
+
+- **Identification.** Requests send `REVERSE_GEOCODING_USER_AGENT` (default `weather-news-dashboard/0.1`). When `REVERSE_GEOCODING_CONTACT` is set to an e-mail address or `https://` URL, it is appended as `name (+contact)`. No contact is built in: when it is unset, the service logs a startup warning. Set a real operator contact before using the public service in production. Both values are validated at startup and never reach the frontend.
+- **Spacing.** Outbound requests start at least `REVERSE_GEOCODING_MIN_INTERVAL_MS` apart (default and minimum 1000, maximum 60000). Concurrent lookups wait for the next free slot inside the provider deadline. A lookup whose slot would leave less than one second of its deadline is refused at once as recoverable `PROVIDER_UNAVAILABLE` (HTTP 503), and the pending queue stays bounded (`REVERSE_GEOCODING_PROVIDER_PENDING`). Cached and coalesced lookups do not take a slot, and the minute, hour and day budgets still apply.
+- **Process-local limit.** Spacing, budgets and the cache live in one Geocoding service process. Running several instances multiplies the outbound rate, so a multi-instance deployment needs a single Geocoding instance for reverse lookups, a shared rate limiter, or its own provider. For heavier use, configure a self-hosted or commercial Nominatim-compatible instance rather than the public service.
+- **Attribution.** Places named from the device position show "© OpenStreetMap contributors", linked to the OpenStreetMap copyright page, below the current-weather panel and on the Favorites pages.
+
 ## News feeds
 
 News feed retrieval is on demand. Startup makes no publisher requests. All 25 configured sources are enabled, while request selection remains explicit; enabling sources does not subscribe users or trigger requests. Each selected source is fetched independently for each request. The service discards feed bodies and normalized results after use. Publisher compatibility and licensing investigations, along with live-provider verification, remain deferred until final application acceptance. The retrieval pipeline returns publisher attribution and links to original articles, not article bodies or images. Feed documents with multiple root elements are rejected as invalid feeds.
