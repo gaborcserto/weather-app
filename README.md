@@ -40,13 +40,19 @@ npm run lint
 npm run typecheck
 npm test
 npm run build
+npm run agents:validate
+npm run tooling:test
 ```
 
-Tests use Vitest. Formatting uses Oxfmt; linting uses Oxlint and ESLint. See the [development guide](docs/development.md) for verification details, [contract organization](docs/contracts-organization.md) for service boundaries, and [framework implementation](docs/framework-implementation.md) for implementation guidance.
+Together these form the local quality gate that CI runs. Tests use Vitest. Formatting uses Oxfmt; linting uses Oxlint and ESLint. See the [development guide](docs/development.md) for verification details, [contract organization](docs/contracts-organization.md) for service boundaries, and [framework implementation](docs/framework-implementation.md) for implementation guidance.
 
 ## Data sources and attribution
 
-Weather, air quality, and location search use Open-Meteo; reverse geocoding uses Nominatim and OpenStreetMap data. Public holidays use Nager.Date, and news headlines come from selected publisher RSS feeds with links to the original articles. The application includes a local name-day dataset. See the [development guide](docs/development.md) for provider configuration and attribution. Provider validation and RSS licensing remain open before deployment.
+Weather, air quality, and location search use Open-Meteo; reverse geocoding uses Nominatim and OpenStreetMap data. Public holidays use Nager.Date, and news headlines come from selected publisher RSS feeds with links to the original articles. The application includes a local Hungarian name-day dataset. See the [development guide](docs/development.md) for provider configuration and attribution.
+
+## Status and limitations
+
+The application is intended for local, personal and non-commercial use. Before any public deployment, provider terms and limits must be validated, and publisher terms for news headlines and feed images reconsidered; see the [deployment requirements](docs/development.md#deployment-requirements). Accessibility checks so far are sampled and automated; comprehensive screen-reader testing and a full WCAG 2.2 AA audit remain outstanding.
 
 ## License
 
