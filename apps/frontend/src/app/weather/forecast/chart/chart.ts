@@ -22,6 +22,13 @@ import { ThemeService } from '../../../theme.service';
 import { weatherIconPath } from '../../weather-icon';
 import { ForecastDay, ForecastMeasure } from '../forecast.types';
 import { ChartStyle, forecastChartConfiguration, ICON_SIZE } from './chart-configuration';
+import {
+  CloudPalette,
+  cloudPalette,
+  paletteKey,
+  recolorClouds,
+  svgDataUrl,
+} from './forecast-icon-clouds';
 
 @Component({
   selector: 'app-forecast-chart',
@@ -57,8 +64,10 @@ export class ForecastChart {
   private readonly numbers = computed(
     () => new Intl.NumberFormat(this.locale.language(), { maximumFractionDigits: 1 }),
   );
-  /** One image per icon, loaded once and shared by every redraw. */
+  /** One image per icon and cloud palette, loaded once and shared by every redraw. */
   private readonly icons = new Map<string, HTMLImageElement>();
+  /** Icon SVG text, fetched once per icon for recolouring; null when it could not be read. */
+  private readonly sources = new Map<string, Promise<string | null>>();
   private chart: Chart<'line' | 'bar'> | null = null;
 
   constructor() {
@@ -98,13 +107,14 @@ export class ForecastChart {
   private draw(library: typeof Chart): void {
     const days = this.data();
     const numbers = this.numbers();
+    const palette = this.cloudPalette();
     const configuration = forecastChartConfiguration({
       days,
       measure: this.measure(),
       text: this.locale.text(),
       unitSymbol: this.unitSymbol(),
       style: this.style(),
-      icons: days.map((day) => this.icon(weatherIconPath(day.icon))),
+      icons: days.map((day) => this.icon(weatherIconPath(day.icon), palette)),
       formatNumber: (value) => numbers.format(value),
       formatValue: (value, suffix) => this.value(value, suffix),
     });
@@ -137,16 +147,48 @@ export class ForecastChart {
     };
   }
 
-  private icon(path: string): HTMLImageElement {
-    let image = this.icons.get(path);
+  /** Light-theme cloud colours for the icons; null keeps the Meteocons colours (dark theme). */
+  private cloudPalette(): CloudPalette | null {
+    this.theme.preference();
+    this.systemScheme();
+    const style = getComputedStyle(this.host);
+
+    return cloudPalette((name) => style.getPropertyValue(name));
+  }
+
+  /** The icon as bundled, or recoloured from its SVG text; the bundled file is the fallback. */
+  private icon(path: string, palette: CloudPalette | null): HTMLImageElement {
+    const key = palette ? `${path} ${paletteKey(palette)}` : path;
+    let image = this.icons.get(key);
 
     if (!image) {
-      image = new Image(ICON_SIZE, ICON_SIZE);
-      image.addEventListener('load', () => this.chart?.draw(), { once: true });
-      image.src = path;
-      this.icons.set(path, image);
+      const created = new Image(ICON_SIZE, ICON_SIZE);
+
+      created.addEventListener('load', () => this.chart?.draw(), { once: true });
+      if (palette) {
+        void this.source(path).then((svg) => {
+          created.src = svg === null ? path : svgDataUrl(recolorClouds(svg, palette));
+        });
+      } else {
+        created.src = path;
+      }
+      image = created;
+      this.icons.set(key, image);
     }
 
     return image;
+  }
+
+  private source(path: string): Promise<string | null> {
+    let source = this.sources.get(path);
+
+    if (!source) {
+      source = fetch(path)
+        .then((response) => (response.ok ? response.text() : null))
+        .catch(() => null);
+      this.sources.set(path, source);
+    }
+
+    return source;
   }
 }

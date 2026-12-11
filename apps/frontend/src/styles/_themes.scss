@@ -38,6 +38,12 @@
   --color-gauge-track: #2b394f;
   /* Chart value labels: the series colours themselves reach 5.1:1 and 5.4:1 here. */
   --color-forecast-icon-shadow: rgb(0 0 0 / 35%);
+  /* Unset: the light Meteocons clouds already stand out on the dark panel. */
+  --color-forecast-icon-cloud-top: initial;
+  --color-forecast-icon-cloud-bottom: initial;
+  --color-forecast-icon-cloud-outline: initial;
+  --color-forecast-icon-back-cloud-top: initial;
+  --color-forecast-icon-back-cloud-bottom: initial;
   --color-chart-maximum-label: #c88221;
   --color-chart-minimum-label: #4f9ccc;
   --color-accent: #77d2e3;

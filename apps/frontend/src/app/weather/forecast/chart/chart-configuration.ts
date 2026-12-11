@@ -31,7 +31,7 @@ export interface ChartStyle {
   readonly fontSize: number;
   readonly fontFamily: string;
   readonly reducedMotion: boolean;
-  /** Soft outline that keeps white Meteocons clouds distinct from a light panel. */
+  /** Soft outline that keeps the condition icons distinct from the panel. */
   readonly iconShadow: string;
   /** The panel surface, drawn as a thin halo behind value labels where they cross lines. */
   readonly surface: string;

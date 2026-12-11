@@ -83,9 +83,17 @@
    */
   --color-illustration-ink: #334155;
   --color-illustration-shadow: rgb(40 85 116 / 28%);
-  /* Forecast chart: a tighter icon shadow that outlines white clouds on the white panel, and
-     value labels in text shades of the series hues (5.2:1 and 5.5:1 on the surface). */
+  /* Forecast chart: a tighter icon shadow, and value labels in text shades of the series hues
+     (5.2:1 and 5.5:1 on the surface). */
   --color-forecast-icon-shadow: rgb(23 56 86 / 62%);
+  /* Blue-grey clouds that replace the near-white Meteocons clouds in the forecast chart icons only;
+     the outline is 3:1 on the white panel. The back cloud is the overcast icon's darker cloud.
+     The dark theme unsets them, so those icons keep their own colours. */
+  --color-forecast-icon-cloud-top: #cfd9e6;
+  --color-forecast-icon-cloud-bottom: #b3c1d3;
+  --color-forecast-icon-cloud-outline: #8495ad;
+  --color-forecast-icon-back-cloud-top: #94a3b8;
+  --color-forecast-icon-back-cloud-bottom: #74849b;
   --color-chart-maximum-label: #9a5f12;
   --color-chart-minimum-label: #256f9c;
   --font-body: Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
