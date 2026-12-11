@@ -75,4 +75,36 @@ describe('NewsApi', () => {
       decodeNewsResponse({ articles: [{ ...article, title }], sources: [] }, 'r'),
     ).toThrow();
   });
+
+  it('keeps valid image metadata and copies only its known fields', () => {
+    const image = { url: 'https://img.example.com/a.jpg', width: 1600, height: 900, extra: 1 };
+    const decoded = decodeNewsResponse({ articles: [{ ...article, image }], sources: [] }, 'r');
+
+    expect(decoded.articles[0]?.image).toEqual({
+      url: 'https://img.example.com/a.jpg',
+      width: 1600,
+      height: 900,
+    });
+    expect(
+      decodeNewsResponse({ articles: [article], sources: [] }, 'r').articles[0],
+    ).not.toHaveProperty('image');
+  });
+
+  it.each([
+    null,
+    'https://img.example.com/a.jpg',
+    { url: 'http://img.example.com/a.jpg', width: null, height: null },
+    { url: 'javascript:alert(1)', width: null, height: null },
+    { url: 'data:image/png;base64,AAAA', width: null, height: null },
+    { url: 'https://user:pass@img.example.com/a.jpg', width: null, height: null },
+    { url: 'https://img.example.com/a.jpg', width: 0, height: null },
+    { url: 'https://img.example.com/a.jpg', width: 10_001, height: null },
+    { url: 'https://img.example.com/a.jpg', width: 1.5, height: null },
+    { url: 'https://img.example.com/a.jpg' },
+    { url: `https://img.example.com/${'a'.repeat(2048)}`, width: null, height: null },
+  ])('drops the unsafe or malformed image %o but keeps the article', (image) => {
+    const decoded = decodeNewsResponse({ articles: [{ ...article, image }], sources: [] }, 'r');
+
+    expect(decoded.articles[0]).toEqual(article);
+  });
 });

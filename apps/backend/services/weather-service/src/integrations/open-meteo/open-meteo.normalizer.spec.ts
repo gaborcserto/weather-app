@@ -245,30 +245,19 @@ describe('normalizeWeather', () => {
     },
   );
 
-  it('does not associate an hourly instant across a calendar-day boundary', () => {
-    const result = normalizeWeather({
-      provider: {
-        ...providerForecast,
-        current: { ...providerForecast.current, time: 1767312000 },
-        hourly: { time: [1767310200, 1767313800], visibility: [10000, 9000] },
-      },
-      location,
-      retrievedAt: '2026-01-02T00:00:00Z',
-      freshnessMs: 0,
-    });
-
-    expect(result.current).toMatchObject({ status: 'available', data: { visibility: null } });
-  });
-
+  // Hourly values at 2026-03-29 00:00 and 01:00 UTC; current conditions use a 15-minute grid.
   it.each([
-    [1774742400, 4, 10],
-    [1774744200, null, null],
-    [1774746000, 5, 9],
-    [1774742399, null, null],
-    [1774746001, null, null],
+    ['on the hour', 1774742400, 4, 10],
+    ['at quarter past', 1774743300, 4, 10],
+    ['at half past', 1774744200, 4, 10],
+    ['at quarter to', 1774745100, 4, 10],
+    ['on the next hour', 1774746000, 5, 9],
+    ['just before the next hourly time would follow', 1774749599, 5, 9],
+    ['before the first hourly time', 1774742399, null, null],
+    ['an hour or more after the last hourly time', 1774749600, null, null],
   ])(
-    'aligns instantaneous hourly values with current timestamp %i',
-    (time, dewPoint, visibility) => {
+    'uses the hourly value of the hour containing an observation %s',
+    (_, time, dewPoint, visibility) => {
       const result = normalizeWeather({
         provider: { ...providerForecast, current: { ...providerForecast.current, time } },
         location,
@@ -280,6 +269,52 @@ describe('normalizeWeather', () => {
       expect(result.forecast.status).toBe('available');
     },
   );
+
+  it('takes the local midnight hour for an observation just after midnight', () => {
+    // 22:00 and 23:00 UTC are 23:00 and 00:00 in Budapest (UTC+1) on 2026-01-01/02.
+    const result = normalizeWeather({
+      provider: {
+        ...providerForecast,
+        current: { ...providerForecast.current, time: 1767309300 },
+        hourly: { time: [1767304800, 1767308400], dew_point_2m: [2, -1], visibility: [8000, 6000] },
+      },
+      location,
+      retrievedAt: '2026-01-01T23:15:00Z',
+      freshnessMs: 0,
+    });
+
+    expect(result.current).toMatchObject({ data: { dewPoint: -1, visibility: 6 } });
+  });
+
+  it('never falls back to an earlier hour when the containing hour has no value', () => {
+    const result = normalizeWeather({
+      provider: {
+        ...providerForecast,
+        current: { ...providerForecast.current, time: 1774746900 },
+        hourly: { ...providerForecast.hourly, dew_point_2m: [4, null] },
+      },
+      location,
+      retrievedAt: '2026-03-28T12:00:00Z',
+      freshnessMs: 0,
+    });
+
+    expect(result.current).toMatchObject({ data: { dewPoint: null, visibility: 9 } });
+  });
+
+  it('reads nothing from an incomplete response that lacks the containing hour', () => {
+    const result = normalizeWeather({
+      provider: {
+        ...providerForecast,
+        current: { ...providerForecast.current, time: 1774746900 },
+        hourly: { time: [1774742400], dew_point_2m: [4], visibility: [10000] },
+      },
+      location,
+      retrievedAt: '2026-03-28T12:00:00Z',
+      freshnessMs: 0,
+    });
+
+    expect(result.current).toMatchObject({ data: { dewPoint: null, visibility: null } });
+  });
 
   it('normalizes imperial source units and converts pressure and visibility', () => {
     const imperial = {
@@ -399,7 +434,7 @@ describe('normalizeWeather', () => {
 
     expect(betweenHours.current).toMatchObject({
       status: 'available',
-      data: { dewPoint: null, visibility: null },
+      data: { dewPoint: 4, visibility: 1 },
     });
   });
 

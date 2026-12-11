@@ -1,6 +1,8 @@
 import { ApiProperty } from '@nestjs/swagger';
 
 import {
+  NEWS_IMAGE_DIMENSION_MAX,
+  NEWS_IMAGE_URL_MAX_LENGTH,
   NEWS_SOURCE_REGIONS,
   NEWS_UNAVAILABLE_REASONS,
   type NewsSourceRegion,
@@ -21,6 +23,21 @@ export class NewsCatalogModel {
   @ApiProperty({ type: () => NewsSourceModel, isArray: true }) sources!: NewsSourceModel[];
 }
 
+export class NewsArticleImageModel {
+  @ApiProperty({
+    format: 'uri',
+    pattern: '^https://',
+    maxLength: NEWS_IMAGE_URL_MAX_LENGTH,
+    example: 'https://images.example.com/article.jpg',
+    description: 'Publisher-hosted image URL from an allowlisted host; loaded directly by clients.',
+  })
+  url!: string;
+  @ApiProperty({ type: Number, nullable: true, minimum: 1, maximum: NEWS_IMAGE_DIMENSION_MAX })
+  width!: number | null;
+  @ApiProperty({ type: Number, nullable: true, minimum: 1, maximum: NEWS_IMAGE_DIMENSION_MAX })
+  height!: number | null;
+}
+
 export class NewsArticleModel {
   @ApiProperty({ example: 'dw-en:article-1' }) id!: string;
   @ApiProperty({ example: 'dw-en' }) sourceId!: string;
@@ -34,6 +51,13 @@ export class NewsArticleModel {
     description: 'Publisher-supplied publication time normalized to UTC, or null when absent.',
   })
   publishedAt!: string | null;
+  @ApiProperty({
+    type: () => NewsArticleImageModel,
+    required: false,
+    description:
+      'Present only when NEWS_IMAGES_ENABLED is true and the feed supplies a valid image from one of the source image hosts.',
+  })
+  image?: NewsArticleImageModel;
 }
 
 export class AvailableNewsSourceModel {

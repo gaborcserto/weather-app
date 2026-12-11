@@ -89,7 +89,11 @@ export class NewsSources {
 
   /** Restores a stored preference; reconciliation with the catalog happens in enabledSources. */
   restoreEnabled(ids: readonly string[]): void {
-    this.enabledState.set([...new Set(ids)].slice(0, this.limit));
+    this.enabledState.set(
+      [...new Set(ids)]
+        .filter((id) => id !== 'time' && id !== 'washington-post')
+        .slice(0, this.limit),
+    );
   }
 
   selectFilter(filter: NewsFilter): void {

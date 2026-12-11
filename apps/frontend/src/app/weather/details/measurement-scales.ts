@@ -1,10 +1,14 @@
 import type { MessageKey } from '../../i18n/messages.en';
 
-/** Ordered risk level, 1 (lowest) to 6, shared by the UV and air quality colour tokens. */
-export type RiskLevel = 1 | 2 | 3 | 4 | 5 | 6;
+/**
+ * Position on the shared five-step gauge colour progression (--color-gauge-1 to -5), from the
+ * lowest to the highest category. It is a presentation scale for this application, not an
+ * official meteorological colour standard; category labels always accompany it.
+ */
+export type GaugeStep = 1 | 2 | 3 | 4 | 5;
 
 export interface ScaleCategory {
-  readonly level: RiskLevel;
+  readonly step: GaugeStep;
   readonly label: MessageKey;
 }
 
@@ -18,26 +22,48 @@ interface Band extends ScaleCategory {
  * as the WHO publishes it: 0–2 low, 3–5 moderate, 6–7 high, 8–10 very high, 11+ extreme.
  */
 const UV_BANDS: readonly Band[] = [
-  { upTo: 2, level: 1, label: 'uvLow' },
-  { upTo: 5, level: 3, label: 'uvModerate' },
-  { upTo: 7, level: 4, label: 'uvHigh' },
-  { upTo: 10, level: 5, label: 'uvVeryHigh' },
-  { upTo: Infinity, level: 6, label: 'uvExtreme' },
+  { upTo: 2, step: 1, label: 'uvLow' },
+  { upTo: 5, step: 2, label: 'uvModerate' },
+  { upTo: 7, step: 3, label: 'uvHigh' },
+  { upTo: 10, step: 4, label: 'uvVeryHigh' },
+  { upTo: Infinity, step: 5, label: 'uvExtreme' },
 ];
 
 /**
  * European Air Quality Index bands as documented by the EEA and the provider: 0–20 good, 20–40
  * fair, 40–60 moderate, 60–80 poor, 80–100 very poor, above 100 extremely poor. A value on a shared
- * boundary belongs to the lower band.
+ * boundary belongs to the lower band. The gauge spans 0–100, so its five steps cover the first five
+ * bands; extremely poor shares the last step and is distinguished by its label.
  */
 const AIR_QUALITY_BANDS: readonly Band[] = [
-  { upTo: 20, level: 1, label: 'airQualityGood' },
-  { upTo: 40, level: 2, label: 'airQualityFair' },
-  { upTo: 60, level: 3, label: 'airQualityModerate' },
-  { upTo: 80, level: 4, label: 'airQualityPoor' },
-  { upTo: 100, level: 5, label: 'airQualityVeryPoor' },
-  { upTo: Infinity, level: 6, label: 'airQualityExtremelyPoor' },
+  { upTo: 20, step: 1, label: 'airQualityGood' },
+  { upTo: 40, step: 2, label: 'airQualityFair' },
+  { upTo: 60, step: 3, label: 'airQualityModerate' },
+  { upTo: 80, step: 4, label: 'airQualityPoor' },
+  { upTo: 100, step: 5, label: 'airQualityVeryPoor' },
+  { upTo: Infinity, step: 5, label: 'airQualityExtremelyPoor' },
 ];
+
+/**
+ * Words for the share of the sky covered by cloud. These are this application's presentation bands,
+ * not an official classification; each lower bound is inclusive: below 20% clear, 20% to below 50%
+ * partly cloudy, 50% to below 90% mostly cloudy, 90% and above overcast.
+ */
+const CLOUD_COVER_BANDS: readonly { readonly from: number; readonly label: MessageKey }[] = [
+  { from: 90, label: 'cloudCoverOvercast' },
+  { from: 50, label: 'cloudCoverMostlyCloudy' },
+  { from: 20, label: 'cloudCoverPartlyCloudy' },
+  { from: 0, label: 'cloudCoverClear' },
+];
+
+/** The words for a cloud cover percentage; null for a value outside 0–100. */
+export function cloudCoverLabel(percent: number): MessageKey | null {
+  if (!Number.isFinite(percent) || percent < 0 || percent > 100) {
+    return null;
+  }
+
+  return CLOUD_COVER_BANDS.find(({ from }) => percent >= from)?.label ?? null;
+}
 
 /** The gauge spans these ranges; larger values fill it completely. */
 export const UV_GAUGE_MAXIMUM = 11;
@@ -49,7 +75,7 @@ export const PRESSURE_SCALE = { low: 970, high: 1050 } as const;
 export interface GaugeBand {
   readonly start: number;
   readonly end: number;
-  readonly level: RiskLevel;
+  readonly step: GaugeStep;
 }
 
 /**
@@ -59,13 +85,13 @@ export interface GaugeBand {
 function gaugeBands(bands: readonly Band[], maximum: number, edgeOffset: number): GaugeBand[] {
   let start = 0;
 
-  return bands.flatMap(({ upTo, level }) => {
+  return bands.flatMap(({ upTo, step }) => {
     if (start >= 1) {
       return [];
     }
 
     const end = Math.min(1, (upTo + edgeOffset) / maximum);
-    const band = { start, end, level };
+    const band = { start, end, step };
 
     start = end;
 
@@ -79,7 +105,7 @@ export const AIR_QUALITY_GAUGE_BANDS = gaugeBands(AIR_QUALITY_BANDS, AIR_QUALITY
 function category(bands: readonly Band[], value: number): ScaleCategory {
   const band = bands.find(({ upTo }) => value <= upTo) ?? bands[bands.length - 1];
 
-  return { level: band.level, label: band.label };
+  return { step: band.step, label: band.label };
 }
 
 export function uvCategory(index: number): ScaleCategory {

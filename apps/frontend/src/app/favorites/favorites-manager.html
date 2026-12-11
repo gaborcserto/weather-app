@@ -36,7 +36,7 @@
               [id]="handleId(entry.location)"
               [attr.aria-label]="
                 locale.format('favoriteMove', {
-                  name: entry.location.name,
+                  name: placeName(entry.location),
                   position: index + 1,
                   total: count,
                 })
@@ -50,7 +50,9 @@
         </div>
         <div class="place">
           <strong>{{ card.name }}</strong>
-          <span class="detail">{{ card.detail }}</span>
+          @if (card.detail) {
+            <span class="detail">{{ card.detail }}</span>
+          }
           @if (card.localTime) {
             <span class="time">{{ card.localTime }}</span>
           }
@@ -76,8 +78,8 @@
             <button
               type="button"
               class="action"
-              [attr.aria-label]="locale.format('favoriteOpen', { name: entry.location.name })"
-              [attr.title]="locale.format('favoriteOpen', { name: entry.location.name })"
+              [attr.aria-label]="locale.format('favoriteOpen', { name: card.name })"
+              [attr.title]="locale.format('favoriteOpen', { name: card.name })"
               (click)="open(entry.location)"
             >
               <ng-icon name="lucideArrowRight" aria-hidden="true" />
@@ -85,8 +87,8 @@
             <button
               type="button"
               class="action remove"
-              [attr.aria-label]="locale.format('favoriteRemove', { name: entry.location.name })"
-              [attr.title]="locale.format('favoriteRemove', { name: entry.location.name })"
+              [attr.aria-label]="locale.format('favoriteRemove', { name: card.name })"
+              [attr.title]="locale.format('favoriteRemove', { name: card.name })"
               (click)="remove(entry.location, item)"
             >
               <ng-icon name="lucideTrash2" aria-hidden="true" />

@@ -50,8 +50,9 @@
           [attr.aria-selected]="index === activeIndex()"
           (click)="choose(location)"
         >
-          <span class="name">{{ location.name }}</span>
-          <span class="region">{{ detail(location) }}</span>
+          @let place = names(location);
+          <span class="name">{{ place.name }}</span>
+          <span class="region">{{ detail(place) }}</span>
         </li>
       }
     </ul>

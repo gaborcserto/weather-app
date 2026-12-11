@@ -1,4 +1,9 @@
-import type { GeocodingReverseRequest, GeocodingSearchRequest } from './geocoding.contracts';
+import type {
+  GeocodingLanguage,
+  GeocodingLookupRequest,
+  GeocodingReverseRequest,
+  GeocodingSearchRequest,
+} from './geocoding.contracts';
 import { GEOCODING_RESULT_LIMIT } from './geocoding.patterns';
 
 export class InvalidGeocodingRequestError extends Error {
@@ -46,6 +51,32 @@ export function validateGeocodingSearch(value: unknown): Omit<GeocodingSearchReq
   }
 
   return { query, language: value.language, limit: value.limit };
+}
+
+function isLanguage(value: unknown): value is GeocodingLanguage {
+  return value === 'hu' || value === 'en';
+}
+
+/** Validates a stable location identifier and the language to name the place in. */
+export function validateGeocodingLookup(value: unknown): Omit<GeocodingLookupRequest, 'requestId'> {
+  if (
+    !value ||
+    typeof value !== 'object' ||
+    Array.isArray(value) ||
+    !('id' in value) ||
+    !isLocationId(value.id) ||
+    !('language' in value) ||
+    !isLanguage(value.language)
+  ) {
+    throw new InvalidGeocodingRequestError();
+  }
+
+  return { id: value.id, language: value.language };
+}
+
+/** Provider location identifiers are positive safe integers. */
+export function isLocationId(value: unknown): value is number {
+  return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
 }
 
 function isCoordinate(value: unknown, limit: number): value is number {

@@ -36,7 +36,7 @@ button {
   cursor: pointer;
 }
 button[aria-pressed='true'] {
-  @include segment.selected-surface;
+  @include segment.selected-control;
   @include segment.selected-text;
 }
 button[aria-pressed='false']:not([aria-disabled]):hover {
@@ -57,15 +57,4 @@ button[aria-disabled] {
 }
 .hint.limit {
   color: var(--color-warning);
-}
-.retry {
-  min-height: 44px;
-  margin-top: var(--space-2);
-  padding: 0.5rem 1.25rem;
-  border: 1px solid var(--color-border);
-  border-radius: 999px;
-  color: var(--color-text);
-  background: transparent;
-  font: inherit;
-  cursor: pointer;
 }

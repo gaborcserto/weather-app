@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <rect width="1600" height="900" fill="#d9b48a"/>
+  <circle cx="360" cy="260" r="120" fill="#fff1d6"/>
+  <path d="M0 620 L380 380 L700 600 L1040 320 L1600 660 V900 H0Z" fill="#8a5a3c"/>
+  <path d="M0 760 C400 660 900 860 1600 720 V900 H0Z" fill="#5e3d2b"/>
+  <text x="80" y="140" font-family="sans-serif" font-size="64" fill="#ffffff" opacity="0.85">Fixture image 2</text>
+</svg>

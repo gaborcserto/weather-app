@@ -17,12 +17,26 @@ export interface NewsSourceCatalog {
   readonly sources: readonly NewsSource[];
 }
 
+/**
+ * Display metadata for an article's feed image. Present only for sources the News service's image
+ * policy lets display images; the browser loads it directly from the publisher's host.
+ */
+export interface NewsArticleImage {
+  /** Absolute HTTPS URL on a host the source's configuration allows. */
+  readonly url: string;
+  /** Publisher-supplied pixel dimensions, or null when absent or invalid. */
+  readonly width: number | null;
+  readonly height: number | null;
+}
+
 export interface NewsArticle {
   readonly id: string;
   readonly sourceId: string;
   readonly title: string;
   readonly url: string;
   readonly publishedAt: string | null;
+  /** Omitted when the feed has no suitable image or news images are disabled. */
+  readonly image?: NewsArticleImage;
 }
 
 export interface NewsRequest {

@@ -168,8 +168,10 @@ function dialogButton(harness: Harness, label: string): HTMLButtonElement {
 
 describe('toSavedLocation', () => {
   it('requires a country identity and normalizes the code', () => {
-    expect(toSavedLocation(countryless)).toBeNull();
-    expect(toSavedLocation({ ...budapest, countryCode: 'hu' })?.id).toBe('HU:47.4980:19.0399');
+    expect(toSavedLocation(countryless, 'en')).toBeNull();
+    expect(toSavedLocation({ ...budapest, countryCode: 'hu' }, 'en')?.id).toBe(
+      'HU:47.4980:19.0399',
+    );
   });
 });
 
@@ -457,7 +459,7 @@ describe('LocationSearch', () => {
     const harness = await setup();
     const device = stubDevice('denied');
     const selected = TestBed.inject(SelectedLocation);
-    const earlier = toSavedLocation(budakeszi);
+    const earlier = toSavedLocation(budakeszi, 'hu');
     selected.select(earlier);
 
     locateButton(harness).click();

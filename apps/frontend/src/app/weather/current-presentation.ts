@@ -10,7 +10,7 @@ import { formatLocalTime, localDate } from '../core/clock';
 import { CurrentWeather } from '../dashboard.types';
 import { MessageKey, Messages } from '../i18n/messages.en';
 import { Language } from '../language.service';
-import { locationDetail, SavedLocation } from '../location/location';
+import { LocalizedLocationDetails, locationLabel } from '../location/location';
 import { measurements } from './details/measurements';
 import { windDrift } from './scene/weather-particles';
 import { particleStyle, weatherScene } from './scene/weather-scene';
@@ -133,7 +133,7 @@ function isTwilight(day: DailyForecast | null, now: number): boolean {
  * rather than estimated, and the location's own time zone drives every date and time.
  */
 export function currentWeatherView(
-  location: SavedLocation,
+  location: LocalizedLocationDetails,
   weather: WeatherResponse,
   calendar: DailyCalendarResponse | null,
   context: PresentationContext,
@@ -148,7 +148,7 @@ export function currentWeatherView(
   const low = temperature(day?.minimumTemperature);
 
   return {
-    location: `${location.name}, ${locationDetail(location)}`,
+    location: locationLabel(location),
     date: formatDate(now, zone, language),
     time: formatLocalTime(now, zone, language),
     temperature: temperature(current?.temperature),

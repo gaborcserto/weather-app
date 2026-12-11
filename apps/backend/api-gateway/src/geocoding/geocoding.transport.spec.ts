@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import type {
   GeocodingLocation,
+  GeocodingLookupRequest,
   GeocodingSearchRequest,
   GeocodingUnavailableReason,
 } from '@weather-news/contracts';
@@ -18,6 +19,7 @@ import {
 import { withCleanup, type Cleanup } from '../test-support/transport-lifecycle';
 
 const search = vi.fn<(request: GeocodingSearchRequest) => Promise<GeocodingLocation[]>>();
+const lookup = vi.fn<(request: GeocodingLookupRequest) => Promise<GeocodingLocation | null>>();
 
 const location: GeocodingLocation = {
   name: 'Pecs',
@@ -61,7 +63,10 @@ async function geocodingModule(): Promise<DynamicModule> {
   return {
     module: TestGeocodingModule,
     controllers: [app.AppController, controller.GeocodingController],
-    providers: [GeocodingService, { provide: provider.GEOCODING_PROVIDER, useValue: { search } }],
+    providers: [
+      GeocodingService,
+      { provide: provider.GEOCODING_PROVIDER, useValue: { search, lookup } },
+    ],
   };
 }
 
@@ -97,9 +102,15 @@ async function withGeocoding(run: (harness: GeocodingHarness) => Promise<void>):
     const now = vi.spyOn(Date, 'now');
     register(() => now.mockRestore());
     search.mockReset().mockResolvedValue([location]);
+    lookup
+      .mockReset()
+      .mockImplementation(({ id, language }) =>
+        Promise.resolve({ ...location, id, name: language === 'hu' ? 'Pécs' : 'Pecs' }),
+      );
 
     register(() => {
       search.mockReset();
+      lookup.mockReset();
     });
 
     const geocoding = await geocodingModule();
@@ -140,7 +151,28 @@ async function withGeocoding(run: (harness: GeocodingHarness) => Promise<void>):
   });
 }
 
-describe('Geocoding HTTP to TCP integration', () => {
+/**
+ * Every test boots its own Gateway and Geocoding service, re-importing their modules. Cold loads
+ * take several seconds while other workspaces run in parallel, so tests get the same budget as the
+ * other transport suites' startup instead of Vitest's 5-second default.
+ */
+const GATEWAY_TEST_TIMEOUT_MS = 15_000;
+
+describe('Geocoding HTTP to TCP integration', { timeout: GATEWAY_TEST_TIMEOUT_MS }, () => {
+  it('looks up one location per language over TCP and caches each language separately', () =>
+    withGeocoding(async ({ get }) => {
+      const hungarian = await get('/api/v1/geocoding/locations/3046526?language=hu');
+      const english = await get('/api/v1/geocoding/locations/3046526?language=en');
+      const repeated = await get('/api/v1/geocoding/locations/3046526?language=hu');
+
+      expect(hungarian.status).toBe(200);
+      expect((await hungarian.json()).location).toMatchObject({ id: 3046526, name: 'Pécs' });
+      expect((await english.json()).location).toMatchObject({ id: 3046526, name: 'Pecs' });
+      expect((await repeated.json()).location).toMatchObject({ name: 'Pécs' });
+      expect(lookup).toHaveBeenCalledTimes(2);
+      expect(lookup).toHaveBeenCalledWith({ requestId: 'geo-123', id: 3046526, language: 'hu' });
+    }));
+
   it.each(['hu', 'en'] as const)(
     'returns provider-independent %s search results and propagates correlation',
     async (language) =>

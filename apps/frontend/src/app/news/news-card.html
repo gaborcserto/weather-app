@@ -1,0 +1,32 @@
+@let item = article();
+<article [class.with-image]="item.image">
+  @if (item.image; as image) {
+    <div class="media">
+      <img
+        [src]="image.url"
+        [attr.width]="image.width"
+        [attr.height]="image.height"
+        alt=""
+        loading="lazy"
+        decoding="async"
+        referrerpolicy="no-referrer"
+        (error)="imageError.emit(image.url)"
+      />
+    </div>
+  }
+  <div class="content">
+    <p class="meta">
+      <span class="source">{{ item.source }}</span>
+      @if (item.published) {
+        <span aria-hidden="true">·</span>
+        <time [attr.datetime]="item.publishedAt">{{ item.published }}</time>
+      }
+    </p>
+    <h3>
+      <a [href]="item.url" target="_blank" rel="noopener noreferrer"
+        >{{ item.title }}<span class="visually-hidden"> {{ newTabHint() }}</span></a
+      >
+    </h3>
+    <span class="external" aria-hidden="true">↗</span>
+  </div>
+</article>

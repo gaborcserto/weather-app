@@ -30,7 +30,9 @@
                 {{ card.name }}
               </button>
             </h3>
-            <p>{{ card.detail }}</p>
+            @if (card.detail) {
+              <p>{{ card.detail }}</p>
+            }
             @if (card.localTime) {
               <p class="time">{{ card.localTime }}</p>
             }

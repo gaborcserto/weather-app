@@ -1,6 +1,6 @@
 import { TestBed } from '@angular/core/testing';
-import { ActivatedRoute, convertToParamMap } from '@angular/router';
-import { Observable, of, throwError } from 'rxjs';
+import { ActivatedRoute, convertToParamMap, provideRouter } from '@angular/router';
+import { Observable, Subject, of, throwError } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type {
@@ -10,6 +10,7 @@ import type {
   NewsSourceCatalog,
 } from '@weather-news/contracts';
 
+import { LanguageService } from '../language.service';
 import { NewsFeed } from './news';
 import { NewsApi } from './news-api';
 import { NewsArticles } from './news-articles';
@@ -38,18 +39,22 @@ const freshness = {
   isStale: false,
 };
 
+const respondWith =
+  (list: readonly NewsArticle[]) =>
+  (ids: readonly string[]): Observable<NewsResponse> =>
+    of({
+      articles: list.filter((article) => ids.includes(article.sourceId)),
+      sources: ids.map((sourceId) => ({ sourceId, status: 'available' as const, freshness })),
+    });
+
 /** Gateway stand-in; replace a handler to simulate failures. */
 const api = {
   sources: vi.fn((): Observable<NewsSourceCatalog> => of({ sources: [...catalog] })),
-  articles: vi.fn((ids: readonly string[]): Observable<NewsResponse> =>
-    of({
-      articles: articles.filter((article) => ids.includes(article.sourceId)),
-      sources: ids.map((sourceId) => ({ sourceId, status: 'available' as const, freshness })),
-    }),
-  ),
+  articles: vi.fn(respondWith(articles)),
 };
 
 function seed(): NewsSources {
+  TestBed.configureTestingModule({ providers: [provideRouter([])] });
   TestBed.overrideProvider(NewsApi, { useValue: api });
 
   return TestBed.inject(NewsSources);
@@ -63,6 +68,7 @@ beforeEach(() => {
 afterEach(() => {
   Reflect.deleteProperty(HTMLElement.prototype, 'scrollTo');
   vi.clearAllMocks();
+  api.articles.mockImplementation(respondWith(articles));
 });
 
 describe('news feed', () => {
@@ -87,27 +93,29 @@ describe('news feed', () => {
     expect(element.textContent).not.toContain('Headline B');
   });
 
-  it('lays out each card as source, headline link and date with an external marker', async () => {
+  it('lays out text-only cards as source and time, headline link and an external marker', async () => {
     seed().restoreEnabled(['a', 'b']);
     const fixture = TestBed.createComponent(NewsFeed);
     await fixture.whenStable();
     const cards = [...(fixture.nativeElement as HTMLElement).querySelectorAll('article')];
     const dated = cards.find((card) => card.textContent.includes('Headline B'));
-    const order = [...(dated?.children ?? [])].map((child) => child.className || child.localName);
+    const content = dated?.querySelector('.content');
+    const order = [...(content?.children ?? [])].map((child) => child.className || child.localName);
 
-    expect(order).toEqual(['source', 'h3', 'meta']);
-    expect(dated?.querySelector('.source')?.textContent.trim()).toBe('Example B');
+    expect(dated?.querySelector('.media, img')).toBeNull();
+    expect(order).toEqual(['meta', 'h3', 'external']);
+    expect(dated?.querySelector('.meta .source')?.textContent.trim()).toBe('Example B');
     expect(dated?.querySelector('h3 a')?.getAttribute('target')).toBe('_blank');
     expect(dated?.querySelector('h3 a')?.textContent).toContain('opens in a new tab');
     expect(dated?.querySelector('.meta time')?.getAttribute('datetime')).toBe(
       '2026-12-08T10:00:00Z',
     );
-    expect(dated?.querySelector('.meta .external')?.getAttribute('aria-hidden')).toBe('true');
+    expect(dated?.querySelector('.external')?.getAttribute('aria-hidden')).toBe('true');
+    expect(dated?.querySelectorAll('a, button')).toHaveLength(1);
 
     const undated = cards.find((card) => card.textContent.includes('Headline A'));
 
     expect(undated?.querySelector('.meta time')).toBeNull();
-    expect(undated?.querySelector('.meta .external')).not.toBeNull();
   });
 
   it('filters by source with All meaning every enabled source', async () => {
@@ -220,6 +228,33 @@ describe('news feed', () => {
     expect(element.textContent).toContain('Headline A');
   });
 
+  it('shows loading and prevents duplicate retries while a request is pending', async () => {
+    const pending = new Subject<NewsResponse>();
+    api.articles
+      .mockReturnValueOnce(throwError(() => new Error('offline')))
+      .mockReturnValueOnce(pending);
+    seed().restoreEnabled(['a']);
+    const fixture = TestBed.createComponent(NewsFeed);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const button = element.querySelector<HTMLButtonElement>('button.retry');
+
+    expect(element.querySelector('[role=alert]')?.textContent).toContain('Something went wrong');
+    expect(button?.querySelector('ng-icon[name="lucideRefreshCw"]')).not.toBeNull();
+    button?.click();
+    await fixture.whenStable();
+
+    expect(element.querySelector('app-spinner')).not.toBeNull();
+    expect(element.querySelector('button.retry')?.getAttribute('aria-disabled')).toBe('true');
+    element.querySelector<HTMLButtonElement>('button.retry')?.click();
+    TestBed.inject(NewsArticles).retry();
+    expect(api.articles).toHaveBeenCalledTimes(2);
+    pending.next({ articles: [...articles], sources: [] });
+    pending.complete();
+    await fixture.whenStable();
+    expect(element.textContent).toContain('Headline A');
+  });
+
   it('shows a catalog failure instead of hiding followed news', async () => {
     api.sources.mockReturnValueOnce(throwError(() => new Error('unavailable')));
     seed().restoreEnabled(['a']);
@@ -234,6 +269,226 @@ describe('news feed', () => {
 
     expect(TestBed.inject(NewsCatalog).status()).toBe('ready');
     expect(element.textContent).toContain('Headline A');
+  });
+});
+
+describe('news images', () => {
+  const imaged = (id: string, sourceId: string, hour: number): NewsArticle => ({
+    id,
+    sourceId,
+    title: `Story ${id}`,
+    url: `https://example.com/${id}`,
+    publishedAt: `2026-12-08T${String(hour).padStart(2, '0')}:00:00Z`,
+    image: { url: `https://img.example.com/${id}.jpg`, width: 1600, height: 900 },
+  });
+  const mixed: readonly NewsArticle[] = [
+    imaged('1', 'a', 20),
+    { ...imaged('2', 'b', 19), image: undefined },
+    imaged('3', 'b', 18),
+    imaged('4', 'a', 17),
+    imaged('5', 'a', 16),
+    imaged('6', 'b', 15),
+    imaged('7', 'b', 14),
+    imaged('8', 'a', 13),
+  ].map(({ image, ...rest }) => (image ? { ...rest, image } : rest));
+
+  function respond(list: readonly NewsArticle[]): void {
+    api.articles.mockImplementation(respondWith(list));
+  }
+
+  async function dashboard(): Promise<{ element: HTMLElement; detect: () => Promise<void> }> {
+    const fixture = TestBed.createComponent(NewsFeed);
+    fixture.componentRef.setInput('limit', 4);
+    fixture.componentRef.setInput('imagesOnly', true);
+    await fixture.whenStable();
+
+    return {
+      element: fixture.nativeElement as HTMLElement,
+      detect: async () => {
+        fixture.detectChanges();
+        await fixture.whenStable();
+      },
+    };
+  }
+
+  const titles = (element: HTMLElement) =>
+    [...element.querySelectorAll('h3 a')].map((link) => link.firstChild?.textContent);
+
+  it('shows only image articles on the dashboard, filtered before the limit, newest first', async () => {
+    respond(mixed);
+    seed().restoreEnabled(['a', 'b']);
+    const { element } = await dashboard();
+    const image = element.querySelector('article img');
+
+    expect(titles(element)).toEqual(['Story 1', 'Story 3', 'Story 4', 'Story 5']);
+    expect(image?.getAttribute('alt')).toBe('');
+    expect(image?.getAttribute('loading')).toBe('lazy');
+    expect(image?.getAttribute('referrerpolicy')).toBe('no-referrer');
+  });
+
+  it('lays the dashboard cards out as one uniform grid with an arrow to the News page', async () => {
+    respond(mixed);
+    seed().restoreEnabled(['a', 'b']);
+    const { element } = await dashboard();
+    const shortcut = element.querySelector('.title a.all');
+    const headline = element.querySelector('h3 a');
+
+    expect(element.querySelector('ul.grid.uniform')?.children).toHaveLength(4);
+    expect(element.querySelector('ul.natural')).toBeNull();
+    expect(element.querySelectorAll('app-news-card.uniform')).toHaveLength(4);
+    expect(shortcut?.getAttribute('href')).toBe('/news');
+    expect(shortcut?.getAttribute('aria-label')).toBe('All news');
+    expect(shortcut?.textContent?.trim()).toBe('');
+    expect(shortcut?.querySelector('ng-icon')?.getAttribute('aria-hidden')).toBe('true');
+    expect(headline?.textContent).toContain('Story 1');
+    expect(element.querySelector('.media img')?.getAttribute('width')).toBe('1600');
+  });
+
+  it('replaces a failed image with the next eligible article without requesting it again', async () => {
+    respond(mixed);
+    seed().restoreEnabled(['a', 'b']);
+    const { element, detect } = await dashboard();
+
+    element.querySelector('img')?.dispatchEvent(new Event('error'));
+    await detect();
+
+    expect(titles(element)).toEqual(['Story 3', 'Story 4', 'Story 5', 'Story 6']);
+    expect(element.querySelector('img[src="https://img.example.com/1.jpg"]')).toBeNull();
+  });
+
+  it('respects the source filter on the dashboard', async () => {
+    respond(mixed);
+    const sources = seed();
+    sources.restoreEnabled(['a', 'b']);
+    const { element, detect } = await dashboard();
+
+    sources.selectFilter('a');
+    await detect();
+
+    expect(titles(element)).toEqual(['Story 1', 'Story 4', 'Story 5', 'Story 8']);
+  });
+
+  it('derives dashboard filters from all usable images before the card limit', async () => {
+    respond([
+      imaged('1', 'a', 20),
+      imaged('4', 'a', 17),
+      imaged('5', 'a', 16),
+      imaged('8', 'a', 13),
+      imaged('6', 'b', 12),
+    ]);
+    const sources = seed();
+    sources.restoreEnabled(['a', 'b']);
+    const { element, detect } = await dashboard();
+
+    expect(titles(element)).toEqual(['Story 1', 'Story 4', 'Story 5', 'Story 8']);
+    expect(element.querySelector('app-segmented-control')?.textContent).toContain('Example B');
+    sources.selectFilter('b');
+    await detect();
+    expect(titles(element)).toEqual(['Story 6']);
+  });
+
+  it('falls back to All when the selected source loses its last usable image', async () => {
+    respond([imaged('1', 'a', 20), imaged('3', 'b', 18)]);
+    const sources = seed();
+    sources.restoreEnabled(['a', 'b']);
+    const { element, detect } = await dashboard();
+    sources.selectFilter('b');
+    await detect();
+    expect(titles(element)).toEqual(['Story 3']);
+
+    element.querySelector('img')?.dispatchEvent(new Event('error'));
+    await detect();
+    expect(titles(element)).toEqual(['Story 1']);
+    expect(element.querySelector('app-segmented-control')?.textContent).not.toContain('Example B');
+    expect(element.querySelector<HTMLInputElement>('input[value="all"]')?.checked).toBe(true);
+  });
+
+  it('keeps text-only sources on the News page while omitting them from dashboard filters', async () => {
+    respond([imaged('1', 'a', 20), ...articles.filter((article) => article.sourceId === 'b')]);
+    seed().restoreEnabled(['a', 'b']);
+    const { element } = await dashboard();
+    expect(element.querySelector('app-segmented-control')?.textContent).not.toContain('Example B');
+    expect(element.querySelector('app-segmented-control')?.textContent).toContain('All');
+
+    const page = TestBed.createComponent(NewsFeed);
+    await page.whenStable();
+    expect(
+      (page.nativeElement as HTMLElement).querySelector('app-segmented-control')?.textContent,
+    ).toContain('Example B');
+    expect((page.nativeElement as HTMLElement).textContent).toContain('Headline B');
+  });
+
+  it('updates dashboard filters after refresh, language and preference changes', async () => {
+    respond([imaged('1', 'a', 20), ...articles.filter((article) => article.sourceId === 'b')]);
+    const sources = seed();
+    sources.restoreEnabled(['a', 'b']);
+    const { element, detect } = await dashboard();
+    expect(element.querySelector('app-segmented-control')?.textContent).not.toContain('Example B');
+
+    respond([imaged('1', 'a', 20), imaged('3', 'b', 18)]);
+    TestBed.inject(NewsArticles).retry();
+    await detect();
+    expect(element.querySelector('app-segmented-control')?.textContent).toContain('Example B');
+
+    TestBed.inject(LanguageService).setLanguage('hu');
+    await detect();
+    expect(element.querySelector('app-segmented-control')?.textContent).toContain('Összes');
+    sources.setEnabled('b', false);
+    await detect();
+    expect(element.querySelector('app-segmented-control')?.textContent).not.toContain('Example B');
+  });
+
+  it('hides the dashboard section when no article has a displayable image', async () => {
+    respond(articles);
+    seed().restoreEnabled(['a', 'b']);
+    const { element } = await dashboard();
+
+    expect(element.querySelector('section')).toBeNull();
+    expect(element.textContent?.trim()).toBe('');
+  });
+
+  it('hides the dashboard section after its last image fails', async () => {
+    respond([imaged('1', 'a', 20)]);
+    seed().restoreEnabled(['a']);
+    const { element, detect } = await dashboard();
+
+    element.querySelector('img')?.dispatchEvent(new Event('error'));
+    await detect();
+    expect(element.querySelector('section')).toBeNull();
+  });
+
+  it('keeps the dashboard error state visible when nothing loaded', async () => {
+    api.articles.mockReturnValue(throwError(() => new Error('offline')));
+    seed().restoreEnabled(['a']);
+    const { element } = await dashboard();
+
+    expect(element.querySelector('app-panel-status')).not.toBeNull();
+    expect(element.querySelector('.retry')).not.toBeNull();
+  });
+
+  it('shows every article on the News page, falling back to text-only when an image fails', async () => {
+    respond(mixed);
+    seed().restoreEnabled(['a', 'b']);
+    const fixture = TestBed.createComponent(NewsFeed);
+    fixture.componentRef.setInput('showHeading', false);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelectorAll('article')).toHaveLength(8);
+    expect(element.querySelectorAll('article img')).toHaveLength(7);
+    expect(element.querySelector('a.all')).toBeNull();
+    expect(element.querySelector('ul.grid.natural')).not.toBeNull();
+    expect(element.querySelector('app-news-card.uniform')).toBeNull();
+    expect(titles(element)).toEqual([1, 2, 3, 4, 5, 6, 7, 8].map((id) => `Story ${id}`));
+    expect(element.querySelectorAll('article')[1]?.querySelector('.media')).toBeNull();
+
+    element.querySelector('img')?.dispatchEvent(new Event('error'));
+    fixture.detectChanges();
+    await fixture.whenStable();
+
+    expect(element.querySelectorAll('article')).toHaveLength(8);
+    expect(element.querySelectorAll('article img')).toHaveLength(6);
+    expect(element.querySelector('article')?.querySelector('.media')).toBeNull();
   });
 });
 

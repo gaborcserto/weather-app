@@ -13,7 +13,12 @@ export class InvalidNewsFeedError extends Error {
   }
 }
 
-export function processNewsFeed(input: Uint8Array, source: NewsSourceDefinition): NewsArticle[] {
+/** Images are extracted only when explicitly enabled; a caller that omits the flag gets none. */
+export function processNewsFeed(
+  input: Uint8Array,
+  source: NewsSourceDefinition,
+  imagesEnabled = false,
+): NewsArticle[] {
   const root = documentRoot(parseNewsXml(input));
 
   if (!root) {
@@ -24,7 +29,7 @@ export function processNewsFeed(input: Uint8Array, source: NewsSourceDefinition)
 
   try {
     if (matches(root, 'rss', '', scope)) {
-      return normalizeRssRoot(root, source);
+      return normalizeRssRoot(root, source, imagesEnabled);
     }
     if (matches(root, 'feed', 'http://www.w3.org/2005/Atom', scope)) {
       return normalizeAtomRoot(root, source);

@@ -4,7 +4,6 @@ import {
   lucideCloud,
   lucideCloudRain,
   lucideDroplets,
-  lucideEye,
   lucideGauge,
   lucideLeaf,
   lucideSun,
@@ -16,17 +15,17 @@ import { CurrentWeather } from '../../dashboard.types';
 import { LanguageService } from '../../language.service';
 import { PanelStatus } from '../../shared/panel-status/panel-status';
 import { MeasurementVisual } from './measurement-visual';
+import { SunPath } from './sun-path';
 
 /** Measurement grid beside the hero; its section heading is visually hidden. */
 @Component({
   selector: 'app-weather-details',
-  imports: [PanelStatus, NgIcon, MeasurementVisual],
+  imports: [PanelStatus, NgIcon, MeasurementVisual, SunPath],
   providers: [
     provideIcons({
       lucideCloud,
       lucideCloudRain,
       lucideDroplets,
-      lucideEye,
       lucideGauge,
       lucideLeaf,
       lucideSun,

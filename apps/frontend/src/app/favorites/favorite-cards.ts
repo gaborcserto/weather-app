@@ -1,6 +1,7 @@
 import { formatLocalTime } from '../core/clock';
 import { Messages } from '../i18n/messages.en';
-import { locationDetail } from '../location/location';
+import type { Language } from '../language.service';
+import { locationCountry, localizedLocation } from '../location/location';
 import { CONDITION_LABELS } from '../weather/current-presentation';
 import { formatTemperature, TemperatureUnit } from '../weather/temperature';
 import { weatherIcon, WeatherIcon } from '../weather/weather-icon';
@@ -25,7 +26,8 @@ export interface FavoriteCard {
 export interface FavoriteCardContext {
   readonly now: number;
   readonly unit: TemperatureUnit;
-  readonly locale: string;
+  /** The active language, which names the place and formats times. */
+  readonly locale: Language;
   readonly text: Messages;
 }
 
@@ -41,11 +43,12 @@ export function favoriteCard(
   const summary = weather?.status === 'available' ? weather.summary : null;
   const icon = summary ? weatherIcon(summary.weather.condition, summary.weather.isDay) : null;
   const timezone = summary?.location.timezone ?? entry.location.timezone;
+  const place = localizedLocation(entry.location, context.locale);
 
   return {
     id: entry.location.id,
-    name: entry.location.name,
-    detail: locationDetail(entry.location),
+    name: place.name,
+    detail: locationCountry(place),
     localTime: formatLocalTime(context.now, timezone, context.locale),
     temperature: summary
       ? formatTemperature(summary.temperature, context.unit, context.locale)

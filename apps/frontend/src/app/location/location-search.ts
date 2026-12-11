@@ -32,7 +32,14 @@ import { Spinner } from '../shared/spinner/spinner';
 import { CurrentLocation, GeolocationFailure } from './current-location';
 import { GeocodingApi, normalizeGeocodingQuery } from './geocoding-api';
 import { GeolocationErrorDialog } from './geolocation-error-dialog';
-import { locationDetail, SavedLocation, toSavedLocation } from './location';
+import {
+  LocalizedLocationDetails,
+  locationDetail,
+  localizedLocation,
+  SavedLocation,
+  toSavedLocation,
+} from './location';
+import { LocationEnrichment } from './location-enrichment';
 import { SelectedLocation } from './selected-location';
 
 /** Waits for a typing pause before searching; obsolete requests are cancelled by switchMap. */
@@ -55,11 +62,11 @@ const IDLE: SearchState = { status: 'idle' };
 const LOADING: SearchState = { status: 'loading' };
 
 /** Usable matches in Geocoding order, without places lacking a country or duplicate identities. */
-function resultState(matches: readonly GeocodingLocation[]): SearchState {
+function resultState(matches: readonly GeocodingLocation[], language: Language): SearchState {
   const unique = new Map<string, SavedLocation>();
 
   for (const match of matches) {
-    const location = toSavedLocation(match);
+    const location = toSavedLocation(match, language);
 
     if (location && !unique.has(location.id)) {
       unique.set(location.id, location);
@@ -109,6 +116,7 @@ export class LocationSearch {
   private readonly api = inject(GeocodingApi);
   private readonly selected = inject(SelectedLocation);
   private readonly router = inject(Router);
+  private readonly enrichment = inject(LocationEnrichment);
   readonly locale = inject(LanguageService);
   readonly geolocation = inject(CurrentLocation);
 
@@ -159,6 +167,11 @@ export class LocationSearch {
 
   readonly detail = locationDetail;
 
+  /** A location's names in the active language. */
+  names(location: SavedLocation): LocalizedLocationDetails {
+    return localizedLocation(location, this.locale.language());
+  }
+
   private readonly list = viewChild.required<ElementRef<HTMLElement>>('list');
 
   constructor() {
@@ -205,7 +218,9 @@ export class LocationSearch {
     this.geolocationFailure.set(null);
     this.query.set('');
     this.close();
-    this.confirmation.set(this.locale.format('locationSelected', { name: location.name }));
+    this.confirmation.set(
+      this.locale.format('locationSelected', { name: this.names(location).name }),
+    );
 
     if (this.router.url !== '/') {
       void this.router.navigateByUrl('/');
@@ -233,6 +248,7 @@ export class LocationSearch {
 
     if (outcome.status === 'located') {
       this.choose(outcome.location);
+      this.enrichment.requestPosition(outcome.location);
     } else if (outcome.status === 'failed') {
       this.geolocationFailure.set(outcome.reason);
     }
@@ -305,7 +321,7 @@ export class LocationSearch {
           ? of(IDLE)
           : timer(SEARCH_DEBOUNCE_MS).pipe(
               switchMap(() => this.api.search(query, language)),
-              map(({ locations }) => resultState(locations)),
+              map(({ locations }) => resultState(locations, language)),
               startWith(LOADING),
               catchError((error: unknown) =>
                 of<SearchState>({

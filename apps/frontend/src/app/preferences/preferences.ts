@@ -11,7 +11,15 @@ import {
 } from '../core/http/decode';
 import { FAVORITES_LIMIT, FavoriteEntry } from '../favorites/favorites-store';
 import { Language } from '../language.service';
-import { ADMINISTRATIVE_AREA_LIMIT, locationId, SavedLocation } from '../location/location';
+import {
+  ADMINISTRATIVE_AREA_LIMIT,
+  isPlaceId,
+  LocalizedLocationDetails,
+  LOCATION_LANGUAGES,
+  locationId,
+  LocationTranslations,
+  SavedLocation,
+} from '../location/location';
 import { optionalExtent } from '../location/location-identity';
 import { ThemePreference } from '../theme.service';
 import { TemperatureUnit } from '../weather/temperature';
@@ -86,10 +94,41 @@ function orDefault<T>(decode: Decoder<T>, value: unknown, fallback: T): T {
   }
 }
 
+function localizedDetails(value: unknown, path: string): LocalizedLocationDetails {
+  const source = record(value, path);
+
+  return {
+    name: field(source, 'name', text, path),
+    country: field(source, 'country', text, path),
+    administrativeAreas: field(
+      source,
+      'administrativeAreas',
+      array(text, ADMINISTRATIVE_AREA_LIMIT),
+      path,
+    ),
+  };
+}
+
+/** Restores each language's names on its own; an invalid language entry is left unresolved. */
+function translations(value: unknown): LocationTranslations | undefined {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) {
+    return undefined;
+  }
+
+  const stored = value as Readonly<Record<string, unknown>>;
+  const entries = LOCATION_LANGUAGES.flatMap((language) => {
+    const details = orDefault(localizedDetails, stored[language], null);
+
+    return details ? [[language, details] as const] : [];
+  });
+
+  return entries.length ? Object.fromEntries(entries) : undefined;
+}
+
 /**
  * Rebuilds a stored location; the identity is recomputed rather than trusted from storage. The
- * extent and origin were added later: documents without them stay valid, and a corrupt extent is
- * dropped rather than discarding the location.
+ * extent, origin, place ID and translations were added later: documents without them stay
+ * valid, and a corrupt value is dropped rather than discarding the location.
  */
 function savedLocation(value: unknown, path: string): SavedLocation {
   const source = record(value, path);
@@ -97,6 +136,8 @@ function savedLocation(value: unknown, path: string): SavedLocation {
   const longitude = field(source, 'longitude', coordinate(180), path);
   const code = field(source, 'countryCode', countryCode, path);
   const extent = orDefault(optionalExtent, source['extent'], undefined);
+  const names = translations(source['translations']);
+  const placeId = source['placeId'];
 
   return {
     id: locationId(code, latitude, longitude),
@@ -114,6 +155,8 @@ function savedLocation(value: unknown, path: string): SavedLocation {
     ),
     ...(extent ? { extent } : {}),
     ...(source['origin'] === 'position' ? { origin: 'position' as const } : {}),
+    ...(isPlaceId(placeId) ? { placeId } : {}),
+    ...(names ? { translations: names } : {}),
   };
 }
 

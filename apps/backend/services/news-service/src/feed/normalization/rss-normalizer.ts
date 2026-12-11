@@ -19,6 +19,7 @@ import {
 } from '../parsing/xml/feed-xml';
 import { parseNewsXml } from '../parsing/xml/news-xml.parser';
 import { articleId, articleUrl, publicationDate } from './article-normalization';
+import { articleImage } from './images/article-image';
 
 const MAX_ITEMS = 100;
 const DC_NAMESPACE = 'http://purl.org/dc/elements/1.1/';
@@ -34,6 +35,7 @@ function normalizeItem(
   node: Node,
   scope: Namespaces,
   source: NewsSourceDefinition,
+  imagesEnabled: boolean,
 ): NewsArticle | null {
   const itemScope = namespaceScope(node, scope);
   const parts = children(node, 'item');
@@ -49,6 +51,7 @@ function normalizeItem(
   const id = articleId(source.id, guid, url);
   const date =
     field(parts, 'pubDate', '', itemScope) ?? field(parts, 'date', DC_NAMESPACE, itemScope);
+  const image = imagesEnabled ? articleImage(parts, itemScope, source) : null;
 
   try {
     return validateNewsArticle({
@@ -57,6 +60,7 @@ function normalizeItem(
       title,
       url,
       publishedAt: publicationDate(date),
+      ...(image ? { image } : {}),
     });
   } catch (error) {
     if (error instanceof InvalidNewsArticleError) {
@@ -67,15 +71,25 @@ function normalizeItem(
   }
 }
 
-export function normalizeRss(input: Uint8Array, source: NewsSourceDefinition): NewsArticle[] {
+/** Images are extracted only when explicitly enabled; a caller that omits the flag gets none. */
+export function normalizeRss(
+  input: Uint8Array,
+  source: NewsSourceDefinition,
+  imagesEnabled = false,
+): NewsArticle[] {
   if (!isNewsSourceId(source.id)) {
     throw new InvalidRssFeedError();
   }
 
-  return normalizeRssRoot(documentRoot(parseNewsXml(input)), source);
+  return normalizeRssRoot(documentRoot(parseNewsXml(input)), source, imagesEnabled);
 }
 
-export function normalizeRssRoot(root: Node | null, source: NewsSourceDefinition): NewsArticle[] {
+/** Images are extracted only when explicitly enabled; a caller that omits the flag gets none. */
+export function normalizeRssRoot(
+  root: Node | null,
+  source: NewsSourceDefinition,
+  imagesEnabled = false,
+): NewsArticle[] {
   if (!isNewsSourceId(source.id)) {
     throw new InvalidRssFeedError();
   }
@@ -102,7 +116,7 @@ export function normalizeRssRoot(root: Node | null, source: NewsSourceDefinition
   const articles: NewsArticle[] = [];
 
   for (const item of items) {
-    const article = normalizeItem(item, scope, source);
+    const article = normalizeItem(item, scope, source, imagesEnabled);
 
     if (article) {
       articles.push(article);

@@ -16,4 +16,15 @@ export class SelectedLocation {
     this.state.set(location);
     this.selections.next(location);
   }
+
+  /**
+   * Replaces the selected location with a richer copy of itself, such as one with names resolved
+   * in another language. It is not a new selection: nothing is emitted on {@link changes}, and a
+   * location with another identity is ignored.
+   */
+  refine(location: SavedLocation): void {
+    if (this.state()?.id === location.id) {
+      this.state.set(location);
+    }
+  }
 }

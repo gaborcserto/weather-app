@@ -9,6 +9,7 @@ import {
 } from '@weather-news/contracts';
 
 import { mapWmoWeatherCode } from './open-meteo.condition';
+import { pressureHistory } from './open-meteo.pressure-history';
 import type { OpenMeteoForecastResponse } from './open-meteo.types';
 import { convertPressure, convertVisibility } from './open-meteo.units';
 
@@ -99,6 +100,7 @@ export function normalizeWeather(input: NormalizeWeatherInput): ForecastWeather 
     validateUnits(provider.hourly_units, provider.hourly, {
       visibility: unitSystem === 'metric' ? 'm' : 'ft',
       dew_point_2m: unitSystem === 'metric' ? '°C' : '°F',
+      pressure_msl: 'hPa',
     });
     const currentData = validateCurrent(provider.current, provider.hourly);
     const currentTime = numberAt(currentData, 'time');
@@ -111,6 +113,8 @@ export function normalizeWeather(input: NormalizeWeatherInput): ForecastWeather 
       relativeHumidityPercent: numberAt(currentData, 'relative_humidity_2m'),
       dewPoint: hourlyAtCurrent(provider.hourly, 'dew_point_2m', currentTime),
       pressure: convertPressure(numberAt(currentData, 'pressure_msl'), unitSystem),
+      pressureHistory:
+        currentTime === null ? [] : pressureHistory(provider.hourly, currentTime, unitSystem),
       windSpeed: numberAt(currentData, 'wind_speed_10m'),
       windDirectionDegrees: numberAt(currentData, 'wind_direction_10m'),
       windGust: numberAt(currentData, 'wind_gusts_10m'),
@@ -250,7 +254,7 @@ function validateCurrent(value: unknown, hourly: unknown): Record<string, unknow
     throw new InvalidWeatherDataError('Invalid hourly time');
   }
 
-  for (const field of ['visibility', 'dew_point_2m']) {
+  for (const field of ['visibility', 'dew_point_2m', 'pressure_msl']) {
     const values = hourlyData[field];
     if (values === undefined) {
       continue;
@@ -264,7 +268,7 @@ function validateCurrent(value: unknown, hourly: unknown): Record<string, unknow
           item === null ||
           (typeof item === 'number' &&
             Number.isFinite(item) &&
-            (field !== 'visibility' || item >= 0)),
+            (field === 'dew_point_2m' || item >= 0)),
       )
     ) {
       throw new InvalidWeatherDataError('Invalid hourly measurement');
@@ -399,6 +403,16 @@ function normalizeDaily(value: unknown, offset: unknown): DailyForecast[] {
   });
 }
 
+/** An hourly value describes its own hour until the next hourly time. */
+const HOUR_SECONDS = 3600;
+
+/**
+ * The hourly value for the hour containing the current observation. Hourly values are
+ * instantaneous at their (absolute, zone-independent) time, while current conditions are reported
+ * on a 15-minute grid, so an observation at :15, :30 or :45 takes the value of the latest hourly
+ * time at or before it, never one an hour or more older and never a later one. Nothing is
+ * interpolated; a missing value for that hour stays missing.
+ */
 function hourlyAtCurrent(hourly: unknown, field: string, current: number | null): number | null {
   if (current === null) {
     return null;
@@ -419,7 +433,20 @@ function hourlyAtCurrent(hourly: unknown, field: string, current: number | null)
     return null;
   }
 
-  const index = times.findIndex((time) => time === current);
+  let index = -1;
+
+  times.forEach((time: unknown, candidate) => {
+    const latest = times[index];
+
+    if (
+      typeof time === 'number' &&
+      time <= current &&
+      current - time < HOUR_SECONDS &&
+      (typeof latest !== 'number' || time > latest)
+    ) {
+      index = candidate;
+    }
+  });
 
   return index < 0 ? null : numberFrom(values[index]);
 }

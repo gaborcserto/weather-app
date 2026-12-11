@@ -20,6 +20,12 @@
   box-shadow: var(--shadow-segment-active);
 }
 
+// Selected controls retain the original shadow without changing ordinary primary actions.
+@mixin selected-control {
+  @include selected-surface;
+  box-shadow: var(--shadow-selected-control);
+}
+
 @mixin selected-text {
   color: var(--color-segment-active-text);
 }

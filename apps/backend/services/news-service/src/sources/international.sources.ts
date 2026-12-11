@@ -9,6 +9,7 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://rss.nytimes.com/services/xml/rss/nyt/World.xml',
     enabled: true,
+    images: { extraction: 'media', hosts: ['static01.nyt.com'] },
   },
   {
     id: 'al-jazeera',
@@ -27,15 +28,7 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://feeds.npr.org/1001/rss.xml',
     enabled: true,
-  },
-  {
-    id: 'washington-post',
-    name: 'The Washington Post',
-    language: 'en',
-    category: null,
-    region: 'global',
-    feedUrl: 'https://feeds.washingtonpost.com/rss/world',
-    enabled: true,
+    images: { extraction: 'html', hosts: ['npr.brightspotcdn.com'] },
   },
   {
     id: 'nbc-news',
@@ -45,6 +38,10 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://feeds.nbcnews.com/nbcnews/public/news',
     enabled: true,
+    images: {
+      extraction: 'media',
+      hosts: ['media-cldnry.s-nbcnews.com'],
+    },
   },
   {
     id: 'abc-news-us',
@@ -54,6 +51,10 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://abcnews.com/abcnews/topstories',
     enabled: true,
+    images: {
+      extraction: 'media',
+      hosts: ['s.abcnews.com'],
+    },
   },
   {
     id: 'cbc-news',
@@ -63,6 +64,7 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://www.cbc.ca/webfeed/rss/rss-topstories',
     enabled: true,
+    images: { extraction: 'html', hosts: ['i.cbc.ca'] },
   },
   {
     id: 'abc-news-au',
@@ -72,6 +74,10 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://www.abc.net.au/news/feed/46182/rss.xml',
     enabled: true,
+    images: {
+      extraction: 'media',
+      hosts: ['live-production.wcms.abc-cdn.net.au'],
+    },
   },
   {
     id: 'scmp',
@@ -81,14 +87,9 @@ export const internationalNewsSources = [
     region: 'global',
     feedUrl: 'https://www.scmp.com/rss/91/feed/',
     enabled: true,
-  },
-  {
-    id: 'time',
-    name: 'TIME',
-    language: 'en',
-    category: null,
-    region: 'global',
-    feedUrl: 'https://time.com/feed/',
-    enabled: true,
+    images: {
+      extraction: 'media',
+      hosts: ['cdn.i-scmp.com'],
+    },
   },
 ] satisfies readonly (NewsSourceDefinition & { readonly region: 'global' })[];

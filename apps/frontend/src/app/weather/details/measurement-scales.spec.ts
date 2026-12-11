@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   AIR_QUALITY_GAUGE_BANDS,
   airQualityCategory,
+  cloudCoverLabel,
   compassPoint,
   scaleFraction,
   UV_GAUGE_BANDS,
@@ -14,17 +15,20 @@ describe('uvCategory', () => {
   it.each([
     [0, 'uvLow', 1],
     [2.4, 'uvLow', 1],
-    [2.5, 'uvModerate', 3],
-    [5, 'uvModerate', 3],
-    [6, 'uvHigh', 4],
-    [7.4, 'uvHigh', 4],
-    [8, 'uvVeryHigh', 5],
-    [10.4, 'uvVeryHigh', 5],
-    [10.5, 'uvExtreme', 6],
-    [14, 'uvExtreme', 6],
-  ] as const)('classifies index %s as %s on the rounded WHO scale', (index, label, level) => {
-    expect(uvCategory(index)).toEqual({ label, level });
-  });
+    [2.5, 'uvModerate', 2],
+    [5, 'uvModerate', 2],
+    [6, 'uvHigh', 3],
+    [7.4, 'uvHigh', 3],
+    [8, 'uvVeryHigh', 4],
+    [10.4, 'uvVeryHigh', 4],
+    [10.5, 'uvExtreme', 5],
+    [14, 'uvExtreme', 5],
+  ] as const)(
+    'classifies index %s as %s on step %s of the rounded WHO scale',
+    (index, label, step) => {
+      expect(uvCategory(index)).toEqual({ label, step });
+    },
+  );
 });
 
 describe('airQualityCategory', () => {
@@ -36,11 +40,33 @@ describe('airQualityCategory', () => {
     [60, 'airQualityModerate', 3],
     [80, 'airQualityPoor', 4],
     [100, 'airQualityVeryPoor', 5],
-    [100.1, 'airQualityExtremelyPoor', 6],
-    [480, 'airQualityExtremelyPoor', 6],
-  ] as const)('places European AQI %s in the %s band', (index, label, level) => {
-    expect(airQualityCategory(index)).toEqual({ label, level });
+    [100.1, 'airQualityExtremelyPoor', 5],
+    [480, 'airQualityExtremelyPoor', 5],
+  ] as const)('places European AQI %s in the %s band on step %s', (index, label, step) => {
+    expect(airQualityCategory(index)).toEqual({ label, step });
   });
+});
+
+describe('cloudCoverLabel', () => {
+  it.each([
+    [0, 'cloudCoverClear'],
+    [19.9, 'cloudCoverClear'],
+    [20, 'cloudCoverPartlyCloudy'],
+    [49.9, 'cloudCoverPartlyCloudy'],
+    [50, 'cloudCoverMostlyCloudy'],
+    [89.9, 'cloudCoverMostlyCloudy'],
+    [90, 'cloudCoverOvercast'],
+    [100, 'cloudCoverOvercast'],
+  ] as const)('names %d%% cover with its inclusive lower band', (percent, label) => {
+    expect(cloudCoverLabel(percent)).toBe(label);
+  });
+
+  it.each([[-1], [100.1], [Number.NaN], [Number.POSITIVE_INFINITY]])(
+    'names no band for the impossible cover %d',
+    (percent) => {
+      expect(cloudCoverLabel(percent)).toBeNull();
+    },
+  );
 });
 
 describe('scaleFraction', () => {
@@ -80,7 +106,7 @@ describe('gauge bands', () => {
   });
 
   it('spans good to very poor air quality on the 0–100 gauge', () => {
-    expect(AIR_QUALITY_GAUGE_BANDS.map(({ level }) => level)).toEqual([1, 2, 3, 4, 5]);
+    expect(AIR_QUALITY_GAUGE_BANDS.map(({ step }) => step)).toEqual([1, 2, 3, 4, 5]);
     expect(AIR_QUALITY_GAUGE_BANDS.at(-1)?.end).toBe(1);
   });
 });

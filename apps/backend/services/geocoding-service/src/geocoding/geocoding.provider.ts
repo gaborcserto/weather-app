@@ -1,5 +1,6 @@
 import type {
   GeocodingLocation,
+  GeocodingLookupRequest,
   GeocodingReverseRequest,
   GeocodingSearchRequest,
   GeocodingUnavailableReason,
@@ -10,6 +11,8 @@ export const REVERSE_GEOCODING_PROVIDER = Symbol('REVERSE_GEOCODING_PROVIDER');
 
 export interface GeocodingProvider {
   search(request: GeocodingSearchRequest): Promise<GeocodingLocation[]>;
+  /** The place with a stable ID in the requested language; null when the ID is unknown. */
+  lookup(request: GeocodingLookupRequest): Promise<GeocodingLocation | null>;
 }
 
 /** Names the place containing a position; null when no named, country-qualified place is known. */

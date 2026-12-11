@@ -4,6 +4,8 @@ import { MessagePattern, Payload, RpcException } from '@nestjs/microservices';
 import {
   geocodingPatterns,
   InvalidGeocodingRequestError,
+  type GeocodingLookupRequest,
+  type GeocodingLookupResponse,
   type GeocodingReverseRequest,
   type GeocodingReverseResponse,
   type GeocodingSearchRequest,
@@ -23,6 +25,13 @@ export class GeocodingController {
     logRequest(request?.requestId, 'geocoding-request');
 
     return withRpcErrors(() => this.geocoding.search(request));
+  }
+
+  @MessagePattern(geocodingPatterns.lookup)
+  lookup(@Payload() request: GeocodingLookupRequest): Promise<GeocodingLookupResponse> {
+    logRequest(request?.requestId, 'geocoding-lookup-request');
+
+    return withRpcErrors(() => this.geocoding.lookup(request));
   }
 }
 

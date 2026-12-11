@@ -6,29 +6,27 @@
         <li
           class="card"
           [attr.data-kind]="item.kind"
-          [attr.data-level]="item.level"
+          [attr.data-step]="item.step"
           [class.unavailable]="item.value === null"
         >
-          <h3 class="label">
-            <span class="icon"><ng-icon [name]="item.icon" aria-hidden="true" /></span>
-            <span>{{ item.label }}</span>
-          </h3>
+          <div class="header">
+            <h3 class="label">
+              <span class="icon"><ng-icon [name]="item.icon" aria-hidden="true" /></span>
+              <span>{{ item.label }}</span>
+            </h3>
+            @if (item.kind === 'sun' && item.solar?.summary; as summary) {
+              <p class="summary">{{ summary }}</p>
+            }
+          </div>
           @if (item.value === null) {
             <p class="missing">{{ locale.text().notAvailable }}</p>
           } @else if (item.kind === 'sun') {
-            <div class="sun">
-              <app-measurement-visual class="visual" [measurement]="item" />
-              <p class="sun-times">
-                <span
-                  ><span class="time-label">{{ locale.text().sunrise }}</span
-                  ><span class="value">{{ item.sunrise }}</span></span
-                >
-                <span
-                  ><span class="time-label">{{ locale.text().sunset }}</span
-                  ><span class="value">{{ item.sunset }}</span></span
-                >
-              </p>
-            </div>
+            @if (item.solar; as solar) {
+              <app-sun-path class="sun-path" [solar]="solar" />
+              @if (!solar.polar && solar.description) {
+                <p class="visually-hidden">{{ solar.description }}</p>
+              }
+            }
           } @else {
             <div class="body">
               <div class="reading">
@@ -38,16 +36,31 @@
                   }}<span class="unit">{{ item.unit }}</span>
                 </p>
                 @if (item.caption) {
-                  <p class="caption" [class.rated]="item.level !== null">{{ item.caption }}</p>
+                  <p class="caption" [class.rated]="item.step !== null">{{ item.caption }}</p>
                 }
               </div>
-              <app-measurement-visual class="visual" [measurement]="item" />
+              @if (item.kind !== 'precipitation') {
+                <app-measurement-visual class="visual" [measurement]="item" />
+              }
             </div>
           }
-          @if (item.value !== null && item.notes.length) {
-            <div class="notes">
-              @for (note of item.notes; track note) {
-                <p>{{ note }}</p>
+          @if (
+            (item.value !== null && item.notes.length) ||
+            (item.kind === 'precipitation' && (item.notes.length || item.chance !== null))
+          ) {
+            <div class="notes" [class.forecast-notes]="item.kind === 'precipitation'">
+              <div>
+                @if (item.notesTitle) {
+                  <p class="notes-title">{{ item.notesTitle }}</p>
+                }
+                @for (note of item.notes; track note) {
+                  <p>{{ note }}</p>
+                }
+              </div>
+              @if (item.kind === 'precipitation' && item.chanceDescription) {
+                <span role="img" [attr.aria-label]="item.chanceDescription">
+                  <app-measurement-visual class="visual" [measurement]="item" />
+                </span>
               }
             </div>
           }

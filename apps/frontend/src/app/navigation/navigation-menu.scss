@@ -17,8 +17,9 @@ button:hover {
   color: var(--color-accent-hover);
 }
 button[aria-current='page'] {
-  font-weight: 800;
-  background: var(--color-surface);
+  font-weight: 600;
+  color: var(--color-accent);
+  background: var(--color-option-active);
 }
 button span {
   flex: 1;

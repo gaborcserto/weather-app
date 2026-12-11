@@ -40,6 +40,7 @@ it('does not cache malformed provider data and caches the normalized recovery', 
     const result = await service.search(request);
     expect(result.locations).toEqual([
       {
+        id: 123,
         name: 'Pecs',
         latitude: 46,
         longitude: 18,

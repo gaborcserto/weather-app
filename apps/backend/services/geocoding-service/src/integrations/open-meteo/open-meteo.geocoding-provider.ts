@@ -1,6 +1,10 @@
 import { Injectable } from '@nestjs/common';
 
-import type { GeocodingSearchRequest, GeocodingLocation } from '@weather-news/contracts';
+import type {
+  GeocodingLocation,
+  GeocodingLookupRequest,
+  GeocodingSearchRequest,
+} from '@weather-news/contracts';
 
 import { geocodingProviderConfig } from '../../config/geocoding.config';
 import { type GeocodingProvider } from '../../geocoding/geocoding.provider';
@@ -17,5 +21,9 @@ export class OpenMeteoGeocodingProvider implements GeocodingProvider {
     return this.guard.run((signal) =>
       this.client.search(request.query, request.language, request.limit, signal),
     );
+  }
+
+  lookup(request: GeocodingLookupRequest): Promise<GeocodingLocation | null> {
+    return this.guard.run((signal) => this.client.get(request.id, request.language, signal));
   }
 }

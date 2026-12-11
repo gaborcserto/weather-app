@@ -3,6 +3,8 @@ import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/c
 import { Clock } from '../core/clock';
 import { Favorites } from '../favorites/favorites';
 import { LanguageService } from '../language.service';
+import { localizedLocation } from '../location/location';
+import { SelectedLocation } from '../location/selected-location';
 import { NewsFeed } from '../news/news';
 import { PanelState } from '../shared/panel-status/panel-status';
 import { currentWeatherView } from '../weather/current-presentation';
@@ -24,25 +26,42 @@ import { TemperatureUnitPreference } from '../weather/temperature';
 export class Home {
   readonly locale = inject(LanguageService);
   private readonly data = inject(DashboardWeather);
+  private readonly selected = inject(SelectedLocation);
   private readonly clock = inject(Clock);
   private readonly unit = inject(TemperatureUnitPreference).unit;
 
+  /**
+   * The location the weather belongs to. Names resolved after the weather request started arrive
+   * on the selected location, which keeps the same identity, so it is preferred when it matches.
+   */
   readonly location = computed(() => {
     const state = this.data.state();
+    const selected = this.selected.location();
 
-    return state.status === 'idle' ? null : state.location;
-  });
-
-  readonly heading = computed(() => this.location()?.name ?? null);
-
-  readonly weather = computed(() => {
-    const state = this.data.state();
-
-    if (state.status !== 'ready') {
+    if (state.status === 'idle') {
       return null;
     }
 
-    return currentWeatherView(state.location, state.weather, this.data.calendar(), {
+    return selected?.id === state.location.id ? selected : state.location;
+  });
+
+  private readonly place = computed(() => {
+    const location = this.location();
+
+    return location ? localizedLocation(location, this.locale.language()) : null;
+  });
+
+  readonly heading = computed(() => this.place()?.name ?? null);
+
+  readonly weather = computed(() => {
+    const state = this.data.state();
+    const place = this.place();
+
+    if (state.status !== 'ready' || !place) {
+      return null;
+    }
+
+    return currentWeatherView(place, state.weather, this.data.calendar(), {
       now: this.clock.now(),
       unit: this.unit(),
       language: this.locale.language(),

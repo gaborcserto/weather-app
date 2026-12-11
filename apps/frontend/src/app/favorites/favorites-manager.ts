@@ -15,7 +15,7 @@ import { lucideArrowRight, lucideGripVertical, lucideTrash2 } from '@ng-icons/lu
 
 import { Clock } from '../core/clock';
 import { LanguageService } from '../language.service';
-import { SavedLocation } from '../location/location';
+import { localizedLocation, SavedLocation } from '../location/location';
 import { PlaceAttribution } from '../location/place-attribution';
 import { SelectedLocation } from '../location/selected-location';
 import { TemperatureUnitPreference } from '../weather/temperature';
@@ -100,6 +100,11 @@ export class FavoritesManager {
     return `favorite-handle-${location.id.replace(/[^\w-]/g, '_')}`;
   }
 
+  /** The place name in the active language, for labels and announcements. */
+  placeName(location: SavedLocation): string {
+    return localizedLocation(location, this.locale.language()).name;
+  }
+
   open(location: SavedLocation): void {
     this.selected.select(location);
     void this.router.navigateByUrl('/');
@@ -109,7 +114,9 @@ export class FavoritesManager {
     const next = row.nextElementSibling ?? row.previousElementSibling;
 
     this.store.remove(location.id);
-    this.announcement.set(this.locale.format('favoriteRemoved', { name: location.name }));
+    this.announcement.set(
+      this.locale.format('favoriteRemoved', { name: this.placeName(location) }),
+    );
     // Keep keyboard focus within the list instead of losing it with the removed row.
     next?.querySelector<HTMLElement>('input, button')?.focus();
   }
@@ -146,7 +153,7 @@ export class FavoritesManager {
 
     this.announcement.set(
       this.locale.format('favoriteMoved', {
-        name: moved.name,
+        name: this.placeName(moved),
         position: to + 1,
         total: this.store.entries().length,
       }),

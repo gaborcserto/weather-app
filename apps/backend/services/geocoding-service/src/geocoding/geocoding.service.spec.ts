@@ -28,7 +28,9 @@ const day = 24 * 60 * 60_000;
 function setup() {
   const search = vi.fn<GeocodingProvider['search']>();
 
-  return { search, service: new GeocodingService({ search }) };
+  const lookup = vi.fn<GeocodingProvider['lookup']>();
+
+  return { search, service: new GeocodingService({ search, lookup }) };
 }
 
 describe('GeocodingService', () => {

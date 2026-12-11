@@ -43,7 +43,7 @@ legend {
   left: 0;
   height: var(--segment-size);
   width: calc((100% - (var(--count) - 1) * var(--space-1)) / var(--count));
-  @include segment.selected-surface;
+  @include segment.selected-control;
   transform: translateX(calc(var(--index) * (100% + var(--space-1))));
   transition: transform var(--motion-segment) cubic-bezier(0.2, 0, 0, 1);
   pointer-events: none;

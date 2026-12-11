@@ -127,6 +127,11 @@ export class ForecastChart {
       grid: style.getPropertyValue('--color-border').trim() || '#cbd5e1',
       fontSize: Math.round((Number.isFinite(rootSize) ? rootSize : 16) * 0.8125),
       fontFamily: style.fontFamily,
+      iconShadow:
+        style.getPropertyValue('--color-forecast-icon-shadow').trim() || 'rgb(23 56 86 / 62%)',
+      surface: style.getPropertyValue('--color-surface').trim() || '#ffffff',
+      maximumLabel: style.getPropertyValue('--color-chart-maximum-label').trim() || '#9a5f12',
+      minimumLabel: style.getPropertyValue('--color-chart-minimum-label').trim() || '#256f9c',
       reducedMotion:
         mediaQuery(this.host.ownerDocument, '(prefers-reduced-motion: reduce)')?.matches ?? false,
     };

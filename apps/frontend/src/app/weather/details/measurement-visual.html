@@ -3,63 +3,14 @@
   @case ('humidity') {
     <!-- A droplet filled from the bottom to the relative humidity. -->
     <svg class="droplet" viewBox="0 0 48 64" focusable="false">
-      <path class="drop-track" [attr.d]="dropletPath" />
+      <path class="track-fill" [attr.d]="dropletPath" />
       <path
-        class="drop-fill"
+        class="accent-fill"
         [attr.d]="dropletPath"
         [style.clip-path]="'inset(' + (100 - (percent() ?? 0)) + '% 0 0 0)'"
       />
+      <path class="outline" [attr.d]="dropletPath" />
     </svg>
-  }
-  @case ('cloud-cover') {
-    <span class="bar segmented"><span class="fill" [style.inline-size.%]="percent()"></span></span>
-  }
-  @case ('precipitation') {
-    @if (percent() !== null) {
-      <span class="bar"><span class="fill" [style.inline-size.%]="percent()"></span></span>
-    }
-  }
-  @case ('pressure') {
-    <span class="scale"><span class="marker" [style.inset-inline-start.%]="percent()"></span></span>
-    <span class="ends">
-      <span>{{ item.scaleLabels[0] }}</span>
-      <span>{{ item.scaleLabels[1] }}</span>
-    </span>
-  }
-  @case ('uv') {
-    <!-- WHO categories along the gauge; the current category is emphasized and marked. -->
-    <svg class="arc" viewBox="0 0 100 58" focusable="false">
-      @for (segment of uvSegments; track segment.level) {
-        <path
-          class="band"
-          [class.current]="segment.level === item.level"
-          [attr.data-level]="segment.level"
-          d="M10 50a40 40 0 0 1 80 0"
-          pathLength="100"
-          [attr.stroke-dasharray]="segment.length + ' 100'"
-          [attr.stroke-dashoffset]="-segment.offset"
-        />
-      }
-      @if (arcMarker(); as point) {
-        <circle class="marker" [attr.cx]="point.x" [attr.cy]="point.y" r="6" />
-      }
-    </svg>
-  }
-  @case ('air-quality') {
-    <!-- EEA bands from good to very poor; values above 100 rest at the right end. -->
-    <span class="bands">
-      @for (segment of airQualitySegments; track segment.level) {
-        <span
-          class="band"
-          [class.current]="segment.level === item.level"
-          [attr.data-level]="segment.level"
-          [style.flex-grow]="segment.length"
-        ></span>
-      }
-      @if (percent() !== null) {
-        <span class="marker" [style.inset-inline-start.%]="percent()"></span>
-      }
-    </span>
   }
   @case ('wind') {
     @let rotation = arrowRotation();
@@ -69,24 +20,89 @@
         <path class="ticks" d="M94 50h-8M50 94v-8M6 50h8" />
         <path class="north" d="M50 4l5 9h-10Z" />
         <g [attr.transform]="'rotate(' + rotation + ' 50 50)'">
-          <path class="arrow" d="M50 18l11 26h-7v32h-8V44h-7Z" />
+          <path class="accent-fill" d="M50 18l11 26h-7v32h-8V44h-7Z" />
         </g>
       </svg>
     }
   }
-  @case ('sun') {
-    <svg class="sun-path" viewBox="0 0 100 54" focusable="false">
-      <path class="horizon" d="M2 50h96" />
-      <path class="track" d="M10 50a40 40 0 0 1 80 0" pathLength="100" />
-      @if (arcMarker(); as position) {
-        <path
-          class="elapsed"
-          d="M10 50a40 40 0 0 1 80 0"
-          pathLength="100"
-          [attr.stroke-dasharray]="sunElapsed() + ' 100'"
-        />
-        <circle class="sun" [attr.cx]="position.x" [attr.cy]="position.y" r="6" />
-      }
+  @case ('pressure') {
+    @if (pressureLine(); as line) {
+      <!-- The recent hourly values, ending at the latest one; no axes or labels. -->
+      <svg class="arc sparkline" viewBox="0 0 100 58" focusable="false">
+        <path class="spark-area" [attr.d]="line.area" />
+        <path class="spark-line" [attr.d]="line.line" />
+        <circle class="marker accent" [attr.cx]="line.end.x" [attr.cy]="line.end.y" r="6" />
+      </svg>
+    } @else {
+      <!-- Without recent history: a plain dial over the typical sea-level range. -->
+      <svg class="arc" viewBox="0 0 100 58" focusable="false">
+        <path class="arc-track" [attr.d]="arcPath" />
+        @if (arcMarker(); as point) {
+          <circle class="marker accent" [attr.cx]="point.x" [attr.cy]="point.y" r="6" />
+        }
+      </svg>
+    }
+  }
+  @case ('precipitation') {
+    @if (percent() !== null) {
+      <!-- Today's highest hourly chance, labelled; the amount is the card's reading. -->
+      <span class="ring">
+        <svg viewBox="0 0 100 100" focusable="false">
+          <circle class="ring-track" cx="50" cy="50" [attr.r]="ringRadius" />
+          <circle
+            class="ring-fill"
+            cx="50"
+            cy="50"
+            [attr.r]="ringRadius"
+            pathLength="100"
+            [attr.stroke-dasharray]="percent() + ' 100'"
+          />
+        </svg>
+        <span class="ring-label">
+          <span class="ring-value">{{ item.chanceLabel }}</span>
+          <span class="ring-name">{{ locale.text().precipitationChanceShort }}</span>
+        </span>
+      </span>
+    }
+  }
+  @case ('cloud-cover') {
+    <!-- A cloud filled from the bottom to the cloud cover, like the humidity droplet. -->
+    <svg class="cloud" viewBox="5 13 90 52" focusable="false">
+      <path class="track-fill" [attr.d]="cloudPath" />
+      <path
+        class="accent-fill"
+        [attr.d]="cloudPath"
+        [style.clip-path]="'inset(' + (100 - (percent() ?? 0)) + '% 0 0 0)'"
+      />
+      <path class="outline" [attr.d]="cloudPath" />
     </svg>
   }
+  @case ('uv') {
+    <ng-container [ngTemplateOutlet]="banded" />
+  }
+  @case ('air-quality') {
+    <ng-container [ngTemplateOutlet]="banded" />
+  }
 }
+
+<!-- UV (WHO) and air quality (EEA) bands share one gauge; the current category is emphasized. -->
+<ng-template #banded>
+  <span class="gauge">
+    <svg class="arc" viewBox="0 0 100 58" focusable="false">
+      @for (segment of segments(); track segment.step) {
+        <path
+          class="band"
+          [class.current]="segment.step === item.step"
+          [attr.data-step]="segment.step"
+          [attr.d]="arcPath"
+          pathLength="100"
+          [attr.stroke-dasharray]="segment.length + ' 100'"
+          [attr.stroke-dashoffset]="-segment.offset"
+        />
+      }
+      @if (arcMarker(); as point) {
+        <circle class="marker" [attr.cx]="point.x" [attr.cy]="point.y" r="6" />
+      }
+    </svg>
+  </span>
+</ng-template>

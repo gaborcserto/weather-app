@@ -1,4 +1,6 @@
-@if (catalogState(); as state) {
+@if (hidden()) {
+  <!-- No headline has a displayable image: the dashboard leaves the section out. -->
+} @else if (catalogState(); as state) {
   <section [attr.aria-labelledby]="showHeading() ? 'news-heading' : null">
     @if (pageHeading()) {
       <h1>{{ locale.text().news }}</h1>
@@ -11,14 +13,12 @@
       [message]="
         state === 'error' ? locale.text().newsCatalogError : locale.text().newsCatalogLoading
       "
+      [heading]="locale.text().sectionErrorTitle"
+      [retryLabel]="locale.text().retry"
+      (retry)="catalog.retry()"
     />
-    @if (state === 'error') {
-      <button type="button" class="retry" (click)="catalog.retry()">
-        {{ locale.text().retry }}
-      </button>
-    }
   </section>
-} @else if (sources.activeFilter(); as filter) {
+} @else if (activeFilter(); as filter) {
   <section [attr.aria-labelledby]="showHeading() ? 'news-heading' : null">
     @if (pageHeading()) {
       <h1>{{ locale.text().news }}</h1>
@@ -26,7 +26,18 @@
     @if (showHeading() || filterOptions().length) {
       <div class="heading">
         @if (showHeading()) {
-          <h2 id="news-heading">{{ locale.text().news }}</h2>
+          <div class="title">
+            <h2 id="news-heading">{{ locale.text().news }}</h2>
+            @if (imagesOnly()) {
+              <a
+                class="all"
+                routerLink="/news"
+                [attr.aria-label]="locale.text().newsViewAll"
+                [attr.title]="locale.text().newsViewAll"
+                ><ng-icon name="lucideArrowRight" aria-hidden="true"
+              /></a>
+            }
+          </div>
         }
         @if (filterOptions().length) {
           <app-segmented-control
@@ -43,40 +54,49 @@
     }
     @if (articleState(); as state) {
       <div class="state">
-        <app-panel-status [state]="state" [message]="articleMessage()" />
-        @if (state !== 'loading') {
-          <button type="button" class="retry" (click)="news.retry()">
-            {{ locale.text().retry }}
-          </button>
-        }
+        <app-panel-status
+          [state]="state"
+          [message]="articleMessage()"
+          [heading]="locale.text().sectionErrorTitle"
+          [retryLabel]="locale.text().retry"
+          (retry)="news.retry()"
+        />
       </div>
     }
     @if (failedSources(); as failed) {
       <p class="partial" role="status">{{ failed }}</p>
     }
     @if (articles().length) {
-      <ul class="grid">
-        @for (article of articles(); track article.id) {
-          <!-- The headline link covers the whole card; the card holds no other interactive element. -->
-          <li>
-            <article>
-              <p class="source">{{ article.source }}</p>
-              <h3>
-                <a [href]="article.url" target="_blank" rel="noopener noreferrer"
-                  >{{ article.title
-                  }}<span class="visually-hidden"> {{ locale.text().opensInNewTab }}</span></a
-                >
-              </h3>
-              <p class="meta">
-                @if (article.published) {
-                  <time [attr.datetime]="article.publishedAt">{{ article.published }}</time>
-                }
-                <span class="external" aria-hidden="true">↗</span>
-              </p>
-            </article>
-          </li>
-        }
-      </ul>
+      <!--
+        The dashboard keeps one row of equal cards; the News page packs natural-height cards in
+        document order (see masonry-grid.ts).
+      -->
+      @if (imagesOnly()) {
+        <ul class="grid uniform">
+          @for (article of articles(); track article.id) {
+            <li>
+              <app-news-card
+                [article]="article"
+                [uniform]="true"
+                [newTabHint]="locale.text().opensInNewTab"
+                (imageError)="imageFailures.add($event)"
+              />
+            </li>
+          }
+        </ul>
+      } @else {
+        <ul class="grid natural" appMasonryGrid>
+          @for (article of articles(); track article.id) {
+            <li>
+              <app-news-card
+                [article]="article"
+                [newTabHint]="locale.text().opensInNewTab"
+                (imageError)="imageFailures.add($event)"
+              />
+            </li>
+          }
+        </ul>
+      }
     } @else if (news.current().status === 'ready') {
       <p class="empty">{{ locale.text().newsEmpty }}</p>
     }

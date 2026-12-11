@@ -37,11 +37,10 @@ async function listen(server) {
 }
 
 test('resolves the frontend address like the Angular dev server', () => {
-  assert.deepEqual(frontendAddress(serveTarget({}), {}), {
+  assert.deepEqual(frontendAddress(serveTarget({})), {
     host: 'localhost',
     port: 4200,
     protocol: 'http',
-    usesPortVariable: false,
   });
 
   const configured = serveTarget({
@@ -50,23 +49,21 @@ test('resolves the frontend address like the Angular dev server', () => {
     configurations: { development: { port: 4400, ssl: true }, production: { port: 4500 } },
   });
 
-  assert.deepEqual(frontendAddress(configured, {}), {
+  assert.deepEqual(frontendAddress(configured), {
     host: '127.0.0.1',
     port: 4400,
     protocol: 'https',
-    usesPortVariable: false,
   });
-  assert.equal(frontendAddress(configured, { PORT: '5000' }).port, 5000);
-  assert.equal(frontendAddress(configured, { PORT: 'not-a-port' }).port, 4400);
-  assert.throws(() => frontendAddress({ projects: {} }, {}), /no serve target/);
+  assert.throws(() => frontendAddress({ projects: {} }), /no serve target/);
 });
 
 test('derives browsable origins and labels from the configured addresses', () => {
   const targets = targetsFor({ HOST: '0.0.0.0', PORT: '3100' }, { options: { host: '::' } });
 
   assert.equal(targets.gateway.origin, 'http://127.0.0.1:3100');
-  assert.equal(targets.frontend.origin, 'http://[::1]:3100');
-  assert.equal(targets.frontend.label, 'Angular frontend (port from PORT)');
+  // PORT configures the Gateway only; the frontend keeps its Angular port.
+  assert.equal(targets.frontend.origin, 'http://[::1]:4200');
+  assert.equal(targets.frontend.label, 'Angular frontend');
   assert.deepEqual(
     targets.services.map(({ label, port }) => `${label}:${port}`),
     ['weather service:3001', 'news service:3002'],
@@ -77,8 +74,8 @@ test('derives browsable origins and labels from the configured addresses', () =>
       'http://127.0.0.1:3100/api/ready',
       'http://127.0.0.1:3100/api/v1/weather/ping',
       'http://127.0.0.1:3100/api/v1/news/ping',
-      'http://[::1]:3100/',
-      'http://[::1]:3100/api/ready',
+      'http://[::1]:4200/',
+      'http://[::1]:4200/api/ready',
     ],
   );
 });

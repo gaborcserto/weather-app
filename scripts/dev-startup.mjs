@@ -26,8 +26,11 @@ function originOf({ host, port }, protocol = 'http') {
   return `${protocol}://${reachable.includes(':') ? `[${reachable}]` : reachable}:${port}`;
 }
 
-/** Mirrors how the Angular dev server resolves its options, including its use of PORT. */
-export function frontendAddress(workspace, env) {
+/**
+ * Mirrors how the Angular dev server resolves its options. Turborepo does not pass PORT (the
+ * Gateway port) to the frontend dev task, so the Angular dev server never takes it from there.
+ */
+export function frontendAddress(workspace) {
   const serve = Object.values(workspace.projects ?? {}).find((project) => project.architect?.serve)
     ?.architect.serve;
 
@@ -36,25 +39,22 @@ export function frontendAddress(workspace, env) {
   }
 
   const options = { ...serve.options, ...serve.configurations?.[serve.defaultConfiguration] };
-  const envPort = env.PORT ? Number(env.PORT) : Number.NaN;
-  const usesPortVariable = !Number.isNaN(envPort);
 
   return {
     host: options.host ?? angularDevServerDefaults.host,
-    port: usesPortVariable ? envPort : (options.port ?? angularDevServerDefaults.port),
+    port: options.port ?? angularDevServerDefaults.port,
     protocol: options.ssl ? 'https' : 'http',
-    usesPortVariable,
   };
 }
 
 export function devTargets({ workspace, env, gatewayAddress, serviceAddress, serviceNames }) {
-  const { usesPortVariable, ...frontend } = frontendAddress(workspace, env);
+  const frontend = frontendAddress(workspace);
   const gateway = gatewayAddress(env);
 
   return {
     frontend: {
       ...frontend,
-      label: usesPortVariable ? 'Angular frontend (port from PORT)' : 'Angular frontend',
+      label: 'Angular frontend',
       origin: originOf(frontend, frontend.protocol),
     },
     gateway: { ...gateway, label: 'API Gateway', origin: originOf(gateway) },

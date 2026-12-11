@@ -11,6 +11,12 @@ export class GeographicExtentModel {
 }
 
 export class GeocodingLocationModel extends CoordinatesModel {
+  @ApiProperty({
+    required: false,
+    example: 2761369,
+    description: 'Opaque, stable place ID, the same in every language; absent for reverse lookups',
+  })
+  id?: number;
   @ApiProperty() name!: string;
   @ApiProperty({ type: String, nullable: true }) country!: string | null;
   @ApiProperty({ type: String, nullable: true }) countryCode!: string | null;
@@ -29,6 +35,12 @@ export class GeocodingLocationModel extends CoordinatesModel {
 export class GeocodingResponseModel {
   @ApiProperty({ type: () => GeocodingLocationModel, isArray: true })
   locations!: GeocodingLocationModel[];
+  @ApiProperty({ type: () => FreshnessModel }) freshness!: FreshnessModel;
+}
+
+export class GeocodingLookupResponseModel {
+  @ApiProperty({ type: () => GeocodingLocationModel, nullable: true })
+  location!: GeocodingLocationModel | null;
   @ApiProperty({ type: () => FreshnessModel }) freshness!: FreshnessModel;
 }
 

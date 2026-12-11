@@ -26,7 +26,7 @@ npm install
 npm run dev
 ```
 
-When every application is ready, `npm run dev` prints the frontend, Gateway and Swagger URLs resolved from the current configuration; it stops early with a clear message when a port is already in use. With the defaults, open the frontend at <http://localhost:4200>. The gateway listens on `127.0.0.1:3000` by default. TCP services use loopback ports 3001–3004. Set any desired values from [.env.example](.env.example) in the process environment before starting the applications. The file is not loaded automatically.
+When every application is ready, `npm run dev` prints the frontend, Gateway and Swagger URLs resolved from the current configuration; it stops early with a clear message when a port is already in use. With the defaults, open the frontend at <http://localhost:4200>. The gateway listens on `127.0.0.1:3000` by default. TCP services use loopback ports 3001–3004. `npm run dev` loads an optional root `.env` file (copy [.env.example](.env.example) to start); variables already set in the shell take precedence. Other ways of starting the applications do not read the file.
 
 ## API documentation
 

@@ -48,6 +48,23 @@ describe('sameLocality', () => {
     expect(sameLocality(locatedGyor, searchedGyor)).toBe(true);
   });
 
+  it('matches a place named in one language with a search result named in another', () => {
+    const extent = { south: 48.1, west: 16.2, north: 48.33, east: 16.58 };
+    const locatedHu = place('Bécs', 48.2, 16.37, { countryCode: 'AT', extent });
+    const searchedEn = place('Vienna', 48.20849, 16.37208, { countryCode: 'AT' });
+    const searchedBoth = {
+      ...searchedEn,
+      translations: {
+        hu: { name: 'Bécs', country: 'Ausztria', administrativeAreas: [] },
+        en: { name: 'Vienna', country: 'Austria', administrativeAreas: [] },
+      },
+    };
+
+    expect(sameLocality(locatedHu, searchedEn)).toBe(false);
+    expect(sameLocality(locatedHu, searchedBoth)).toBe(true);
+    expect(sameLocality(searchedBoth, locatedHu)).toBe(true);
+  });
+
   it('matches two positions named as the same settlement', () => {
     const elsewhereInGyor = place('Győr', 47.7, 17.62, { extent: locatedGyor.extent });
 

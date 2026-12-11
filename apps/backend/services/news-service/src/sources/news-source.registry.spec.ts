@@ -20,7 +20,9 @@ describe('NewsSourceRegistry', () => {
   it('keeps the configured inventory and enables all configured sources', () => {
     const registry = new NewsSourceRegistry(configuredNewsSources);
 
-    expect(registry.list()).toHaveLength(25);
+    expect(registry.list()).toHaveLength(23);
+    expect(registry.find('time')).toBeUndefined();
+    expect(registry.find('washington-post')).toBeUndefined();
     expect(registry.list().every((source) => source.enabled)).toBe(true);
     expect(registry.list().every((source) => source.redirectHosts?.length === 0)).toBe(true);
     expect(registry.find('444')?.feedUrl).toBe('https://444.hu/feed');
@@ -152,6 +154,27 @@ describe('NewsSourceRegistry', () => {
     },
   );
 
+  it('keeps source-specific extraction configuration without permission metadata', () => {
+    const registry = new NewsSourceRegistry(configuredNewsSources);
+    const configured = registry.list().filter((source) => source.images !== undefined);
+
+    expect(configured.length).toBe(19);
+    expect(configured.every((source) => !('permission' in (source.images ?? {})))).toBe(true);
+    expect(registry.find('444')?.images).toEqual({ extraction: 'html', hosts: ['assets.4cdn.hu'] });
+    expect(registry.find('hvg')?.images).toEqual({ extraction: 'media', hosts: ['img.hvg.hu'] });
+    expect(registry.find('dw-en')?.images).toBeUndefined();
+  });
+
+  it('accepts and freezes an image configuration', () => {
+    const images = { extraction: 'media', hosts: ['img.example.com'] } as const;
+    const registry = new NewsSourceRegistry([{ ...enabledSource, images }]);
+    const stored = registry.find('test-source')?.images;
+
+    expect(stored).toEqual(images);
+    expect(Object.isFrozen(stored)).toBe(true);
+    expect(Object.isFrozen(stored?.hosts)).toBe(true);
+  });
+
   it('rejects duplicate IDs', () => {
     expect(() => new NewsSourceRegistry([enabledSource, enabledSource])).toThrow(
       'Duplicate news source identifier',
@@ -167,6 +190,11 @@ describe('NewsSourceRegistry', () => {
     { feedUrl: 'http://example.com/feed' },
     { feedUrl: 'https://a:b@example.com/feed' },
     { feedUrl: 'https://example.com/feed#fragment' },
+    { images: { extraction: 'media', hosts: [] } },
+    { images: { extraction: 'og', hosts: ['img.example.com'] } },
+    { images: { extraction: 'media', hosts: ['IMG.example.com'] } },
+    { images: { extraction: 'media', hosts: ['localhost'] } },
+    { images: { extraction: 'media', hosts: ['img.example.com', 'img.example.com'] } },
   ])('rejects invalid or inconsistent definitions: %o', (changes) => {
     expect(
       () => new NewsSourceRegistry([{ ...enabledSource, ...changes } as NewsSourceDefinition]),

@@ -63,6 +63,11 @@ select {
     animation-iteration-count: 1 !important;
   }
 }
+/* While a drag list reorders, its cards follow the drag and do not lift under the pointer. */
+.cdk-drop-list-dragging {
+  --lift-scale: 1;
+  --lift-scale-wide: 1;
+}
 .visually-hidden {
   position: absolute;
   width: 1px;

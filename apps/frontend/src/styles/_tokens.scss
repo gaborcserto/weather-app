@@ -15,7 +15,9 @@
   --color-segment-text: #526078;
   --color-segment-hover-text: #1f4565;
   --color-segment-hover: rgb(44 104 148 / 8%);
-  --shadow-segment-active:
+  /* A slight lift for the selected option; the fill, not a glow, carries the state. */
+  --shadow-segment-active: 0 1px 2px rgb(18 49 67 / 18%), 0 3px 8px -4px rgb(44 104 148 / 35%);
+  --shadow-selected-control:
     0 8px 16px -6px rgb(44 104 148 / 55%), 0 2px 4px -2px rgb(44 104 148 / 35%);
   --radius-segment: 11px;
   /*
@@ -37,25 +39,23 @@
   --color-option-hover: var(--color-segment-hover);
   --color-option-active: rgb(44 104 148 / 14%);
   /*
-   * Measurement accents for icons, primary values and gauges. Each is at least 4.5:1 on the card
-   * surface; units and notes stay neutral. Risk categories keep the --color-level-* scale.
+   * Measurement cards share one restrained blue accent for icons and ordinary visuals (5.9:1 on
+   * the card surface); values stay neutral text. Icon circles use a faint tint of the accent.
    */
-  --accent-humidity: #1f63c4;
-  --accent-wind: #0f6a78;
-  --accent-pressure: #2a4a85;
-  --accent-uv: #985900;
-  --accent-visibility: #4a6580;
-  --accent-precipitation: #00708c;
-  --accent-cloud: #3c6491;
-  --accent-sun: #b2500d;
+  --color-metric-accent: #2c6894;
+  --color-metric-icon-surface: rgb(44 104 148 / 10%);
   --color-gauge-track: #e3e9f0;
-  /* Ordered risk levels shared by UV and air quality; labels always accompany the colour. */
-  --color-level-1: #2a7a4f;
-  --color-level-2: #2f7a7a;
-  --color-level-3: #8a6400;
-  --color-level-4: #b0561a;
-  --color-level-5: #b0323a;
-  --color-level-6: #7a3f9e;
+  /*
+   * The UV and air quality gauges share one five-step progression from blue to orange, in
+   * category order. It is this application's presentation scale, not an official meteorological
+   * colour standard; category labels always accompany it. Light steps are slightly deeper so the
+   * de-emphasized segments stay visible on the white card.
+   */
+  --color-gauge-1: #5b97bf;
+  --color-gauge-2: #78aabd;
+  --color-gauge-3: #a9ae9f;
+  --color-gauge-4: #d4a35f;
+  --color-gauge-5: #d0803e;
   --color-accent: #285574;
   --color-accent-hover: #1c577d;
   --color-focus: #005fcc;
@@ -83,6 +83,11 @@
    */
   --color-illustration-ink: #334155;
   --color-illustration-shadow: rgb(40 85 116 / 28%);
+  /* Forecast chart: a tighter icon shadow that outlines white clouds on the white panel, and
+     value labels in text shades of the series hues (5.2:1 and 5.5:1 on the surface). */
+  --color-forecast-icon-shadow: rgb(23 56 86 / 62%);
+  --color-chart-maximum-label: #9a5f12;
+  --color-chart-minimum-label: #256f9c;
   --font-body: Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
   /* Type scale shared by panels; component styles pick from it rather than inventing sizes. */
   --text-xs: 0.8125rem;
@@ -111,6 +116,8 @@
    * only, and no level draws an outline.
    */
   --shadow-card: 0 1px 2px rgb(18 49 67 / 5%), 0 6px 18px -12px rgb(18 49 67 / 18%);
+  /* A hovered card: the card pair, deeper and softer, between card and panel elevation. */
+  --shadow-lift: 0 2px 4px rgb(18 49 67 / 6%), 0 14px 28px -14px rgb(18 49 67 / 26%);
   --shadow-panel: 0 1px 2px rgb(18 49 67 / 5%), 0 14px 32px -20px rgb(18 49 67 / 22%);
   --shadow-header-scrolled: 0 1px 3px rgb(15 23 42 / 7%), 0 10px 24px -14px rgb(15 23 42 / 26%);
   --shadow-overlay: 0 2px 6px rgb(15 23 42 / 6%), 0 16px 36px -12px rgb(15 23 42 / 24%);
@@ -119,9 +126,21 @@
   --motion-normal: 180ms;
   --motion-segment: 210ms;
   --motion-slow: 280ms;
+  /* Card hover lift (styles/_card-hover.scss): about 1.02 on cards, less on full-width rows. */
+  --lift-scale: 1.02;
+  --lift-scale-wide: 1.006;
+  --motion-lift: 200ms;
+  --lift-transition: scale var(--motion-lift) ease-out, box-shadow var(--motion-lift) ease-out;
 }
 @media (max-width: 48rem) {
   :root {
     --space-section: 1rem;
+  }
+}
+/* Reduced motion keeps the hover shadow but not the lift; transitions are already near zero. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --lift-scale: 1;
+    --lift-scale-wide: 1;
   }
 }

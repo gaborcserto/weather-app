@@ -4,6 +4,7 @@ import {
   HttpException,
   Get,
   Inject,
+  Param,
   Query,
   Req,
 } from '@nestjs/common';
@@ -16,6 +17,7 @@ import {
   ApiInternalServerErrorResponse,
   ApiOkResponse,
   ApiOperation,
+  ApiParam,
   ApiQuery,
   ApiServiceUnavailableResponse,
   ApiTags,
@@ -36,14 +38,17 @@ import {
   GEOCODING_RESULT_LIMIT,
   geocodingPatterns,
   InvalidGeocodingRequestError,
+  validateGeocodingLookup,
   validateGeocodingReverse,
   validateGeocodingSearch,
+  type GeocodingLookupResponse,
   type GeocodingReverseResponse,
   type GeocodingSearchResponse,
 } from '@weather-news/contracts';
 
 import { ApiErrorModel } from '../openapi/models/common.models';
 import {
+  GeocodingLookupResponseModel,
   GeocodingResponseModel,
   GeocodingReverseResponseModel,
 } from '../openapi/models/geocoding.models';
@@ -51,6 +56,8 @@ import { transportFailureCause } from '../transport-error';
 
 /** A plain decimal degree value: no exponent, hexadecimal, padding or more than 10 decimals. */
 const DECIMAL_DEGREES = /^-?\d{1,3}(?:\.\d{1,10})?$/;
+/** A canonical positive integer: no sign, padding, exponent or fraction. */
+const LOCATION_ID = /^[1-9]\d{0,15}$/;
 
 @Controller('api/v1/geocoding')
 @ApiTags('Geocoding')
@@ -258,6 +265,81 @@ export class GeocodingController {
     return this.send<GeocodingReverseResponse>(geocodingPatterns.reverse, {
       requestId: request.requestId,
       ...position,
+    });
+  }
+
+  @Get('locations/:id')
+  @ApiOperation({
+    operationId: 'getLocation',
+    summary: 'Name a known location in a language',
+    description:
+      'Resolves a stable location ID returned by search in the requested language, so a client can keep the names of a chosen place in every supported language without repeating the search.',
+  })
+  @ApiParam({
+    name: 'id',
+    schema: { type: 'integer', minimum: 1, maximum: Number.MAX_SAFE_INTEGER },
+    example: 2761369,
+  })
+  @ApiQuery({ name: 'language', required: true, enum: ['hu', 'en'] })
+  @ApiOkResponse({
+    type: GeocodingLookupResponseModel,
+    description: 'A null location means the provider does not know the ID.',
+    examples: {
+      match: {
+        summary: 'Localized location',
+        value: {
+          location: {
+            id: 2761369,
+            latitude: 48.20849,
+            longitude: 16.37208,
+            name: 'Bécs',
+            country: 'Ausztria',
+            countryCode: 'AT',
+            administrativeAreas: ['Wien', 'Wien Stadt'],
+            timezone: 'Europe/Vienna',
+          },
+          freshness: {
+            retrievedAt: '2026-01-01T10:00:00.000Z',
+            staleAt: '2026-01-02T10:00:00.000Z',
+            isStale: false,
+          },
+        },
+      },
+    },
+  })
+  @ApiBadRequestResponse({ type: ApiErrorModel })
+  @ApiBadGatewayResponse({ type: ApiErrorModel })
+  @ApiInternalServerErrorResponse({ type: ApiErrorModel })
+  @ApiServiceUnavailableResponse({ type: ApiErrorModel })
+  @ApiGatewayTimeoutResponse({ type: ApiErrorModel })
+  lookup(
+    @Param('id') id: string,
+    @Query() query: unknown,
+    @Req() request: Request & { requestId: string },
+  ): Promise<GeocodingLookupResponse> {
+    if (
+      !LOCATION_ID.test(id) ||
+      !isRecord(query) ||
+      Object.keys(query).some((key) => key !== 'language')
+    ) {
+      throw new BadRequestException();
+    }
+
+    let lookup;
+
+    try {
+      lookup = validateGeocodingLookup({ id: Number(id), language: query.language });
+    } catch (error) {
+      if (error instanceof InvalidGeocodingRequestError) {
+        throw new BadRequestException();
+      }
+
+      throw error;
+    }
+
+    return this.send<GeocodingLookupResponse>(geocodingPatterns.lookup, {
+      requestId: request.requestId,
+      ...lookup,
     });
   }
 

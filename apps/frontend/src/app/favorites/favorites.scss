@@ -1,3 +1,4 @@
+@use '../../styles/card-hover';
 @use 'favorite-card';
 
 :host {
@@ -74,10 +75,8 @@ h2 {
   min-width: 0;
   min-height: 8rem;
   padding: 1.25rem;
-  transition: box-shadow var(--transition-fast) ease;
-}
-.card:hover {
-  box-shadow: var(--shadow-card);
+
+  @include card-hover.lift;
 }
 h3,
 p {

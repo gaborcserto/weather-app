@@ -34,12 +34,27 @@ export interface WeatherConditionInfo {
   isDay: boolean | null;
 }
 
+/** One hourly mean sea-level pressure value reported by the provider's weather model. */
+export interface PressureSample {
+  /** ISO 8601 UTC instant the value applies to. */
+  time: string;
+  /** Mean sea-level pressure in the profile's pressure unit. */
+  pressure: number;
+}
+
 export interface CurrentWeather {
   temperature: number | null;
   apparentTemperature: number | null;
   relativeHumidityPercent: number | null;
   dewPoint: number | null;
+  /** Mean sea-level pressure at observedAt. */
   pressure: number | null;
+  /**
+   * Hourly mean sea-level pressure, the same measurement as `pressure`, for the six hours before
+   * and including the last full hour at or before observedAt, oldest first. Hours the provider does
+   * not report are omitted, so the list may have gaps or be empty.
+   */
+  pressureHistory: PressureSample[];
   windSpeed: number | null;
   windDirectionDegrees: number | null;
   windGust: number | null;

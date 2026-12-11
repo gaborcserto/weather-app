@@ -1,6 +1,7 @@
 import type { GeographicExtent } from '@weather-news/contracts';
 
 import { InvalidResponseError, number, record, UnknownRecord } from '../core/http/decode';
+import type { LocationTranslations } from './location';
 
 /** The parts of a location its settlement identity depends on. */
 export interface LocalityIdentity {
@@ -10,6 +11,7 @@ export interface LocalityIdentity {
   readonly latitude: number;
   readonly longitude: number;
   readonly extent?: GeographicExtent;
+  readonly translations?: LocationTranslations;
 }
 
 function degrees(source: UnknownRecord, name: keyof GeographicExtent, limit: number, path: string) {
@@ -57,6 +59,19 @@ export function comparablePlaceName(name: string): string {
     .trim();
 }
 
+/** Every comparable name a location is known by, across the languages resolved for it. */
+function comparableNames(location: LocalityIdentity): Set<string> {
+  const translated = Object.values(location.translations ?? {}).map((details) => details.name);
+
+  return new Set([location.name, ...translated].map(comparablePlaceName));
+}
+
+function shareName(a: LocalityIdentity, b: LocalityIdentity): boolean {
+  const names = comparableNames(a);
+
+  return [...comparableNames(b)].some((name) => names.has(name));
+}
+
 function contains(extent: GeographicExtent, point: LocalityIdentity): boolean {
   const withinLatitude = point.latitude >= extent.south && point.latitude <= extent.north;
   const withinLongitude =
@@ -69,9 +84,9 @@ function contains(extent: GeographicExtent, point: LocalityIdentity): boolean {
 
 /**
  * Whether two locations denote the same settlement. Identical identities always match. Otherwise
- * the country and the comparable name must agree, and one location must lie inside the other's
- * settlement extent: a search result's centre inside the extent of the place a device position
- * was named as, for example. Without an extent there is no reliable evidence, so locations with
+ * the country and one comparable name, in any resolved language, must agree, and one location
+ * must lie inside the other's settlement extent: a search result's centre inside the extent of
+ * the place a device position was named as, for example. Without an extent there is no reliable evidence, so locations with
  * different coordinates stay distinct; same-named places elsewhere and neighbouring settlements
  * with other names are never merged.
  */
@@ -84,7 +99,7 @@ export function sameLocality(a: LocalityIdentity, b: LocalityIdentity): boolean 
     return false;
   }
 
-  if (comparablePlaceName(a.name) !== comparablePlaceName(b.name)) {
+  if (!shareName(a, b)) {
     return false;
   }
 

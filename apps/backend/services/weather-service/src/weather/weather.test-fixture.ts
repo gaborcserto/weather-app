@@ -19,6 +19,7 @@ export const response: WeatherResponse = {
       relativeHumidityPercent: null,
       dewPoint: null,
       pressure: null,
+      pressureHistory: [],
       windSpeed: null,
       windDirectionDegrees: null,
       windGust: null,

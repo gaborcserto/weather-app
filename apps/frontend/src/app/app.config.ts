@@ -5,6 +5,7 @@ import { routes } from './app.routes';
 import { provideGateway } from './core/http/gateway';
 import { LocalizedTitleStrategy } from './core/localized-title-strategy';
 import { navigationErrorRedirect } from './core/navigation-errors';
+import { provideLocationEnrichment } from './location/location-enrichment';
 import { providePreferences } from './preferences/preferences-sync';
 
 export const appConfig: ApplicationConfig = {
@@ -13,6 +14,7 @@ export const appConfig: ApplicationConfig = {
     provideRouter(routes, withNavigationErrorHandler(navigationErrorRedirect)),
     provideGateway(),
     providePreferences(),
+    provideLocationEnrichment(),
     { provide: TitleStrategy, useClass: LocalizedTitleStrategy },
   ],
 };

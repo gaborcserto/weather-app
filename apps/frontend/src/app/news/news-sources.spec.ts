@@ -10,6 +10,15 @@ function source(id: string, region: NewsSource['region'] = 'domestic'): NewsSour
 }
 
 describe('news source state', () => {
+  it('drops retired publishers while preserving other saved choices and selection capacity', () => {
+    const sources = TestBed.inject(NewsSources);
+    sources.setCatalog([source('a'), source('b')]);
+    sources.restoreEnabled(['time', 'a', 'washington-post']);
+
+    expect(sources.enabledIds()).toEqual(['a']);
+    sources.setEnabled('b', true);
+    expect(sources.enabledSources().map(({ id }) => id)).toEqual(['a', 'b']);
+  });
   it('derives available enabled sources in stored order and groups the catalog by region', () => {
     const sources = TestBed.inject(NewsSources);
     sources.setCatalog([source('a', 'global'), source('b'), source('c', 'european')]);

@@ -1,0 +1,36 @@
+@let view = solar();
+<div class="figure" [class.unplaced]="view.progress === null" aria-hidden="true">
+  <svg class="arc" viewBox="0 0 100 58" focusable="false">
+    <path class="horizon" d="M0 50h100" />
+    <path class="remaining" [attr.d]="arcPath" />
+    @if (elapsed() > 0) {
+      <path
+        class="elapsed"
+        [attr.d]="arcPath"
+        pathLength="100"
+        [attr.stroke-dasharray]="elapsed() + ' 100'"
+      />
+    }
+  </svg>
+  <img
+    class="body"
+    [src]="icon()"
+    alt=""
+    width="64"
+    height="64"
+    [style.left.%]="position().left"
+    [style.top.%]="position().top"
+  />
+</div>
+@if (view.endpoints; as ends) {
+  <dl class="ends">
+    @for (end of ends; track $index) {
+      <div class="end">
+        <dt>{{ end.name }}</dt>
+        <dd class="time">{{ end.time ?? '–' }}</dd>
+      </div>
+    }
+  </dl>
+} @else {
+  <p class="polar">{{ view.description }}</p>
+}

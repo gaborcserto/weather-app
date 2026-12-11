@@ -100,6 +100,13 @@ export class WeatherConditionModel {
   @ApiProperty({ type: Boolean, nullable: true }) isDay!: boolean | null;
 }
 
+export class PressureSampleModel {
+  @ApiProperty({ format: 'date-time', description: 'UTC instant the value applies to.' })
+  time!: string;
+  @ApiProperty({ description: 'Mean sea-level pressure in the selected pressure unit.' })
+  pressure!: number;
+}
+
 export class CurrentWeatherModel {
   @ApiProperty({
     type: Number,
@@ -127,6 +134,14 @@ export class CurrentWeatherModel {
     description: 'Mean sea-level pressure in the selected pressure unit.',
   })
   pressure!: number | null;
+  @ApiProperty({
+    type: () => PressureSampleModel,
+    isArray: true,
+    maxItems: 7,
+    description:
+      'Hourly mean sea-level pressure for the six hours before and including the last full hour at or before observedAt, oldest first; unreported hours are omitted.',
+  })
+  pressureHistory!: PressureSampleModel[];
   @ApiProperty({
     type: Number,
     nullable: true,

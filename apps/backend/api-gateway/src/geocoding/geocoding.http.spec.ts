@@ -5,6 +5,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest
 
 import type {
   GeocodingReverseRequest,
+  GeocodingLookupResponse,
   GeocodingReverseResponse,
   GeocodingSearchRequest,
   GeocodingSearchResponse,
@@ -88,6 +89,7 @@ describe('geocoding HTTP route', () => {
   let app: INestApplication;
   let url: string;
   let reverseUrl: string;
+  let locationsUrl: string;
 
   beforeAll(async () => {
     app = await NestFactory.create(TestModule, { logger: false });
@@ -102,6 +104,7 @@ describe('geocoding HTTP route', () => {
 
       url = `http://127.0.0.1:${address.port}/api/v1/geocoding/search`;
       reverseUrl = `http://127.0.0.1:${address.port}/api/v1/geocoding/reverse`;
+      locationsUrl = `http://127.0.0.1:${address.port}/api/v1/geocoding/locations`;
     } catch (error) {
       try {
         await app.close();
@@ -259,5 +262,64 @@ describe('geocoding HTTP route', () => {
 
     expect(result.status).toBe(503);
     expect(await result.json()).toMatchObject({ code: 'PROVIDER_UNAVAILABLE' });
+  });
+
+  it('forwards a valid location lookup and returns its response', async () => {
+    const lookup: GeocodingLookupResponse = {
+      location: {
+        id: 2761369,
+        name: 'Bécs',
+        latitude: 48.20849,
+        longitude: 16.37208,
+        country: 'Ausztria',
+        countryCode: 'AT',
+        timezone: 'Europe/Vienna',
+        administrativeAreas: ['Wien'],
+      },
+      freshness: response.freshness,
+    };
+    send.mockReturnValue(of(lookup));
+
+    const result = await fetch(`${locationsUrl}/2761369?language=hu`, {
+      signal: AbortSignal.timeout(3000),
+    });
+
+    expect(result.status).toBe(200);
+    expect(await result.json()).toEqual(lookup);
+    expect(send).toHaveBeenCalledWith('geocoding.lookup', {
+      requestId: undefined,
+      id: 2761369,
+      language: 'hu',
+    });
+  });
+
+  it.each([
+    '0?language=hu',
+    '-1?language=hu',
+    '01?language=hu',
+    '1.5?language=hu',
+    '1e3?language=hu',
+    '99999999999999999?language=hu',
+    'abc?language=hu',
+    '1?language=fr',
+    '1',
+    '1?language=hu&extra=1',
+    '1?language=hu&language=en',
+  ])('rejects an invalid location lookup before sending TCP: %s', async (path) => {
+    const result = await fetch(`${locationsUrl}/${path}`, { signal: AbortSignal.timeout(3000) });
+
+    expect(result.status).toBe(400);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('maps location lookup failures like search failures', async () => {
+    send.mockReturnValue(throwError(() => ({ code: 'PROVIDER_TIMEOUT' })));
+
+    const result = await fetch(`${locationsUrl}/2761369?language=en`, {
+      signal: AbortSignal.timeout(3000),
+    });
+
+    expect(result.status).toBe(504);
+    expect(await result.json()).toMatchObject({ code: 'PROVIDER_TIMEOUT' });
   });
 });

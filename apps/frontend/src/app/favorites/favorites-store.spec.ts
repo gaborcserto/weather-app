@@ -114,6 +114,50 @@ describe('favorites equivalence', () => {
   });
 });
 
+describe('favorites across languages', () => {
+  const hungarian: SavedLocation = {
+    ...location(48),
+    name: 'Bécs',
+    country: 'Ausztria',
+    translations: { hu: { name: 'Bécs', country: 'Ausztria', administrativeAreas: [] } },
+  };
+  const english: SavedLocation = {
+    ...location(48),
+    name: 'Vienna',
+    country: 'Austria',
+    translations: { en: { name: 'Vienna', country: 'Austria', administrativeAreas: [] } },
+  };
+
+  it('refuses the same place found in the other language', () => {
+    const store = TestBed.inject(FavoritesStore);
+
+    expect(store.add(hungarian)).toBe(true);
+    expect(store.find(english)?.location).toBe(hungarian);
+    expect(store.add(english)).toBe(false);
+    expect(store.entries()).toHaveLength(1);
+  });
+
+  it('refines a favorite in place without changing the order or other entries', () => {
+    const store = TestBed.inject(FavoritesStore);
+    store.add(location(1));
+    store.add(hungarian);
+    store.add(location(2));
+
+    const refined = {
+      ...hungarian,
+      translations: { ...hungarian.translations, ...english.translations },
+    };
+    store.refine(refined);
+    store.refine({ ...location(3), name: 'Unsaved' });
+
+    expect(store.entries().map((entry) => entry.location)).toEqual([
+      location(1),
+      refined,
+      location(2),
+    ]);
+  });
+});
+
 describe('favorites order', () => {
   function names(store: FavoritesStore): string[] {
     return store.entries().map((entry) => entry.location.name);

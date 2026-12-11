@@ -87,7 +87,12 @@ async function assertNewsResponsesMatchOpenApi(
           required?: string[];
           properties?: Record<
             string,
-            { type?: string; nullable?: boolean; items?: { oneOf?: Array<{ $ref?: string }> } }
+            {
+              type?: string;
+              nullable?: boolean;
+              allOf?: Array<{ $ref?: string }>;
+              items?: { oneOf?: Array<{ $ref?: string }> };
+            }
           >;
         }
       >;
@@ -114,6 +119,11 @@ async function assertNewsResponsesMatchOpenApi(
     type: 'string',
     nullable: true,
   });
+  expect(schemas.NewsArticleModel.required).not.toContain('image');
+  expect(schemas.NewsArticleModel.properties?.image?.allOf).toEqual([
+    { $ref: '#/components/schemas/NewsArticleImageModel' },
+  ]);
+  expect(schemas.NewsArticleImageModel.required).toEqual(['url', 'width', 'height']);
   expect(schemas.NewsResponseModel.properties?.sources.items?.oneOf).toEqual(
     expect.arrayContaining([
       expect.objectContaining({ $ref: '#/components/schemas/AvailableNewsSourceModel' }),
@@ -140,7 +150,8 @@ it('serves the catalog and validated aggregates through the production Gateway a
     const sources: Record<string, unknown> = await catalog.json();
     const catalogIds = (sources.sources as Array<{ id: string }>).map(({ id }) => id);
     expect(catalogIds).toEqual(expect.arrayContaining(['444', 'dw-en', 'guardian-world']));
-    expect(catalogIds).toHaveLength(25);
+    expect(catalogIds).toHaveLength(23);
+    expect(get).not.toHaveBeenCalled();
     await expect(
       firstValueFrom(tcp.send(newsPatterns.sources, { requestId: 'direct' }).pipe(timeout(2000))),
     ).resolves.toEqual(sources);

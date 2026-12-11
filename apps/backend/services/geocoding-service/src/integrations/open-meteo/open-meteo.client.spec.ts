@@ -35,6 +35,7 @@ describe('OpenMeteoGeocodingClient', () => {
     const result = await new OpenMeteoGeocodingClient().search('Budapest', 'hu', 10);
     expect(result).toEqual([
       {
+        id: 1,
         latitude: 47.5,
         longitude: 19,
         administrativeAreas: ['Budapest', 'District'],
@@ -64,6 +65,8 @@ describe('OpenMeteoGeocodingClient', () => {
     JSON.stringify({ results: [{ name: 'Bad', latitude: 0, longitude: 0, admin1: 42 }] }),
     JSON.stringify({ error: true, reason: 'invalid' }),
     JSON.stringify({ results: [{ id: 1, name: 'Bad', latitude: 91, longitude: 0 }] }),
+    JSON.stringify({ results: [{ id: 0, name: 'Bad', latitude: 0, longitude: 0 }] }),
+    JSON.stringify({ results: [{ id: '1', name: 'Bad', latitude: 0, longitude: 0 }] }),
     JSON.stringify({
       results: [{ id: 1, name: 'Bad', latitude: 0, longitude: 0, timezone: 'invalid' }],
     }),
@@ -102,6 +105,75 @@ describe('OpenMeteoGeocodingClient', () => {
       code: 'HTTP_ERROR',
       status: 429,
       retryAfterMs: 120_000,
+    });
+  });
+
+  describe('get', () => {
+    const vienna = {
+      id: 2761369,
+      name: 'Bécs',
+      latitude: 48.20849,
+      longitude: 16.37208,
+      country_code: 'AT',
+      country: 'Ausztria',
+      timezone: 'Europe/Vienna',
+      admin1: 'Wien',
+    };
+
+    it('looks up one location by ID in the requested language', async () => {
+      const fetchMock = vi
+        .fn<typeof fetch>()
+        .mockResolvedValue(new Response(JSON.stringify(vienna)));
+      global.fetch = fetchMock;
+
+      await expect(new OpenMeteoGeocodingClient().get(2761369, 'hu')).resolves.toEqual({
+        id: 2761369,
+        name: 'Bécs',
+        latitude: 48.20849,
+        longitude: 16.37208,
+        country: 'Ausztria',
+        countryCode: 'AT',
+        timezone: 'Europe/Vienna',
+        administrativeAreas: ['Wien'],
+      });
+
+      const url = new URL(String(fetchMock.mock.calls[0]?.[0]));
+      expect(url.origin + url.pathname).toBe('https://geocoding-api.open-meteo.com/v1/get');
+      expect(url.searchParams.get('id')).toBe('2761369');
+      expect(url.searchParams.get('language')).toBe('hu');
+      expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ redirect: 'manual' });
+    });
+
+    it('treats the provider unknown-ID answer as no location', async () => {
+      global.fetch = vi.fn().mockResolvedValue(
+        new Response(JSON.stringify({ error: true, reason: 'Location ID not found.' }), {
+          status: 400,
+        }),
+      );
+
+      await expect(new OpenMeteoGeocodingClient().get(999999999, 'en')).resolves.toBeNull();
+    });
+
+    it.each([
+      ['another ID', { ...vienna, id: 1 }],
+      ['a missing ID', { ...vienna, id: undefined }],
+      ['invalid coordinates', { ...vienna, latitude: 91 }],
+      ['an error payload', { error: true, reason: 'invalid' }],
+    ])('rejects a response with %s', async (_case, body) => {
+      global.fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(body)));
+
+      await expect(new OpenMeteoGeocodingClient().get(2761369, 'en')).rejects.toMatchObject({
+        code: 'INVALID_RESPONSE',
+      });
+    });
+
+    it('keeps server failures as transport errors', async () => {
+      global.fetch = vi.fn().mockResolvedValue(new Response(null, { status: 503 }));
+
+      await expect(new OpenMeteoGeocodingClient().get(2761369, 'en')).rejects.toMatchObject({
+        code: 'HTTP_ERROR',
+        status: 503,
+      });
     });
   });
 });

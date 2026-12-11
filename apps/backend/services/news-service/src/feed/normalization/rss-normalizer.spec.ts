@@ -123,4 +123,99 @@ describe('normalizeRss', () => {
       normalizeRss(feed(item(`<title>${'a'.repeat(301)}</title><link>/a</link>`)), source),
     ).toThrow(InvalidRssFeedError);
   });
+
+  describe('article images', () => {
+    const hosts = ['img.example.com'];
+    const mediaSource: NewsSourceDefinition = { ...source, images: { extraction: 'media', hosts } };
+    const htmlSource: NewsSourceDefinition = { ...source, images: { extraction: 'html', hosts } };
+    const mediaFeed = (content: string): Uint8Array =>
+      Buffer.from(
+        `<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/"><channel><item><title>Story</title><link>/story</link>${content}</item></channel></rss>`,
+      );
+    const thumbnail = mediaFeed('<media:thumbnail url="https://img.example.com/a.jpg"/>');
+
+    it('extracts images only when enabled and keeps the headline when disabled', () => {
+      const enabled = normalizeRss(thumbnail, mediaSource, true);
+      const disabled = normalizeRss(thumbnail, mediaSource, false);
+
+      expect(enabled[0]?.image).toEqual({
+        url: 'https://img.example.com/a.jpg',
+        width: null,
+        height: null,
+      });
+      expect(disabled[0]).not.toHaveProperty('image');
+      expect(disabled[0]?.title).toBe('Story');
+      expect(normalizeRss(thumbnail, mediaSource)[0]).not.toHaveProperty('image');
+    });
+
+    it('extracts nothing for sources without an image configuration', () => {
+      expect(normalizeRss(thumbnail, source, true)[0]).not.toHaveProperty('image');
+    });
+
+    it('reads image enclosures, thumbnails, image content and media groups', () => {
+      const articles = normalizeRss(
+        mediaFeed(`
+          <enclosure url="https://img.example.com/audio.mp3" type="audio/mpeg" length="1"/>
+          <media:content url="https://img.example.com/video.mp4" medium="video" width="1920"/>
+          <media:group>
+            <media:content url="https://img.example.com/small.jpg" medium="image" width="320" height="180"/>
+            <media:content url="https://img.example.com/wide.jpg?w=960&amp;h=540" type="image/jpeg" width="960" height="540"/>
+          </media:group>
+          <enclosure url="https://img.example.com/enclosure.png" type="image/png"/>`),
+        mediaSource,
+        true,
+      );
+
+      expect(articles[0]?.image).toEqual({
+        url: 'https://img.example.com/wide.jpg?w=960&h=540',
+        width: 960,
+        height: 540,
+      });
+    });
+
+    it('ignores non-image media and images on other hosts', () => {
+      const articles = normalizeRss(
+        mediaFeed(`
+          <enclosure url="https://img.example.com/clip.jpg" type="video/mp4"/>
+          <media:content url="https://img.example.com/movie" type="video/mp4"/>
+          <media:thumbnail url="https://tracker.example.net/a.jpg"/>`),
+        mediaSource,
+        true,
+      );
+
+      expect(articles[0]).not.toHaveProperty('image');
+      expect(articles[0]?.title).toBe('Story');
+    });
+
+    it('reads embedded HTML images for sources configured for HTML extraction, such as 444', () => {
+      const html =
+        '<p><img src="https://img.example.com/pixel.gif" width="1" height="1"/><img src="https://img.example.com/lead.webp" width="1200" height="675"/></p>';
+      const encoded = mediaFeed(`<content:encoded><![CDATA[${html}]]></content:encoded>`);
+      const described = mediaFeed(`<description><![CDATA[${html}]]></description>`);
+      const expected = { url: 'https://img.example.com/lead.webp', width: 1200, height: 675 };
+
+      expect(normalizeRss(encoded, htmlSource, true)[0]?.image).toEqual(expected);
+      expect(normalizeRss(described, htmlSource, true)[0]?.image).toEqual(expected);
+      expect(normalizeRss(encoded, mediaSource, true)[0]).not.toHaveProperty('image');
+      expect(normalizeRss(encoded, htmlSource, false)[0]).not.toHaveProperty('image');
+    });
+
+    it.each([
+      ['plain HTTP', 'http://img.example.com/a.jpg'],
+      ['another host', 'https://cdn.example.net/a.jpg'],
+      ['credentials', 'https://user:secret@img.example.com/a.jpg'],
+      ['an explicit port', 'https://img.example.com:8443/a.jpg'],
+      ['an IP literal', 'https://192.0.2.1/a.jpg'],
+      ['a non-image extension', 'https://img.example.com/a.svg'],
+    ])('rejects image URLs with %s while keeping the headline', (_case, url) => {
+      const article = normalizeRss(
+        mediaFeed(`<media:thumbnail url="${url}"/>`),
+        mediaSource,
+        true,
+      )[0];
+
+      expect(article).not.toHaveProperty('image');
+      expect(article?.title).toBe('Story');
+    });
+  });
 });

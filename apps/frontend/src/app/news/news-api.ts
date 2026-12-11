@@ -3,6 +3,7 @@ import { Observable } from 'rxjs';
 
 import type {
   NewsArticle,
+  NewsArticleImage,
   NewsResponse,
   NewsSource,
   NewsSourceCatalog,
@@ -14,6 +15,8 @@ import {
   NEWS_ARTICLE_URL_MAX_LENGTH,
   NEWS_ARTICLES_LIMIT,
   NEWS_HEADLINE_MAX_LENGTH,
+  NEWS_IMAGE_DIMENSION_MAX,
+  NEWS_IMAGE_URL_MAX_LENGTH,
   NEWS_SOURCE_ID_MAX_LENGTH,
   NEWS_SOURCE_REGIONS,
   NEWS_SOURCE_SELECTION_LIMIT,
@@ -66,6 +69,59 @@ function articleUrl(value: unknown, path: string): string {
   return url.href;
 }
 
+function imageDimension(value: unknown): number | null | undefined {
+  if (value === null) {
+    return null;
+  }
+
+  return typeof value === 'number' &&
+    Number.isInteger(value) &&
+    value > 0 &&
+    value <= NEWS_IMAGE_DIMENSION_MAX
+    ? value
+    : undefined;
+}
+
+/**
+ * Optional image metadata. The Gateway only sends HTTPS images from a source's configured image
+ * hosts when `NEWS_IMAGES_ENABLED` is true; anything else is dropped here so that the article is
+ * still shown, without its image.
+ * Same-origin addresses are accepted for locally served images.
+ */
+function articleImage(value: unknown): NewsArticleImage | undefined {
+  if (value === null || typeof value !== 'object' || Array.isArray(value)) {
+    return undefined;
+  }
+
+  const { url: raw, width: rawWidth, height: rawHeight } = value as Record<string, unknown>;
+  const width = imageDimension(rawWidth);
+  const height = imageDimension(rawHeight);
+
+  if (
+    typeof raw !== 'string' ||
+    raw.length > NEWS_IMAGE_URL_MAX_LENGTH ||
+    width === undefined ||
+    height === undefined
+  ) {
+    return undefined;
+  }
+
+  let url: URL;
+
+  try {
+    url = new URL(raw);
+  } catch {
+    return undefined;
+  }
+
+  const allowed =
+    (url.protocol === 'https:' || url.origin === globalThis.location?.origin) &&
+    !url.username &&
+    !url.password;
+
+  return allowed ? { url: url.href, width, height } : undefined;
+}
+
 function source(value: unknown, path: string): NewsSource {
   const item = record(value, path);
 
@@ -80,6 +136,7 @@ function source(value: unknown, path: string): NewsSource {
 
 function article(value: unknown, path: string): NewsArticle {
   const item = record(value, path);
+  const image = articleImage(item['image']);
 
   return {
     id: field(item, 'id', bounded(NEWS_ARTICLE_ID_MAX_LENGTH), path),
@@ -87,6 +144,7 @@ function article(value: unknown, path: string): NewsArticle {
     title: field(item, 'title', bounded(NEWS_HEADLINE_MAX_LENGTH), path),
     url: field(item, 'url', articleUrl, path),
     publishedAt: field(item, 'publishedAt', nullable(instant), path),
+    ...(image ? { image } : {}),
   };
 }
 

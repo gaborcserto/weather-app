@@ -4,6 +4,7 @@ import type {
   CurrentWeatherSummary,
   WeatherBatchItem,
   NewsArticle,
+  NewsArticleImage,
   NewsResponse,
   NewsSource,
   NewsSourceOutcome,
@@ -260,22 +261,59 @@ export function fixtureNewsCatalog(): { sources: NewsSource[] } {
 }
 
 /**
+ * Fixture article images: "mixed" gives most articles a local image, leaves some text-only and
+ * points one at a missing file; "none" omits every image; "broken" points every image at a
+ * missing file.
+ */
+export type NewsImageMode = 'mixed' | 'none' | 'broken';
+
+export function newsImageMode(value: string | null): NewsImageMode {
+  return value === 'none' || value === 'broken' ? value : 'mixed';
+}
+
+/** Local stand-ins for publisher images, served only by the fixtures build. */
+function fixtureImage(mode: NewsImageMode, index: number): NewsArticleImage | undefined {
+  const origin = globalThis.location.origin;
+  const missing = { url: `${origin}/fixture-images/missing.svg`, width: 1600, height: 900 };
+
+  if (mode === 'none' || (mode === 'mixed' && index % 5 === 3)) {
+    return undefined;
+  }
+
+  if (mode === 'broken' || index === 1) {
+    return missing;
+  }
+
+  return { url: `${origin}/fixture-images/news-${(index % 4) + 1}.svg`, width: 1600, height: 900 };
+}
+
+/**
  * Example headlines for the requested sources. "news=partial" reports the second requested source
  * as unavailable; every value is invented for visual review.
  */
-export function fixtureNews(ids: readonly string[], partial: boolean): NewsResponse {
+export function fixtureNews(
+  ids: readonly string[],
+  { partial, images }: { readonly partial: boolean; readonly images: NewsImageMode },
+): NewsResponse {
   const requested = SOURCES.filter((source) => ids.includes(source.id));
   const failed = partial ? requested[1]?.id : undefined;
   const available = requested.filter((source) => source.id !== failed);
   const articles: NewsArticle[] = HEADLINES.flatMap((title, index) =>
-    available.slice(index % 2, (index % 2) + 3).map((source, offset) => ({
-      id: `${source.id}-${index}-${offset}`,
-      sourceId: source.id,
-      title,
-      url: `https://example.com/${source.id}/${index}`,
-      publishedAt:
-        offset === 2 ? null : new Date(Date.UTC(2026, 11, 8, 9 + index, offset * 7)).toISOString(),
-    })),
+    available.slice(index % 2, (index % 2) + 3).map((source, offset) => {
+      const image = fixtureImage(images, index * 3 + offset);
+
+      return {
+        id: `${source.id}-${index}-${offset}`,
+        sourceId: source.id,
+        title,
+        url: `https://example.com/${source.id}/${index}`,
+        publishedAt:
+          offset === 2
+            ? null
+            : new Date(Date.UTC(2026, 11, 8, 9 + index, offset * 7)).toISOString(),
+        ...(image ? { image } : {}),
+      };
+    }),
   );
 
   return {

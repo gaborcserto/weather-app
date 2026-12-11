@@ -2,12 +2,13 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
 import type { CurrentWeather } from '../../dashboard.types';
+import { arcPoint } from './arc-geometry';
 import { WeatherDetails } from './details';
 import { UV_GAUGE_BANDS } from './measurement-scales';
-import { arcPoint, gaugeSegments, windArrowRotation } from './measurement-visual';
+import { gaugeSegments, sparkline, windArrowRotation } from './measurement-visual';
 import type { Measurement } from './measurements';
 
-const base = { caption: null, notes: [], level: null } as const;
+const base = { caption: null, notes: [], notesTitle: null, step: null } as const;
 const cards: Measurement[] = [
   {
     ...base,
@@ -36,16 +37,17 @@ const cards: Measurement[] = [
     value: '0',
     unit: null,
     caption: 'Low',
-    level: 1,
+    step: 1,
     fraction: 0,
   },
   {
     ...base,
-    kind: 'visibility',
-    label: 'Visibility',
-    icon: 'lucideEye',
+    kind: 'cloud-cover',
+    label: 'Cloud cover',
+    icon: 'lucideCloud',
     value: null,
-    unit: 'km',
+    unit: '%',
+    fraction: null,
   },
   {
     ...base,
@@ -54,8 +56,14 @@ const cards: Measurement[] = [
     icon: 'lucideGauge',
     value: '1,013',
     unit: 'hPa',
+    caption: 'Falling',
+    notes: ['-2 hPa over the last 3 hours'],
     fraction: 0.4,
-    scaleLabels: ['Low', 'High'],
+    history: [
+      { share: 0, pressure: 1015 },
+      { share: 0.5, pressure: 1014 },
+      { share: 1, pressure: 1013 },
+    ],
   },
   {
     ...base,
@@ -64,8 +72,12 @@ const cards: Measurement[] = [
     icon: 'lucideCloudRain',
     value: '0.4',
     unit: 'mm',
-    notes: ['Hourly chance up to 60%', 'Today 1.2 mm'],
+    caption: 'Last 15 min',
+    notes: ['Total 1.2 mm'],
+    notesTitle: 'Today’s forecast',
     chance: 0.6,
+    chanceLabel: '60%',
+    chanceDescription: 'Maximum hourly precipitation probability today: 60%',
   },
   {
     ...base,
@@ -75,8 +87,27 @@ const cards: Measurement[] = [
     value: '47',
     unit: 'European AQI',
     caption: 'Moderate',
-    level: 3,
+    step: 3,
     fraction: 0.47,
+  },
+  {
+    ...base,
+    kind: 'sun',
+    label: 'Sunrise & sunset',
+    icon: 'lucideSunrise',
+    value: '9h 47m daylight',
+    unit: null,
+    solar: {
+      phase: 'day',
+      polar: false,
+      progress: 0.25,
+      endpoints: [
+        { name: 'Sunrise', time: '07:12' },
+        { name: 'Sunset', time: '16:59' },
+      ],
+      summary: '9h 47m daylight',
+      description: 'A quarter of the daylight has passed',
+    },
   },
 ];
 
@@ -97,6 +128,16 @@ function weather(measurements: readonly Measurement[]): CurrentWeather {
     windDrift: 0,
     measurements,
   };
+}
+
+/** The sample cards with one card replaced by a variant of itself. */
+function withCard<K extends Measurement['kind']>(
+  kind: K,
+  change: (card: Measurement & { readonly kind: K }) => Measurement,
+): Measurement[] {
+  return cards.map((card) =>
+    card.kind === kind ? change(card as Measurement & { readonly kind: K }) : card,
+  );
 }
 
 async function render(value: CurrentWeather | null): Promise<HTMLElement> {
@@ -134,16 +175,17 @@ describe('WeatherDetails', () => {
     expect(value('air-quality')).toBe('47 European AQI');
   });
 
-  it('states risk categories in text alongside their level colour', async () => {
+  it('states gauge categories in text alongside their colour step', async () => {
     const element = await render(weather(cards));
     const quality = element.querySelector('[data-kind="air-quality"]');
 
-    expect(quality?.getAttribute('data-level')).toBe('3');
+    expect(quality?.getAttribute('data-step')).toBe('3');
     expect(quality?.querySelector('.caption.rated')?.textContent).toBe('Moderate');
-    expect(quality?.querySelector('.band.current')?.getAttribute('data-level')).toBe('3');
+    expect(quality?.querySelector('.band.current')?.getAttribute('data-step')).toBe('3');
+    expect(element.querySelector('[data-kind="wind"]')?.hasAttribute('data-step')).toBe(false);
   });
 
-  it('marks every card with its kind, which selects the accent colour', async () => {
+  it('marks every card with its kind for layout', async () => {
     const element = await render(weather(cards));
     const kinds = [...element.querySelectorAll('li.card')].map((card) =>
       card.getAttribute('data-kind'),
@@ -153,37 +195,112 @@ describe('WeatherDetails', () => {
     expect(element.querySelector('[data-surface]')).toBeNull();
   });
 
-  it('labels the pressure scale in words rather than technical units', async () => {
+  it('draws recent pressure as a sparkline and states the tendency in words', async () => {
     const element = await render(weather(cards));
     const pressure = element.querySelector('[data-kind="pressure"]');
+    const marker = pressure?.querySelector('.sparkline .marker');
 
-    expect(
-      [...(pressure?.querySelectorAll('.ends span') ?? [])].map((end) => end.textContent),
-    ).toEqual(['Low', 'High']);
-    expect(pressure?.querySelector<HTMLElement>('.scale .marker')?.style.insetInlineStart).toBe(
-      '40%',
-    );
+    expect(pressure?.querySelector('.caption')?.textContent).toBe('Falling');
+    expect(pressure?.querySelector('.notes p')?.textContent).toBe('-2 hPa over the last 3 hours');
+    expect(pressure?.querySelector('.spark-line')?.getAttribute('d')).toBe('M9 19L50 29L91 39');
+    expect([marker?.getAttribute('cx'), marker?.getAttribute('cy')]).toEqual(['91', '39']);
+    expect(pressure?.querySelector('.arc-track')).toBeNull();
   });
 
-  it('keeps precipitation units and period, with the hourly chance bar captioned first', async () => {
+  it('keeps the plain pressure dial when there is no recent history', async () => {
+    const element = await render(
+      weather(withCard('pressure', (card) => ({ ...card, caption: null, notes: [], history: [] }))),
+    );
+    const pressure = element.querySelector('[data-kind="pressure"]');
+    const marker = pressure?.querySelector('.arc .marker');
+
+    expect(pressure?.querySelector('.sparkline, .caption, .notes')).toBeNull();
+    expect(pressure?.querySelector('.arc-track')).not.toBeNull();
+    expect(Number(marker?.getAttribute('cx'))).toBeCloseTo(arcPoint(0.4).x);
+    expect(Number(marker?.getAttribute('cy'))).toBeCloseTo(arcPoint(0.4).y);
+  });
+
+  it.each([
+    [0, 'Clear', 'inset(100% 0'],
+    [0.4, 'Partly cloudy', 'inset(60% 0'],
+    [1, 'Overcast', 'inset(0% 0'],
+  ])('fills the cloud from the bottom to %d of its height', async (fraction, caption, inset) => {
+    const element = await render(
+      weather(
+        withCard('cloud-cover', (card) => ({
+          ...card,
+          value: String(fraction * 100),
+          caption,
+          fraction,
+        })),
+      ),
+    );
+    const cloud = element.querySelector('[data-kind="cloud-cover"]');
+    const fill = cloud?.querySelector<SVGPathElement>('.cloud .accent-fill');
+
+    expect(cloud?.querySelector('.caption')?.textContent).toBe(caption);
+    // The browser may shorten the repeated zero insets.
+    expect(fill?.style.clipPath.startsWith(inset)).toBe(true);
+    expect(cloud?.querySelectorAll('.cloud .track-fill, .cloud .outline')).toHaveLength(2);
+  });
+
+  it('separates the precipitation amount from the labelled chance indicator', async () => {
     const element = await render(weather(cards));
     const precipitation = element.querySelector('[data-kind="precipitation"]');
 
     expect(precipitation?.querySelector('.value')?.textContent?.trim()).toBe('0.4 mm');
-    expect(precipitation?.querySelector<HTMLElement>('.bar .fill')?.style.inlineSize).toBe('60%');
+    expect(precipitation?.querySelector('.ring-fill')?.getAttribute('stroke-dasharray')).toBe(
+      '60 100',
+    );
+    expect(precipitation?.querySelector('.ring-value')?.textContent).toBe('60%');
+    expect(precipitation?.querySelector('.ring-name')?.textContent).toBe('Chance');
+    expect(precipitation?.querySelector('.caption')?.textContent).toBe('Last 15 min');
     expect(
       [...(precipitation?.querySelectorAll('.notes p') ?? [])].map((note) => note.textContent),
-    ).toEqual(['Hourly chance up to 60%', 'Today 1.2 mm']);
+    ).toEqual(['Today’s forecast', 'Total 1.2 mm']);
+    expect(precipitation?.querySelector('.notes p')?.classList).toContain('notes-title');
+    expect(precipitation?.querySelector('.notes [role=img]')?.getAttribute('aria-label')).toBe(
+      'Maximum hourly precipitation probability today: 60%',
+    );
+    expect(precipitation?.querySelector('.body .ring')).toBeNull();
+  });
+
+  it('keeps the forecast visible when the measured precipitation is unavailable', async () => {
+    const element = await render(
+      weather(withCard('precipitation', (card) => ({ ...card, value: null, caption: null }))),
+    );
+    const precipitation = element.querySelector('[data-kind="precipitation"]');
+
+    expect(precipitation?.querySelector('.missing')?.textContent).toBe('Not available');
+    expect(precipitation?.querySelector('.notes [role=img]')?.getAttribute('aria-label')).toBe(
+      'Maximum hourly precipitation probability today: 60%',
+    );
+    expect(precipitation?.querySelector('.notes')?.textContent).toContain('Total 1.2 mm');
+  });
+
+  it('renders the sun card with its period summary and named arc endpoints', async () => {
+    const element = await render(weather(cards));
+    const sun = element.querySelector('[data-kind="sun"]');
+
+    expect(sun?.querySelector('.summary')?.textContent).toBe('9h 47m daylight');
+    expect(sun?.querySelector('app-sun-path')).not.toBeNull();
+    expect([...(sun?.querySelectorAll('dt') ?? [])].map((term) => term.textContent)).toEqual([
+      'Sunrise',
+      'Sunset',
+    ]);
+    expect(sun?.querySelector('.visually-hidden')?.textContent).toBe(
+      'A quarter of the daylight has passed',
+    );
   });
 
   it('marks missing measurements as unavailable without a value or visual', async () => {
     const element = await render(weather(cards));
-    const visibility = element.querySelector('[data-kind="visibility"]');
+    const cloud = element.querySelector('[data-kind="cloud-cover"]');
 
-    expect([...(visibility?.classList ?? [])]).toEqual(['card', 'unavailable']);
-    expect(visibility?.querySelector('.missing')?.textContent).toBe('Not available');
-    expect(visibility?.querySelector('.notes')).toBeNull();
-    expect(visibility?.querySelector('.value, app-measurement-visual')).toBeNull();
+    expect([...(cloud?.classList ?? [])]).toEqual(['card', 'unavailable']);
+    expect(cloud?.querySelector('.missing')?.textContent).toBe('Not available');
+    expect(cloud?.querySelector('.notes')).toBeNull();
+    expect(cloud?.querySelector('.value, app-measurement-visual')).toBeNull();
   });
 
   it('marks a measured zero UV index at the start of the low band', async () => {
@@ -192,9 +309,9 @@ describe('WeatherDetails', () => {
 
     expect(marker?.getAttribute('cx')).toBe('10');
     expect(marker?.getAttribute('cy')).toBe('50');
-    expect(
-      element.querySelector('[data-kind="uv"] .band.current')?.getAttribute('data-level'),
-    ).toBe('1');
+    expect(element.querySelector('[data-kind="uv"] .band.current')?.getAttribute('data-step')).toBe(
+      '1',
+    );
   });
 
   it('rotates the wind arrow towards where the wind blows', async () => {
@@ -228,11 +345,33 @@ describe('measurement visual geometry', () => {
     expect(arcPoint(1.4)).toEqual(arcPoint(1));
   });
 
+  it('draws a sparkline only from at least two values', () => {
+    expect(sparkline([])).toBeNull();
+    expect(sparkline([{ share: 1, pressure: 1013 }])).toBeNull();
+  });
+
+  it('keeps small changes nearly flat and stretches larger ones over the box', () => {
+    const small = sparkline([
+      { share: 0, pressure: 1012 },
+      { share: 1, pressure: 1013 },
+    ]);
+    const large = sparkline([
+      { share: 0, pressure: 1000 },
+      { share: 0.5, pressure: 1010 },
+      { share: 1, pressure: 1005 },
+    ]);
+
+    expect(small?.line).toBe('M9 34L91 24');
+    expect(large?.line).toBe('M9 49L50 9L91 29');
+    expect(large?.area).toBe('M9 49L50 9L91 29L91 49L9 49Z');
+    expect(large?.end).toEqual({ x: 91, y: 29 });
+  });
+
   it('lays category segments end to end with a small gap between neighbours', () => {
     const segments = gaugeSegments(UV_GAUGE_BANDS);
 
-    expect(segments.map(({ level }) => level)).toEqual([1, 3, 4, 5, 6]);
-    expect(segments[0]).toEqual({ offset: 0, length: (2.5 / 11) * 100 - 1.5, level: 1 });
+    expect(segments.map(({ step }) => step)).toEqual([1, 2, 3, 4, 5]);
+    expect(segments[0]).toEqual({ offset: 0, length: (2.5 / 11) * 100 - 1.5, step: 1 });
     expect(segments.at(-1)?.offset).toBeCloseTo((10.5 / 11) * 100);
     expect(segments.at(-1)?.length).toBeCloseTo((0.5 / 11) * 100);
   });

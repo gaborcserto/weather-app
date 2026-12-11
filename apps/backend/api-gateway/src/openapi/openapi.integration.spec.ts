@@ -10,6 +10,7 @@ const publicPaths = [
   '/api/v1/calendar/holidays',
   '/api/v1/calendar/namedays',
   '/api/v1/calendar/ping',
+  '/api/v1/geocoding/locations/{id}',
   '/api/v1/geocoding/ping',
   '/api/v1/geocoding/reverse',
   '/api/v1/geocoding/search',
@@ -167,7 +168,24 @@ function assertGeocodingAndCalendarSchemas(document: GatewayOpenApiDocument): vo
       }),
     ]),
   );
+  const lookup = document.paths['/api/v1/geocoding/locations/{id}'].get.parameters;
+  expect(lookup).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({
+        name: 'id',
+        in: 'path',
+        required: true,
+        schema: expect.objectContaining({ type: 'integer', minimum: 1 }),
+      }),
+      expect.objectContaining({
+        name: 'language',
+        required: true,
+        schema: { enum: ['hu', 'en'], type: 'string' },
+      }),
+    ]),
+  );
   expect(document.components.schemas.GeocodingLocationModel.properties).toMatchObject({
+    id: { type: 'number' },
     country: { type: 'string', nullable: true },
     countryCode: { type: 'string', nullable: true },
   });

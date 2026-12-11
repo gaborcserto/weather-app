@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 
 import {
   InvalidGeocodingRequestError,
+  validateGeocodingLookup,
   validateGeocodingReverse,
   validateGeocodingSearch,
 } from '../index';
@@ -57,5 +58,27 @@ describe('reverse geocoding request validation', () => {
     ['array payload', [47.5, 19]],
   ])('rejects %s', (_name, input) => {
     expect(() => validateGeocodingReverse(input)).toThrow(InvalidGeocodingRequestError);
+  });
+});
+
+describe('geocoding lookup validation', () => {
+  it('accepts a positive safe integer identifier and a supported language', () => {
+    expect(validateGeocodingLookup({ id: 2761369, language: 'hu', extra: true })).toEqual({
+      id: 2761369,
+      language: 'hu',
+    });
+  });
+
+  it.each([
+    ['zero', { id: 0, language: 'en' }],
+    ['negative', { id: -1, language: 'en' }],
+    ['fraction', { id: 1.5, language: 'en' }],
+    ['unsafe integer', { id: Number.MAX_SAFE_INTEGER + 1, language: 'en' }],
+    ['string identifier', { id: '2761369', language: 'en' }],
+    ['unsupported language', { id: 1, language: 'de' }],
+    ['missing language', { id: 1 }],
+    ['array', [1, 'en']],
+  ])('rejects a %s', (_name, input) => {
+    expect(() => validateGeocodingLookup(input)).toThrow(InvalidGeocodingRequestError);
   });
 });

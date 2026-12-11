@@ -44,7 +44,10 @@ describe('OpenMeteoClient', () => {
     expect(request.searchParams.get('precipitation_unit')).toBe('mm');
     expect(request.searchParams.get('current')).toContain('wind_gusts_10m');
     expect(request.searchParams.get('current')).toContain('uv_index');
-    expect(request.searchParams.get('hourly')).toBe('visibility,dew_point_2m');
+    expect(request.searchParams.get('hourly')).toBe('visibility,dew_point_2m,pressure_msl');
+    // Hourly values end at the current hour and reach back over the pressure history only.
+    expect(request.searchParams.get('past_hours')).toBe('6');
+    expect(request.searchParams.get('forecast_hours')).toBe('1');
     expect(request.searchParams.get('daily')).toContain('sunrise');
     expect(result.current).toEqual(validPayload.current);
   });

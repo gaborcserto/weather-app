@@ -238,7 +238,7 @@ describe('currentWeatherView', () => {
     const view = currentWeatherView(tokyo, weather(tokyo), null, { ...context, language: 'en' });
 
     expect(view).toMatchObject({ temperature: null, condition: null, icon: null });
-    expect(view.measurements).toHaveLength(9);
+    expect(view.measurements).toHaveLength(8);
     expect(view.measurements.every((measurement) => measurement.value === null)).toBe(true);
     expect(view.extremes).toBeUndefined();
   });

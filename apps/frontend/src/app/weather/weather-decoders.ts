@@ -3,6 +3,7 @@ import type {
   CurrentWeather,
   CurrentWeatherSummary,
   DailyForecast,
+  PressureSample,
   WeatherBatchItem,
   WeatherBatchResponse,
   WeatherCondition,
@@ -33,6 +34,8 @@ import { freshness } from '../core/http/freshness';
 
 /** The Weather service requests 14 local dates; longer forecasts are rejected. */
 export const FORECAST_DAY_LIMIT = 14;
+/** Six hours of history and the last full hour. */
+const PRESSURE_HISTORY_LIMIT = 7;
 
 const CONDITIONS = [
   'clear',
@@ -128,6 +131,12 @@ function currentWeather(value: unknown, path: string): CurrentWeather {
     relativeHumidityPercent: read('relativeHumidityPercent'),
     dewPoint: read('dewPoint'),
     pressure: read('pressure'),
+    pressureHistory: field(
+      source,
+      'pressureHistory',
+      array(pressureSample, PRESSURE_HISTORY_LIMIT),
+      path,
+    ),
     windSpeed: read('windSpeed'),
     windDirectionDegrees: read('windDirectionDegrees'),
     windGust: read('windGust'),
@@ -138,6 +147,15 @@ function currentWeather(value: unknown, path: string): CurrentWeather {
     uvIndex: read('uvIndex'),
     weather: field(source, 'weather', conditionInfo, path),
     observedAt: field(source, 'observedAt', instant, path),
+  };
+}
+
+function pressureSample(value: unknown, path: string): PressureSample {
+  const source = record(value, path);
+
+  return {
+    time: field(source, 'time', instant, path),
+    pressure: field(source, 'pressure', amount, path),
   };
 }
 

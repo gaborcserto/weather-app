@@ -37,10 +37,10 @@ import { NewsSources } from './news-sources';
               ? locale.text().newsCatalogError
               : locale.text().newsCatalogLoading
           "
+          [heading]="locale.text().sectionErrorTitle"
+          [retryLabel]="locale.text().retry"
+          (retry)="catalog.retry()"
         />
-        @if (catalog.status() === 'error') {
-          <button type="button" (click)="catalog.retry()">{{ locale.text().retry }}</button>
-        }
       </section>
     }
   `,

@@ -4,6 +4,7 @@ import { providerJsonRequest, ProviderTransportError } from '@weather-news/backe
 import type { UnitSystem } from '@weather-news/contracts';
 
 import { openMeteoConfig, type OpenMeteoClientOptions } from '../../config/weather.config';
+import { PRESSURE_HISTORY_HOURS } from './open-meteo.pressure-history';
 import type { OpenMeteoAirQualityResponse, OpenMeteoForecastResponse } from './open-meteo.types';
 
 export type { OpenMeteoClientOptions } from '../../config/weather.config';
@@ -23,7 +24,11 @@ const CURRENT = [
   'uv_index',
 ];
 
-const HOURLY = ['visibility', 'dew_point_2m'];
+/**
+ * Hourly values cover the pressure history window up to and including the current hour; the daily
+ * forecast keeps its own 14-day range.
+ */
+const HOURLY = ['visibility', 'dew_point_2m', 'pressure_msl'];
 const MAX_RESPONSE_BYTES = 1024 * 1024;
 const MAX_AIR_QUALITY_RESPONSE_BYTES = 64 * 1024;
 
@@ -138,6 +143,8 @@ export class OpenMeteoClient {
       longitude: String(longitude),
       current: CURRENT.join(','),
       hourly: HOURLY.join(','),
+      past_hours: String(PRESSURE_HISTORY_HOURS),
+      forecast_hours: '1',
       daily: DAILY.join(','),
       forecast_days: '14',
       timezone: 'auto',

@@ -15,6 +15,8 @@ describe('contract constant mirror', () => {
     'NEWS_ARTICLE_ID_MAX_LENGTH',
     'NEWS_HEADLINE_MAX_LENGTH',
     'NEWS_ARTICLE_URL_MAX_LENGTH',
+    'NEWS_IMAGE_URL_MAX_LENGTH',
+    'NEWS_IMAGE_DIMENSION_MAX',
     'NEWS_UNAVAILABLE_REASONS',
   ] as const)('matches the contract value of %s', (name) => {
     expect(mirror[name]).toEqual(contracts[name]);

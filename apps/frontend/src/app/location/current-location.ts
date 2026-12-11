@@ -160,9 +160,12 @@ export class CurrentLocation {
     const latitude = roundCoordinate(coords.latitude);
     const longitude = roundCoordinate(coords.longitude);
 
-    return this.api.reverse(latitude, longitude, this.locale.language()).pipe(
+    const language = this.locale.language();
+
+    return this.api.reverse(latitude, longitude, language).pipe(
       switchMap(({ location }) => {
-        const saved = location && toSavedLocation({ ...location, latitude, longitude }, 'position');
+        const saved =
+          location && toSavedLocation({ ...location, latitude, longitude }, language, 'position');
 
         return saved ? of(saved) : throwError(() => new PositionError('not-found'));
       }),

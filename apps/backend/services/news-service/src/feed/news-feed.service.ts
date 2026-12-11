@@ -1,7 +1,8 @@
-﻿import { Injectable, type OnModuleDestroy } from '@nestjs/common';
+﻿import { Inject, Injectable, type OnModuleDestroy } from '@nestjs/common';
 
 import type { DataFreshness, NewsArticle } from '@weather-news/contracts';
 
+import { NEWS_IMAGES_ENABLED } from '../sources/news-images.config';
 import { NewsSourceRegistry } from '../sources/news-source.registry';
 import { processNewsFeed } from './parsing/news-feed.parser';
 import { FeedRequestError, NewsFeedClient } from './transport/news-feed.client';
@@ -25,6 +26,7 @@ export class NewsFeedService implements OnModuleDestroy {
   constructor(
     private readonly registry: NewsSourceRegistry,
     private readonly client: NewsFeedClient,
+    @Inject(NEWS_IMAGES_ENABLED) private readonly imagesEnabled = false,
   ) {}
 
   onModuleDestroy(): void {
@@ -53,7 +55,7 @@ export class NewsFeedService implements OnModuleDestroy {
     const retrievedAt = new Date().toISOString();
 
     return {
-      articles: processNewsFeed(body, source),
+      articles: processNewsFeed(body, source, this.imagesEnabled),
       freshness: { retrievedAt, staleAt: retrievedAt, isStale: false },
     };
   }

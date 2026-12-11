@@ -40,6 +40,17 @@ export class FavoritesStore {
     return true;
   }
 
+  /** Replaces saved favorites with a richer copy of the same location, keeping their order. */
+  refine(location: SavedLocation): void {
+    if (!this.state().some((entry) => entry.location.id === location.id)) {
+      return;
+    }
+
+    this.state.update((entries) =>
+      entries.map((entry) => (entry.location.id === location.id ? { location } : entry)),
+    );
+  }
+
   remove(id: string): void {
     this.state.update((entries) => entries.filter((entry) => entry.location.id !== id));
   }

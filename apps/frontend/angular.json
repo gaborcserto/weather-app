@@ -55,6 +55,17 @@
             "fixtures": {
               "browser": "browser-fixtures/main.ts",
               "tsConfig": "browser-fixtures/tsconfig.json",
+              "assets": [
+                {
+                  "glob": "**/*",
+                  "input": "public"
+                },
+                {
+                  "glob": "*.svg",
+                  "input": "browser-fixtures/images",
+                  "output": "fixture-images"
+                }
+              ],
               "optimization": false,
               "sourceMap": true
             }

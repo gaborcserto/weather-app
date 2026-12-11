@@ -9,6 +9,7 @@ export type {
   WeatherConditionInfo,
   PrecipitationIntensity,
   CurrentWeather,
+  PressureSample,
   AirQuality,
   DailyForecast,
   WeatherSection,
@@ -33,6 +34,8 @@ export type {
   GeocodingUnavailableReason,
   GeocodingLanguage,
   GeocodingLocation,
+  GeocodingLookupRequest,
+  GeocodingLookupResponse,
   GeocodingReverseRequest,
   GeocodingReverseResponse,
   GeocodingSearchRequest,
@@ -41,6 +44,8 @@ export type {
 export { geocodingPatterns, GEOCODING_RESULT_LIMIT } from './geocoding/geocoding.patterns';
 export {
   InvalidGeocodingRequestError,
+  isLocationId,
+  validateGeocodingLookup,
   validateGeocodingReverse,
   validateGeocodingSearch,
 } from './geocoding/geocoding.validation';
@@ -83,6 +88,7 @@ export type {
   NewsSourceRegion,
   NewsSourceCatalog,
   NewsArticle,
+  NewsArticleImage,
   NewsRequest,
   NewsTcpRequest,
   NewsCatalogTcpRequest,
@@ -100,6 +106,8 @@ export {
   NEWS_ARTICLE_ID_MAX_LENGTH,
   NEWS_HEADLINE_MAX_LENGTH,
   NEWS_ARTICLE_URL_MAX_LENGTH,
+  NEWS_IMAGE_URL_MAX_LENGTH,
+  NEWS_IMAGE_DIMENSION_MAX,
 } from './news/news.patterns';
 export {
   InvalidNewsRequestError,
@@ -107,4 +115,5 @@ export {
   isNewsSourceId,
   validateNewsRequest,
   validateNewsArticle,
+  isNewsArticleImage,
 } from './news/news.validation';

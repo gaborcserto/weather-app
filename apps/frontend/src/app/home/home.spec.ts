@@ -1,5 +1,6 @@
 import { ApplicationRef, signal, WritableSignal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -7,7 +8,9 @@ import type { DailyCalendarResponse, NewsSource, WeatherResponse } from '@weathe
 
 import { ApiFailure } from '../core/http/api-failure';
 import { FavoritesStore } from '../favorites/favorites-store';
+import { LanguageService } from '../language.service';
 import { SavedLocation } from '../location/location';
+import { SelectedLocation } from '../location/selected-location';
 import { NewsApi } from '../news/news-api';
 import { NewsSources } from '../news/news-sources';
 import { DashboardWeather, DashboardWeatherState } from '../weather/dashboard-weather';
@@ -78,6 +81,7 @@ function response(overrides: Partial<WeatherResponse> = {}): WeatherResponse {
         relativeHumidityPercent: 65,
         dewPoint: null,
         pressure: 1012,
+        pressureHistory: [],
         windSpeed: 9,
         windDirectionDegrees: null,
         windGust: null,
@@ -161,13 +165,28 @@ beforeEach(() => {
   };
   TestBed.configureTestingModule({
     providers: [
+      provideRouter([]),
       { provide: DashboardWeather, useValue: stub },
       // Optional sections load through their own owners; keep them off the network.
       {
         provide: NewsApi,
         useValue: {
           sources: () => of({ sources: [exampleSource] }),
-          articles: () => of({ articles: [], sources: [] }),
+          // The dashboard shows only headlines with an image.
+          articles: () =>
+            of({
+              articles: [
+                {
+                  id: 'example-1',
+                  sourceId: exampleSource.id,
+                  title: 'Example headline',
+                  url: 'https://example.com/news/1',
+                  publishedAt: null,
+                  image: { url: 'https://img.example.com/1.jpg', width: 1600, height: 900 },
+                },
+              ],
+              sources: [],
+            }),
         },
       },
       { provide: WeatherApi, useValue: { currentBatch: () => of([]) } },
@@ -227,10 +246,11 @@ it('displays measurements, local time and calendar information without inventing
   expect(text).toContain('Low: 4°');
   expect(text).toContain('Example');
   expect(text).toContain('Holiday');
-  const visibility = element.querySelector('.card[data-kind="visibility"]');
-  expect(visibility?.classList).toContain('unavailable');
-  expect(visibility?.textContent).toContain('Not available');
-  expect(visibility?.querySelector('.value')).toBeNull();
+  expect(element.querySelector('.card[data-kind="visibility"]')).toBeNull();
+  const cloudCover = element.querySelector('.card[data-kind="cloud-cover"]');
+  expect(cloudCover?.classList).toContain('unavailable');
+  expect(cloudCover?.textContent).toContain('Not available');
+  expect(cloudCover?.querySelector('.value')).toBeNull();
 });
 
 it('converts only temperatures when Fahrenheit is selected', async () => {
@@ -349,6 +369,30 @@ describe('dashboard optional sections', () => {
     expect(!!element.querySelector('#news-heading')).toBe(news);
   });
 
+  it('shows at most four image headlines in the dashboard News section', async () => {
+    const headlines = Array.from({ length: 6 }, (_, index) => ({
+      id: `example-${index}`,
+      sourceId: exampleSource.id,
+      title: `Example headline ${index}`,
+      url: `https://example.com/news/${index}`,
+      publishedAt: null,
+      image: { url: `https://img.example.com/${index}.jpg`, width: 1600, height: 900 },
+    }));
+    TestBed.overrideProvider(NewsApi, {
+      useValue: {
+        sources: () => of({ sources: [exampleSource] }),
+        articles: () => of({ articles: headlines, sources: [] }),
+      },
+    });
+    TestBed.inject(NewsSources).restoreEnabled(['example']);
+    const fixture = TestBed.createComponent(Home);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(element.querySelector('#news-heading')).not.toBeNull();
+    expect(element.querySelectorAll('ul.grid.uniform > li img')).toHaveLength(4);
+  });
+
   it('shows saved favorites on the dashboard', async () => {
     const store = TestBed.inject(FavoritesStore);
     store.add(exampleLocation);
@@ -360,4 +404,40 @@ describe('dashboard optional sections', () => {
     ).not.toBeNull();
     expect(store.entries()).toHaveLength(1);
   });
+});
+
+it('switches the place and country heading with the language, without administrative regions', async () => {
+  const language = TestBed.inject(LanguageService);
+  const selected = TestBed.inject(SelectedLocation);
+  language.setLanguage('hu');
+  selected.select(exampleLocation);
+  stub.state.set(ready());
+  const fixture = TestBed.createComponent(Home);
+  await fixture.whenStable();
+  const element = fixture.nativeElement as HTMLElement;
+  const heading = () => element.querySelector('h1')?.textContent?.trim() ?? '';
+
+  expect(heading()).toContain('Example city');
+
+  selected.refine({
+    ...exampleLocation,
+    translations: {
+      hu: { name: 'Példaváros', country: 'Példaország', administrativeAreas: ['Példamegye'] },
+      en: {
+        name: 'Example City EN',
+        country: 'Example Country EN',
+        administrativeAreas: ['Example County'],
+      },
+    },
+  });
+  await fixture.whenStable();
+
+  expect(heading()).toBe('Példaváros, Példaország');
+
+  language.setLanguage('en');
+  await fixture.whenStable();
+
+  expect(heading()).toBe('Example City EN, Example Country EN');
+  expect(element.textContent).not.toContain('Example County');
+  expect(stub.retry).not.toHaveBeenCalled();
 });

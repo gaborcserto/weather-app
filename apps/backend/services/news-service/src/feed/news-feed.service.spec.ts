@@ -80,6 +80,35 @@ describe('NewsFeedService', () => {
     await expect(service.retrieve('test')).rejects.toEqual(new NewsXmlError('PROHIBITED'));
   });
 
+  it('delivers images only when enabled and defaults to disabled', async () => {
+    const imageSource: NewsSourceDefinition = {
+      ...source,
+      id: 'images',
+      images: { extraction: 'media', hosts: ['img.example.com'] },
+    };
+    const imageRegistry = new NewsSourceRegistry([imageSource]);
+    const imageClient = new NewsFeedClient(imageRegistry);
+    const feed = response(
+      '<rss version="2.0" xmlns:media="http://search.yahoo.com/mrss/"><channel><item><title>Good</title><link>https://example.com/story</link><media:thumbnail url="https://img.example.com/a.jpg"/></item></channel></rss>',
+    );
+    vi.spyOn(imageClient, 'get').mockResolvedValue(feed);
+
+    const enabled = new NewsFeedService(imageRegistry, imageClient, true);
+    const disabled = new NewsFeedService(imageRegistry, imageClient, false);
+    const unset = new NewsFeedService(imageRegistry, imageClient);
+
+    expect((await enabled.retrieve('images')).articles[0]?.image).toEqual({
+      url: 'https://img.example.com/a.jpg',
+      width: null,
+      height: null,
+    });
+    expect((await disabled.retrieve('images')).articles[0]).toEqual(
+      expect.not.objectContaining({ image: expect.anything() }),
+    );
+    expect((await disabled.retrieve('images')).articles[0]?.title).toBe('Good');
+    expect((await unset.retrieve('images')).articles[0]).not.toHaveProperty('image');
+  });
+
   it.each(['TIMEOUT', 'TOO_LARGE', 'INVALID_RESPONSE', 'UNAVAILABLE'] as const)(
     'preserves safe %s transport failures',
     async (code) => {

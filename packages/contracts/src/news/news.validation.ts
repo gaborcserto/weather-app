@@ -1,11 +1,15 @@
-import type { NewsArticle, NewsRequest } from './news.contracts';
+import type { NewsArticle, NewsArticleImage, NewsRequest } from './news.contracts';
 import {
   NEWS_ARTICLE_ID_MAX_LENGTH,
   NEWS_ARTICLE_URL_MAX_LENGTH,
   NEWS_HEADLINE_MAX_LENGTH,
+  NEWS_IMAGE_DIMENSION_MAX,
+  NEWS_IMAGE_URL_MAX_LENGTH,
   NEWS_SOURCE_ID_MAX_LENGTH,
   NEWS_SOURCE_SELECTION_LIMIT,
 } from './news.patterns';
+
+const IMAGE_KEYS: ReadonlySet<string> = new Set(['url', 'width', 'height']);
 
 export class InvalidNewsRequestError extends Error {
   constructor() {
@@ -54,7 +58,7 @@ export function validateNewsArticle(value: unknown): NewsArticle {
     throw new InvalidNewsArticleError();
   }
 
-  const { id, sourceId, title, url, publishedAt } = value;
+  const { id, sourceId, title, url, publishedAt, image } = value;
   if (
     typeof id !== 'string' ||
     !isSafeText(id, NEWS_ARTICLE_ID_MAX_LENGTH) ||
@@ -63,12 +67,51 @@ export function validateNewsArticle(value: unknown): NewsArticle {
     !isSafeText(title, NEWS_HEADLINE_MAX_LENGTH) ||
     typeof url !== 'string' ||
     !isSafeArticleUrl(url) ||
-    !isTimestamp(publishedAt)
+    !isTimestamp(publishedAt) ||
+    (image !== undefined && !isNewsArticleImage(image))
   ) {
     throw new InvalidNewsArticleError();
   }
 
-  return { id, sourceId, title, url, publishedAt };
+  return {
+    id,
+    sourceId,
+    title,
+    url,
+    publishedAt,
+    ...(image === undefined
+      ? {}
+      : { image: { url: image.url, width: image.width, height: image.height } }),
+  };
+}
+
+/**
+ * Validates image display metadata: an absolute HTTPS URL without credentials and optional
+ * positive dimensions. Which hosts a source may use is a service concern.
+ */
+export function isNewsArticleImage(value: unknown): value is NewsArticleImage {
+  if (!isRecord(value) || Object.keys(value).some((key) => !IMAGE_KEYS.has(key))) {
+    return false;
+  }
+
+  const { url, width, height } = value;
+
+  return (
+    typeof url === 'string' &&
+    isSafeUrl(url, NEWS_IMAGE_URL_MAX_LENGTH, ['https:']) &&
+    isDimension(width) &&
+    isDimension(height)
+  );
+}
+
+function isDimension(value: unknown): value is number | null {
+  return (
+    value === null ||
+    (typeof value === 'number' &&
+      Number.isInteger(value) &&
+      value > 0 &&
+      value <= NEWS_IMAGE_DIMENSION_MAX)
+  );
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -86,8 +129,12 @@ function isSafeText(value: string, limit: number): boolean {
 }
 
 function isSafeArticleUrl(value: string): boolean {
+  return isSafeUrl(value, NEWS_ARTICLE_URL_MAX_LENGTH, ['https:', 'http:']);
+}
+
+function isSafeUrl(value: string, maxLength: number, protocols: readonly string[]): boolean {
   if (
-    value.length > NEWS_ARTICLE_URL_MAX_LENGTH ||
+    value.length > maxLength ||
     !isWellFormed(value) ||
     /[\s\\]/u.test(value) ||
     hasControlCharacters(value)
@@ -98,11 +145,7 @@ function isSafeArticleUrl(value: string): boolean {
   try {
     const parsed = new URL(value);
 
-    return (
-      (parsed.protocol === 'https:' || parsed.protocol === 'http:') &&
-      !parsed.username &&
-      !parsed.password
-    );
+    return protocols.includes(parsed.protocol) && !parsed.username && !parsed.password;
   } catch {
     return false;
   }

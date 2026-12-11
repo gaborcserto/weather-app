@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { WEATHER_UNIT_PROFILES, type WeatherBatchItem } from '@weather-news/contracts';
 
+import { LanguageService } from '../language.service';
 import { SavedLocation } from '../location/location';
 import { SelectedLocation } from '../location/selected-location';
 import { TemperatureUnitPreference } from '../weather/temperature';
@@ -24,6 +25,18 @@ const budapest: SavedLocation = {
   administrativeAreas: ['Example Budapest'],
 };
 const szeged: SavedLocation = { ...budapest, id: 'HU:46.2530:20.1414', name: 'Example Szeged' };
+const berlin: SavedLocation = {
+  ...budapest,
+  id: 'DE:52.5244:13.4105',
+  name: 'Berlin',
+  country: 'Németország',
+  countryCode: 'DE',
+  administrativeAreas: ['Land Berlin'],
+  translations: {
+    hu: { name: 'Berlin', country: 'Németország', administrativeAreas: ['Land Berlin'] },
+    en: { name: 'Berlin', country: 'Germany', administrativeAreas: ['Land Berlin'] },
+  },
+};
 
 function snow(temperature: number): WeatherBatchItem {
   return {
@@ -130,6 +143,33 @@ describe('dashboard favorites synchronization', () => {
     expect(element.querySelector('[role=status]')?.textContent).toBe('Example Szeged selected.');
   });
 
+  it('switches card names and countries with the language without new weather requests', async () => {
+    const currentBatch = vi.fn(() => of([]));
+    TestBed.overrideProvider(WeatherApi, { useValue: { currentBatch } });
+    const language = TestBed.inject(LanguageService);
+    language.setLanguage('hu');
+    TestBed.inject(FavoritesStore).add(berlin);
+    const fixture = TestBed.createComponent(Favorites);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const place = (): string[] =>
+      [element.querySelector('h3'), element.querySelector('h3 + p')].map(
+        (node) => node?.textContent?.trim() ?? '',
+      );
+
+    expect(place()).toEqual(['Berlin', 'Németország']);
+
+    language.setLanguage('en');
+    await fixture.whenStable();
+
+    expect(place()).toEqual(['Berlin', 'Germany']);
+    expect(element.textContent).not.toContain('Land Berlin');
+    expect(element.querySelector('button.open')?.getAttribute('aria-label')).toBe(
+      'Show weather for Berlin',
+    );
+    expect(currentBatch).toHaveBeenCalledTimes(1);
+  });
+
   it('renders nothing for an empty list', async () => {
     TestBed.overrideProvider(WeatherApi, { useValue: { currentBatch: () => of([]) } });
     const fixture = TestBed.createComponent(Favorites);
@@ -231,6 +271,25 @@ describe('favorites management', () => {
     expect(element.querySelector('[role=status]')?.textContent).toContain(
       'Example Budapest was removed',
     );
+  });
+
+  it('names each favorite by place and country only, in the active language', async () => {
+    const language = TestBed.inject(LanguageService);
+    language.setLanguage('hu');
+    TestBed.inject(FavoritesStore).add(berlin);
+    const fixture = TestBed.createComponent(FavoritesManager);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const place = (): string => element.querySelector('.place')?.textContent ?? '';
+
+    expect(place()).toContain('Németország');
+    expect(place()).not.toContain('Land Berlin');
+
+    language.setLanguage('en');
+    await fixture.whenStable();
+
+    expect(element.querySelector('.place .detail')?.textContent).toBe('Germany');
+    expect(place()).not.toContain('Land Berlin');
   });
 
   it('shows guidance when no favorites are saved', async () => {

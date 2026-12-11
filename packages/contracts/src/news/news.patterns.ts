@@ -10,3 +10,6 @@ export const NEWS_SOURCE_ID_MAX_LENGTH = 64;
 export const NEWS_ARTICLE_ID_MAX_LENGTH = 256;
 export const NEWS_HEADLINE_MAX_LENGTH = 300;
 export const NEWS_ARTICLE_URL_MAX_LENGTH = 2048;
+export const NEWS_IMAGE_URL_MAX_LENGTH = 2048;
+/** Largest accepted image dimension in pixels; larger publisher values are treated as absent. */
+export const NEWS_IMAGE_DIMENSION_MAX = 10_000;

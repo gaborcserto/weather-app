@@ -22,6 +22,7 @@ import {
 import { GeocodingLocationModel, GeocodingResponseModel } from './models/geocoding.models';
 import {
   AvailableNewsSourceModel,
+  NewsArticleImageModel,
   NewsArticleModel,
   NewsCatalogModel,
   NewsResponseModel,
@@ -35,6 +36,7 @@ import {
   CurrentWeatherSummaryModel,
   DailyForecastModel,
   CurrentWeatherModel,
+  PressureSampleModel,
   UnavailableBatchItemModel,
   UnavailableWeatherModel,
   WeatherBatchRequestModel,
@@ -59,6 +61,7 @@ export const OPENAPI_MODELS = [
   CurrentWeatherModel,
   CurrentWeatherSummaryModel,
   DailyForecastModel,
+  PressureSampleModel,
   UnavailableBatchItemModel,
   UnavailableWeatherModel,
   WeatherBatchRequestModel,
@@ -82,6 +85,7 @@ export const OPENAPI_MODELS = [
   UnsupportedHolidaysModel,
   UnsupportedNamedaysResponseModel,
   AvailableNewsSourceModel,
+  NewsArticleImageModel,
   NewsArticleModel,
   NewsCatalogModel,
   NewsResponseModel,

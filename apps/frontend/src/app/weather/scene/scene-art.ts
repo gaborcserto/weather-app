@@ -162,35 +162,37 @@ function cloud(
 }
 
 /**
- * Cloud placement per depth layer. Clouds keep to the upper half of the sky, above the reading's
- * lower lines and the calendar. Clouds of one layer never share a column, so they cannot overlap
- * whatever the panel's aspect ratio. Each layer drifts by exactly one panel width and repeats, so a
- * cloud may overhang the right edge: its copy one width to the left completes it.
+ * Cloud placement per depth layer. Clouds drift across the whole width, so they keep to the band of
+ * sky between the place and date lines (about 5–16% of the height) and the large temperature
+ * (from about 36%): far clouds high in the band, near ones lower and larger, all smaller than the
+ * reading. Clouds of one layer never share a column, so they cannot overlap whatever the panel's
+ * aspect ratio. Each layer drifts by exactly one panel width and repeats, so a cloud may overhang
+ * the right edge: its copy one width to the left completes it.
  */
 export const CLOUD_LAYERS: readonly CloudLayer[] = [
   {
     name: 'far',
     clouds: [
-      cloud('small', 'few', [6, 4, 12]),
-      cloud('long', 'many', [30, 10, 24], true),
-      cloud('small', 'many', [58, 3, 10], true),
-      cloud('tall', 'few', [76, 8, 14]),
+      cloud('small', 'few', [6, 18, 10]),
+      cloud('long', 'many', [30, 19, 20], true),
+      cloud('small', 'many', [58, 17, 9], true),
+      cloud('tall', 'few', [76, 18, 12]),
     ],
   },
   {
     name: 'mid',
     clouds: [
-      cloud('wide', 'many', [-4, 14, 30]),
-      cloud('tall', 'few', [40, 4, 20], true),
-      cloud('long', 'many', [66, 22, 28]),
+      cloud('wide', 'many', [-4, 20, 24]),
+      cloud('tall', 'few', [40, 18, 16], true),
+      cloud('long', 'many', [66, 22, 22]),
     ],
   },
   {
     name: 'near',
     clouds: [
-      cloud('wide', 'few', [56, 19, 36], true),
-      cloud('tall', 'many', [14, 26, 26]),
-      cloud('small', 'many', [94, 34, 15], true),
+      cloud('wide', 'few', [56, 20, 28], true),
+      cloud('tall', 'many', [14, 22, 20]),
+      cloud('small', 'many', [94, 25, 12], true),
     ],
   },
 ];

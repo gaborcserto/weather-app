@@ -3,7 +3,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideHeart } from '@ng-icons/lucide';
 
 import { LanguageService } from '../language.service';
-import { SavedLocation } from '../location/location';
+import { localizedLocation, SavedLocation } from '../location/location';
 import { FAVORITES_LIMIT, FavoritesStore } from './favorites-store';
 
 /** The heart's feedback after a press; none on first render or when state is restored. */
@@ -48,8 +48,13 @@ export class FavoriteToggle {
   readonly savedEntry = computed(() => this.store.find(this.location()));
   readonly saved = computed(() => this.savedEntry() !== undefined);
 
+  /** The place name in the active language; labels and announcements use it. */
+  private readonly name = computed(
+    () => localizedLocation(this.location(), this.locale.language()).name,
+  );
+
   readonly label = computed(() => {
-    const name = this.location().name;
+    const name = this.name();
 
     if (this.saved()) {
       return this.locale.format('favoriteRemove', { name });
@@ -62,7 +67,7 @@ export class FavoriteToggle {
 
   toggle(): void {
     const location = this.location();
-    const name = location.name;
+    const name = this.name();
     const savedEntry = this.savedEntry();
 
     if (savedEntry) {

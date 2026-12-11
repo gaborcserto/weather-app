@@ -1,0 +1,20 @@
+// The one hover response every content card shares (News, Favorites and weather detail cards): a
+// slight lift through `scale` and a deeper, theme-aware shadow, with no border or colour change.
+// `scale` changes no layout, so neighbours and the News masonry stay put, and it composes with any
+// `transform` the card already has (the Favorites drag list moves rows with `transform`). Only
+// pointers that can hover precisely get it, so touch never leaves a card raised. Reduced motion
+// sets the scale tokens to 1 and the global styles shorten transitions, so the shadow still
+// deepens without movement. The raised card sits above its neighbours (cards are grid, flex or
+// positioned items, so `z-index` applies). Cards in a list being dragged do not lift (styles.scss).
+// The transition is inert without hover, so only the hover state needs the media query.
+@mixin lift($scale: var(--lift-scale)) {
+  transition: var(--lift-transition);
+
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      z-index: 1;
+      box-shadow: var(--shadow-lift);
+      scale: $scale;
+    }
+  }
+}

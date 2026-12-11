@@ -91,6 +91,53 @@ describe('preferences', () => {
     ]);
   });
 
+  it('restores bilingual names and the place ID with the stable identity', () => {
+    const translations = {
+      hu: { name: 'Budapest', country: 'Magyarország', administrativeAreas: ['Budapest'] },
+      en: { name: 'Budapest', country: 'Hungary', administrativeAreas: ['Budapest'] },
+    };
+    const preferences = parsePreferences({
+      lastLocation: { ...budapest, placeId: 3054643, translations },
+      favorites: [{ location: { ...budapest, placeId: 3054643, translations } }],
+    });
+
+    expect(preferences.lastLocation).toMatchObject({
+      id: 'HU:47.4980:19.0399',
+      name: 'Budapest',
+      placeId: 3054643,
+      translations,
+    });
+    expect(preferences.favorites[0]?.location).toEqual(preferences.lastLocation);
+  });
+
+  it('keeps legacy and partially or corruptly translated locations usable', () => {
+    const hu = { name: 'Budapest', country: 'Magyarország', administrativeAreas: [] };
+    const preferences = parsePreferences({
+      favorites: [
+        { location: budapest },
+        { location: { ...budapest, latitude: 1, translations: { hu } } },
+        {
+          location: {
+            ...budapest,
+            latitude: 2,
+            placeId: -4,
+            translations: { hu, en: { name: '', country: 1 }, de: hu },
+          },
+        },
+        { location: { ...budapest, latitude: 3, translations: 'broken' } },
+      ],
+    });
+    const locations = preferences.favorites.map((entry) => entry.location);
+
+    expect(locations).toHaveLength(4);
+    expect(locations[0]).not.toHaveProperty('translations');
+    expect(locations[0]).not.toHaveProperty('placeId');
+    expect(locations[1]?.translations).toEqual({ hu });
+    expect(locations[2]?.translations).toEqual({ hu });
+    expect(locations[2]).not.toHaveProperty('placeId');
+    expect(locations[3]).not.toHaveProperty('translations');
+  });
+
   it('keeps the stored news source selection order', () => {
     expect(parsePreferences({ newsSources: ['telex', 'cnn', '444'] }).newsSources).toEqual([
       'telex',

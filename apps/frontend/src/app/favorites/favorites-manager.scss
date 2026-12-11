@@ -1,3 +1,4 @@
+@use '../../styles/card-hover';
 @use 'favorite-card';
 
 :host {
@@ -49,6 +50,9 @@
   padding: 0.5rem 0.75rem;
   // The row's corner holds the actions; the tint and its other details stay.
   --atmosphere-cloud-display: none;
+
+  // Full-width rows lift less so their edges move about as far as a dashboard card's.
+  @include card-hover.lift(var(--lift-scale-wide));
 }
 .card:last-child {
   margin-block-end: 0;

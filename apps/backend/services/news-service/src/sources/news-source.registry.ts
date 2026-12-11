@@ -6,6 +6,7 @@
   type NewsSource,
 } from '@weather-news/contracts';
 
+import type { NewsImageConfiguration } from './news-source-images';
 import type { NewsSourceDefinition } from './news-sources';
 
 function validateDefinition(source: NewsSourceDefinition): void {
@@ -19,6 +20,7 @@ function validateDefinition(source: NewsSourceDefinition): void {
     !NEWS_SOURCE_REGIONS.includes(source.region) ||
     typeof source.enabled !== 'boolean' ||
     !validRedirectHosts(source.redirectHosts) ||
+    !validImages(source.images) ||
     !validFeedUrl(source.feedUrl)
   ) {
     throw new Error('Invalid news source definition');
@@ -51,33 +53,49 @@ function validFeedUrl(value: unknown): boolean {
   }
 }
 
-function validRedirectHosts(hosts: readonly string[] | undefined): boolean {
-  if (hosts === undefined) {
-    return true;
+/** A lowercase DNS hostname with at least one dot, no port and no trailing dot. */
+function validHostname(host: unknown): boolean {
+  if (typeof host !== 'string' || !/^[a-z0-9.-]+$/.test(host)) {
+    return false;
   }
 
+  try {
+    const url = new URL('https://' + host);
+
+    return (
+      url.hostname === host &&
+      !url.port &&
+      url.hostname.includes('.') &&
+      !url.hostname.endsWith('.')
+    );
+  } catch {
+    return false;
+  }
+}
+
+function validHostList(hosts: unknown): hosts is readonly string[] {
   return (
     Array.isArray(hosts) &&
     hosts.length <= 10 &&
     new Set(hosts).size === hosts.length &&
-    hosts.every((host) => {
-      if (typeof host !== 'string' || !/^[a-z0-9.-]+$/.test(host)) {
-        return false;
-      }
+    hosts.every(validHostname)
+  );
+}
 
-      try {
-        const url = new URL('https://' + host);
+function validRedirectHosts(hosts: readonly string[] | undefined): boolean {
+  return hosts === undefined || validHostList(hosts);
+}
 
-        return (
-          url.hostname === host &&
-          !url.port &&
-          url.hostname.includes('.') &&
-          !url.hostname.endsWith('.')
-        );
-      } catch {
-        return false;
-      }
-    })
+/** Image extraction needs a known strategy and at least one exact image host. */
+function validImages(images: NewsImageConfiguration | undefined): boolean {
+  if (images === undefined) {
+    return true;
+  }
+
+  const { extraction, hosts } = images;
+
+  return (
+    (extraction === 'media' || extraction === 'html') && validHostList(hosts) && hosts.length > 0
   );
 }
 
@@ -99,6 +117,14 @@ export class NewsSourceRegistry {
         Object.freeze({
           ...definition,
           redirectHosts: Object.freeze([...(definition.redirectHosts ?? [])]),
+          ...(definition.images
+            ? {
+                images: Object.freeze({
+                  ...definition.images,
+                  hosts: Object.freeze([...definition.images.hosts]),
+                }),
+              }
+            : {}),
         }),
       );
     }

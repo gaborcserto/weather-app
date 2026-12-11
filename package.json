@@ -17,7 +17,7 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "dev": "turbo run dev:preflight && turbo run dev dev:status",
+    "dev": "node scripts/dev.mjs",
     "dev:preflight": "node scripts/dev-startup.mjs preflight",
     "dev:status": "node scripts/dev-startup.mjs status",
     "prepare": "husky",

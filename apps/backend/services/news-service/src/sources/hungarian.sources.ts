@@ -9,6 +9,7 @@ export const hungarianNewsSources = [
     region: 'domestic',
     feedUrl: 'https://rss.rtl.hu/',
     enabled: true,
+    images: { extraction: 'media', hosts: ['cdn2.rtl.hu'] },
   },
   {
     id: 'hvg',
@@ -18,6 +19,10 @@ export const hungarianNewsSources = [
     region: 'domestic',
     feedUrl: 'https://hvg.hu/rss',
     enabled: true,
+    images: {
+      extraction: 'media',
+      hosts: ['img.hvg.hu'],
+    },
   },
   {
     id: '444',
@@ -27,6 +32,10 @@ export const hungarianNewsSources = [
     region: 'domestic',
     feedUrl: 'https://444.hu/feed',
     enabled: true,
+    images: {
+      extraction: 'html',
+      hosts: ['assets.4cdn.hu'],
+    },
   },
   {
     id: 'telex',
@@ -36,6 +45,7 @@ export const hungarianNewsSources = [
     region: 'domestic',
     feedUrl: 'https://telex.hu/rss',
     enabled: true,
+    images: { extraction: 'media', hosts: ['assets.telex.hu'] },
   },
   {
     id: 'index',
@@ -45,6 +55,10 @@ export const hungarianNewsSources = [
     region: 'domestic',
     feedUrl: 'https://index.hu/24ora/rss/',
     enabled: true,
+    images: {
+      extraction: 'media',
+      hosts: ['kep.index.hu'],
+    },
   },
   {
     id: 'portfolio',
@@ -54,6 +68,7 @@ export const hungarianNewsSources = [
     region: 'domestic',
     feedUrl: 'https://www.portfolio.hu/rss/all.xml',
     enabled: true,
+    images: { extraction: 'media', hosts: ['pcdn.hu'] },
   },
   {
     id: '24-hu',
@@ -63,6 +78,7 @@ export const hungarianNewsSources = [
     region: 'domestic',
     feedUrl: 'https://24.hu/feed/',
     enabled: true,
+    images: { extraction: 'media', hosts: ['s.24.hu'] },
   },
   {
     id: 'nepszava',
@@ -72,5 +88,6 @@ export const hungarianNewsSources = [
     region: 'domestic',
     feedUrl: 'https://nepszava.hu/feed',
     enabled: true,
+    images: { extraction: 'media', hosts: ['nepszava.hu'] },
   },
 ] satisfies readonly (NewsSourceDefinition & { readonly region: 'domestic' })[];

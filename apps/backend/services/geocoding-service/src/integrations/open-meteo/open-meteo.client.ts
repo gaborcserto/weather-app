@@ -1,7 +1,14 @@
 import { Injectable } from '@nestjs/common';
 
 import { providerJsonRequest, ProviderTransportError } from '@weather-news/backend-common';
-import type { GeocodingLanguage, GeocodingLocation } from '@weather-news/contracts';
+import {
+  isLocationId,
+  type GeocodingLanguage,
+  type GeocodingLocation,
+} from '@weather-news/contracts';
+
+const BASE_URL = 'https://geocoding-api.open-meteo.com/v1/';
+const MAX_RESPONSE_BYTES = 128 * 1024;
 
 @Injectable()
 export class OpenMeteoGeocodingClient {
@@ -11,7 +18,7 @@ export class OpenMeteoGeocodingClient {
     limit: number,
     signal?: AbortSignal,
   ): Promise<GeocodingLocation[]> {
-    const url = new URL('https://geocoding-api.open-meteo.com/v1/search');
+    const url = new URL('search', BASE_URL);
     url.search = new URLSearchParams({
       name: query,
       language,
@@ -20,7 +27,7 @@ export class OpenMeteoGeocodingClient {
     }).toString();
 
     const payload = await providerJsonRequest(url, signal ? undefined : 2800, signal, {
-      maxBytes: 128 * 1024,
+      maxBytes: MAX_RESPONSE_BYTES,
     });
 
     if (
@@ -38,6 +45,41 @@ export class OpenMeteoGeocodingClient {
     }
 
     return results.map(normalizeLocation);
+  }
+
+  /**
+   * Names the place with the given stable ID in the language. The provider answers an unknown ID
+   * with HTTP 400, which becomes null; an answer for another ID is rejected as invalid.
+   */
+  async get(
+    id: number,
+    language: GeocodingLanguage,
+    signal?: AbortSignal,
+  ): Promise<GeocodingLocation | null> {
+    const url = new URL('get', BASE_URL);
+    url.search = new URLSearchParams({ id: String(id), language }).toString();
+
+    let payload: unknown;
+
+    try {
+      payload = await providerJsonRequest(url, signal ? undefined : 2800, signal, {
+        maxBytes: MAX_RESPONSE_BYTES,
+      });
+    } catch (error) {
+      if (error instanceof ProviderTransportError && error.status === 400) {
+        return null;
+      }
+
+      throw error;
+    }
+
+    const location = normalizeLocation(payload);
+
+    if (location.id !== id) {
+      throw new ProviderTransportError('INVALID_RESPONSE');
+    }
+
+    return location;
   }
 }
 
@@ -74,6 +116,10 @@ function normalizeLocation(value: unknown): GeocodingLocation {
     return item;
   };
 
+  if (value.id !== undefined && !isLocationId(value.id)) {
+    throw new ProviderTransportError('INVALID_RESPONSE');
+  }
+
   const countryCode = optional('country_code');
   const timezone = optional('timezone');
 
@@ -94,6 +140,7 @@ function normalizeLocation(value: unknown): GeocodingLocation {
   }
 
   return {
+    ...(value.id === undefined ? {} : { id: value.id }),
     name: value.name,
     latitude: value.latitude,
     longitude: value.longitude,

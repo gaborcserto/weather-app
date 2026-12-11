@@ -6,6 +6,7 @@ import {
   ChartStyle,
   ForecastChartInput,
   forecastChartConfiguration,
+  forecastIconSize,
   tooltipLabel,
 } from './chart-configuration';
 
@@ -40,6 +41,10 @@ const style: ChartStyle = {
   fontSize: 13,
   fontFamily: 'sans-serif',
   reducedMotion: false,
+  iconShadow: 'rgb(0 0 0 / 30%)',
+  surface: '#ffffff',
+  maximumLabel: '#9a5f12',
+  minimumLabel: '#256f9c',
 };
 
 function configure(overrides: Partial<ForecastChartInput> = {}) {
@@ -100,5 +105,119 @@ describe('forecast chart configuration', () => {
     expect(tooltipLabel('High', 12, '°F', formatValue)).toBe('High: 12°F');
     expect(tooltipLabel('High', null, '°F', formatValue)).toBe('High: n/a');
     expect(tooltipLabel(undefined, 1.5, ' mm', formatValue)).toBe(': 1.5 mm');
+  });
+});
+
+type Point = { readonly x: number; readonly y: number };
+
+/** Runs the label plugin against a recorded canvas with the given point positions. */
+function drawLabels(
+  configuration: ReturnType<typeof configure>,
+  points: readonly (readonly Point[])[],
+  width: number,
+) {
+  const plugin = configuration.plugins?.find(({ id }) => id === 'temperatureLabels');
+  const drawn: { text: string; x: number; y: number; color: unknown }[] = [];
+  const ctx = {
+    fillStyle: '' as unknown,
+    save: () => undefined,
+    restore: () => undefined,
+    strokeText: () => undefined,
+    measureText: (text: string) => ({ width: text.length * 7 }),
+    fillText(text: string, x: number, y: number) {
+      drawn.push({ text, x, y, color: this.fillStyle });
+    },
+  };
+  const chart = {
+    ctx,
+    chartArea: { top: 100, bottom: 260, left: 0, right: width, width, height: 160 },
+    getDatasetMeta: (index: number) => ({ data: points[index] ?? [] }),
+  };
+
+  // The plugin reads only the canvas, plot area and point positions of this stand-in chart.
+  (plugin?.afterDatasetsDraw as ((chart: unknown) => void) | undefined)?.(chart);
+
+  return drawn;
+}
+
+/** Fourteen days with temperatures below zero, their points evenly spaced across `width`. */
+function fortnight(width: number) {
+  const column = width / 14;
+  const forecast: ForecastDay[] = Array.from({ length: 14 }, (_, index) => ({
+    date: `2026-12-${String(index + 9).padStart(2, '0')}`,
+    label: 'Day',
+    dateLabel: String(index),
+    icon: 'snow',
+    condition: 'Snow',
+    maximum: index - 14,
+    minimum: index - 20,
+    precipitation: 0,
+    probability: 0,
+  }));
+  const points = [150, 210].map((y) =>
+    forecast.map((_, index) => ({ x: column * (index + 0.5), y })),
+  );
+
+  return { configuration: configure({ days: forecast }), points };
+}
+
+describe('temperature value labels', () => {
+  it('writes highs and lows, negative values included, in the series text colours', () => {
+    const points = [
+      [
+        { x: 50, y: 140 },
+        { x: 150, y: Number.NaN },
+      ],
+      [
+        { x: 50, y: 220 },
+        { x: 150, y: 200 },
+      ],
+    ];
+
+    expect(drawLabels(configure(), points, 200)).toEqual([
+      { text: 'n12°', x: 50, y: 114, color: '#9a5f12' },
+      { text: 'n-3°', x: 50, y: 230, color: '#256f9c' },
+      { text: 'n2°', x: 150, y: 210, color: '#256f9c' },
+    ]);
+  });
+
+  it('adds labels and their headroom only to the temperature chart, keeping tooltips', () => {
+    const temperature = configure();
+    const precipitation = configure({ measure: 'precipitation' });
+
+    expect(temperature.plugins?.map(({ id }) => id)).toEqual([
+      'forecastIcons',
+      'temperatureLabels',
+    ]);
+    expect(precipitation.plugins?.map(({ id }) => id)).toEqual(['forecastIcons']);
+    expect(temperature.options?.scales?.['y']).toMatchObject({ grace: '25%' });
+    expect(precipitation.options?.scales?.['y']).not.toHaveProperty('grace');
+    expect(temperature.options?.plugins?.tooltip).toMatchObject({
+      mode: 'index',
+      intersect: false,
+    });
+  });
+
+  it('labels every day of fourteen when the chart keeps its minimum day width', () => {
+    const { configuration, points } = fortnight(736);
+
+    expect(drawLabels(configuration, points, 736)).toHaveLength(28);
+  });
+
+  it('thins fourteen-day labels to every other day in narrower columns', () => {
+    const { configuration, points } = fortnight(420);
+    const drawn = drawLabels(configuration, points, 420);
+
+    expect(drawn.map(({ text }) => text)).toEqual(
+      [0, 2, 4, 6, 8, 10, 12].flatMap((index) => [`n${index - 14}°`, `n${index - 20}°`]),
+    );
+  });
+});
+
+describe('forecast icon size', () => {
+  it('fills most of a day column between a legible minimum and the reserved maximum', () => {
+    expect(forecastIconSize(200)).toBe(64);
+    expect(forecastIconSize(50)).toBe(49);
+    expect(forecastIconSize(20)).toBe(36);
   });
 });

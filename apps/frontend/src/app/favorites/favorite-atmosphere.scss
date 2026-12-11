@@ -31,15 +31,16 @@ svg {
   width: 70%;
 }
 /*
- * One small, whole cloud in the top-right corner, above the condition icon and clear of the text.
- * A host whose corner holds controls hides it with `--atmosphere-cloud-display: none`.
+ * One small, whole cloud at the top edge, above the condition icon and clear of the text. It stays
+ * faint so the foreground icon, not the backdrop, states the weather. A host whose corner holds
+ * controls hides it with `--atmosphere-cloud-display: none`.
  */
 .cloud {
   display: var(--atmosphere-cloud-display, block);
-  top: 0.5rem;
+  top: 0.25rem;
   right: 0.75rem;
   height: auto;
-  opacity: 0.75;
+  opacity: 0.45;
 }
 .wide {
   width: 4.5rem;
@@ -47,7 +48,10 @@ svg {
 .small {
   width: 3rem;
 }
-/* Rain: a few still streaks; snow: scattered dots; fog: two soft bands. All fade towards the text. */
+/*
+ * Rain: a few still streaks; snow: scattered dots; fog: two soft bands. They sit between the text
+ * and the condition icon, fading out towards both, so neither competes with the backdrop.
+ */
 :host(.atmosphere-rain)::before,
 :host(.atmosphere-storm)::before,
 :host(.atmosphere-snow)::before,
@@ -55,7 +59,7 @@ svg {
   content: '';
   position: absolute;
   inset: 0;
-  mask-image: linear-gradient(to left, black, transparent 75%);
+  mask-image: linear-gradient(to left, transparent 8%, black 32%, black 45%, transparent 78%);
 }
 :host(.atmosphere-rain)::before,
 :host(.atmosphere-storm)::before {

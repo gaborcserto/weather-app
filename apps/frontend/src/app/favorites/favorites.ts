@@ -4,6 +4,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@a
 import { Clock } from '../core/clock';
 import { mediaQuery } from '../core/media-query';
 import { LanguageService } from '../language.service';
+import { localizedLocation } from '../location/location';
 import { PlaceAttribution } from '../location/place-attribution';
 import { SelectedLocation } from '../location/selected-location';
 import { TemperatureUnitPreference } from '../weather/temperature';
@@ -63,7 +64,11 @@ export class Favorites {
     }
 
     this.selected.select(entry.location);
-    this.announcement.set(this.locale.format('locationSelected', { name: entry.location.name }));
+    this.announcement.set(
+      this.locale.format('locationSelected', {
+        name: localizedLocation(entry.location, this.locale.language()).name,
+      }),
+    );
 
     const reduced = mediaQuery(this.document, '(prefers-reduced-motion: reduce)')?.matches;
 

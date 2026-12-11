@@ -18,6 +18,10 @@ export const europeanNewsSources = [
     region: 'european',
     feedUrl: 'https://www.euronews.com/rss?format=mrss&level=theme&name=news',
     enabled: true,
+    images: {
+      extraction: 'media',
+      hosts: ['images.euronews.com'],
+    },
   },
   {
     id: 'bbc-world',
@@ -27,6 +31,7 @@ export const europeanNewsSources = [
     region: 'european',
     feedUrl: 'https://feeds.bbci.co.uk/news/world/rss.xml',
     enabled: true,
+    images: { extraction: 'media', hosts: ['ichef.bbci.co.uk'] },
   },
   {
     id: 'guardian-world',
@@ -45,6 +50,7 @@ export const europeanNewsSources = [
     region: 'european',
     feedUrl: 'https://www.lemonde.fr/en/international/rss_full.xml',
     enabled: true,
+    images: { extraction: 'media', hosts: ['img.lemde.fr'] },
   },
   {
     id: 'financial-times',
@@ -54,6 +60,7 @@ export const europeanNewsSources = [
     region: 'european',
     feedUrl: 'https://www.ft.com/rss/home/international',
     enabled: true,
+    images: { extraction: 'media', hosts: ['images.ft.com'] },
   },
   {
     id: 'economist',

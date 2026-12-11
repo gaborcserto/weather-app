@@ -1,6 +1,6 @@
 import { HttpErrorResponse, HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
-import { NEVER, of, throwError } from 'rxjs';
+import { NEVER, mergeMap, of, throwError, timer } from 'rxjs';
 
 import type {
   DailyCalendarResponse,
@@ -13,7 +13,7 @@ import type {
 } from '@weather-news/contracts';
 
 import { SelectedLocation } from '../src/app/location/selected-location';
-import { fixtureBatch, fixtureNews, fixtureNewsCatalog } from './presentation-state';
+import { fixtureBatch, fixtureNews, fixtureNewsCatalog, newsImageMode } from './presentation-state';
 
 // Stands in for the Gateway in browser fixtures so the production data owners and presentation
 // mapping run unchanged. All values are invented examples for visual review.
@@ -52,9 +52,19 @@ function isoDate(offsetDays: number): string {
   return new Date(Date.now() + offsetDays * 86_400_000).toISOString().slice(0, 10);
 }
 
-function forecast(): DailyForecast[] {
-  return DAYS.map(([minimum, maximum, precipitation, condition], index) => {
+/** A number from the query, or the fallback when it is absent or not a number. */
+function numberParam(params: URLSearchParams, name: string, fallback: number): number {
+  const value = Number(params.get(name) ?? Number.NaN);
+
+  return Number.isFinite(value) ? value : fallback;
+}
+
+/** "chance" and "total" set today's forecast probability and amount. */
+function forecast(params: URLSearchParams): DailyForecast[] {
+  return DAYS.map(([minimum, maximum, dayTotal, condition], index) => {
     const date = isoDate(index);
+    const precipitation = index === 0 ? numberParam(params, 'total', dayTotal) : dayTotal;
+    const chance = precipitation > 0 ? 60 : 5;
 
     return {
       date,
@@ -63,7 +73,8 @@ function forecast(): DailyForecast[] {
       minimumTemperature: minimum,
       maximumTemperature: maximum,
       precipitation,
-      maximumHourlyPrecipitationProbabilityPercent: precipitation > 0 ? 60 : 5,
+      maximumHourlyPrecipitationProbabilityPercent:
+        index === 0 ? numberParam(params, 'chance', chance) : chance,
       weather: { condition, isDay: null, intensity: gradedIntensity(condition, null) },
       sunrise: `${date}T06:20:00.000Z`,
       sunset: `${date}T14:54:00.000Z`,
@@ -123,13 +134,47 @@ function airQuality(params: URLSearchParams, observedAt: string): WeatherRespons
   return { status: 'available', freshness: freshnessAt(observedAt), data };
 }
 
+const HOUR_MS = 3_600_000;
+/** Invented hourly offsets from the current pressure, oldest first, per "pressure" value. */
+const PRESSURE_OFFSETS: Readonly<Record<string, readonly (number | null)[]>> = {
+  stable: [0.6, 0.4, 0.5, 0.3, 0.1, 0.2, 0],
+  rising: [-3.4, -2.9, -2.2, -1.8, -1.1, -0.6, 0],
+  falling: [4.1, 3.6, 3, 2.4, 1.7, 0.9, 0],
+  // The value three hours before the latest is missing: a sparkline without a trend.
+  gap: [0.6, 0.4, 0.5, null, 0.1, 0.2, 0],
+  none: [],
+};
+
+/**
+ * "pressure=stable|rising|falling|gap|none|outdated" selects the recent hourly history, ending at the
+ * last full hour; "outdated" ends two hours earlier.
+ */
+function pressureHistory(params: URLSearchParams, pressure: number, now: number) {
+  const requested = params.get('pressure') ?? 'stable';
+  const offsets = PRESSURE_OFFSETS[requested] ?? PRESSURE_OFFSETS['stable'] ?? [];
+  const last = Math.floor(now / HOUR_MS) * HOUR_MS - (requested === 'outdated' ? 2 * HOUR_MS : 0);
+
+  return offsets.flatMap((offset, index) =>
+    offset === null
+      ? []
+      : [
+          {
+            time: new Date(last - (offsets.length - 1 - index) * HOUR_MS).toISOString(),
+            pressure: Math.round((pressure + offset) * 10) / 10,
+          },
+        ],
+  );
+}
+
 function freshnessAt(now: string) {
   return { retrievedAt: now, staleAt: now, isStale: false };
 }
 
 function weather(params: URLSearchParams, location: WeatherResponse['location']): WeatherResponse {
-  const now = new Date().toISOString();
+  const time = Date.now();
+  const now = new Date(time).toISOString();
   const freshness = freshnessAt(now);
+  const pressure = numberParam(params, 'hpa', 1024);
   const partial = params.get('weather') === 'partial';
   // "weather=sparse" keeps the current section but drops optional measurements.
   const sparse = params.get('weather') === 'sparse';
@@ -150,12 +195,14 @@ function weather(params: URLSearchParams, location: WeatherResponse['location'])
             apparentTemperature: 10.1,
             relativeHumidityPercent: 65,
             dewPoint: sparse ? null : 5.8,
-            pressure: 1024,
+            pressure,
+            pressureHistory: sparse ? [] : pressureHistory(params, pressure, time),
             windSpeed: strongWind ? 46 : 12,
             windDirectionDegrees: sparse ? null : 250,
             windGust: sparse ? null : strongWind ? 72 : 25,
-            cloudCoverPercent: 40,
-            precipitation: 0,
+            // "clouds" and "rain" set the cloud cover and the last 15 minutes' amount.
+            cloudCoverPercent: numberParam(params, 'clouds', 40),
+            precipitation: numberParam(params, 'rain', 0),
             precipitationIntervalSeconds: 900,
             visibility: sparse ? null : 10,
             uvIndex: sparse || params.has('night') ? null : 1.8,
@@ -167,7 +214,7 @@ function weather(params: URLSearchParams, location: WeatherResponse['location'])
             observedAt: now,
           },
         },
-    forecast: { status: 'available', freshness, data: forecast() },
+    forecast: { status: 'available', freshness, data: forecast(params) },
     airQuality: airQuality(params, now),
   };
 }
@@ -319,7 +366,9 @@ export const fixtureGateway: HttpInterceptorFn = (request) => {
 
   if (path === '/api/v1/news/sources') {
     return params.get('news') === 'catalog-error'
-      ? throwError(() => new HttpErrorResponse({ status: 503, url: path }))
+      ? timer(2000).pipe(
+          mergeMap(() => throwError(() => new HttpErrorResponse({ status: 503, url: path }))),
+        )
       : of(new HttpResponse({ status: 200, body: fixtureNewsCatalog() }));
   }
 
@@ -331,7 +380,13 @@ export const fixtureGateway: HttpInterceptorFn = (request) => {
     const ids = (request.params.get('sources') ?? '').split(',');
 
     return of(
-      new HttpResponse({ status: 200, body: fixtureNews(ids, params.get('news') === 'partial') }),
+      new HttpResponse({
+        status: 200,
+        body: fixtureNews(ids, {
+          partial: params.get('news') === 'partial',
+          images: newsImageMode(params.get('newsImages')),
+        }),
+      }),
     );
   }
 

@@ -32,11 +32,22 @@
       }}
     </p>
   } @else if (catalog.status() === 'error') {
-    <app-panel-status state="error" [message]="locale.text().newsCatalogError" />
-    <button type="button" class="retry" (click)="catalog.retry()">{{ locale.text().retry }}</button>
+    <app-panel-status
+      state="error"
+      [message]="locale.text().newsCatalogError"
+      [heading]="locale.text().sectionErrorTitle"
+      [retryLabel]="locale.text().retry"
+      (retry)="catalog.retry()"
+    />
   } @else if (catalog.status() === 'ready') {
     <p class="hint">{{ locale.text().newsSourcesNone }}</p>
   } @else {
-    <app-panel-status state="loading" [message]="locale.text().newsCatalogLoading" />
+    <app-panel-status
+      state="loading"
+      [message]="locale.text().newsCatalogLoading"
+      [heading]="locale.text().sectionErrorTitle"
+      [retryLabel]="locale.text().retry"
+      (retry)="catalog.retry()"
+    />
   }
 </section>

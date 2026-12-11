@@ -21,26 +21,25 @@
   --color-segment-text: #cbd5e1;
   --color-segment-hover-text: #f8fafc;
   --color-segment-hover: rgb(134 187 227 / 12%);
-  --shadow-segment-active: 0 8px 18px -6px rgb(134 187 227 / 38%), 0 2px 4px -2px rgb(0 0 0 / 45%);
+  --shadow-segment-active: 0 1px 2px rgb(0 0 0 / 40%), 0 3px 8px -4px rgb(0 0 0 / 45%);
+  --shadow-selected-control:
+    0 8px 18px -6px rgb(134 187 227 / 38%), 0 2px 4px -2px rgb(0 0 0 / 45%);
   --color-option-active: rgb(134 187 227 / 20%);
-  /* Lighter accents for the dark card surface, each at least 4.5:1 on it. */
-  --accent-humidity: #7aaefa;
-  --accent-wind: #5cc9d4;
-  --accent-pressure: #a6b9f0;
-  --accent-uv: #f0c04f;
-  --accent-visibility: #a9bccf;
-  --accent-precipitation: #4fcfe6;
-  --accent-cloud: #93b8df;
-  --accent-sun: #ffa362;
+  /* The metric accent at 8.1:1 on the dark card surface; the gauge uses the reference steps. */
+  --color-metric-accent: #86bbe3;
+  --color-metric-icon-surface: rgb(134 187 227 / 14%);
+  --color-gauge-1: #639fc6;
+  --color-gauge-2: #83b5c7;
+  --color-gauge-3: #b8bdb0;
+  --color-gauge-4: #dbb276;
+  --color-gauge-5: #d88b49;
   --color-scrollbar-thumb: #6f9fc6;
   --color-illustration-shadow: rgb(0 0 0 / 35%);
   --color-gauge-track: #2b394f;
-  --color-level-1: #7fd6a4;
-  --color-level-2: #84d2d2;
-  --color-level-3: #f0c55a;
-  --color-level-4: #f5a46b;
-  --color-level-5: #ff9aa0;
-  --color-level-6: #cfa2ef;
+  /* Chart value labels: the series colours themselves reach 5.1:1 and 5.4:1 here. */
+  --color-forecast-icon-shadow: rgb(0 0 0 / 35%);
+  --color-chart-maximum-label: #c88221;
+  --color-chart-minimum-label: #4f9ccc;
   --color-accent: #77d2e3;
   --color-accent-hover: #a6e8f1;
   --color-focus: #a5cdff;
@@ -54,6 +53,7 @@
   --color-precipitation: #8dd3f5;
   /* Deeper, slightly stronger shadows than light mode; they still read on the dark page. */
   --shadow-card: 0 1px 2px rgb(0 0 0 / 28%), 0 8px 20px -12px rgb(0 0 0 / 55%);
+  --shadow-lift: 0 2px 4px rgb(0 0 0 / 34%), 0 16px 30px -14px rgb(0 0 0 / 70%);
   --shadow-panel: 0 1px 2px rgb(0 0 0 / 30%), 0 18px 36px -20px rgb(0 0 0 / 65%);
   --shadow-header-scrolled: 0 1px 3px rgb(0 0 0 / 32%), 0 12px 28px -14px rgb(0 0 0 / 70%);
   --shadow-overlay: 0 2px 6px rgb(0 0 0 / 30%), 0 18px 40px -12px rgb(0 0 0 / 62%);
