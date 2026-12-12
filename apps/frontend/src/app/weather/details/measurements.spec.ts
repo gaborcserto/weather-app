@@ -96,6 +96,11 @@ const english: MeasurementContext = {
 };
 const hungarian: MeasurementContext = { ...english, language: 'hu', text: hu };
 
+/** The card's notes as displayed. */
+function texts(card: Measurement): string[] {
+  return card.notes.map((note) => note.text);
+}
+
 function find<K extends Measurement['kind']>(
   cards: readonly Measurement[],
   kind: K,
@@ -167,8 +172,8 @@ describe('measurements', () => {
     const fahrenheit = find(measurements(response(), today, { ...english, unit: 'f' }), 'humidity');
 
     expect(celsius).toMatchObject({ value: '72', unit: '%', fraction: 0.72 });
-    expect(celsius.notes).toEqual(['Dew point 1°']);
-    expect(fahrenheit.notes).toEqual(['Dew point 35°']);
+    expect(texts(celsius)).toEqual(['Dew point 1°']);
+    expect(texts(fahrenheit)).toEqual(['Dew point 35°']);
   });
 
   it('names the wind source direction once, in the notes, and keeps gusts in km/h', () => {
@@ -182,8 +187,20 @@ describe('measurements', () => {
       caption: null,
       directionDegrees: 225,
     });
-    expect(wind.notes).toEqual(['Gusts 31 km/h', 'Wind from the southwest (225°)']);
-    expect(magyar.notes).toContain('Szélirány: délnyugat (225°)');
+    expect(texts(wind)).toEqual(['Gusts 31 km/h', 'Wind from the southwest (225°)']);
+    expect(texts(magyar)).toContain('Szélirány: délnyugat (225°)');
+  });
+
+  it('keys notes by the fact they state, unchanged by language and unit', () => {
+    const keys = (context: MeasurementContext) =>
+      measurements(response(), today, context).map((card) => card.notes.map((note) => note.key));
+
+    expect(keys(english)).toEqual(keys(hungarian));
+    expect(keys({ ...english, unit: 'f' })).toEqual(keys(english));
+    expect(find(measurements(response(), today, english), 'wind').notes).toEqual([
+      { key: 'gusts', text: 'Gusts 31 km/h' },
+      { key: 'direction', text: 'Wind from the southwest (225°)' },
+    ]);
   });
 
   it('states the three-hour pressure tendency and change in words beside the history', () => {
@@ -197,12 +214,12 @@ describe('measurements', () => {
       unit: 'hPa',
       caption: 'Falling',
     });
-    expect(pressure.notes).toEqual([expect.stringMatching(/^[-−]2.8 hPa over the last 3 hours$/)]);
+    expect(texts(pressure)).toEqual([expect.stringMatching(/^[-−]2.8 hPa over the last 3 hours$/)]);
     expect(pressure.history.map(({ share }) => share)).toEqual(
       [0, 1, 2, 3, 4, 5, 6].map((hour) => hour / 6),
     );
     expect(magyar.caption).toBe('Csökkenő');
-    expect(magyar.notes).toEqual([expect.stringMatching(/^[-−]2,8 hPa az elmúlt 3 órában$/)]);
+    expect(texts(magyar)).toEqual([expect.stringMatching(/^[-−]2,8 hPa az elmúlt 3 órában$/)]);
   });
 
   it('keeps the plain pressure dial and states no tendency without a current history', () => {
@@ -219,7 +236,7 @@ describe('measurements', () => {
     const uv = find(measurements(response(), today, english), 'uv');
 
     expect(uv).toMatchObject({ value: '0', caption: 'Low', step: 1, unit: null });
-    expect(uv.notes).toEqual(['Daily maximum 1']);
+    expect(texts(uv)).toEqual(['Daily maximum 1']);
   });
 
   it('falls back to the labelled daily UV maximum when the current index is missing', () => {
@@ -229,7 +246,7 @@ describe('measurements', () => {
     const uv = find(measurements(weather, { ...today, maximumUvIndex: 8.6 }, english), 'uv');
 
     expect(uv).toMatchObject({ value: '9', caption: 'Very high', step: 4 });
-    expect(uv.notes).toEqual(['Today’s maximum']);
+    expect(texts(uv)).toEqual(['Today’s maximum']);
   });
 
   it('labels the chance indicator separately from the amount and the daily total', () => {
@@ -251,13 +268,13 @@ describe('measurements', () => {
       chancePercent: { text: '40%', value: '40' },
       notesTitle: 'Today’s forecast',
     });
-    expect(precipitation.notes).toEqual(['Total 1.3 mm']);
+    expect(texts(precipitation)).toEqual(['Total 1.3 mm']);
     expect(precipitation.chance).toBeCloseTo(0.4);
     expect(precipitation.chanceDescription).toBe(
       'Maximum hourly precipitation probability today: 40%',
     );
     expect(unreported).toMatchObject({ chance: null, chancePercent: null });
-    expect(unreported.notes).toEqual(['Total 1.3 mm']);
+    expect(texts(unreported)).toEqual(['Total 1.3 mm']);
   });
 
   it('names the precipitation periods in Hungarian and drops the forecast title without a forecast', () => {
@@ -265,7 +282,7 @@ describe('measurements', () => {
     const withoutForecast = find(measurements(response(), null, english), 'precipitation');
 
     expect(magyar).toMatchObject({ caption: 'Elmúlt 15 perc', notesTitle: 'Mai előrejelzés' });
-    expect(magyar.notes).toEqual(['Összesen 1,3 mm']);
+    expect(texts(magyar)).toEqual(['Összesen 1,3 mm']);
     expect(magyar.chanceDescription).toBe('A mai legmagasabb óránkénti csapadékvalószínűség: 40%');
     expect(withoutForecast).toMatchObject({
       value: '0',
@@ -308,7 +325,7 @@ describe('measurements', () => {
       step: 3,
       fraction: 0.47,
     });
-    expect(quality.notes).toEqual(['PM2.5 12.3 µg/m³']);
+    expect(texts(quality)).toEqual(['PM2.5 12.3 µg/m³']);
   });
 
   it('places the sun on the daylight period in the location time zone', () => {

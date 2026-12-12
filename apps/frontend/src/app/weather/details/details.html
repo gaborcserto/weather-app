@@ -53,8 +53,8 @@
                 @if (item.notesTitle) {
                   <p class="notes-title">{{ item.notesTitle }}</p>
                 }
-                @for (note of item.notes; track note) {
-                  <p>{{ note }}</p>
+                @for (note of item.notes; track note.key) {
+                  <p>{{ note.text }}</p>
                 }
               </div>
               @if (item.kind === 'precipitation' && item.chanceDescription) {

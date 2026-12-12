@@ -15,6 +15,12 @@ export function masonrySpan(height: number, gap: number, row = MASONRY_ROW_PX): 
  * items cannot overlap. Spans follow item size changes, such as a failed image leaving a text-only
  * card. With one column, or without ResizeObserver, the plain grid stays in place: items keep
  * their natural height and only the row they share decides spacing.
+ *
+ * Spans are written in the next animation frame, at most once per frame, never inside the
+ * observer callback: a new span can move an item to a column whose fractional width differs by a
+ * subpixel, and a size change caused during the callback would be left undelivered ("ResizeObserver
+ * loop completed with undelivered notifications"). The resulting notification arrives in the next
+ * frame, finds the spans unchanged and writes nothing.
  */
 @Directive({ selector: '[appMasonryGrid]' })
 export class MasonryGrid {
@@ -30,8 +36,15 @@ export class MasonryGrid {
         return;
       }
 
+      let frame: number | null = null;
+      const scheduleLayout = () => {
+        frame ??= view.requestAnimationFrame(() => {
+          frame = null;
+          this.layout(view);
+        });
+      };
       // Items, not the grid, are observed: spans change the grid's height, never an item's.
-      const sizes = new view.ResizeObserver(() => this.layout(view));
+      const sizes = new view.ResizeObserver(scheduleLayout);
       const observeItems = () => {
         sizes.disconnect();
         [...this.grid.children].forEach((item) => sizes.observe(item));
@@ -43,6 +56,10 @@ export class MasonryGrid {
       destroyRef.onDestroy(() => {
         sizes.disconnect();
         items.disconnect();
+
+        if (frame !== null) {
+          view.cancelAnimationFrame(frame);
+        }
       });
     });
   }

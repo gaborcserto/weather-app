@@ -43,8 +43,25 @@ class FakeResizeObserver {
   }
 }
 
+/** Animation frames that run only when a test flushes them. */
+const frames = new Map<number, FrameRequestCallback>();
+let nextFrame = 1;
+
+function flushFrames(): void {
+  const pending = [...frames.values()];
+
+  frames.clear();
+  pending.forEach((callback) => callback(0));
+}
+
 function render(columns: string) {
   vi.stubGlobal('ResizeObserver', FakeResizeObserver);
+  vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => {
+    frames.set(nextFrame, callback);
+
+    return nextFrame++;
+  });
+  vi.stubGlobal('cancelAnimationFrame', (id: number) => frames.delete(id));
   vi.spyOn(window, 'getComputedStyle').mockReturnValue({
     gridTemplateColumns: columns,
     columnGap: '16px',
@@ -59,7 +76,6 @@ function render(columns: string) {
 
   fixture.detectChanges();
   TestBed.tick();
-  FakeResizeObserver.callback?.();
 
   const list = (fixture.nativeElement as HTMLElement).querySelector('ul');
 
@@ -67,7 +83,13 @@ function render(columns: string) {
     throw new Error('Missing list');
   }
 
-  return list;
+  return { fixture, list };
+}
+
+/** Delivers a size notification and runs the frame it schedules. */
+function deliverSizes(): void {
+  FakeResizeObserver.callback?.();
+  flushFrames();
 }
 
 describe('MasonryGrid', () => {
@@ -75,10 +97,13 @@ describe('MasonryGrid', () => {
     vi.unstubAllGlobals();
     vi.restoreAllMocks();
     FakeResizeObserver.callback = null;
+    frames.clear();
   });
 
   it('spans each item by its natural height in document order when there are columns', () => {
-    const list = render('300px 300px 300px');
+    const { list } = render('300px 300px 300px');
+    deliverSizes();
+
     const items = [...list.querySelectorAll('li')];
 
     expect(list.classList).toContain('masonry');
@@ -91,9 +116,34 @@ describe('MasonryGrid', () => {
   });
 
   it('keeps the plain flow in a single column', () => {
-    const list = render('300px');
+    const { list } = render('300px');
+
+    deliverSizes();
 
     expect(list.classList).not.toContain('masonry');
     expect([...list.querySelectorAll('li')].every((item) => !item.style.gridRowEnd)).toBe(true);
+  });
+
+  it('writes spans in one later frame, never inside the observer callback', () => {
+    const { list } = render('300px 300px 300px');
+    const items = [...list.querySelectorAll('li')];
+
+    FakeResizeObserver.callback?.();
+    FakeResizeObserver.callback?.();
+    expect(list.classList).not.toContain('masonry');
+    expect(items.every((item) => !item.style.gridRowEnd)).toBe(true);
+    expect(frames.size).toBe(1);
+
+    flushFrames();
+    expect(items[0]?.style.gridRowEnd).toBe(`span ${masonrySpan(320, 16)}`);
+  });
+
+  it('cancels a pending layout frame when destroyed', () => {
+    const { fixture, list } = render('300px 300px 300px');
+
+    FakeResizeObserver.callback?.();
+    fixture.destroy();
+    expect(frames.size).toBe(0);
+    expect(list.classList).not.toContain('masonry');
   });
 });

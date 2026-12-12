@@ -39,6 +39,15 @@ export type MeasurementIcon =
   | 'lucideCloud'
   | 'lucideSunrise';
 
+/**
+ * One supporting line on a card. The key names the fact it states, independent of language and
+ * value, so a rendered note keeps its identity when either changes.
+ */
+export interface MeasurementNote {
+  readonly key: string;
+  readonly text: string;
+}
+
 interface MeasurementBase {
   readonly label: string;
   readonly icon: MeasurementIcon;
@@ -49,7 +58,7 @@ interface MeasurementBase {
   readonly unit: string | null;
   /** Short qualifier next to the value, such as a category or the accumulation period. */
   readonly caption: string | null;
-  readonly notes: readonly string[];
+  readonly notes: readonly MeasurementNote[];
   /** Short heading that names what the notes describe, such as the forecast they come from. */
   readonly notesTitle: string | null;
   /** Category step on the shared UV and air quality gauge colour scale; null for other cards. */
@@ -192,7 +201,9 @@ function humidity(current: CurrentMeasurements | null, context: MeasurementConte
     ...card(text.humidity, 'lucideDroplets', {
       ...numeric(percent, language),
       unit: '%',
-      notes: dewPoint ? [formatMessage(text.dewPoint, { value: dewPoint })] : [],
+      notes: dewPoint
+        ? [{ key: 'dew-point', text: formatMessage(text.dewPoint, { value: dewPoint }) }]
+        : [],
     }),
     kind: 'humidity',
     fraction: percent === null ? null : scaleFraction(percent, 0, 100),
@@ -209,13 +220,24 @@ function wind(current: CurrentMeasurements | null, context: MeasurementContext):
     ...(gust === null
       ? []
       : [
-          formatMessage(text.windGusts, {
-            value: `${formatNumber(gust, language)} ${UNITS.speed}`,
-          }),
+          {
+            key: 'gusts',
+            text: formatMessage(text.windGusts, {
+              value: `${formatNumber(gust, language)} ${UNITS.speed}`,
+            }),
+          },
         ]),
     ...(name === null || degrees === null
       ? []
-      : [formatMessage(text.windSummary, { direction: text[name], degrees: Math.round(degrees) })]),
+      : [
+          {
+            key: 'direction',
+            text: formatMessage(text.windSummary, {
+              direction: text[name],
+              degrees: Math.round(degrees),
+            }),
+          },
+        ]),
   ];
 
   return {
@@ -245,7 +267,14 @@ function pressure(current: CurrentMeasurements | null, context: MeasurementConte
       unit: UNITS.pressure,
       caption: trend ? text[TENDENCY_LABELS[trend.tendency]] : null,
       notes: trend
-        ? [formatMessage(text.pressureChange, { change: formatChange(trend.change, language) })]
+        ? [
+            {
+              key: 'change',
+              text: formatMessage(text.pressureChange, {
+                change: formatChange(trend.change, language),
+              }),
+            },
+          ]
         : [],
     }),
     kind: 'pressure',
@@ -266,10 +295,15 @@ function uv(
   const category = index === null ? null : uvCategory(index);
   const showsMaximum = current?.uvIndex == null && maximum !== null;
   const notes = showsMaximum
-    ? [text.uvTodayMaximum]
+    ? [{ key: 'maximum', text: text.uvTodayMaximum }]
     : maximum === null
       ? []
-      : [formatMessage(text.uvDailyMaximum, { value: formatNumber(maximum, language) })];
+      : [
+          {
+            key: 'maximum',
+            text: formatMessage(text.uvDailyMaximum, { value: formatNumber(maximum, language) }),
+          },
+        ];
 
   return {
     ...card(text.uvIndex, 'lucideSun', {
@@ -302,9 +336,12 @@ function precipitation(
     ...(total === null
       ? []
       : [
-          formatMessage(text.precipitationToday, {
-            value: `${formatNumber(total, language, 1)} ${UNITS.precipitation}`,
-          }),
+          {
+            key: 'total',
+            text: formatMessage(text.precipitationToday, {
+              value: `${formatNumber(total, language, 1)} ${UNITS.precipitation}`,
+            }),
+          },
         ]),
   ];
 
@@ -348,7 +385,14 @@ function airQuality(quality: AirQuality | null, context: MeasurementContext): Me
       caption: category ? text[category.label] : null,
       step: category?.step ?? null,
       notes: pollutants.flatMap(([name, value]) =>
-        value === null ? [] : [`${name} ${formatNumber(value, language, 1)} ${CONCENTRATION_UNIT}`],
+        value === null
+          ? []
+          : [
+              {
+                key: name,
+                text: `${name} ${formatNumber(value, language, 1)} ${CONCENTRATION_UNIT}`,
+              },
+            ],
       ),
     }),
     kind: 'air-quality',

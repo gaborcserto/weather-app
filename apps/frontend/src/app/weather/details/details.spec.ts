@@ -24,7 +24,7 @@ const cards: Measurement[] = [
     value: '72',
     machineValue: '72',
     unit: '%',
-    notes: ['Dew point 1°'],
+    notes: [{ key: 'dew-point', text: 'Dew point 1°' }],
     fraction: 0.72,
   },
   {
@@ -67,7 +67,7 @@ const cards: Measurement[] = [
     machineValue: '1013',
     unit: 'hPa',
     caption: 'Falling',
-    notes: ['-2 hPa over the last 3 hours'],
+    notes: [{ key: 'change', text: '-2 hPa over the last 3 hours' }],
     fraction: 0.4,
     history: [
       { share: 0, pressure: 1015 },
@@ -84,7 +84,7 @@ const cards: Measurement[] = [
     machineValue: '0.4',
     unit: 'mm',
     caption: 'Last 15 min',
-    notes: ['Total 1.2 mm'],
+    notes: [{ key: 'total', text: 'Total 1.2 mm' }],
     notesTitle: 'Today’s forecast',
     chance: 0.6,
     chancePercent: { text: '60%', value: '60' },
@@ -238,6 +238,28 @@ describe('WeatherDetails', () => {
     expect(pressure?.querySelector('.spark-line')?.getAttribute('d')).toBe('M9 19L50 29L91 39');
     expect([marker?.getAttribute('cx'), marker?.getAttribute('cy')]).toEqual(['91', '39']);
     expect(pressure?.querySelector('.arc-track')).toBeNull();
+  });
+
+  it('keeps a note element when its text changes, as on a language switch', async () => {
+    const fixture = TestBed.createComponent(WeatherDetails);
+    fixture.componentRef.setInput('weather', weather(cards));
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const note = element.querySelector('[data-kind="humidity"] .notes p');
+
+    fixture.componentRef.setInput(
+      'weather',
+      weather(
+        withCard('humidity', (card) => ({
+          ...card,
+          notes: [{ key: 'dew-point', text: 'Harmatpont 1°' }],
+        })),
+      ),
+    );
+    await fixture.whenStable();
+
+    expect(element.querySelector('[data-kind="humidity"] .notes p')).toBe(note);
+    expect(note?.textContent).toBe('Harmatpont 1°');
   });
 
   it('keeps the plain pressure dial when there is no recent history', async () => {

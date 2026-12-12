@@ -430,6 +430,18 @@ it('changes forecast duration without changing the selected measurement', async 
 });
 
 describe('dashboard optional sections', () => {
+  // The scrollable news source selector reveals its selection; jsdom has no element scrolling.
+  beforeEach(() => {
+    Object.defineProperty(HTMLElement.prototype, 'scrollTo', {
+      configurable: true,
+      value: vi.fn(),
+    });
+  });
+
+  afterEach(() => {
+    Reflect.deleteProperty(HTMLElement.prototype, 'scrollTo');
+  });
+
   it.each([
     { favorites: false, news: false },
     { favorites: true, news: false },
