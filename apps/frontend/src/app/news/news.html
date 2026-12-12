@@ -86,10 +86,11 @@
         </ul>
       } @else {
         <ul class="grid natural" appMasonryGrid>
-          @for (article of articles(); track article.id) {
+          @for (article of articles(); track article.id; let index = $index) {
             <li>
               <app-news-card
                 [article]="article"
+                [imageLoading]="pageImageLoading(index)"
                 [newTabHint]="locale.text().opensInNewTab"
                 (imageError)="imageFailures.add($event)"
               />

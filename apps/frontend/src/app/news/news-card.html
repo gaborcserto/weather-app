@@ -2,12 +2,17 @@
 <article [class.with-image]="item.image">
   @if (item.image; as image) {
     <div class="media">
+      <!--
+        Loading and priority are bound before src, all as attributes (Angular applies property
+        bindings first): an image request can start as soon as src is set.
+      -->
       <img
-        [src]="image.url"
+        [attr.loading]="imageLoading() === 'lazy' ? 'lazy' : 'eager'"
+        [attr.fetchpriority]="imageLoading() === 'priority' ? 'high' : null"
+        [attr.src]="image.url"
         [attr.width]="image.width"
         [attr.height]="image.height"
         alt=""
-        loading="lazy"
         decoding="async"
         referrerpolicy="no-referrer"
         (error)="imageError.emit(image.url)"

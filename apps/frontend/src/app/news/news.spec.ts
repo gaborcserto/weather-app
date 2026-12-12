@@ -314,6 +314,14 @@ describe('news images', () => {
   const titles = (element: HTMLElement) =>
     [...element.querySelectorAll('h3 a')].map((link) => link.firstChild?.textContent);
 
+  /** Loading strategy per card, in document order; null for a text-only card. */
+  const loading = (element: HTMLElement) =>
+    [...element.querySelectorAll('article')].map((card) => {
+      const image = card.querySelector('img');
+
+      return image && `${image.getAttribute('loading')}/${image.getAttribute('fetchpriority')}`;
+    });
+
   it('shows only image articles on the dashboard, filtered before the limit, newest first', async () => {
     respond(mixed);
     seed().restoreEnabled(['a', 'b']);
@@ -322,8 +330,42 @@ describe('news images', () => {
 
     expect(titles(element)).toEqual(['Story 1', 'Story 3', 'Story 4', 'Story 5']);
     expect(image?.getAttribute('alt')).toBe('');
-    expect(image?.getAttribute('loading')).toBe('lazy');
     expect(image?.getAttribute('referrerpolicy')).toBe('no-referrer');
+  });
+
+  it('loads every dashboard image lazily, since the section sits below the weather', async () => {
+    respond(mixed);
+    seed().restoreEnabled(['a', 'b']);
+    const { element } = await dashboard();
+    const image = element.querySelector('article img');
+
+    expect(loading(element)).toEqual(Array(4).fill('lazy/null'));
+    expect(image?.getAttribute('decoding')).toBe('async');
+    // A request starts once src is set, so lazy loading must already be in place by then.
+    expect(image?.getAttributeNames().indexOf('loading')).toBeLessThan(
+      image?.getAttributeNames().indexOf('src') ?? -1,
+    );
+  });
+
+  it('loads the first News page row eagerly, the first card at high priority, the rest lazily', async () => {
+    respond(mixed);
+    seed().restoreEnabled(['a', 'b']);
+    const fixture = TestBed.createComponent(NewsFeed);
+    fixture.componentRef.setInput('showHeading', false);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+
+    expect(loading(element)).toEqual([
+      'eager/high',
+      null,
+      'eager/null',
+      'lazy/null',
+      'lazy/null',
+      'lazy/null',
+      'lazy/null',
+      'lazy/null',
+    ]);
+    expect(element.querySelector('article img')?.getAttribute('decoding')).toBe('async');
   });
 
   it('lays the dashboard cards out as one uniform grid with an arrow to the News page', async () => {

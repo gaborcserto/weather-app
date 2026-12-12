@@ -10,10 +10,13 @@ import { PanelState, PanelStatus } from '../shared/panel-status/panel-status';
 import { SegmentedControl } from '../shared/segmented-control/segmented-control';
 import { MasonryGrid } from './masonry-grid';
 import { NewsArticles } from './news-articles';
-import { NewsCard, type NewsCardArticle } from './news-card';
+import { NewsCard, type NewsCardArticle, type NewsImageLoading } from './news-card';
 import { NewsCatalog } from './news-catalog';
 import { NewsImageFailures } from './news-image-failures';
 import { NewsFilter, NewsSources } from './news-sources';
+
+/** Cards in the first row of the widest News page grid (see news.scss). */
+const PAGE_FIRST_ROW = 3;
 
 /**
  * Headlines for enabled sources with the shared source selector. The dashboard variant hides the
@@ -187,6 +190,20 @@ export class NewsFeed {
       image: this.image(article),
     }));
   });
+
+  /**
+   * News page image loading by card position. The first row of the widest grid is above the fold
+   * and holds the largest contentful paint, so it loads eagerly; only the first card is fetched at
+   * high priority, because on one column the other two are below the fold. Later cards load
+   * lazily. Dashboard cards sit below the weather and keep the lazy default.
+   */
+  pageImageLoading(index: number): NewsImageLoading {
+    if (index === 0) {
+      return 'priority';
+    }
+
+    return index < PAGE_FIRST_ROW ? 'eager' : 'lazy';
+  }
 
   /** Displayable image metadata: none when absent or when it already failed to load. */
   private image(article: NewsArticle): NewsCardArticle['image'] {

@@ -15,6 +15,12 @@ export interface NewsCardArticle {
 }
 
 /**
+ * How a card image loads: lazily as it nears the viewport, eagerly, or eagerly at high fetch
+ * priority for the likely largest contentful paint.
+ */
+export type NewsImageLoading = 'lazy' | 'eager' | 'priority';
+
+/**
  * One headline as a card. The headline link is the only interactive element and its hit area
  * covers the whole card. Publisher images load directly from their host without a referrer.
  */
@@ -33,6 +39,8 @@ export class NewsCard {
    * its natural height.
    */
   readonly uniform = input(false);
+  /** Lazy by default; the News page loads its first row eagerly. */
+  readonly imageLoading = input<NewsImageLoading>('lazy');
   /** Visually hidden hint appended to the link text. */
   readonly newTabHint = input.required<string>();
   /** Emits the image address when it fails to load. */
