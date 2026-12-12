@@ -5,7 +5,7 @@ description: Choose, design, review, or maintain behavioral tests, fixtures, moc
 
 # Testing
 
-Plan tests with the implementation. For significant work, identify the behavior, contracts, trust boundaries, failure modes, state transitions, resource lifetimes and regressions that need evidence. Choose cases by risk and implement tests alongside the corresponding changes. Test-first development is an option. Prefer the smallest level that exercises the relevant behavior.
+Plan tests with the implementation. [Testing strategy](../testing-strategy/SKILL.md) decides whether a change needs tests, which behavior and level they protect, and whether existing tests are kept, simplified, consolidated or removed. For significant work, identify the behavior, contracts, trust boundaries, failure modes, state transitions, resource lifetimes and regressions that need evidence, and implement tests alongside the corresponding changes. Test-first development is an option. Prefer the smallest level that exercises the relevant behavior.
 
 Read and apply [test conventions](references/test-conventions.md) when creating, modifying, refactoring, or reviewing test quality, including review-only work. For test runner work, consult the relevant sections of [Vitest practices](references/vitest.md). Existing poor patterns do not override these conventions.
 

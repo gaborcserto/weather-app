@@ -6,7 +6,7 @@ Select representative success, invalid, empty, boundary, failure, recovery, conc
 
 Assert observable outcomes through an owning interface. Use stable failure codes or structured errors when they distinguish the intended validation path from an incidental throw. Assert calls, order and counts when they are contractual, such as skipping retrieval for a disabled News source, coalescing requests or releasing a connection. Private calls and assertions copied from fixture construction rarely establish behavior. Existence checks can establish initialization when that is the guarantee.
 
-For a confirmed defect, add or update the smallest regression test unless existing coverage already exposes and protects against it. Establish that the old behavior violates the assertion where practical, and record other evidence and limitations when reproduction is impractical. Map removed scenarios and meaningful assertions to surviving evidence before consolidating tests. Use coverage to find missing risks or branches and preserve configured gates. A coverage percentage alone says little about assertion strength, and executing an uncovered line without a meaningful outcome adds little protection.
+[Testing strategy](../../testing-strategy/SKILL.md) decides when a defect warrants a regression test, how coverage is used, and when tests may be consolidated or removed. When a regression test is warranted, add or extend the smallest one and establish that the old behavior violates the assertion where practical; record other evidence and limitations when reproduction is impractical.
 
 ## Organize scenarios and fixtures
 

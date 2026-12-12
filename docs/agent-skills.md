@@ -20,6 +20,7 @@ Use this registry to select skills, including local skills a runtime catalog doe
 | readability               | [SKILL.md](../.agents/skills/readability/SKILL.md)               | Creating, modifying, or reviewing code, tests, or configuration                 | Source, test, and configuration readability and organization. |
 | security-review           | [SKILL.md](../.agents/skills/security-review/SKILL.md)           | Security assessment of code, design, or trust boundaries                        | Application security risks.                                   |
 | testing                   | [SKILL.md](../.agents/skills/testing/SKILL.md)                   | Test design, changes, review, or execution                                      | Behavioral tests and their lifecycle.                         |
+| testing-strategy          | [SKILL.md](../.agents/skills/testing-strategy/SKILL.md)          | Features, bug fixes, refactoring, adding or reviewing tests, and code reviews   | Risk-based test selection, scope and removal.                 |
 | typescript-javascript     | [SKILL.md](../.agents/skills/typescript-javascript/SKILL.md)     | TypeScript or JavaScript language-level work                                    | Types, async behavior, and module design.                     |
 | verification              | [SKILL.md](../.agents/skills/verification/SKILL.md)              | Selecting, running, or reporting verification                                   | Verification evidence, review, and completion reporting.      |
 
@@ -27,7 +28,7 @@ Use this registry to select skills, including local skills a runtime catalog doe
 
 - **Angular.** `angular-developer` is the primary skill for the frontend; use it with the [framework implementation guide](framework-implementation.md#angular) for project boundaries. Use `angular-new-app` only when a new application is requested.
 - **Web platform.** For HTML, CSS and client-side JavaScript, run `modern-web-guidance` first as its skill directs. Its search uses `npx` and needs network access. Angular-specific decisions stay with `angular-developer`.
-- **Tests.** Apply `testing` and `readability` whenever tests are created, changed or reviewed.
+- **Tests.** Apply `testing-strategy` to decide whether and what to test when implementing features, fixing bugs, refactoring, reviewing code or changing tests. Apply `testing` and `readability` whenever tests are created, changed or reviewed.
 - **Language and framework.** Select `typescript-javascript`, `nestjs` and the Angular skills by the actual scope of the work, not by file type alone.
 
 ## Sources
