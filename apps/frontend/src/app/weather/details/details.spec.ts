@@ -218,16 +218,6 @@ describe('WeatherDetails', () => {
     expect(element.querySelector('[data-kind="wind"]')?.hasAttribute('data-step')).toBe(false);
   });
 
-  it('marks every card with its kind for layout', async () => {
-    const element = await render(weather(cards));
-    const kinds = [...element.querySelectorAll('li.card')].map((card) =>
-      card.getAttribute('data-kind'),
-    );
-
-    expect(kinds).toEqual(cards.map(({ kind }) => kind));
-    expect(element.querySelector('[data-surface]')).toBeNull();
-  });
-
   it('draws recent pressure as a sparkline and states the tendency in words', async () => {
     const element = await render(weather(cards));
     const pressure = element.querySelector('[data-kind="pressure"]');

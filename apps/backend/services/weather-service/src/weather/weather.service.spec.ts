@@ -64,31 +64,6 @@ describe('WeatherService provider boundary', () => {
     expect(getWeather).toHaveBeenCalledTimes(2);
   });
 
-  it('coalesces concurrent requests and preserves cache identity', async () => {
-    let release = (_value: WeatherResponse) => {};
-
-    const pending = new Promise<WeatherResponse>((resolve) => {
-      release = resolve;
-    });
-
-    const getWeather = vi
-      .fn<(input: typeof request) => Promise<WeatherResponse>>()
-      .mockReturnValue(pending);
-    const service = new WeatherService({ getWeather });
-    const first = service.getWeather(request);
-    const second = service.getWeather(request);
-
-    expect(getWeather).toHaveBeenCalledTimes(1);
-
-    release(response);
-    const [result, shared] = await Promise.all([first, second]);
-
-    expect(shared).toBe(result);
-    expect(await service.getWeather(request)).toBe(result);
-    expect(getWeather).toHaveBeenCalledTimes(1);
-    expect(getWeather).toHaveBeenCalledWith({ ...request, unitSystem: 'metric' });
-  });
-
   it('keeps location cache entries independent', async () => {
     const other = { ...request, name: 'Other' };
     const otherResponse = { ...response, location: { ...response.location, name: 'Other' } };

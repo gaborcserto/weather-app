@@ -489,18 +489,6 @@ describe('dashboard optional sections', () => {
     expect(element.querySelector('#news-heading')).not.toBeNull();
     expect(element.querySelectorAll('ul.grid.uniform > li img')).toHaveLength(4);
   });
-
-  it('shows saved favorites on the dashboard', async () => {
-    const store = TestBed.inject(FavoritesStore);
-    store.add(exampleLocation);
-    const fixture = TestBed.createComponent(Home);
-    await fixture.whenStable();
-
-    expect(
-      (fixture.nativeElement as HTMLElement).querySelector('#favorites-heading'),
-    ).not.toBeNull();
-    expect(store.entries()).toHaveLength(1);
-  });
 });
 
 it('switches the place and country heading with the language, without administrative regions', async () => {

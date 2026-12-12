@@ -39,11 +39,13 @@ function timedClient(durationMs: number) {
 describe('NominatimReverseProvider', () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: Date.parse('2026-01-01T00:00:00Z') });
+    vi.stubEnv('REVERSE_GEOCODING_CONTACT', 'test@example.com');
   });
 
   afterEach(() => {
     vi.useRealTimers();
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it('starts concurrent outbound requests at least one second apart', async () => {

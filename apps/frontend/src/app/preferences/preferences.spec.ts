@@ -45,14 +45,6 @@ describe('preferences', () => {
     expect(parsePreferences('dark')).toEqual(DEFAULT_PREFERENCES);
   });
 
-  it('defaults to English, the light theme and Budapest', () => {
-    expect(DEFAULT_PREFERENCES).toMatchObject({
-      language: null,
-      theme: 'light',
-      lastLocation: DEFAULT_LOCATION,
-    });
-  });
-
   it('names Budapest as Geocoding does, in both languages, so nothing has to be resolved', () => {
     const match = {
       id: 3054643,

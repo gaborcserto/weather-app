@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { CloudPalette, cloudPalette, recolorClouds, svgDataUrl } from './forecast-icon-clouds';
+import { CloudPalette, cloudPalette, recolorClouds } from './forecast-icon-clouds';
 
 const palette: CloudPalette = {
   top: '#111111',
@@ -78,13 +78,5 @@ describe('recolorClouds', () => {
 
   it('keeps precipitation, fog and lightning colours', () => {
     expect(recolorClouds(PRECIPITATION, palette)).toBe(PRECIPITATION);
-  });
-});
-
-describe('svgDataUrl', () => {
-  it('encodes the SVG for use as an image source', () => {
-    expect(svgDataUrl('<svg fill="#fff"/>')).toBe(
-      'data:image/svg+xml,%3Csvg%20fill%3D%22%23fff%22%2F%3E',
-    );
   });
 });

@@ -1,9 +1,9 @@
 import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
-import { Spinner, SpinnerSize } from './spinner';
+import { Spinner } from './spinner';
 
-async function render(inputs: { size?: SpinnerSize; label?: string } = {}): Promise<HTMLElement> {
+async function render(inputs: { label?: string } = {}): Promise<HTMLElement> {
   const fixture = TestBed.createComponent(Spinner);
 
   for (const [name, value] of Object.entries(inputs)) {
@@ -23,16 +23,6 @@ describe('Spinner', () => {
     expect(element.hasAttribute('role')).toBe(false);
     expect(element.children).toHaveLength(0);
     expect(element.querySelector('svg')).toBeNull();
-  });
-
-  it.each<[SpinnerSize, string[]]>([
-    ['small', ['spinner-small']],
-    ['medium', []],
-    ['large', ['spinner-large']],
-  ])('supports the %s size', async (size, classes) => {
-    const element = await render({ size });
-
-    expect([...element.classList].filter((name) => name.startsWith('spinner-'))).toEqual(classes);
   });
 
   it('announces itself as a status when it stands alone with a label', async () => {

@@ -2,7 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { describe, expect, it } from 'vitest';
 
 import { locationId, SavedLocation } from '../location/location';
-import { DASHBOARD_FAVORITES_LIMIT, FAVORITES_LIMIT, FavoritesStore } from './favorites-store';
+import { FAVORITES_LIMIT, FavoritesStore } from './favorites-store';
 
 function location(index: number): SavedLocation {
   return {
@@ -228,20 +228,14 @@ describe('dashboard favorites selection', () => {
     expect(dashboardNames(restore(0))).toEqual([]);
   });
 
-  it.each([1, 2, 3, 4])('shows all %i visible favorites in the saved order', (count) => {
-    const expected = Array.from({ length: count }, (_, index) => `Example ${index + 1}`);
+  it.each([
+    [1, 1],
+    [4, 4],
+    [5, 4],
+  ])('shows %i visible favorites as the first %i in saved order', (count, shown) => {
+    const expected = Array.from({ length: shown }, (_, index) => `Example ${index + 1}`);
 
     expect(dashboardNames(restore(count))).toEqual(expected);
-  });
-
-  it.each([5, 6, 12])('shows only the first four of %i visible favorites', (count) => {
-    expect(DASHBOARD_FAVORITES_LIMIT).toBe(4);
-    expect(dashboardNames(restore(count))).toEqual([
-      'Example 1',
-      'Example 2',
-      'Example 3',
-      'Example 4',
-    ]);
   });
 
   it('uses the first four saved favorites and keeps every location', () => {

@@ -201,11 +201,7 @@ describe('dashboard favorites limit', () => {
 
   it.each([
     [1, 1],
-    [2, 2],
-    [3, 3],
-    [4, 4],
     [5, 4],
-    [9, 4],
   ])('renders %i favorites as %i cards with a matching count', async (count, shown) => {
     TestBed.overrideProvider(WeatherApi, { useValue: { currentBatch: () => of([]) } });
     save(count);

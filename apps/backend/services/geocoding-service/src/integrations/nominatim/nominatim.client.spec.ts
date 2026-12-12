@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NominatimReverseClient, normalizePlace, settlementExtent } from './nominatim.client';
 
@@ -100,8 +100,13 @@ describe('settlementExtent', () => {
 });
 
 describe('NominatimReverseClient', () => {
+  beforeEach(() => {
+    vi.stubEnv('REVERSE_GEOCODING_CONTACT', 'test@example.com');
+  });
+
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllEnvs();
   });
 
   it('requests a settlement-level lookup in the preferred language with an identifying agent', async () => {
@@ -118,7 +123,7 @@ describe('NominatimReverseClient', () => {
     );
     expect(init).toMatchObject({
       redirect: 'manual',
-      headers: { 'User-Agent': 'weather-news-dashboard/0.1' },
+      headers: { 'User-Agent': 'weather-news-dashboard/0.1 (+test@example.com)' },
     });
   });
 });

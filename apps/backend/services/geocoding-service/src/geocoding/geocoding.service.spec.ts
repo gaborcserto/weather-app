@@ -106,15 +106,16 @@ describe('GeocodingService', () => {
     expect(search).toHaveBeenCalledWith({ ...request, query: 'P\u00e9cs' });
   });
 
-  it('keeps accented and unaccented queries and different limits separate', async () => {
+  it('keeps differently cased, accented and unaccented queries and different limits separate', async () => {
     const { service, search } = setup();
     search.mockResolvedValue([location]);
 
     await service.search({ ...request, query: 'P\u00e9cs' });
     await service.search({ ...request, query: 'Pecs' });
+    await service.search({ ...request, query: 'p\u00e9cs' });
     await service.search({ ...request, query: 'P\u00e9cs', limit: 5 });
 
-    expect(search).toHaveBeenCalledTimes(3);
+    expect(search).toHaveBeenCalledTimes(4);
     expect(search).toHaveBeenNthCalledWith(1, { ...request, query: 'P\u00e9cs' });
   });
 
@@ -163,16 +164,6 @@ describe('GeocodingService', () => {
     await expect(service.search(request)).rejects.toMatchObject({ reason: 'PROVIDER_UNAVAILABLE' });
     await expect(service.search(request)).resolves.toMatchObject({ locations: [location] });
     expect(search).toHaveBeenCalledTimes(3);
-  });
-
-  it('keeps differently cased provider queries separate', async () => {
-    const { service, search } = setup();
-    search.mockResolvedValue([location]);
-
-    await service.search(request);
-    await service.search({ ...request, query: 'budapest' });
-
-    expect(search).toHaveBeenCalledTimes(2);
   });
 
   it('returns retained data with original timestamps after a provider failure', async () => {
