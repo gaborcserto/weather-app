@@ -138,6 +138,7 @@ describe('measurements', () => {
 
     expect(cards).toHaveLength(8);
     expect(cards.every(({ value }) => value === null)).toBe(true);
+    expect(cards.every(({ machineValue }) => machineValue === null)).toBe(true);
     expect(cards.every(({ step }) => step === null)).toBe(true);
     expect(cards.flatMap(({ notes }) => notes)).toEqual([]);
     expect(find(cards, 'humidity').fraction).toBeNull();
@@ -154,7 +155,11 @@ describe('measurements', () => {
       caption: 'Clear',
       fraction: 0,
     });
-    expect(find(cards, 'precipitation')).toMatchObject({ value: '0', caption: 'Last 15 min' });
+    expect(find(cards, 'precipitation')).toMatchObject({
+      value: '0',
+      machineValue: '0',
+      caption: 'Last 15 min',
+    });
   });
 
   it('describes humidity with the dew point in the selected temperature unit', () => {
@@ -185,7 +190,13 @@ describe('measurements', () => {
     const pressure = find(measurements(response(), today, english), 'pressure');
     const magyar = find(measurements(response(), today, hungarian), 'pressure');
 
-    expect(pressure).toMatchObject({ value: '1,019', unit: 'hPa', caption: 'Falling' });
+    // The machine-readable value drops the localized grouping separator.
+    expect(pressure).toMatchObject({
+      value: '1,019',
+      machineValue: '1019',
+      unit: 'hPa',
+      caption: 'Falling',
+    });
     expect(pressure.notes).toEqual([expect.stringMatching(/^[-−]2.8 hPa over the last 3 hours$/)]);
     expect(pressure.history.map(({ share }) => share)).toEqual(
       [0, 1, 2, 3, 4, 5, 6].map((hour) => hour / 6),
@@ -237,7 +248,7 @@ describe('measurements', () => {
       value: '0',
       unit: 'mm',
       caption: 'Last 15 min',
-      chanceLabel: '40%',
+      chancePercent: { text: '40%', value: '40' },
       notesTitle: 'Today’s forecast',
     });
     expect(precipitation.notes).toEqual(['Total 1.3 mm']);
@@ -245,7 +256,7 @@ describe('measurements', () => {
     expect(precipitation.chanceDescription).toBe(
       'Maximum hourly precipitation probability today: 40%',
     );
-    expect(unreported).toMatchObject({ chance: null, chanceLabel: null });
+    expect(unreported).toMatchObject({ chance: null, chancePercent: null });
     expect(unreported.notes).toEqual(['Total 1.3 mm']);
   });
 
@@ -303,13 +314,13 @@ describe('measurements', () => {
   it('places the sun on the daylight period in the location time zone', () => {
     const sun = find(measurements(response(), today, english), 'sun');
 
-    expect(sun.value).toBe('8h 30m daylight');
+    expect(sun).toMatchObject({ value: '8h 30m daylight', machineValue: null });
     expect(sun.solar).toMatchObject({
       phase: 'day',
       polar: false,
       endpoints: [
-        { name: 'Sunrise', time: '07:20' },
-        { name: 'Sunset', time: '15:50' },
+        { name: 'Sunrise', time: { text: '07:20', datetime: today.sunrise } },
+        { name: 'Sunset', time: { text: '15:50', datetime: today.sunset } },
       ],
       summary: '8h 30m daylight',
       description: '50% of daylight passed',
@@ -334,8 +345,8 @@ describe('measurements', () => {
     expect(sun.solar).toMatchObject({
       phase: 'night',
       endpoints: [
-        { name: 'Sunset', time: '15:50' },
-        { name: 'Sunrise', time: '07:21' },
+        { name: 'Sunset', time: { text: '15:50' } },
+        { name: 'Sunrise', time: { text: '07:21' } },
       ],
       summary: '15h 31m nighttime',
     });
@@ -351,7 +362,7 @@ describe('measurements', () => {
       progress: null,
       endpoints: [
         { name: 'Sunset', time: null },
-        { name: 'Sunrise', time: '07:20' },
+        { name: 'Sunrise', time: { text: '07:20' } },
       ],
       summary: 'Sunrise in 2h 0m',
       description: null,

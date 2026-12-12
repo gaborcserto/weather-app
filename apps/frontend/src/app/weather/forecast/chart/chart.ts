@@ -16,6 +16,7 @@ import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideChevronDown } from '@ng-icons/lucide';
 import type { Chart } from 'chart.js';
 
+import { machineNumber, type NumberReading } from '../../../core/machine-readable';
 import { mediaQuery } from '../../../core/media-query';
 import { LanguageService } from '../../../language.service';
 import { ThemeService } from '../../../theme.service';
@@ -29,6 +30,9 @@ import {
   recolorClouds,
   svgDataUrl,
 } from './forecast-icon-clouds';
+
+/** Fraction digits of every value the chart and its table show. */
+const FRACTION_DIGITS = 1;
 
 @Component({
   selector: 'app-forecast-chart',
@@ -56,13 +60,31 @@ export class ForecastChart {
     }),
   );
 
+  /**
+   * The table's measurement cells for each day: maximum, minimum, precipitation and its chance.
+   * A null cell is unavailable and never estimated.
+   */
+  readonly tableRows = computed(() => {
+    const unitSymbol = this.unitSymbol();
+
+    return this.data().map((day) => ({
+      day,
+      readings: [
+        this.reading(day.maximum, unitSymbol),
+        this.reading(day.minimum, unitSymbol),
+        this.reading(day.precipitation, ' mm'),
+        this.reading(day.probability, '%'),
+      ],
+    }));
+  });
+
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
   private readonly theme = inject(ThemeService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly systemScheme = signal(0);
   private readonly library = signal<typeof Chart | null>(null);
   private readonly numbers = computed(
-    () => new Intl.NumberFormat(this.locale.language(), { maximumFractionDigits: 1 }),
+    () => new Intl.NumberFormat(this.locale.language(), { maximumFractionDigits: FRACTION_DIGITS }),
   );
   /** One image per icon and cloud palette, loaded once and shared by every redraw. */
   private readonly icons = new Map<string, HTMLImageElement>();
@@ -101,6 +123,13 @@ export class ForecastChart {
     return value === null
       ? this.locale.text().notAvailable
       : `${this.numbers().format(value)}${suffix}`;
+  }
+
+  /** The localized value with its unit and its machine-readable form; null when unavailable. */
+  private reading(value: number | null, suffix: string): NumberReading | null {
+    return value === null
+      ? null
+      : { text: this.value(value, suffix), value: machineNumber(value, FRACTION_DIGITS) };
   }
 
   /** Redraws on data, measure, unit, language, theme or colour scheme changes. */
@@ -142,6 +171,9 @@ export class ForecastChart {
       surface: style.getPropertyValue('--color-surface').trim() || '#ffffff',
       maximumLabel: style.getPropertyValue('--color-chart-maximum-label').trim() || '#9a5f12',
       minimumLabel: style.getPropertyValue('--color-chart-minimum-label').trim() || '#256f9c',
+      tooltipBackground: style.getPropertyValue('--color-tooltip-background').trim() || '#000',
+      tooltipText: style.getPropertyValue('--color-tooltip-text').trim() || '#fff',
+      tooltipShadow: style.getPropertyValue('--color-tooltip-shadow').trim() || 'rgb(0 0 0 / 25%)',
       reducedMotion:
         mediaQuery(this.host.ownerDocument, '(prefers-reduced-motion: reduce)')?.matches ?? false,
     };

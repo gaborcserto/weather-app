@@ -1,6 +1,8 @@
 import { DOCUMENT } from '@angular/common';
 import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 
+import type { TimeReading } from './machine-readable';
+
 /**
  * One shared minute clock for every local-time display. It schedules a single timer aligned to the
  * next minute boundary and resynchronizes when the document becomes visible again.
@@ -59,6 +61,17 @@ export function formatLocalTime(
   } catch {
     return null;
   }
+}
+
+/** The local time of an instant with the instant itself, in UTC, as its machine-readable value. */
+export function localTimeReading(
+  instant: number,
+  timeZone: string | null,
+  locale: string,
+): TimeReading | null {
+  const text = formatLocalTime(instant, timeZone, locale);
+
+  return text === null ? null : { text, datetime: new Date(instant).toISOString() };
 }
 
 /** Gregorian date (YYYY-MM-DD) of an instant in an IANA zone, or null for an invalid zone. */

@@ -5,7 +5,8 @@ import type {
   WeatherResponse,
 } from '@weather-news/contracts';
 
-import { formatLocalTime, localDate } from '../../core/clock';
+import { localDate, localTimeReading } from '../../core/clock';
+import { machineNumber, type NumberReading, type TimeReading } from '../../core/machine-readable';
 import type { MessageKey, Messages } from '../../i18n/messages.en';
 import { formatMessage, type Language } from '../../language.service';
 import { formatTemperature, type TemperatureUnit } from '../temperature';
@@ -43,6 +44,8 @@ interface MeasurementBase {
   readonly icon: MeasurementIcon;
   /** Localized number without its unit; null shows the card as unavailable. */
   readonly value: string | null;
+  /** The same number unlocalized, for its `data` element; null when unavailable or not numeric. */
+  readonly machineValue: string | null;
   readonly unit: string | null;
   /** Short qualifier next to the value, such as a category or the accumulation period. */
   readonly caption: string | null;
@@ -56,7 +59,7 @@ interface MeasurementBase {
 /** One end of the sun-path arc: the event's name and its local time, when reported. */
 export interface SolarEndpoint {
   readonly name: string;
-  readonly time: string | null;
+  readonly time: TimeReading | null;
 }
 
 /**
@@ -98,8 +101,8 @@ export type Measurement =
       readonly kind: 'precipitation';
       /** Today's highest hourly probability as a fraction, or null when it is not reported. */
       readonly chance: number | null;
-      /** The same probability formatted for the indicator, or null when it is not reported. */
-      readonly chanceLabel: string | null;
+      /** The same probability as a percentage for the indicator, or null when it is not reported. */
+      readonly chancePercent: NumberReading | null;
       readonly chanceDescription: string | null;
     })
   | (MeasurementBase & { readonly kind: 'sun'; readonly solar: SolarView | null });
@@ -150,6 +153,17 @@ function formatPercent(value: number, language: Language): string {
   );
 }
 
+/** A card's localized number and its machine-readable form, both null when it is missing. */
+function numeric(
+  value: number | null,
+  language: Language,
+  digits = 0,
+): Pick<MeasurementBase, 'value' | 'machineValue'> {
+  return value === null
+    ? { value: null, machineValue: null }
+    : { value: formatNumber(value, language, digits), machineValue: machineNumber(value, digits) };
+}
+
 function card(
   label: string,
   icon: MeasurementIcon,
@@ -159,6 +173,7 @@ function card(
     label,
     icon,
     value: null,
+    machineValue: null,
     unit: null,
     caption: null,
     notes: [],
@@ -175,7 +190,7 @@ function humidity(current: CurrentMeasurements | null, context: MeasurementConte
 
   return {
     ...card(text.humidity, 'lucideDroplets', {
-      value: percent === null ? null : formatNumber(percent, language),
+      ...numeric(percent, language),
       unit: '%',
       notes: dewPoint ? [formatMessage(text.dewPoint, { value: dewPoint })] : [],
     }),
@@ -205,7 +220,7 @@ function wind(current: CurrentMeasurements | null, context: MeasurementContext):
 
   return {
     ...card(text.wind, 'lucideWind', {
-      value: speed === null ? null : formatNumber(speed, language),
+      ...numeric(speed, language),
       unit: UNITS.speed,
       notes,
     }),
@@ -226,7 +241,7 @@ function pressure(current: CurrentMeasurements | null, context: MeasurementConte
 
   return {
     ...card(text.pressure, 'lucideGauge', {
-      value: value === null ? null : formatNumber(value, language),
+      ...numeric(value, language),
       unit: UNITS.pressure,
       caption: trend ? text[TENDENCY_LABELS[trend.tendency]] : null,
       notes: trend
@@ -258,7 +273,7 @@ function uv(
 
   return {
     ...card(text.uvIndex, 'lucideSun', {
-      value: index === null ? null : formatNumber(index, language),
+      ...numeric(index, language),
       caption: category ? text[category.label] : null,
       step: category?.step ?? null,
       notes,
@@ -295,7 +310,7 @@ function precipitation(
 
   return {
     ...card(text.precipitation, 'lucideCloudRain', {
-      value: amount === null ? null : formatNumber(amount, language, 1),
+      ...numeric(amount, language, 1),
       unit: UNITS.precipitation,
       caption:
         amount === null || interval === null
@@ -306,7 +321,10 @@ function precipitation(
     }),
     kind: 'precipitation',
     chance: chance === null ? null : scaleFraction(chance, 0, 100),
-    chanceLabel: chance === null ? null : formatPercent(chance, language),
+    chancePercent:
+      chance === null
+        ? null
+        : { text: formatPercent(chance, language), value: machineNumber(chance) },
     chanceDescription:
       chance === null
         ? null
@@ -325,7 +343,7 @@ function airQuality(quality: AirQuality | null, context: MeasurementContext): Me
 
   return {
     ...card(text.airQuality, 'lucideLeaf', {
-      value: index === null ? null : formatNumber(index, language),
+      ...numeric(index, language),
       unit: text.airQualityScale,
       caption: category ? text[category.label] : null,
       step: category?.step ?? null,
@@ -345,7 +363,7 @@ function cloudCover(current: CurrentMeasurements | null, context: MeasurementCon
 
   return {
     ...card(text.cloudCover, 'lucideCloud', {
-      value: percent === null || label === null ? null : formatNumber(percent, language),
+      ...numeric(label === null ? null : percent, language),
       unit: '%',
       caption: label === null ? null : text[label],
     }),
@@ -371,7 +389,7 @@ function solarEndpoints(
 ): readonly [SolarEndpoint, SolarEndpoint] {
   const { language, text } = context;
   const time = (instant: number | null) =>
-    instant === null ? null : formatLocalTime(instant, timeZone, language);
+    instant === null ? null : localTimeReading(instant, timeZone, language);
   const [startName, endName] =
     period.phase === 'day' ? [text.sunrise, text.sunset] : [text.sunset, text.sunrise];
 

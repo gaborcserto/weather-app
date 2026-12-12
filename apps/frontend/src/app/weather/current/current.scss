@@ -52,7 +52,9 @@
   --color-error: #fff;
 }
 p,
-ul {
+ul,
+dl,
+dd {
   margin: 0;
 }
 .label {
@@ -75,6 +77,7 @@ h1 {
   letter-spacing: -0.01em;
 }
 .date {
+  display: block;
   margin-top: var(--space-1);
   // 19px bold: large text under WCAG, so it holds 3:1 over the brightest passing cloud.
   font-size: 1.1875rem;
@@ -100,6 +103,7 @@ h1 {
   align-self: center;
 }
 .temperature {
+  display: block;
   font-size: clamp(5rem, 22cqi, 10rem);
   line-height: 0.9;
   font-weight: 700;
@@ -109,6 +113,7 @@ h1 {
   margin-inline-start: -0.04em;
 }
 .condition {
+  display: block;
   margin-top: var(--space-3);
   font-size: clamp(1.25rem, 3.6cqi, 1.625rem);
   font-weight: 700;
@@ -119,6 +124,11 @@ h1 {
   // 19px bold: large text under WCAG, so it holds 3:1 over the brightest passing cloud.
   font-size: 1.1875rem;
   font-weight: 700;
+}
+// The term runs into its value on one line, like the sentence it replaces.
+.feels-like dt,
+.feels-like dd {
+  display: inline;
 }
 .sky {
   grid-area: sky;
@@ -140,6 +150,11 @@ h1 {
   font-size: 1.25rem;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
+}
+// Each term and value pair keeps its arrow against the temperature, as one inline reading.
+.extremes > div {
+  display: flex;
+  align-items: baseline;
 }
 .arrow {
   margin-inline-end: 0.125rem;

@@ -9,8 +9,8 @@ const day: SolarView = {
   polar: false,
   progress: 0.5,
   endpoints: [
-    { name: 'Sunrise', time: '07:20' },
-    { name: 'Sunset', time: '15:50' },
+    { name: 'Sunrise', time: { text: '07:20', datetime: '2026-12-07T06:20:00.000Z' } },
+    { name: 'Sunset', time: { text: '15:50', datetime: '2026-12-07T14:50:00.000Z' } },
   ],
   summary: '8h 30m daylight',
   description: '50% of daylight passed',
@@ -39,6 +39,9 @@ describe('SunPath', () => {
       '07:20',
       '15:50',
     ]);
+    expect(
+      [...element.querySelectorAll('.time time')].map((time) => time.getAttribute('datetime')),
+    ).toEqual(['2026-12-07T06:20:00.000Z', '2026-12-07T14:50:00.000Z']);
   });
 
   it('shows the moon by night and keeps an unknown endpoint and progress unplaced', async () => {
@@ -48,14 +51,15 @@ describe('SunPath', () => {
       progress: null,
       endpoints: [
         { name: 'Sunset', time: null },
-        { name: 'Sunrise', time: '07:20' },
+        { name: 'Sunrise', time: day.endpoints?.[0].time ?? null },
       ],
     });
 
     expect(element.querySelector('img')?.getAttribute('src')).toContain('clear-night');
     expect(element.querySelector('.figure')?.classList).toContain('unplaced');
     expect(element.querySelector('.elapsed')).toBeNull();
-    expect(element.querySelector('.time')?.textContent).toBe('–');
+    expect(element.querySelector('.time')?.textContent?.trim()).toBe('–');
+    expect(element.querySelector('.time')?.querySelector('time')).toBeNull();
   });
 
   it('describes polar periods instead of naming endpoints', async () => {

@@ -12,14 +12,8 @@ fieldset {
   margin: 0;
   border: 0;
 }
-legend {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
+// Visually hidden, like the global utility the icon segments' names use.
+legend,
 
 /*
  * No track surface: inactive segments are transparent and only the selected segment is drawn.
@@ -28,25 +22,49 @@ legend {
 .track {
   --segment-shadow-room: 0.75rem;
   position: relative;
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: var(--space-1);
   width: max-content;
   max-width: 100%;
   padding-block: 0.125rem var(--segment-shadow-room);
   margin-block-end: calc(-1 * var(--segment-shadow-room));
 }
+// Equal segments; the indicator's copy of them is laid out like the track.
+.track,
+.selected-segments {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+}
+/*
+ * The indicator paints over the segments, and its aligned copy of them moves against it by the same
+ * distance with the same timing, so the copy stays in place while the surface slides across it.
+ */
 .indicator {
+  --segment-slide: transform var(--motion-segment) cubic-bezier(0.2, 0, 0, 1);
   position: absolute;
+  z-index: 1;
   top: 0.125rem;
   left: 0;
   height: var(--segment-size);
   width: calc((100% - (var(--count) - 1) * var(--space-1)) / var(--count));
+  overflow: hidden;
   @include segment.selected-control;
   transform: translateX(calc(var(--index) * (100% + var(--space-1))));
-  transition: transform var(--motion-segment) cubic-bezier(0.2, 0, 0, 1);
+  transition: var(--segment-slide);
   pointer-events: none;
+}
+// Laid out like the track at its full width, overflowing the indicator, which clips it. Width
+// percentages are of the indicator, translation percentages of the copy itself.
+.selected-segments {
+  width: calc(var(--count) * 100% + (var(--count) - 1) * var(--space-1));
+  transform: translateX(calc(-1 * var(--index) * (100% + var(--space-1)) / var(--count)));
+  transition: var(--segment-slide);
+}
+.selected-segments .segment {
+  @include segment.selected-text;
+}
+.selected-segments .disabled {
+  opacity: 0.45;
 }
 label {
   position: relative;
@@ -61,7 +79,7 @@ input {
   clip-path: inset(50%);
   white-space: nowrap;
 }
-label > span {
+.segment {
   position: relative;
   display: grid;
   place-items: center;
@@ -72,36 +90,58 @@ label > span {
   text-align: center;
   overflow-wrap: anywhere;
 }
-input:checked + span {
-  @include segment.selected-text;
-}
-label:hover input:not(:checked, :disabled) + span {
+label:hover input:not(:checked, :disabled) + .segment {
   @include segment.hover;
 }
-label:active input:not(:disabled) + span {
+label:active input:not(:disabled) + .segment {
   transform: scale(0.96);
 }
-input:disabled + span {
+input:disabled + .segment {
   cursor: not-allowed;
   opacity: 0.45;
 }
 
 /* Icon segments: the visible icon is named by visually hidden text and a tooltip. */
-.icon-segment {
-  padding-inline: 0.75rem;
-}
 .icon-segment ng-icon {
   font-size: 1.375rem;
 }
-.visually-hidden {
+/*
+ * Shown below the segment on hover and keyboard focus, without motion, above the indicator and its
+ * focus ring. The bubble is drawn behind the text from below the transparent top padding, which
+ * bridges the gap so the pointer can move onto the tooltip.
+ */
+.tooltip {
   position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+  z-index: 3;
+  top: 100%;
+  left: 50%;
+  display: none;
+  padding: 0.625rem 0.5rem 0.25rem;
+  translate: -50%;
+  color: var(--color-tooltip-text);
+  font-size: var(--text-xs);
+  font-weight: 600;
   white-space: nowrap;
 }
-input:focus-visible + span {
+.tooltip::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0.375rem 0 0;
+  border-radius: var(--radius-control);
+  background: var(--color-tooltip-background);
+  box-shadow: var(--shadow-tooltip);
+}
+.track:not(.tooltips-dismissed) label:is(:hover, :has(> :focus-visible)) .tooltip {
+  display: block;
+}
+// Drawn by the label itself so the ring stays above the indicator, which covers the segment text.
+label:has(> input:focus-visible)::after {
+  content: '';
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  border-radius: var(--radius-segment);
   outline: var(--focus-ring-width) solid var(--color-focus);
   outline-offset: var(--focus-ring-offset);
 }
@@ -112,6 +152,7 @@ input:focus-visible + span {
   width: auto;
   overflow-x: auto;
   overscroll-behavior-x: contain;
+  // Supported by every target browser, so no ::-webkit-scrollbar fallback is needed.
   scrollbar-width: none;
   // Inline padding keeps the focus ring and shadow of the end segments inside the scroller.
   padding-inline: 0.25rem;
@@ -121,7 +162,7 @@ input:focus-visible + span {
 .scrollable label {
   flex: none;
 }
-.scrollable label > span {
+.scrollable .segment {
   padding-inline: 1rem;
   white-space: nowrap;
   overflow-wrap: normal;
@@ -131,20 +172,34 @@ input:focus-visible + span {
   transform: translateX(var(--indicator-x, 0));
   transition: none;
 }
+// Label-sized segments from the track's own start, which the inline padding offsets.
+.scrollable .selected-segments {
+  display: flex;
+  width: max-content;
+  padding-inline: 0.25rem;
+  transform: translateX(calc(-1 * var(--indicator-x, 0px)));
+  transition: none;
+}
 .scrollable.placed .indicator {
   transition:
-    transform var(--motion-segment) cubic-bezier(0.2, 0, 0, 1),
+    var(--segment-slide),
     width var(--motion-segment) cubic-bezier(0.2, 0, 0, 1);
 }
-.scrollable::-webkit-scrollbar {
-  display: none;
+.scrollable.placed .selected-segments {
+  transition: var(--segment-slide);
 }
-.scrollable.clipped-start {
-  mask-image: linear-gradient(to right, transparent, #000 2.5rem);
+// Clipped ends fade out.
+.scrollable {
+  mask-image: linear-gradient(
+    to right,
+    var(--fade-start, #000),
+    #000 2.5rem calc(100% - 2.5rem),
+    var(--fade-end, #000)
+  );
 }
-.scrollable.clipped-end {
-  mask-image: linear-gradient(to left, transparent, #000 2.5rem);
+.clipped-start {
+  --fade-start: transparent;
 }
-.scrollable.clipped-start.clipped-end {
-  mask-image: linear-gradient(to right, transparent, #000 2.5rem calc(100% - 2.5rem), transparent);
+.clipped-end {
+  --fade-end: transparent;
 }

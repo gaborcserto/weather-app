@@ -191,7 +191,8 @@ describe('currentWeatherView', () => {
       language: 'hu',
     });
 
-    expect(english.time).toBe('21:00');
+    expect(english.time).toEqual({ text: '21:00', datetime: '2026-12-09T12:00:00.000Z' });
+    expect(english.date).toEqual({ text: 'Wednesday, December 9', datetime: '2026-12-09' });
     expect(english.holidays).toEqual(['English', 'Only English']);
     expect(hungarian.holidays).toEqual(['Helyi', 'Only English']);
     expect(english.nameDays).toBeUndefined();

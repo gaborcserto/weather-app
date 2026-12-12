@@ -59,7 +59,9 @@
           />
         </svg>
         <span class="ring-label">
-          <span class="ring-value">{{ item.chanceLabel }}</span>
+          @if (item.chancePercent; as chance) {
+            <data class="ring-value" [value]="chance.value">{{ chance.text }}</data>
+          }
           <span class="ring-name">{{ locale.text().precipitationChanceShort }}</span>
         </span>
       </span>

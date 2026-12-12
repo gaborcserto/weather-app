@@ -21,6 +21,10 @@ const ICON_MINIMUM = 36;
 const ICON_COLUMN_SHARE = 0.98;
 /** Extra temperature range above and below the data, as a share of its span. */
 const TEMPERATURE_GRACE = '25%';
+/** Chart.js's default tooltip radius, kept, and shared with the shadow drawn under it. */
+const TOOLTIP_RADIUS = 6;
+/** The CSS --shadow-tooltip geometry, 0 4px 12px, in CSS pixels. */
+const TOOLTIP_SHADOW = { offsetX: 0, offsetY: 4, blur: 12 };
 
 export type ForecastChartConfiguration = ChartConfiguration<'line' | 'bar'>;
 
@@ -38,6 +42,10 @@ export interface ChartStyle {
   /** Text shades of the high and low series colours for the value labels. */
   readonly maximumLabel: string;
   readonly minimumLabel: string;
+  /** The shared tooltip tokens, so the canvas tooltip matches the page's tooltips. */
+  readonly tooltipBackground: string;
+  readonly tooltipText: string;
+  readonly tooltipShadow: string;
 }
 
 export interface ForecastChartInput {
@@ -69,6 +77,7 @@ export function forecastChartConfiguration(input: ForecastChartInput): ForecastC
     options: chartOptions(input),
     plugins: [
       iconPlugin(input.icons, input.style.iconShadow),
+      tooltipShadowPlugin(input.style),
       ...(temperature ? [temperatureLabelPlugin(input)] : []),
     ],
   };
@@ -148,6 +157,12 @@ function chartOptions(input: ForecastChartInput): ForecastChartConfiguration['op
         intersect: false,
         titleFont: font,
         bodyFont: font,
+        cornerRadius: TOOLTIP_RADIUS,
+        backgroundColor: style.tooltipBackground,
+        titleColor: style.tooltipText,
+        bodyColor: style.tooltipText,
+        // The series markers sit on the tooltip surface, not on a white key background.
+        multiKeyBackground: style.tooltipBackground,
         callbacks: {
           title: (items) => (items[0] ? days[items[0].dataIndex]?.condition : '') ?? '',
           label: (item) => tooltipLabel(item.dataset.label, item.raw, unit, input.formatValue),
@@ -186,12 +201,13 @@ export function forecastIconSize(columnWidth: number): number {
 
 /**
  * Draws each day's condition icon above its column, sharing the category scale's positions, and
- * centred in the space reserved above the plot so no icon is clipped.
+ * centred in the space reserved above the plot so no icon is clipped. They are drawn with the
+ * datasets, before the tooltip, so a tooltip reaching the icon row stays on top.
  */
 function iconPlugin(icons: readonly HTMLImageElement[], shadow: string): Plugin<'line' | 'bar'> {
   return {
     id: 'forecastIcons',
-    afterDraw(chart) {
+    afterDatasetsDraw(chart) {
       const scale = chart.scales['x'];
       const { ctx, chartArea } = chart;
 
@@ -214,6 +230,37 @@ function iconPlugin(icons: readonly HTMLImageElement[], shadow: string): Plugin<
           ctx.drawImage(image, left, top, size, size);
         }
       });
+      ctx.restore();
+    },
+  };
+}
+
+/**
+ * Draws the tooltip's shadow as a shadowed copy of its surface just before Chart.js draws the
+ * tooltip over it, so the text and markers carry no shadow of their own.
+ */
+function tooltipShadowPlugin(style: ChartStyle): Plugin<'line' | 'bar'> {
+  return {
+    id: 'forecastTooltipShadow',
+    beforeTooltipDraw(chart, { tooltip }) {
+      if (!tooltip.opacity) {
+        return;
+      }
+
+      const { ctx } = chart;
+      // Shadow lengths are in device pixels, which the canvas transform does not scale.
+      const ratio = chart.currentDevicePixelRatio;
+
+      ctx.save();
+      ctx.globalAlpha = tooltip.opacity;
+      ctx.shadowColor = style.tooltipShadow;
+      ctx.shadowBlur = TOOLTIP_SHADOW.blur * ratio;
+      ctx.shadowOffsetX = TOOLTIP_SHADOW.offsetX * ratio;
+      ctx.shadowOffsetY = TOOLTIP_SHADOW.offsetY * ratio;
+      ctx.fillStyle = style.tooltipBackground;
+      ctx.beginPath();
+      ctx.roundRect(tooltip.x, tooltip.y, tooltip.width, tooltip.height, TOOLTIP_RADIUS);
+      ctx.fill();
       ctx.restore();
     },
   };

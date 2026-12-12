@@ -128,7 +128,7 @@ img {
   flex: 1 1 6rem;
   min-width: 0;
 }
-strong {
+.temperature {
   font-size: 2rem;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -165,7 +165,7 @@ strong {
     width: 3rem;
     max-width: none;
   }
-  strong {
+  .temperature {
     flex: none;
     font-size: 1.5rem;
   }
@@ -184,7 +184,7 @@ strong {
   img {
     width: 2.5rem;
   }
-  strong {
+  .temperature {
     font-size: 1.375rem;
   }
 }

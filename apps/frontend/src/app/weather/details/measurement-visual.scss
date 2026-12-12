@@ -109,6 +109,8 @@ svg {
   position: relative;
   display: grid;
   place-items: center;
+  // The label sizes itself to the ring, which is smallest in two-column phone cards.
+  container-type: inline-size;
 }
 .ring svg {
   position: absolute;
@@ -140,6 +142,8 @@ svg {
 }
 .ring-name {
   color: var(--color-text-secondary);
-  font-size: 0.625rem;
+  // The extra-small text step in the full 5rem ring; the smallest 3.75rem ring keeps 11px, the
+  // largest size at which the longest label still fits inside its stroke.
+  font-size: clamp(0.6875rem, 16.25cqi, var(--text-xs));
   font-weight: 650;
 }

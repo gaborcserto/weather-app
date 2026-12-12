@@ -8,11 +8,11 @@ import { CurrentWeatherPanel } from './current';
 
 const weather: CurrentWeather = {
   location: 'Example city',
-  date: 'Monday',
-  time: '10:30',
-  temperature: '18°',
-  apparentTemperature: '16°',
-  condition: 'Cloudy',
+  date: { text: 'Monday', datetime: '2026-12-07' },
+  time: { text: '10:30', datetime: '2026-12-07T09:30:00.000Z' },
+  temperature: { text: '18°', value: '18' },
+  apparentTemperature: { text: '−2°', value: '-2' },
+  condition: { text: 'Cloudy', value: 'overcast' },
   icon: 'overcast',
   scene: 'overcast',
   particles: null,
@@ -23,7 +23,7 @@ const weather: CurrentWeather = {
   measurements: [],
   nameDays: 'Anna',
   holidays: ['Holiday'],
-  extremes: { high: '20°', low: '12°' },
+  extremes: { high: { text: '20°', value: '20' }, low: { text: '12°', value: '12' } },
 };
 
 const place: SavedLocation = {
@@ -108,13 +108,44 @@ describe('CurrentWeatherPanel', () => {
 
     expect(reading?.querySelector('.temperature')?.textContent).toBe('18°');
     expect(reading?.querySelector('.condition')?.textContent).toBe('Cloudy');
-    expect(reading?.querySelector('.feels-like')?.textContent).toContain('16°');
+    expect(reading?.querySelector('.feels-like')?.textContent).toContain('−2°');
     expect(sky?.querySelector('.weather-icon')?.getAttribute('alt')).toBe('');
     expect(sky?.querySelector('.extremes')?.textContent?.replaceAll(/\s+/g, ' ').trim()).toBe(
       '↑High: 20°↓Low: 12°',
     );
     expect(sky?.querySelectorAll('.arrow[aria-hidden="true"]')).toHaveLength(2);
     expect(element.querySelector('.pill, .chip')).toBeNull();
+  });
+
+  it('marks readings, dates and times with machine-readable values', async () => {
+    const element = await render(weather);
+    const temperature = element.querySelector('.reading > data.temperature');
+    const feelsLike = element.querySelector('.feels-like data');
+    const extremes = element.querySelector('dl.extremes');
+
+    expect(temperature?.getAttribute('value')).toBe('18');
+    expect(feelsLike?.getAttribute('value')).toBe('-2');
+    expect(feelsLike?.textContent).toBe('−2°');
+    expect(element.querySelector('.place > time.date')?.getAttribute('datetime')).toBe(
+      '2026-12-07',
+    );
+    expect(element.querySelector('.reading > data.condition')?.getAttribute('value')).toBe(
+      'overcast',
+    );
+    expect(element.querySelector('.feels-like dt')?.textContent?.trim()).toBe('Feels like');
+    expect(element.querySelector('.feels-like dd > data')).toBe(feelsLike);
+    expect(element.querySelector('.hero p.date, .hero p.condition, .hero p.feels-like')).toBeNull();
+    expect(element.querySelector('.clock time')?.getAttribute('datetime')).toBe(
+      '2026-12-07T09:30:00.000Z',
+    );
+    expect(
+      [...(extremes?.querySelectorAll('dt') ?? [])].map((term) => term.textContent?.trim()),
+    ).toEqual(['↑High:', '↓Low:']);
+    expect(
+      [...(extremes?.querySelectorAll('dd > data') ?? [])].map((value) =>
+        value.getAttribute('value'),
+      ),
+    ).toEqual(['20', '12']);
   });
 
   it('omits the extremes when either is missing', async () => {

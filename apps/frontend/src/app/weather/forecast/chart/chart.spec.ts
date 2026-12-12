@@ -70,6 +70,20 @@ describe('ForecastChart', () => {
     expect(rows(element)[1]?.[2]).toBe('Nem érhető el');
   });
 
+  it('marks table dates and values as machine-readable, leaving unavailable cells unmarked', async () => {
+    const element = await render('hu');
+    const [first, second] = element.querySelectorAll('tbody tr');
+    const values = (row: Element | undefined) =>
+      [...(row?.querySelectorAll('td') ?? [])].map(
+        (cell) => cell.querySelector('data')?.getAttribute('value') ?? null,
+      );
+
+    expect(first?.querySelector('th time')?.getAttribute('datetime')).toBe('2026-12-09');
+    expect(values(first)).toEqual([null, '12', '-3', '1.5', '80']);
+    expect(values(second)).toEqual([null, null, '2', null, null]);
+    expect(first?.querySelector('data[value="1.5"]')?.textContent).toBe('1,5 mm');
+  });
+
   it('names the chart region and hides the canvas from assistive technology', async () => {
     const element = await render();
     const region = element.querySelector('.scroll');

@@ -129,6 +129,15 @@
   --shadow-panel: 0 1px 2px rgb(18 49 67 / 5%), 0 14px 32px -20px rgb(18 49 67 / 22%);
   --shadow-header-scrolled: 0 1px 3px rgb(15 23 42 / 7%), 0 10px 24px -14px rgb(15 23 42 / 26%);
   --shadow-overlay: 0 2px 6px rgb(15 23 42 / 6%), 0 16px 36px -12px rgb(15 23 42 / 24%);
+  /*
+   * Tooltips, in CSS and on the chart canvas, invert the theme at 21:1. Their soft, downward shadow is
+   * the same in both themes and has one layer, because a canvas draws only one; the chart repeats its
+   * geometry (TOOLTIP_SHADOW).
+   */
+  --color-tooltip-background: #000;
+  --color-tooltip-text: #fff;
+  --color-tooltip-shadow: rgb(0 0 0 / 25%);
+  --shadow-tooltip: 0 4px 12px var(--color-tooltip-shadow);
   --layout-width: 90rem;
   --transition-fast: 150ms;
   --motion-normal: 180ms;

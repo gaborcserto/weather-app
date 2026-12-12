@@ -323,6 +323,10 @@ describe('Favorites page weather cards', () => {
     expect(currentBatch).toHaveBeenCalledTimes(1);
     expect(currentBatch.mock.calls[0]?.[0]).toHaveLength(2);
     expect(cards[0]?.querySelector('.temperature')?.textContent).toBe('-2°');
+    expect(cards[0]?.querySelector('data.temperature')?.getAttribute('value')).toBe('-2');
+    expect(cards[0]?.querySelector('time.time')?.getAttribute('datetime')).toMatch(
+      /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$/,
+    );
     expect(cards[0]?.querySelector('.condition')?.textContent).toBe('Snow');
     expect(cards[0]?.querySelector('.time')?.textContent).toMatch(/^\d{2}:\d{2}$/);
     expect(cards[0]?.querySelector('app-favorite-atmosphere')?.className).toBe('atmosphere-snow');
@@ -356,9 +360,9 @@ describe('Favorites page weather cards', () => {
     await dashboard.whenStable();
 
     expect(currentBatch).toHaveBeenCalledTimes(1);
-    expect((dashboard.nativeElement as HTMLElement).querySelector('strong')?.textContent).toBe(
-      '1°',
-    );
+    expect(
+      (dashboard.nativeElement as HTMLElement).querySelector('data.temperature')?.textContent,
+    ).toBe('1°');
 
     TestBed.inject(FavoriteWeather).retry();
     await dashboard.whenStable();

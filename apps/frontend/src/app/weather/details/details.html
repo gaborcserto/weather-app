@@ -31,10 +31,10 @@
             <div class="body">
               <div class="reading">
                 <!-- Percent attaches to its number; other units follow a space. -->
-                <p class="value">
+                <data class="value" [attr.value]="item.machineValue">
                   {{ item.value }}{{ item.unit && item.unit !== '%' ? ' ' : ''
                   }}<span class="unit">{{ item.unit }}</span>
-                </p>
+                </data>
                 @if (item.caption) {
                   <p class="caption" [class.rated]="item.step !== null">{{ item.caption }}</p>
                 }

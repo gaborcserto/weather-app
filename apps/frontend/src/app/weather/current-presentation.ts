@@ -6,7 +6,8 @@ import type {
   WeatherResponse,
 } from '@weather-news/contracts';
 
-import { formatLocalTime, localDate } from '../core/clock';
+import { localDate, localTimeReading } from '../core/clock';
+import type { TimeReading } from '../core/machine-readable';
 import { CurrentWeather } from '../dashboard.types';
 import { MessageKey, Messages } from '../i18n/messages.en';
 import { Language } from '../language.service';
@@ -14,7 +15,7 @@ import { LocalizedLocationDetails, locationLabel } from '../location/location';
 import { measurements } from './details/measurements';
 import { windDrift } from './scene/weather-particles';
 import { particleStyle, weatherScene } from './scene/weather-scene';
-import { formatTemperature, TemperatureUnit } from './temperature';
+import { TemperatureUnit, temperatureReading } from './temperature';
 import { weatherIcon } from './weather-icon';
 
 export const CONDITION_LABELS: Readonly<Record<WeatherCondition, MessageKey>> = {
@@ -41,14 +42,23 @@ export interface PresentationContext {
   readonly text: Messages;
 }
 
-function formatDate(instant: number, timeZone: string, language: Language): string | null {
+/** The local date in words, machine-readable as the zone's calendar date; null for a bad zone. */
+function dateReading(instant: number, timeZone: string, language: Language): TimeReading | null {
+  const datetime = localDate(instant, timeZone);
+
+  if (datetime === null) {
+    return null;
+  }
+
   try {
-    return new Intl.DateTimeFormat(language, {
+    const text = new Intl.DateTimeFormat(language, {
       weekday: 'long',
       month: 'long',
       day: 'numeric',
       timeZone,
     }).format(instant);
+
+    return { text, datetime };
   } catch {
     return null;
   }
@@ -112,7 +122,7 @@ function conditionView(info: WeatherConditionInfo | null, text: Messages): Condi
   }
 
   return {
-    condition: text[CONDITION_LABELS[info.condition]],
+    condition: { text: text[CONDITION_LABELS[info.condition]], value: info.condition },
     icon: weatherIcon(info.condition, info.isDay),
     scene: weatherScene(info.condition),
     particles: particleStyle(info.condition),
@@ -142,15 +152,15 @@ export function currentWeatherView(
   const zone = weather.location.timezone;
   const day = today(weather, calendar?.date ?? localDate(now, zone));
   const current = weather.current.status === 'available' ? weather.current.data : null;
-  const temperature = (value: number | null | undefined): string | null =>
-    formatTemperature(value ?? null, unit, language);
+  const temperature = (value: number | null | undefined) =>
+    temperatureReading(value ?? null, unit, language);
   const high = temperature(day?.maximumTemperature);
   const low = temperature(day?.minimumTemperature);
 
   return {
     location: locationLabel(location),
-    date: formatDate(now, zone, language),
-    time: formatLocalTime(now, zone, language),
+    date: dateReading(now, zone, language),
+    time: localTimeReading(now, zone, language),
     temperature: temperature(current?.temperature),
     apparentTemperature: temperature(current?.apparentTemperature),
     ...conditionView(current?.weather ?? null, context.text),

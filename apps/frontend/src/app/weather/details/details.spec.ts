@@ -8,7 +8,13 @@ import { UV_GAUGE_BANDS } from './measurement-scales';
 import { gaugeSegments, sparkline, windArrowRotation } from './measurement-visual';
 import type { Measurement } from './measurements';
 
-const base = { caption: null, notes: [], notesTitle: null, step: null } as const;
+const base = {
+  machineValue: null,
+  caption: null,
+  notes: [],
+  notesTitle: null,
+  step: null,
+} as const;
 const cards: Measurement[] = [
   {
     ...base,
@@ -16,6 +22,7 @@ const cards: Measurement[] = [
     label: 'Humidity',
     icon: 'lucideDroplets',
     value: '72',
+    machineValue: '72',
     unit: '%',
     notes: ['Dew point 1°'],
     fraction: 0.72,
@@ -26,6 +33,7 @@ const cards: Measurement[] = [
     label: 'Wind',
     icon: 'lucideWind',
     value: '14',
+    machineValue: '14',
     unit: 'km/h',
     directionDegrees: 225,
   },
@@ -35,6 +43,7 @@ const cards: Measurement[] = [
     label: 'UV index',
     icon: 'lucideSun',
     value: '0',
+    machineValue: '0',
     unit: null,
     caption: 'Low',
     step: 1,
@@ -55,6 +64,7 @@ const cards: Measurement[] = [
     label: 'Pressure',
     icon: 'lucideGauge',
     value: '1,013',
+    machineValue: '1013',
     unit: 'hPa',
     caption: 'Falling',
     notes: ['-2 hPa over the last 3 hours'],
@@ -71,12 +81,13 @@ const cards: Measurement[] = [
     label: 'Precipitation',
     icon: 'lucideCloudRain',
     value: '0.4',
+    machineValue: '0.4',
     unit: 'mm',
     caption: 'Last 15 min',
     notes: ['Total 1.2 mm'],
     notesTitle: 'Today’s forecast',
     chance: 0.6,
-    chanceLabel: '60%',
+    chancePercent: { text: '60%', value: '60' },
     chanceDescription: 'Maximum hourly precipitation probability today: 60%',
   },
   {
@@ -85,6 +96,7 @@ const cards: Measurement[] = [
     label: 'Air quality',
     icon: 'lucideLeaf',
     value: '47',
+    machineValue: '47',
     unit: 'European AQI',
     caption: 'Moderate',
     step: 3,
@@ -102,8 +114,8 @@ const cards: Measurement[] = [
       polar: false,
       progress: 0.25,
       endpoints: [
-        { name: 'Sunrise', time: '07:12' },
-        { name: 'Sunset', time: '16:59' },
+        { name: 'Sunrise', time: { text: '07:12', datetime: '2026-12-07T06:12:00.000Z' } },
+        { name: 'Sunset', time: { text: '16:59', datetime: '2026-12-07T15:59:00.000Z' } },
       ],
       summary: '9h 47m daylight',
       description: 'A quarter of the daylight has passed',
@@ -175,6 +187,27 @@ describe('WeatherDetails', () => {
     expect(value('air-quality')).toBe('47 European AQI');
   });
 
+  it('gives each reading its unlocalized number and none to unavailable ones', async () => {
+    const element = await render(weather(cards));
+    const readings = [...element.querySelectorAll('li.card')].map((card) => [
+      card.getAttribute('data-kind'),
+      card.querySelector('data.value')?.getAttribute('value') ?? null,
+    ]);
+
+    expect(readings).toEqual([
+      ['humidity', '72'],
+      ['wind', '14'],
+      ['uv', '0'],
+      ['cloud-cover', null],
+      ['pressure', '1013'],
+      ['precipitation', '0.4'],
+      ['air-quality', '47'],
+      ['sun', null],
+    ]);
+    expect(element.querySelector('.ring-value')?.getAttribute('value')).toBe('60');
+    expect(element.querySelector('data:not([value])')).toBeNull();
+  });
+
   it('states gauge categories in text alongside their colour step', async () => {
     const element = await render(weather(cards));
     const quality = element.querySelector('[data-kind="air-quality"]');
@@ -230,6 +263,7 @@ describe('WeatherDetails', () => {
         withCard('cloud-cover', (card) => ({
           ...card,
           value: String(fraction * 100),
+          machineValue: String(fraction * 100),
           caption,
           fraction,
         })),
@@ -267,7 +301,14 @@ describe('WeatherDetails', () => {
 
   it('keeps the forecast visible when the measured precipitation is unavailable', async () => {
     const element = await render(
-      weather(withCard('precipitation', (card) => ({ ...card, value: null, caption: null }))),
+      weather(
+        withCard('precipitation', (card) => ({
+          ...card,
+          value: null,
+          machineValue: null,
+          caption: null,
+        })),
+      ),
     );
     const precipitation = element.querySelector('[data-kind="precipitation"]');
 

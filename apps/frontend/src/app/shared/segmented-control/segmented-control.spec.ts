@@ -44,6 +44,31 @@ describe('segmented control', () => {
   });
 });
 
+describe('selected colours', () => {
+  it('repeats every segment inside the hidden indicator, aligned with the radio labels', async () => {
+    const fixture = TestBed.createComponent(SegmentedControl<string>);
+    fixture.componentRef.setInput('name', 'length');
+    fixture.componentRef.setInput('label', 'Forecast length');
+    fixture.componentRef.setInput('options', [
+      { value: 'week', label: '7 days' },
+      { value: 'fortnight', label: '14 days', disabled: true },
+    ]);
+    fixture.componentRef.setInput('value', 'week');
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const indicator = element.querySelector('.indicator');
+    const copies = [...(indicator?.querySelectorAll('.selected-segments > .segment') ?? [])];
+
+    expect(indicator?.getAttribute('aria-hidden')).toBe('true');
+    expect(indicator?.querySelector('input, label')).toBeNull();
+    expect(copies.map((copy) => copy.textContent?.trim())).toEqual(['7 days', '14 days']);
+    expect(copies.map((copy) => copy.classList.contains('disabled'))).toEqual([false, true]);
+    expect(
+      [...element.querySelectorAll('label')].map((label) => label.textContent?.trim()),
+    ).toEqual(['7 days', '14 days']);
+  });
+});
+
 describe('disabled segments', () => {
   it('disables unavailable options so they cannot be chosen', async () => {
     const fixture = TestBed.createComponent(SegmentedControl<string>);
@@ -194,17 +219,56 @@ describe('icon segmented control', () => {
     ]);
     fixture.componentRef.setInput('value', 'precipitation');
     await fixture.whenStable();
-    const labels = (fixture.nativeElement as HTMLElement).querySelectorAll('label');
+    const element = fixture.nativeElement as HTMLElement;
+    const labels = [...element.querySelectorAll('label')];
+    const tooltips = labels.map((label) => label.querySelector('.tooltip'));
 
-    expect([...labels].map((label) => label.getAttribute('title'))).toEqual([
+    expect(labels.map((label) => label.hasAttribute('title'))).toEqual([false, false]);
+    expect(
+      labels.map((label) => label.querySelector('.visually-hidden')?.textContent?.trim()),
+    ).toEqual(['Temperature', 'Precipitation']);
+    expect(tooltips.map((tooltip) => tooltip?.textContent?.trim())).toEqual([
       'Temperature',
       'Precipitation',
     ]);
-    expect([...labels].map((label) => label.textContent?.trim())).toEqual([
-      'Temperature',
-      'Precipitation',
+    expect(tooltips.map((tooltip) => tooltip?.getAttribute('aria-hidden'))).toEqual([
+      'true',
+      'true',
     ]);
+    expect(element.querySelector('.indicator .tooltip')).toBeNull();
     expect(labels[0]?.querySelector('ng-icon')?.getAttribute('aria-hidden')).toBe('true');
     expect(labels[1]?.querySelector('input')?.checked).toBe(true);
+  });
+
+  it('dismisses tooltips with Escape anywhere until focus or the pointer enters again', async () => {
+    TestBed.configureTestingModule({
+      providers: [provideIcons({ lucideThermometer, lucideCloudRain })],
+    });
+    const fixture = TestBed.createComponent(SegmentedControl<string>);
+    fixture.componentRef.setInput('name', 'measure');
+    fixture.componentRef.setInput('label', 'Forecast view');
+    fixture.componentRef.setInput('options', [
+      { value: 'temperature', label: 'Temperature', icon: 'lucideThermometer' },
+      { value: 'precipitation', label: 'Precipitation', icon: 'lucideCloudRain' },
+    ]);
+    fixture.componentRef.setInput('value', 'temperature');
+    await fixture.whenStable();
+    const track = (fixture.nativeElement as HTMLElement).querySelector<HTMLElement>('.track');
+    const input = track?.querySelector('input');
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    const dismissed = track?.classList.contains('tooltips-dismissed');
+    input?.dispatchEvent(new FocusEvent('focusin', { bubbles: true }));
+    await fixture.whenStable();
+    const afterFocus = track?.classList.contains('tooltips-dismissed');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    await fixture.whenStable();
+    track?.dispatchEvent(new Event('pointerenter'));
+    await fixture.whenStable();
+
+    expect(dismissed).toBe(true);
+    expect(afterFocus).toBe(false);
+    expect(track?.classList).not.toContain('tooltips-dismissed');
   });
 });

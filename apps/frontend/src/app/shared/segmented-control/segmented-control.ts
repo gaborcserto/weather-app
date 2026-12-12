@@ -10,6 +10,7 @@ import {
   inject,
   input,
   output,
+  signal,
   viewChild,
 } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
@@ -36,6 +37,7 @@ export interface SegmentOption<T extends string | number> {
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './segmented-control.html',
   styleUrl: './segmented-control.scss',
+  host: { '(document:keydown.escape)': 'tooltipsDismissed.set(true)' },
 })
 export class SegmentedControl<T extends string | number> {
   readonly name = input.required<string>();
@@ -47,6 +49,11 @@ export class SegmentedControl<T extends string | number> {
   readonly selectedIndex = computed(() =>
     this.options().findIndex((option) => option.value === this.value()),
   );
+  /**
+   * Escape anywhere hides an open tooltip without moving the pointer or focus (WCAG 1.4.13); it
+   * shows again when focus moves into the control or the pointer re-enters it.
+   */
+  protected readonly tooltipsDismissed = signal(false);
 
   private readonly document = inject(DOCUMENT);
   private readonly track = viewChild.required<ElementRef<HTMLElement>>('track');

@@ -53,8 +53,8 @@
           @if (card.detail) {
             <span class="detail">{{ card.detail }}</span>
           }
-          @if (card.localTime) {
-            <span class="time">{{ card.localTime }}</span>
+          @if (card.localTime; as time) {
+            <time class="time" [attr.datetime]="time.datetime">{{ time.text }}</time>
           }
         </div>
         <div class="weather-actions">
@@ -66,8 +66,8 @@
               <span class="condition">{{ card.condition }}</span>
             }
           </div>
-          @if (card.temperature) {
-            <strong class="temperature">{{ card.temperature }}</strong>
+          @if (card.temperature; as temperature) {
+            <data class="temperature" [value]="temperature.value">{{ temperature.text }}</data>
           } @else if (card.status === 'unavailable') {
             <span class="weather-unavailable">{{ locale.text().favoriteWeatherUnavailable }}</span>
           } @else {

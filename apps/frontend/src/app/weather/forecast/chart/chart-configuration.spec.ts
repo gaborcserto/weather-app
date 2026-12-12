@@ -45,6 +45,9 @@ const style: ChartStyle = {
   surface: '#ffffff',
   maximumLabel: '#9a5f12',
   minimumLabel: '#256f9c',
+  tooltipBackground: '#000000',
+  tooltipText: '#ffffff',
+  tooltipShadow: 'rgb(0 0 0 / 25%)',
 };
 
 function configure(overrides: Partial<ForecastChartInput> = {}) {
@@ -187,9 +190,13 @@ describe('temperature value labels', () => {
 
     expect(temperature.plugins?.map(({ id }) => id)).toEqual([
       'forecastIcons',
+      'forecastTooltipShadow',
       'temperatureLabels',
     ]);
-    expect(precipitation.plugins?.map(({ id }) => id)).toEqual(['forecastIcons']);
+    expect(precipitation.plugins?.map(({ id }) => id)).toEqual([
+      'forecastIcons',
+      'forecastTooltipShadow',
+    ]);
     expect(temperature.options?.scales?.['y']).toMatchObject({ grace: '25%' });
     expect(precipitation.options?.scales?.['y']).not.toHaveProperty('grace');
     expect(temperature.options?.plugins?.tooltip).toMatchObject({
@@ -211,6 +218,79 @@ describe('temperature value labels', () => {
     expect(drawn.map(({ text }) => text)).toEqual(
       [0, 2, 4, 6, 8, 10, 12].flatMap((index) => [`n${index - 14}°`, `n${index - 20}°`]),
     );
+  });
+});
+
+/** Runs the tooltip shadow plugin against a recorded canvas at the given device pixel ratio. */
+function drawTooltipShadow(configuration: ReturnType<typeof configure>, opacity: number) {
+  const plugin = configuration.plugins?.find(({ id }) => id === 'forecastTooltipShadow');
+  const drawn: Record<string, unknown>[] = [];
+  const ctx = {
+    globalAlpha: 1,
+    shadowColor: '',
+    shadowBlur: 0,
+    shadowOffsetX: Number.NaN,
+    shadowOffsetY: 0,
+    fillStyle: '' as unknown,
+    save: () => undefined,
+    restore: () => undefined,
+    beginPath: () => undefined,
+    roundRect: (...rect: number[]) => drawn.push({ rect }),
+    fill() {
+      drawn.push({
+        alpha: this.globalAlpha,
+        color: this.shadowColor,
+        blur: this.shadowBlur,
+        offsetX: this.shadowOffsetX,
+        offsetY: this.shadowOffsetY,
+        fill: this.fillStyle,
+      });
+    },
+  };
+  const tooltip = { opacity, x: 10, y: 20, width: 120, height: 48 };
+
+  // The plugin reads only the canvas, pixel ratio and tooltip box of this stand-in chart.
+  (plugin?.beforeTooltipDraw as ((chart: unknown, args: unknown) => void) | undefined)?.(
+    { ctx, currentDevicePixelRatio: 2 },
+    { tooltip },
+  );
+
+  return drawn;
+}
+
+describe('forecast chart tooltip', () => {
+  it('takes the shared tooltip colours and keeps the default radius', () => {
+    for (const measure of ['temperature', 'precipitation'] as const) {
+      expect(configure({ measure }).options?.plugins?.tooltip).toMatchObject({
+        cornerRadius: 6,
+        backgroundColor: '#000000',
+        titleColor: '#ffffff',
+        bodyColor: '#ffffff',
+        multiKeyBackground: '#000000',
+      });
+    }
+  });
+
+  it('draws the token shadow under the tooltip surface at the device pixel ratio', () => {
+    expect(drawTooltipShadow(configure(), 0.5)).toEqual([
+      { rect: [10, 20, 120, 48, 6] },
+      {
+        alpha: 0.5,
+        color: 'rgb(0 0 0 / 25%)',
+        blur: 24,
+        offsetX: 0,
+        offsetY: 8,
+        fill: '#000000',
+      },
+    ]);
+    expect(drawTooltipShadow(configure(), 0)).toEqual([]);
+  });
+
+  it('draws the condition icons with the datasets, so none covers the tooltip', () => {
+    const icons = configure().plugins?.find(({ id }) => id === 'forecastIcons');
+
+    expect(icons).toHaveProperty('afterDatasetsDraw');
+    expect(icons).not.toHaveProperty('afterDraw');
   });
 });
 

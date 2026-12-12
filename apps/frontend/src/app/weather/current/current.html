@@ -11,30 +11,36 @@
   @if (weather(); as current) {
     <header class="place">
       <h1 id="current-heading">{{ current.location }}</h1>
-      @if (current.date) {
-        <p class="date">{{ current.date }}</p>
+      @if (current.date; as date) {
+        <time class="date" [attr.datetime]="date.datetime">{{ date.text }}</time>
       }
       @if (state() !== 'ready') {
         <app-panel-status [state]="statusState()" [message]="message()" />
       }
     </header>
 
-    @if (current.time) {
+    @if (current.time; as time) {
       <p class="clock">
         <span class="label">{{ locale.text().localTime }}</span>
-        <span class="time">{{ current.time }}</span>
+        <time class="time" [attr.datetime]="time.datetime">{{ time.text }}</time>
       </p>
     }
 
     <div class="reading">
-      @if (current.temperature) {
-        <p class="temperature">{{ current.temperature }}</p>
+      @if (current.temperature; as temperature) {
+        <data class="temperature" [value]="temperature.value">{{ temperature.text }}</data>
       }
-      @if (current.condition) {
-        <p class="condition">{{ current.condition }}</p>
+      @if (current.condition; as condition) {
+        <data class="condition" [value]="condition.value">{{ condition.text }}</data>
       }
-      @if (current.apparentTemperature) {
-        <p class="feels-like">{{ locale.text().feelsLike }} {{ current.apparentTemperature }}</p>
+      <!-- One term and value on a single line, read as "Feels like 10°". -->
+      @if (current.apparentTemperature; as feelsLike) {
+        <dl class="feels-like">
+          <dt>{{ locale.text().feelsLike }}</dt>
+          <dd>
+            <data [value]="feelsLike.value">{{ feelsLike.text }}</data>
+          </dd>
+        </dl>
       }
     </div>
 
@@ -43,18 +49,27 @@
         <img class="weather-icon" [src]="iconPath(current.icon)" alt="" width="176" height="176" />
       }
       @if (current.extremes; as extremes) {
-        <p class="extremes">
-          <span
-            ><span class="arrow" aria-hidden="true">↑</span
-            ><span class="visually-hidden">{{ locale.text().maximum }}: </span
-            >{{ extremes.high }}</span
-          >
-          <span
-            ><span class="arrow" aria-hidden="true">↓</span
-            ><span class="visually-hidden">{{ locale.text().minimum }}: </span
-            >{{ extremes.low }}</span
-          >
-        </p>
+        <!-- The arrows stand for the terms, which assistive technology reads in their place. -->
+        <dl class="extremes">
+          <div>
+            <dt>
+              <span class="arrow" aria-hidden="true">↑</span
+              ><span class="visually-hidden">{{ locale.text().maximum }}: </span>
+            </dt>
+            <dd>
+              <data [value]="extremes.high.value">{{ extremes.high.text }}</data>
+            </dd>
+          </div>
+          <div>
+            <dt>
+              <span class="arrow" aria-hidden="true">↓</span
+              ><span class="visually-hidden">{{ locale.text().minimum }}: </span>
+            </dt>
+            <dd>
+              <data [value]="extremes.low.value">{{ extremes.low.text }}</data>
+            </dd>
+          </div>
+        </dl>
       }
     </div>
 

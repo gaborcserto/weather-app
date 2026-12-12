@@ -4,12 +4,36 @@
     #track
     class="track"
     [class.scrollable]="scrollable()"
+    [class.tooltips-dismissed]="tooltipsDismissed()"
+    (focusin)="tooltipsDismissed.set(false)"
+    (pointerenter)="tooltipsDismissed.set(false)"
     [style.--count]="options().length"
     [style.--index]="selectedIndex()"
   >
-    <span class="indicator" aria-hidden="true" [hidden]="selectedIndex() < 0"></span>
+    <!--
+      The indicator carries the segments again in the selected colours, aligned with the real ones
+      and clipped to its surface, so every glyph takes the colour of the surface under it, also
+      while the indicator slides. It is presentation only.
+    -->
+    <span class="indicator" aria-hidden="true" [hidden]="selectedIndex() < 0">
+      <span class="selected-segments">
+        @for (option of options(); track option.value) {
+          <span
+            class="segment"
+            [class.icon-segment]="option.icon"
+            [class.disabled]="option.disabled ?? false"
+          >
+            @if (option.icon) {
+              <ng-icon [name]="option.icon" />
+            } @else {
+              {{ option.label }}
+            }
+          </span>
+        }
+      </span>
+    </span>
     @for (option of options(); track option.value) {
-      <label [attr.title]="option.icon ? option.label : null">
+      <label>
         <input
           type="radio"
           [name]="name()"
@@ -19,12 +43,14 @@
           (change)="valueChange.emit(option.value)"
         />
         @if (option.icon) {
-          <span class="icon-segment">
+          <span class="segment icon-segment">
             <ng-icon [name]="option.icon" aria-hidden="true" />
             <span class="visually-hidden">{{ option.label }}</span>
           </span>
+          <!-- The visible name for sighted users; the hidden text above already names the radio. -->
+          <span class="tooltip" aria-hidden="true">{{ option.label }}</span>
         } @else {
-          <span>{{ option.label }}</span>
+          <span class="segment">{{ option.label }}</span>
         }
       </label>
     }

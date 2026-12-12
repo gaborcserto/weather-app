@@ -1,9 +1,10 @@
-import { formatLocalTime } from '../core/clock';
+import { localTimeReading } from '../core/clock';
+import type { NumberReading, TimeReading } from '../core/machine-readable';
 import { Messages } from '../i18n/messages.en';
 import type { Language } from '../language.service';
 import { locationCountry, localizedLocation } from '../location/location';
 import { CONDITION_LABELS } from '../weather/current-presentation';
-import { formatTemperature, TemperatureUnit } from '../weather/temperature';
+import { TemperatureUnit, temperatureReading } from '../weather/temperature';
 import { weatherIcon, WeatherIcon } from '../weather/weather-icon';
 import { favoriteAtmosphere, FavoriteAtmosphereView } from './favorite-atmosphere';
 import { FavoriteWeatherState } from './favorite-weather';
@@ -13,8 +14,8 @@ export interface FavoriteCard {
   readonly id: string;
   readonly name: string;
   readonly detail: string;
-  readonly localTime: string | null;
-  readonly temperature: string | null;
+  readonly localTime: TimeReading | null;
+  readonly temperature: NumberReading | null;
   readonly icon: WeatherIcon | null;
   /** The localized condition, as the current-weather panel names it. */
   readonly condition: string | null;
@@ -49,9 +50,9 @@ export function favoriteCard(
     id: entry.location.id,
     name: place.name,
     detail: locationCountry(place),
-    localTime: formatLocalTime(context.now, timezone, context.locale),
+    localTime: localTimeReading(context.now, timezone, context.locale),
     temperature: summary
-      ? formatTemperature(summary.temperature, context.unit, context.locale)
+      ? temperatureReading(summary.temperature, context.unit, context.locale)
       : null,
     icon,
     condition: summary ? context.text[CONDITION_LABELS[summary.weather.condition]] : null,

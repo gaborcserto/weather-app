@@ -40,16 +40,23 @@
         </tr>
       </thead>
       <tbody>
-        @for (day of data(); track day.date) {
+        @for (row of tableRows(); track row.day.date) {
           <tr>
-            <th scope="row">{{ day.label }} {{ day.dateLabel }}</th>
-            <td>{{ day.condition }}</td>
-            <td>{{ value(day.maximum, unitSymbol()) }}</td>
-            <td>{{ value(day.minimum, unitSymbol()) }}</td>
-            <td>
-              {{ value(day.precipitation, ' mm') }}
-            </td>
-            <td>{{ value(day.probability, '%') }}</td>
+            <th scope="row">
+              <time [attr.datetime]="row.day.date"
+                >{{ row.day.label }} {{ row.day.dateLabel }}</time
+              >
+            </th>
+            <td>{{ row.day.condition }}</td>
+            @for (reading of row.readings; track $index) {
+              <td>
+                @if (reading) {
+                  <data [value]="reading.value">{{ reading.text }}</data>
+                } @else {
+                  {{ locale.text().notAvailable }}
+                }
+              </td>
+            }
           </tr>
         }
       </tbody>
