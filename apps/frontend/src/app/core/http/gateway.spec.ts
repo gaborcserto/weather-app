@@ -97,8 +97,23 @@ describe('toApiFailure', () => {
   });
 
   it('distinguishes offline from an unreachable Gateway', () => {
-    expect(toApiFailure(httpError(0), false).kind).toBe('offline');
-    expect(toApiFailure(httpError(0), true).kind).toBe('unavailable');
+    expect(toApiFailure(httpError(0), false)).toMatchObject({
+      kind: 'offline',
+      gatewayUnreachable: false,
+    });
+    expect(toApiFailure(httpError(0), true)).toMatchObject({
+      kind: 'unavailable',
+      gatewayUnreachable: true,
+    });
+  });
+
+  it('treats a proxy failure without the Gateway envelope as an unreachable Gateway', () => {
+    const envelope = { retryable: true, requestId: 'env' };
+
+    expect(toApiFailure(httpError(502), true).gatewayUnreachable).toBe(true);
+    expect(toApiFailure(httpError(504), true).gatewayUnreachable).toBe(true);
+    expect(toApiFailure(httpError(503, envelope), true).gatewayUnreachable).toBe(false);
+    expect(toApiFailure(httpError(500), true).gatewayUnreachable).toBe(false);
   });
 
   it('maps timeouts, decoding errors and unknown errors', async () => {

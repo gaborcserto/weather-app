@@ -7,11 +7,14 @@ import {
   map,
   Observable,
   of,
+  retry,
   scan,
   startWith,
   Subject,
   switchMap,
+  take,
   tap,
+  throwError,
 } from 'rxjs';
 
 import type { DailyCalendarResponse, WeatherResponse } from '@weather-news/contracts';
@@ -88,6 +91,8 @@ export class DashboardWeather {
   private readonly refresh = inject(RefreshTriggers);
   private readonly connectivity = inject(Connectivity);
   private readonly retries = new Subject<void>();
+  /** Each successful weather load, which proves the Gateway answers again. */
+  private readonly weatherLoads = new Subject<void>();
   /** Completion time of the last successful load, used to skip refreshes of fresh data. */
   private loadedAt = 0;
 
@@ -151,6 +156,7 @@ export class DashboardWeather {
     return this.weatherApi.forecast(location).pipe(
       tap(() => {
         this.loadedAt = Date.now();
+        this.weatherLoads.next();
       }),
       map((weather): LoadEvent => ({ kind: 'success', weather })),
       catchError((error: unknown) =>
@@ -168,6 +174,14 @@ export class DashboardWeather {
       switchMap((request) =>
         request
           ? this.calendarApi.day(request.date, request.countryCode).pipe(
+              // A retryable failure is tried again after the next weather load, so name days
+              // return with the weather once the backend recovers; until then there are none.
+              retry({
+                delay: (error: unknown) =>
+                  toApiFailure(error, this.connectivity.online()).retryable
+                    ? this.weatherLoads.pipe(take(1))
+                    : throwError(() => error),
+              }),
               catchError(() => of(null)),
               startWith(null),
             )

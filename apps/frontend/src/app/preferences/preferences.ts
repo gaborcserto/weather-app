@@ -32,8 +32,28 @@ export const LEGACY_KEYS = {
   theme: 'weather-app.theme',
 } as const;
 
+/**
+ * Budapest as Geocoding names it, in both languages, so a first visit loads its weather without a
+ * Geocoding request; a later search for Budapest finds the same identity.
+ */
+export const DEFAULT_LOCATION: SavedLocation = {
+  id: locationId('HU', 47.49835, 19.04045),
+  name: 'Budapest',
+  country: 'Hungary',
+  countryCode: 'HU',
+  latitude: 47.49835,
+  longitude: 19.04045,
+  timezone: 'Europe/Budapest',
+  administrativeAreas: ['Budapest'],
+  placeId: 3054643,
+  translations: {
+    en: { name: 'Budapest', country: 'Hungary', administrativeAreas: ['Budapest'] },
+    hu: { name: 'Budapest', country: 'Magyarország', administrativeAreas: ['Budapest'] },
+  },
+};
+
 export interface Preferences {
-  /** Null follows the browser language until the user chooses one. */
+  /** Null is English until the user chooses a language; the browser language is not followed. */
   readonly language: Language | null;
   readonly theme: ThemePreference;
   readonly temperatureUnit: TemperatureUnit;
@@ -44,9 +64,9 @@ export interface Preferences {
 
 export const DEFAULT_PREFERENCES: Preferences = {
   language: null,
-  theme: 'system',
+  theme: 'light',
   temperatureUnit: 'c',
-  lastLocation: null,
+  lastLocation: DEFAULT_LOCATION,
   favorites: [],
   newsSources: [],
 };
@@ -219,7 +239,8 @@ export function parsePreferences(raw: unknown): Preferences {
       stored['temperatureUnit'],
       defaults.temperatureUnit,
     ),
-    lastLocation: orDefault(nullable(savedLocation), stored['lastLocation'], defaults.lastLocation),
+    // Nothing clears the selection, so a stored null only means none was ever chosen.
+    lastLocation: orDefault(savedLocation, stored['lastLocation'], defaults.lastLocation),
     favorites: validItems(stored['favorites'], favoriteEntry, FAVORITES_LIMIT),
     newsSources: [
       ...new Set(validItems(stored['newsSources'], newsSourceId, NEWS_SOURCE_SELECTION_LIMIT)),
@@ -241,7 +262,7 @@ export function readPreferences(storage: Storage): Preferences {
 
   return parsePreferences({
     language: storage.getItem(LEGACY_KEYS.language),
-    theme: storage.getItem(LEGACY_KEYS.theme) ?? 'system',
+    theme: storage.getItem(LEGACY_KEYS.theme),
   });
 }
 

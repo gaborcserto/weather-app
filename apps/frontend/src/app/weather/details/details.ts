@@ -15,7 +15,11 @@ import { CurrentWeather } from '../../dashboard.types';
 import { LanguageService } from '../../language.service';
 import { PanelStatus } from '../../shared/panel-status/panel-status';
 import { MeasurementVisual } from './measurement-visual';
+import { MEASUREMENT_KINDS } from './measurements';
 import { SunPath } from './sun-path';
+
+/** Why there is no weather to show: still loading, failed, or no location chosen. */
+export type DetailsState = 'loading' | 'error' | 'empty';
 
 /** Measurement grid beside the hero; its section heading is visually hidden. */
 @Component({
@@ -40,4 +44,7 @@ import { SunPath } from './sun-path';
 export class WeatherDetails {
   readonly locale = inject(LanguageService);
   readonly weather = input<CurrentWeather | null>(null);
+  /** Shown only without weather; loading keeps the grid's layout with placeholder cards. */
+  readonly state = input<DetailsState>('empty');
+  readonly placeholderKinds = MEASUREMENT_KINDS;
 }

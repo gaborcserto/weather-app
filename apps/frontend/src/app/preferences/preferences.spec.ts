@@ -3,11 +3,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { FavoritesStore } from '../favorites/favorites-store';
 import { LanguageService } from '../language.service';
+import { missingLanguages, toSavedLocation } from '../location/location';
 import { SelectedLocation } from '../location/selected-location';
 import { NewsSources } from '../news/news-sources';
 import { ThemeService } from '../theme.service';
 import { TemperatureUnitPreference } from '../weather/temperature';
 import {
+  DEFAULT_LOCATION,
   DEFAULT_PREFERENCES,
   LEGACY_KEYS,
   parsePreferences,
@@ -41,6 +43,43 @@ describe('preferences', () => {
     expect(parsePreferences(null)).toEqual(DEFAULT_PREFERENCES);
     expect(parsePreferences([1, 2])).toEqual(DEFAULT_PREFERENCES);
     expect(parsePreferences('dark')).toEqual(DEFAULT_PREFERENCES);
+  });
+
+  it('defaults to English, the light theme and Budapest', () => {
+    expect(DEFAULT_PREFERENCES).toMatchObject({
+      language: null,
+      theme: 'light',
+      lastLocation: DEFAULT_LOCATION,
+    });
+  });
+
+  it('names Budapest as Geocoding does, in both languages, so nothing has to be resolved', () => {
+    const match = {
+      id: 3054643,
+      name: 'Budapest',
+      latitude: 47.49835,
+      longitude: 19.04045,
+      country: 'Hungary',
+      countryCode: 'HU',
+      timezone: 'Europe/Budapest',
+      administrativeAreas: ['Budapest'],
+    };
+
+    expect(DEFAULT_LOCATION).toMatchObject({ ...toSavedLocation(match, 'en'), translations: {} });
+    expect(DEFAULT_LOCATION.translations?.hu?.country).toBe('Magyarország');
+    expect(missingLanguages(DEFAULT_LOCATION)).toEqual([]);
+    expect(parsePreferences({ lastLocation: DEFAULT_LOCATION }).lastLocation).toEqual(
+      DEFAULT_LOCATION,
+    );
+  });
+
+  it('falls back to Budapest for a missing, null or invalid last location', () => {
+    expect(parsePreferences({}).lastLocation).toEqual(DEFAULT_LOCATION);
+    expect(parsePreferences({ lastLocation: null }).lastLocation).toEqual(DEFAULT_LOCATION);
+    expect(
+      parsePreferences({ lastLocation: { ...budapest, latitude: 'north' } }).lastLocation,
+    ).toEqual(DEFAULT_LOCATION);
+    expect(parsePreferences({ theme: 'blue' }).theme).toBe('light');
   });
 
   it('resets only the invalid fields of a stored document', () => {
@@ -174,6 +213,39 @@ describe('preferences', () => {
     expect(readPreferences(localStorage)).toEqual(DEFAULT_PREFERENCES);
   });
 
+  it('starts a first visit in English, light and on Budapest, whatever the browser prefers', () => {
+    const language = vi.spyOn(navigator, 'language', 'get').mockReturnValue('hu-HU');
+
+    try {
+      TestBed.inject(PreferencesSync).start();
+      TestBed.tick();
+
+      expect(TestBed.inject(LanguageService).language()).toBe('en');
+      expect(document.documentElement.lang).toBe('en');
+      expect(TestBed.inject(ThemeService).preference()).toBe('light');
+      expect(document.documentElement.dataset['theme']).toBe('light');
+      expect(TestBed.inject(SelectedLocation).location()).toEqual(DEFAULT_LOCATION);
+      expect(stored()).toMatchObject({ language: null, theme: 'light' });
+    } finally {
+      language.mockRestore();
+    }
+  });
+
+  it('keeps every valid stored preference, the system theme included', () => {
+    const szeged = { ...budapest, name: 'Szeged', latitude: 46.253, longitude: 20.1414 };
+    localStorage.setItem(
+      PREFERENCES_KEY,
+      JSON.stringify({ version: 1, language: 'hu', theme: 'system', lastLocation: szeged }),
+    );
+    TestBed.inject(PreferencesSync).start();
+    TestBed.tick();
+
+    expect(TestBed.inject(LanguageService).language()).toBe('hu');
+    expect(TestBed.inject(ThemeService).preference()).toBe('system');
+    expect(document.documentElement.dataset['theme']).toBeUndefined();
+    expect(TestBed.inject(SelectedLocation).location()?.name).toBe('Szeged');
+  });
+
   it('restores every store at startup and replaces the legacy keys', () => {
     localStorage.setItem(LEGACY_KEYS.language, 'hu');
     localStorage.setItem(LEGACY_KEYS.theme, 'light');
@@ -246,6 +318,8 @@ describe('preferences', () => {
       TestBed.inject(FavoritesStore).add({ ...budapest, id: 'HU:x' });
       expect(() => TestBed.tick()).not.toThrow();
       expect(TestBed.inject(FavoritesStore).entries()).toHaveLength(1);
+      expect(TestBed.inject(SelectedLocation).location()).toEqual(DEFAULT_LOCATION);
+      expect(TestBed.inject(ThemeService).preference()).toBe('light');
     } finally {
       storage.mockRestore();
     }

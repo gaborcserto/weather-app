@@ -199,12 +199,29 @@ h1 {
   list-style: none;
 }
 
-.skeleton {
-  height: 2rem;
-  width: min(10rem, 100%);
-  margin-top: var(--space-4);
-  background: rgb(255 255 255 / 35%);
-  border-radius: 0.5rem;
+// Loading placeholders, widths in each line's own type; light ink over the scene.
+.hero {
+  --color-placeholder: rgb(255 255 255 / 30%);
+}
+.date-placeholder {
+  --placeholder-width: 11em;
+}
+.short-placeholder {
+  --placeholder-width: 5em;
+}
+.time-placeholder {
+  --placeholder-width: 3em;
+}
+.temperature-placeholder {
+  --placeholder-width: 1.6em;
+}
+.text-placeholder {
+  --placeholder-width: 7em;
+}
+.icon-placeholder {
+  aspect-ratio: 1;
+  block-size: auto;
+  clip-path: circle(30%);
 }
 .retry {
   justify-self: start;

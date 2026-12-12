@@ -2,10 +2,8 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  ElementRef,
   InjectionToken,
   afterNextRender,
-  computed,
   effect,
   inject,
   signal,
@@ -13,11 +11,11 @@ import {
 } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { Title } from '@angular/platform-browser';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { map } from 'rxjs';
 
 import { LanguageService } from '../language.service';
-import { ErrorIllustration } from './error-illustration';
+import { ErrorMessage } from './error-message';
 import { ERROR_STATES, errorKind } from './error-states';
 
 interface ReloadableView {
@@ -54,30 +52,24 @@ export const PAGE_RELOAD = new InjectionToken<() => void>('PAGE_RELOAD', {
  */
 @Component({
   selector: 'app-error-page',
-  imports: [ErrorIllustration, RouterLink],
+  imports: [ErrorMessage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './error-page.html',
   styleUrl: './error-page.scss',
 })
 export class ErrorPage {
-  readonly locale = inject(LanguageService);
+  private readonly locale = inject(LanguageService);
   readonly state = toSignal(
     inject(ActivatedRoute).paramMap.pipe(
       map((params) => ERROR_STATES[errorKind(params.get('kind'))]),
     ),
     { initialValue: ERROR_STATES['not-found'] },
   );
-  readonly heading = computed(() => this.locale.text()[this.state().heading]);
-  readonly codeLabel = computed(() => {
-    const code = this.state().code;
-
-    return code === null ? null : this.locale.format('errorCode', { code });
-  });
   /** Set once a reload starts, so repeated activation cannot queue further reloads. */
   readonly retrying = signal(false);
 
   private readonly reloadPage = inject(PAGE_RELOAD);
-  private readonly headingElement = viewChild.required<ElementRef<HTMLElement>>('title');
+  private readonly message = viewChild.required(ErrorMessage);
 
   constructor() {
     const title = inject(Title);
@@ -88,7 +80,7 @@ export class ErrorPage {
       title.setTitle(this.locale.format('pageTitle', { page }));
     });
     // Moves focus to the explanation, as the page replaces whatever had focus before.
-    afterNextRender(() => this.headingElement().nativeElement.focus({ preventScroll: true }));
+    afterNextRender(() => this.message().focus());
   }
 
   retry(): void {

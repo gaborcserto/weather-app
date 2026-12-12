@@ -25,7 +25,7 @@ export class CurrentWeatherPanel {
   readonly weather = input<CurrentWeather | null>(null);
   readonly state = input<PanelState | 'ready'>('unavailable');
   readonly message = input('');
-  /** Known location name while its weather is loading or failed. */
+  /** The place and country label while its weather is loading or failed. */
   readonly heading = input<string | null>(null);
   /** The shown location, which the favorite control saves; null before a location is chosen. */
   readonly location = input<SavedLocation | null>(null);

@@ -22,9 +22,9 @@ export function formatMessage(
 export class LanguageService {
   private readonly document = inject(DOCUMENT);
   private readonly chosenState = signal<Language | null>(null);
-  /** The user's explicit choice, persisted by preferences; null follows the browser language. */
+  /** The user's explicit choice, persisted by preferences; null is English, whatever the browser prefers. */
   readonly chosen = this.chosenState.asReadonly();
-  readonly language = computed(() => this.chosenState() ?? this.browserLanguage());
+  readonly language = computed(() => this.chosenState() ?? 'en');
   readonly text = computed(() => messages[this.language()]);
 
   constructor() {
@@ -43,11 +43,5 @@ export class LanguageService {
 
   private apply(): void {
     this.document.documentElement.lang = this.language();
-  }
-
-  private browserLanguage(): Language {
-    return this.document.defaultView?.navigator.language.toLowerCase().startsWith('hu')
-      ? 'hu'
-      : 'en';
   }
 }

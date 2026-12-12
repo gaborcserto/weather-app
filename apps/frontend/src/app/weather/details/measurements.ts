@@ -485,6 +485,18 @@ function sun(weather: WeatherResponse, context: MeasurementContext): Measurement
  * the grid. Every card is always present so the grid keeps its shape; a missing measurement
  * renders as unavailable, never as zero. Visibility stays in the contract but is not a card.
  */
+/** The card order {@link measurements} returns, for placeholders that keep its grid layout. */
+export const MEASUREMENT_KINDS: readonly Measurement['kind'][] = [
+  'humidity',
+  'wind',
+  'pressure',
+  'precipitation',
+  'uv',
+  'air-quality',
+  'cloud-cover',
+  'sun',
+];
+
 export function measurements(
   weather: WeatherResponse,
   day: DailyForecast | null,

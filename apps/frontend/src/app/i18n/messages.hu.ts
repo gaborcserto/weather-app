@@ -63,6 +63,7 @@ export const hu: Messages = {
   weatherError: 'Az időjárás nem frissíthető.',
   details: 'Részletes időjárás',
   detailsEmpty: 'A mérési adatok itt jelennek meg, amint elérhetők.',
+  detailsError: 'A mérési adatok nem frissíthetők.',
   favorites: 'Kedvenc helyek',
   news: 'Hírek',
   forecast: 'Előrejelzés',

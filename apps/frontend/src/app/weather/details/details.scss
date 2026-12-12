@@ -229,3 +229,20 @@ p {
   flex: 1;
   align-content: center;
 }
+
+// Placeholder cards keep the loaded grid at about the loaded card height. They do not lift.
+.loading .card {
+  min-height: 13rem;
+  pointer-events: none;
+}
+.loading .label .placeholder {
+  --placeholder-width: 6em;
+}
+.loading .value .placeholder {
+  --placeholder-width: 2.5em;
+}
+.visual-placeholder {
+  inline-size: var(--visual-size);
+  block-size: var(--visual-size);
+  margin: 0;
+}

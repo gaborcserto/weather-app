@@ -67,7 +67,25 @@
         </li>
       }
     </ul>
+  } @else if (state() === 'loading') {
+    <!-- The loaded grid with placeholder cards, so the row keeps its size; the hero announces loading. -->
+    <ul class="grid loading" aria-hidden="true">
+      @for (kind of placeholderKinds; track kind) {
+        <li class="card" [attr.data-kind]="kind">
+          <div class="header">
+            <span class="icon"></span><span class="label"><span class="placeholder"></span></span>
+          </div>
+          <div class="body">
+            <span class="value"><span class="placeholder"></span></span>
+            <span class="placeholder visual-placeholder"></span>
+          </div>
+        </li>
+      }
+    </ul>
   } @else {
-    <app-panel-status state="empty" [message]="locale.text().detailsEmpty" />
+    <app-panel-status
+      state="empty"
+      [message]="state() === 'error' ? locale.text().detailsError : locale.text().detailsEmpty"
+    />
   }
 </section>

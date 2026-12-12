@@ -15,12 +15,13 @@ import { SelectedLocation } from '../location/selected-location';
 import { NewsSources } from '../news/news-sources';
 import { ThemeService } from '../theme.service';
 import { TemperatureUnitPreference } from '../weather/temperature';
-import { Preferences, readPreferences, writePreferences } from './preferences';
+import { DEFAULT_PREFERENCES, Preferences, readPreferences, writePreferences } from './preferences';
 
 /**
  * The single bridge between preference stores and localStorage: restores every store once at
  * startup, then writes one versioned document whenever any persisted preference changes. Stores
- * stay storage-agnostic, and storage failures (private mode, quota) never break the application.
+ * stay storage-agnostic, and storage failures (private mode, quota) never break the application:
+ * without storage the defaults are restored and nothing is written.
  */
 @Injectable({ providedIn: 'root' })
 export class PreferencesSync {
@@ -37,6 +38,8 @@ export class PreferencesSync {
     const storage = this.storage;
 
     if (!storage) {
+      this.restore(DEFAULT_PREFERENCES);
+
       return;
     }
 

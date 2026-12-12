@@ -14,6 +14,7 @@ import { SelectedLocation } from '../location/selected-location';
 import { NewsApi } from '../news/news-api';
 import { NewsSources } from '../news/news-sources';
 import { DashboardWeather, DashboardWeatherState } from '../weather/dashboard-weather';
+import { MEASUREMENT_KINDS } from '../weather/details/measurements';
 import { TemperatureUnitPreference } from '../weather/temperature';
 import { WeatherApi } from '../weather/weather-api';
 import { Home } from './home';
@@ -268,12 +269,96 @@ it('keeps cached weather visible while showing a stale warning', async () => {
   expect(element.textContent).toContain('previously saved weather');
 });
 
-it('names the location and shows a skeleton while loading', async () => {
+it('keeps the loaded layout with silent placeholders while loading', async () => {
   const element = await render({ status: 'loading', location: exampleLocation });
+  const cards = [...element.querySelectorAll('app-weather-details .grid.loading .card')];
 
-  expect(element.querySelector('h1')?.textContent).toContain('Example city');
-  expect(element.textContent).toContain('Loading weather');
-  expect(element.querySelector('.skeleton')).not.toBeNull();
+  expect(element.querySelector('h1')?.textContent?.trim()).toBe('Example city, Example country');
+  expect(element.querySelector('.hero [role="status"]')?.textContent).toContain('Loading weather');
+  expect(
+    element.querySelectorAll('.hero [aria-hidden="true"] .placeholder').length,
+  ).toBeGreaterThan(5);
+  expect(cards.map((card) => card.getAttribute('data-kind'))).toEqual(MEASUREMENT_KINDS);
+  expect(element.querySelector('.grid.loading')?.getAttribute('aria-hidden')).toBe('true');
+  expect(element.querySelector('.forecast .loading')?.getAttribute('aria-hidden')).toBe('true');
+  expect(element.textContent).not.toContain('will appear');
+});
+
+it('reports failed sections instead of data still to come', async () => {
+  const element = await render({
+    status: 'error',
+    location: exampleLocation,
+    failure: new ApiFailure('server', true),
+  });
+
+  expect(element.querySelector('.details')?.textContent).toContain(
+    'The measurements could not be updated.',
+  );
+  expect(element.querySelector('.forecast')?.textContent).toContain(
+    'The forecast could not be updated.',
+  );
+  expect(element.textContent).not.toContain('will appear');
+});
+
+describe('unreachable Gateway', () => {
+  const unreachable: DashboardWeatherState = {
+    status: 'error',
+    location: exampleLocation,
+    failure: new ApiFailure('unavailable', true, null, true),
+  };
+
+  it('replaces the sections with the 503 explanation and retries in place', async () => {
+    const element = await render(unreachable);
+    const message = element.querySelector('[role="alert"] app-error-message');
+    const retry = message?.querySelector<HTMLButtonElement>('button');
+
+    expect(element.querySelector('.dashboard')).toBeNull();
+    expect(element.querySelectorAll('h1')).toHaveLength(1);
+    expect(message?.querySelector('h1')?.textContent).toContain(
+      'Error code 503 – Weather is taking a short break',
+    );
+    expect(message?.textContent).toContain('The service is temporarily unavailable.');
+    expect(message?.querySelector('a')).toBeNull();
+    expect(element.textContent).not.toContain('will appear');
+
+    retry?.click();
+    expect(stub.retry).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the explanation through a retry and restores the dashboard on recovery', async () => {
+    const element = await render(unreachable);
+    stub.state.set({ status: 'loading', location: exampleLocation });
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(element.querySelector('app-error-message')).not.toBeNull();
+    expect(element.querySelector<HTMLButtonElement>('app-error-message button')?.disabled).toBe(
+      true,
+    );
+
+    stub.state.set(ready());
+    await TestBed.inject(ApplicationRef).whenStable();
+
+    expect(element.querySelector('app-error-message')).toBeNull();
+    expect(element.querySelector('.hero.has-weather')).not.toBeNull();
+  });
+
+  it('leaves a failing service behind a reachable Gateway to the section states', async () => {
+    const element = await render({
+      status: 'error',
+      location: exampleLocation,
+      failure: new ApiFailure('unavailable', true, 'request-1'),
+    });
+
+    expect(element.querySelector('app-error-message')).toBeNull();
+    expect(element.querySelector('.hero')?.textContent).toContain('Weather could not be updated');
+  });
+
+  it('keeps valid weather when a refresh cannot reach the Gateway', async () => {
+    const element = await render(ready(response(), { failure: unreachable.failure }));
+
+    expect(element.querySelector('app-error-message')).toBeNull();
+    expect(element.textContent).toContain('previously saved weather');
+  });
 });
 
 it.each([

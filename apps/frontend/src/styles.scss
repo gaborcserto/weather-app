@@ -63,6 +63,31 @@ select {
     animation-iteration-count: 1 !important;
   }
 }
+/*
+ * A loading placeholder shaped like the content it stands for. Inside a text element it fills one
+ * line of that element's type (1lh including its margins), so the loaded text takes the same
+ * height. Components set the width, and the ink where the surface is not the page's.
+ */
+.placeholder {
+  display: block;
+  inline-size: var(--placeholder-width, 100%);
+  max-inline-size: 100%;
+  block-size: 0.7lh;
+  margin-block: 0.15lh;
+  border-radius: var(--radius-control);
+  background: var(--color-placeholder, color-mix(in srgb, var(--color-text) 10%, transparent));
+}
+// Only a gentle pulse; reduced motion keeps the placeholders still.
+@media (prefers-reduced-motion: no-preference) {
+  .placeholder {
+    animation: placeholder-pulse 1.6s ease-in-out infinite;
+  }
+}
+@keyframes placeholder-pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
 /* While a drag list reorders, its cards follow the drag and do not lift under the pointer. */
 .cdk-drop-list-dragging {
   --lift-scale: 1;

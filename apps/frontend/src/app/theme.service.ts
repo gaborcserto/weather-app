@@ -7,7 +7,8 @@ export type ThemePreference = 'system' | 'light' | 'dark';
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
-  readonly preference = signal<ThemePreference>('system');
+  /** Light until a stored preference is restored, whatever the system colour scheme. */
+  readonly preference = signal<ThemePreference>('light');
 
   constructor() {
     this.apply(this.preference());

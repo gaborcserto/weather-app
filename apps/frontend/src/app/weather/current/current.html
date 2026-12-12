@@ -94,13 +94,41 @@
         }
       </div>
     }
+  } @else if (state() === 'loading') {
+    <!--
+      The loaded layout with placeholders: each sits in the element its text will fill, so it takes
+      that type's line height. Only the status message is announced.
+    -->
+    <header class="place">
+      <h1 id="current-heading">{{ heading() ?? locale.text().location }}</h1>
+      <span class="date" aria-hidden="true"
+        ><span class="placeholder date-placeholder"></span
+      ></span>
+      <app-panel-status class="visually-hidden" state="loading" [message]="message()" />
+    </header>
+    <div class="clock" aria-hidden="true">
+      <span class="label"><span class="placeholder short-placeholder"></span></span>
+      <span class="time"><span class="placeholder time-placeholder"></span></span>
+    </div>
+    <div class="reading" aria-hidden="true">
+      <span class="temperature"><span class="placeholder temperature-placeholder"></span></span>
+      <span class="condition"><span class="placeholder text-placeholder"></span></span>
+      <span class="feels-like"><span class="placeholder text-placeholder"></span></span>
+    </div>
+    <div class="sky" aria-hidden="true">
+      <span class="weather-icon placeholder icon-placeholder"></span>
+      <span class="extremes"><span class="placeholder short-placeholder"></span></span>
+    </div>
+    <div class="calendar" aria-hidden="true">
+      <p class="name-days">
+        <span class="label"><span class="placeholder short-placeholder"></span></span>
+        <span class="names"><span class="placeholder text-placeholder"></span></span>
+      </p>
+    </div>
   } @else {
     <header class="place">
       <h1 id="current-heading">{{ heading() ?? locale.text().location }}</h1>
       <app-panel-status [state]="statusState()" [message]="message()" />
-      @if (state() === 'loading') {
-        <div class="skeleton" aria-hidden="true"></div>
-      }
       @if (state() === 'error' || state() === 'offline') {
         <button type="button" class="retry" (click)="retry.emit()">
           {{ locale.text().retry }}

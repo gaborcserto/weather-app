@@ -1,0 +1,28 @@
+@let current = state();
+<!-- The code is spoken from the heading; the visual digits and artwork are decorative. -->
+<div class="code" aria-hidden="true">
+  @if (current.code) {
+    <span>{{ current.code[0] }}</span>
+    <app-error-illustration class="art" [art]="current.art" />
+    <span>{{ current.code[2] }}</span>
+  } @else {
+    <app-error-illustration class="art solo" [art]="current.art" />
+  }
+</div>
+<h1 #title tabindex="-1">
+  @if (codeLabel(); as label) {
+    <span class="visually-hidden">{{ label }} –</span>
+  }
+  {{ heading() }}
+</h1>
+<p class="text">{{ locale.text()[current.text] }}</p>
+<div class="actions">
+  @if (current.retry) {
+    <button type="button" class="primary" [disabled]="retrying()" (click)="retry.emit()">
+      {{ locale.text().retry }}
+    </button>
+  }
+  @if (current.home && home()) {
+    <a routerLink="/" [class.primary]="!current.retry">{{ locale.text().home }}</a>
+  }
+</div>

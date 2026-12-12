@@ -1,15 +1,27 @@
-<div class="dashboard">
-  <div class="weather-row">
-    <app-current-weather
-      [weather]="weather()"
-      [state]="weatherState()"
-      [message]="weatherMessage()"
-      [heading]="heading()"
-      [location]="location()"
+@if (gatewayUnavailable()) {
+  <!-- No section can load without the Gateway: one explanation replaces them, inside the shell. -->
+  <div class="unavailable" role="alert">
+    <app-error-message
+      [state]="unavailableState"
+      [home]="false"
+      [retrying]="weatherState() === 'loading'"
       (retry)="retry()"
-    /><app-weather-details [weather]="weather()" />
+    />
   </div>
-  <app-forecast [state]="forecastState()" [forecast]="forecast()" [unitSymbol]="unitSymbol()" />
-  <app-favorites />
-  <app-news-feed [limit]="4" [imagesOnly]="true" />
-</div>
+} @else {
+  <div class="dashboard">
+    <div class="weather-row">
+      <app-current-weather
+        [weather]="weather()"
+        [state]="weatherState()"
+        [message]="weatherMessage()"
+        [heading]="heading()"
+        [location]="location()"
+        (retry)="retry()"
+      /><app-weather-details [weather]="weather()" [state]="detailsState()" />
+    </div>
+    <app-forecast [state]="forecastState()" [forecast]="forecast()" [unitSymbol]="unitSymbol()" />
+    <app-favorites />
+    <app-news-feed [limit]="4" [imagesOnly]="true" />
+  </div>
+}

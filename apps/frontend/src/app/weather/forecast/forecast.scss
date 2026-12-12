@@ -46,3 +46,23 @@ h2 {
     border-inline-start: 0;
   }
 }
+/* Placeholders the size of the chart's legend, plot and table toggle, so loading shifts nothing. */
+.loading {
+  display: grid;
+  justify-items: end;
+  padding-top: var(--space-4);
+  font-size: var(--text-sm);
+}
+.legend-placeholder {
+  --placeholder-width: 12em;
+}
+.plot-placeholder {
+  block-size: max(15rem, 240px);
+  margin: 0;
+}
+.toggle-placeholder {
+  --placeholder-width: 10rem;
+  justify-self: start;
+  block-size: 1.5rem;
+  margin-block: 10px;
+}

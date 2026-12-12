@@ -22,6 +22,11 @@ export class ApiFailure extends Error {
     readonly retryable: boolean,
     /** Correlation identifier from the Gateway envelope, for support diagnostics only. */
     readonly requestId: string | null = null,
+    /**
+     * True when the Gateway itself did not answer: no response at all, or a proxy's 502, 503 or
+     * 504 without the Gateway's error envelope. A failing service behind it is not unreachable.
+     */
+    readonly gatewayUnreachable = false,
   ) {
     super(`Gateway request failed: ${kind}`);
     this.name = 'ApiFailure';
@@ -47,15 +52,21 @@ export function toApiFailure(error: unknown, online: boolean): ApiFailure {
   }
 
   if (error.status === 0) {
-    return new ApiFailure(online ? 'unavailable' : 'offline', true);
+    return online
+      ? new ApiFailure('unavailable', true, null, true)
+      : new ApiFailure('offline', true);
   }
 
   const envelope = readEnvelope(error.error);
   const retryable = envelope?.retryable ?? error.status >= 500;
   const requestId = envelope?.requestId ?? error.headers.get('x-request-id');
+  const unreachable = !envelope && PROXY_FAILURE_STATUSES.has(error.status);
 
-  return new ApiFailure(kindForStatus(error.status), retryable, requestId);
+  return new ApiFailure(kindForStatus(error.status), retryable, requestId, unreachable);
 }
+
+/** Statuses a reverse proxy or the development server answers with when the Gateway is down. */
+const PROXY_FAILURE_STATUSES: ReadonlySet<number> = new Set([502, 503, 504]);
 
 function kindForStatus(status: number): ApiFailureKind {
   if (status === 404) {

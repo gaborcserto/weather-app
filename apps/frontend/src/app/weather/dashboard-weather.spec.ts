@@ -163,6 +163,51 @@ describe('DashboardWeather', () => {
     TestBed.tick();
     expect(data.state()).toMatchObject({ status: 'ready', location: lima });
   });
+  it('marks a failure without any answer as an unreachable Gateway', () => {
+    const { data, http } = setup();
+    TestBed.inject(SelectedLocation).select(tokyo);
+    TestBed.tick();
+    http.expectOne(isWeather).error(new ProgressEvent('error'));
+    TestBed.tick();
+
+    expect(data.state()).toMatchObject({
+      status: 'error',
+      failure: { kind: 'unavailable', gatewayUnreachable: true },
+    });
+  });
+
+  it('asks for the calendar again once weather loads after the backend recovers', () => {
+    const { data, http } = setup();
+    TestBed.inject(SelectedLocation).select(tokyo);
+    TestBed.tick();
+    http.expectOne(isWeather).error(new ProgressEvent('error'));
+    http.expectOne(isCalendar).error(new ProgressEvent('error'));
+    TestBed.tick();
+    http.expectNone(isCalendar);
+
+    data.retry();
+    TestBed.tick();
+    http.expectOne(isWeather).flush(weather(tokyo));
+    TestBed.tick();
+
+    expect(http.expectOne(isCalendar).request.params.get('countryCode')).toBe('JP');
+  });
+
+  it('does not ask again for a calendar the Gateway rejected', () => {
+    const { data, http } = setup();
+    TestBed.inject(SelectedLocation).select(tokyo);
+    TestBed.tick();
+    http.expectOne(isCalendar).flush(null, { status: 400, statusText: 'Bad Request' });
+    http.expectOne(isWeather).flush(weather(tokyo));
+    TestBed.tick();
+    data.retry();
+    TestBed.tick();
+    http.expectOne(isWeather).flush(weather(tokyo));
+    TestBed.tick();
+
+    http.expectNone(isCalendar);
+    expect(data.calendar()).toBeNull();
+  });
 });
 
 describe('currentWeatherView', () => {

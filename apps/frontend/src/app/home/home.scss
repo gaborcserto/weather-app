@@ -31,3 +31,11 @@
 .dashboard > :empty {
   display: none;
 }
+
+/* The Gateway message keeps the error page's composition, centred in the dashboard's place. */
+.unavailable {
+  display: grid;
+  place-items: center;
+  min-height: 30rem;
+  padding-block: var(--space-8);
+}

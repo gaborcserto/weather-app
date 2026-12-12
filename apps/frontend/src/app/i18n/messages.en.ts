@@ -62,6 +62,7 @@ export const en = {
   weatherError: 'Weather could not be updated.',
   details: 'Weather details',
   detailsEmpty: 'Measurements will appear when weather data is available.',
+  detailsError: 'The measurements could not be updated.',
   favorites: 'Favorite locations',
   news: 'News',
   forecast: 'Forecast',

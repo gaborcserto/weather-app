@@ -20,6 +20,13 @@
   </div>
   @if (visibleDays().length && state() !== 'error') {
     <app-forecast-chart [data]="visibleDays()" [measure]="metric()" [unitSymbol]="unitSymbol()" />
+  } @else if (state() === 'loading') {
+    <!-- The chart's legend, plot and table toggle as placeholders; the hero announces loading. -->
+    <div class="loading" aria-hidden="true">
+      <span class="placeholder legend-placeholder"></span>
+      <span class="placeholder plot-placeholder"></span>
+      <span class="placeholder toggle-placeholder"></span>
+    </div>
   } @else {
     <app-panel-status
       [state]="state()"

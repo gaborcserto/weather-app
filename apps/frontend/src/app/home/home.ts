@@ -1,16 +1,18 @@
-import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, linkedSignal } from '@angular/core';
 
 import { Clock } from '../core/clock';
+import { ErrorMessage } from '../error/error-message';
+import { ERROR_STATES } from '../error/error-states';
 import { Favorites } from '../favorites/favorites';
 import { LanguageService } from '../language.service';
-import { localizedLocation } from '../location/location';
+import { localizedLocation, locationLabel } from '../location/location';
 import { SelectedLocation } from '../location/selected-location';
 import { NewsFeed } from '../news/news';
 import { PanelState } from '../shared/panel-status/panel-status';
 import { currentWeatherView } from '../weather/current-presentation';
 import { CurrentWeatherPanel } from '../weather/current/current';
-import { DashboardWeather } from '../weather/dashboard-weather';
-import { WeatherDetails } from '../weather/details/details';
+import { DashboardWeather, DashboardWeatherState } from '../weather/dashboard-weather';
+import { DetailsState, WeatherDetails } from '../weather/details/details';
 import { Forecast } from '../weather/forecast/forecast';
 import { forecastDays } from '../weather/forecast/forecast-presentation';
 import { TemperatureUnitPreference } from '../weather/temperature';
@@ -18,7 +20,7 @@ import { TemperatureUnitPreference } from '../weather/temperature';
 /** Dashboard container: maps the selected location's remote data to presentation components. */
 @Component({
   selector: 'app-home',
-  imports: [CurrentWeatherPanel, WeatherDetails, Forecast, Favorites, NewsFeed],
+  imports: [CurrentWeatherPanel, WeatherDetails, Forecast, Favorites, NewsFeed, ErrorMessage],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './home.html',
   styleUrl: './home.scss',
@@ -29,6 +31,26 @@ export class Home {
   private readonly selected = inject(SelectedLocation);
   private readonly clock = inject(Clock);
   private readonly unit = inject(TemperatureUnitPreference).unit;
+  readonly unavailableState = ERROR_STATES.unavailable;
+
+  /**
+   * Whether the Gateway itself could not be reached, so no section could load either. A failing
+   * service behind it keeps the section-level states instead. The message stays through a retry,
+   * so it does not flash back to placeholders, and any answer from the Gateway clears it.
+   */
+  readonly gatewayUnavailable = linkedSignal<DashboardWeatherState, boolean>({
+    source: () => this.data.state(),
+    computation: (state, previous) => {
+      switch (state.status) {
+        case 'error':
+          return state.failure.gatewayUnreachable;
+        case 'loading':
+          return previous?.value ?? false;
+        default:
+          return false;
+      }
+    },
+  });
 
   /**
    * The location the weather belongs to. Names resolved after the weather request started arrive
@@ -51,7 +73,12 @@ export class Home {
     return location ? localizedLocation(location, this.locale.language()) : null;
   });
 
-  readonly heading = computed(() => this.place()?.name ?? null);
+  /** The loaded panel's own heading, so the text does not change when the weather arrives. */
+  readonly heading = computed(() => {
+    const place = this.place();
+
+    return place ? locationLabel(place) : null;
+  });
 
   readonly weather = computed(() => {
     const state = this.data.state();
@@ -126,11 +153,18 @@ export class Home {
 
   readonly unitSymbol = computed(() => (this.unit() === 'f' ? '°F' : '°C'));
 
+  /** Placeholders while loading; a failed load is an error, not data still to come. */
+  readonly detailsState = computed<DetailsState>(() => {
+    const { status } = this.data.state();
+
+    return status === 'loading' || status === 'error' ? status : 'empty';
+  });
+
   readonly forecastState = computed<'loading' | 'empty' | 'error'>(() => {
     const state = this.data.state();
 
-    if (state.status === 'loading') {
-      return 'loading';
+    if (state.status === 'loading' || state.status === 'error') {
+      return state.status;
     }
 
     return state.status === 'ready' && state.weather.forecast.status === 'unavailable'
