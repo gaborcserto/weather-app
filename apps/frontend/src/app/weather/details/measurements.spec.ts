@@ -96,7 +96,6 @@ const english: MeasurementContext = {
 };
 const hungarian: MeasurementContext = { ...english, language: 'hu', text: hu };
 
-/** The card's notes as displayed. */
 function texts(card: Measurement): string[] {
   return card.notes.map((note) => note.text);
 }
@@ -207,7 +206,6 @@ describe('measurements', () => {
     const pressure = find(measurements(response(), today, english), 'pressure');
     const magyar = find(measurements(response(), today, hungarian), 'pressure');
 
-    // The machine-readable value drops the localized grouping separator.
     expect(pressure).toMatchObject({
       value: '1,019',
       machineValue: '1019',

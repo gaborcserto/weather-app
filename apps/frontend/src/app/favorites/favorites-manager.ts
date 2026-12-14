@@ -25,7 +25,6 @@ import { favoriteCard } from './favorite-cards';
 import { FavoriteWeather } from './favorite-weather';
 import { DASHBOARD_FAVORITES_LIMIT, FavoritesStore } from './favorites-store';
 
-/** The position a reorder key moves an item to, or null for other keys. */
 export function keyboardTarget(key: string, index: number, count: number): number | null {
   switch (key) {
     case 'ArrowUp':
@@ -41,12 +40,6 @@ export function keyboardTarget(key: string, index: number, count: number): numbe
   }
 }
 
-/**
- * Manages saved favorites as compact weather cards: opening and removal are distinct actions, and
- * the order is changed by dragging a card's handle or with the
- * arrow keys on it. Weather comes from the shared favorites owner, which also requests favorites
- * hidden from the dashboard while this view exists.
- */
 @Component({
   selector: 'app-favorites-manager',
   imports: [CdkDrag, CdkDragHandle, CdkDropList, FavoriteAtmosphere, NgIcon, PlaceAttribution],
@@ -67,7 +60,6 @@ export class FavoritesManager {
   private readonly document = inject(DOCUMENT);
   private readonly injector = inject(Injector);
   readonly announcement = signal('');
-  /** Every saved favorite with its card presentation, in the saved order. */
   readonly rows = computed(() => {
     const summaries = this.weather.summaries();
     const context = {
@@ -82,7 +74,7 @@ export class FavoritesManager {
       card: favoriteCard(entry, summaries.get(entry.location.id), context),
     }));
   });
-  /** The list includes a place named from a device position, which needs attribution. */
+  // Device-position names need OpenStreetMap attribution.
   readonly positionNamed = computed(() =>
     this.store.entries().some((entry) => entry.location.origin === 'position'),
   );
@@ -100,7 +92,6 @@ export class FavoritesManager {
     return `favorite-handle-${location.id.replace(/[^\w-]/g, '_')}`;
   }
 
-  /** The place name in the active language, for labels and announcements. */
   placeName(location: SavedLocation): string {
     return localizedLocation(location, this.locale.language()).name;
   }
@@ -121,7 +112,6 @@ export class FavoritesManager {
     next?.querySelector<HTMLElement>('input, button')?.focus();
   }
 
-  /** Persists only the final position of a drag; intermediate positions are never stored. */
   drop(event: CdkDragDrop<unknown>): void {
     this.reorder(event.previousIndex, event.currentIndex, false);
   }

@@ -18,7 +18,6 @@ export class ProviderTransportError extends Error {
 export interface ProviderRequestOptions {
   /** Rejects larger bodies as invalid; unbounded when omitted. */
   readonly maxBytes?: number;
-  /** Extra request headers, such as the identifying User-Agent some providers require. */
   readonly headers?: Readonly<Record<string, string>>;
 }
 

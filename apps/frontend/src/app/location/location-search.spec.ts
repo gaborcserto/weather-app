@@ -70,7 +70,6 @@ async function type(harness: Harness, value: string): Promise<void> {
   await stable(harness.fixture);
 }
 
-/** Advances the fake clock past the typing pause. */
 async function settle(harness: Harness, elapsed = SEARCH_DEBOUNCE_MS): Promise<void> {
   await vi.advanceTimersByTimeAsync(elapsed);
   await stable(harness.fixture);
@@ -94,7 +93,6 @@ function locateButton(harness: Harness): HTMLButtonElement {
   return button;
 }
 
-/** A device whose position watch is answered explicitly by the test. */
 function stubDevice(permission: PermissionState = 'granted') {
   let success: (position: GeolocationPosition) => void = () => undefined;
   let failure: ((error: GeolocationPositionError) => void) | null | undefined;
@@ -441,7 +439,6 @@ describe('LocationSearch', () => {
     button.click();
     await stable(harness.fixture);
 
-    // The same button element stays in place; only its single centred child changes.
     expect(locateButton(harness)).toBe(button);
     expect(button.children).toHaveLength(1);
     expect(button.querySelector('app-spinner')?.getAttribute('aria-hidden')).toBe('true');
@@ -476,7 +473,6 @@ describe('LocationSearch', () => {
     ).toEqual(['Close']);
     expect(selected.location()).toBe(earlier);
     expect(locateButton(harness).getAttribute('aria-disabled')).toBe('false');
-    // The failure is never shown inline next to the search field.
     expect(harness.element.querySelector('.popup')?.textContent).not.toContain('blocked');
     harness.http.expectNone(isReverse);
 

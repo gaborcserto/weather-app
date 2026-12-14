@@ -17,7 +17,6 @@ import { Forecast } from '../weather/forecast/forecast';
 import { forecastDays } from '../weather/forecast/forecast-presentation';
 import { TemperatureUnitPreference } from '../weather/temperature';
 
-/** Dashboard container: maps the selected location's remote data to presentation components. */
 @Component({
   selector: 'app-home',
   imports: [CurrentWeatherPanel, WeatherDetails, Forecast, Favorites, NewsFeed, ErrorMessage],
@@ -33,11 +32,8 @@ export class Home {
   private readonly unit = inject(TemperatureUnitPreference).unit;
   readonly unavailableState = ERROR_STATES.unavailable;
 
-  /**
-   * Whether the Gateway itself could not be reached, so no section could load either. A failing
-   * service behind it keeps the section-level states instead. The message stays through a retry,
-   * so it does not flash back to placeholders, and any answer from the Gateway clears it.
-   */
+  // The message stays through a retry so it does not flash back to placeholders; any Gateway answer
+  // clears it.
   readonly gatewayUnavailable = linkedSignal<DashboardWeatherState, boolean>({
     source: () => this.data.state(),
     computation: (state, previous) => {
@@ -52,10 +48,8 @@ export class Home {
     },
   });
 
-  /**
-   * The location the weather belongs to. Names resolved after the weather request started arrive
-   * on the selected location, which keeps the same identity, so it is preferred when it matches.
-   */
+  // Names resolved after the request started arrive on the selected location, so it is preferred
+  // when it matches.
   readonly location = computed(() => {
     const state = this.data.state();
     const selected = this.selected.location();
@@ -153,7 +147,6 @@ export class Home {
 
   readonly unitSymbol = computed(() => (this.unit() === 'f' ? '°F' : '°C'));
 
-  /** Placeholders while loading; a failed load is an error, not data still to come. */
   readonly detailsState = computed<DetailsState>(() => {
     const { status } = this.data.state();
 

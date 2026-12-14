@@ -180,7 +180,6 @@ describe('dashboard favorites synchronization', () => {
 });
 
 describe('dashboard favorites limit', () => {
-  /** Saves favorites 1..count in dashboard order. */
   function save(count: number): FavoritesStore {
     const store = TestBed.inject(FavoritesStore);
     store.restore(

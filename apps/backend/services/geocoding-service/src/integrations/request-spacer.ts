@@ -1,4 +1,3 @@
-/** A request could not start within the time it had left, because earlier requests hold the slots. */
 export class RequestSpacingError extends Error {
   constructor() {
     super('Provider request interval unavailable within the deadline');
@@ -26,13 +25,9 @@ function delay(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-/**
- * Starts provider requests at least `intervalMs` apart within this process, whatever their
- * concurrency. Each caller reserves the next free start time before waiting, so concurrent callers
- * never share an interval. A caller that would have to wait longer than it may is refused at once,
- * without a reservation, so waiting stays bounded and no unbounded queue builds up. A reservation
- * abandoned through its signal stays taken, which only ever lengthens the spacing.
- */
+// Callers reserve the next start before waiting, so concurrent callers never share an interval; a
+// caller that would wait too long is refused without a reservation, keeping waits bounded. An
+// abandoned reservation stays taken, which only lengthens the spacing.
 export class RequestSpacer {
   private nextStart = Number.NEGATIVE_INFINITY;
 

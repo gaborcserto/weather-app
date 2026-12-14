@@ -60,10 +60,7 @@ function isRetryableProviderError(error: unknown): boolean {
   );
 }
 
-/**
- * Open-Meteo weather: the forecast request supplies current and daily sections, and a concurrent
- * air quality request enriches them. An air quality failure only makes its own section unavailable.
- */
+// An air quality failure only makes its own section unavailable.
 @Injectable()
 export class OpenMeteoWeatherProvider implements WeatherProvider {
   private readonly config = weatherConfig();
@@ -134,7 +131,6 @@ export class OpenMeteoWeatherProvider implements WeatherProvider {
     }
   }
 
-  /** One deadline-bounded, retried, budgeted and concurrency-limited provider operation. */
   private resilient<T>(operation: (signal: AbortSignal) => Promise<T>): Promise<T> {
     return retry(
       (signal) =>

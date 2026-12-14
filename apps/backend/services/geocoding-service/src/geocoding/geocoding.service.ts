@@ -33,10 +33,6 @@ export class GeocodingService {
     return this.cached(key, () => this.provider.search(normalized));
   }
 
-  /**
-   * Names a known place in one language. Lookups share the search cache, coalescing and provider
-   * limits; their keys include the ID and language, so languages never share an entry.
-   */
   async lookup(request: GeocodingLookupRequest): Promise<GeocodingLookupResponse> {
     const normalized = { ...validateGeocodingLookup(request), requestId: request.requestId };
     const key = JSON.stringify(['id', normalized.id, normalized.language]);

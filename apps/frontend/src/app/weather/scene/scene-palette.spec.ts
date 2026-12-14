@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { paletteProperties, scenePalette } from './scene-palette';
 import type { WeatherScene } from './weather-scene';
 
-/** The hero's type is white in every scene (current.scss). */
 const WHITE = '#ffffff';
 
 const SCENES: readonly WeatherScene[] = [
@@ -16,7 +15,6 @@ const SCENES: readonly WeatherScene[] = [
   'storm',
 ];
 
-/** Whether every channel of `colour` is at most the same channel of `limit`. */
 function atMost(colour: string, limit: string): boolean {
   return [1, 3, 5].every(
     (start) =>
@@ -66,7 +64,6 @@ describe('scene palettes', () => {
         expect(contrast(WHITE, background)).toBeGreaterThanOrEqual(4.5);
       }
       expect(contrast(WHITE, middle)).toBeGreaterThanOrEqual(3);
-      // The extremes sit on the sky just above the hills.
       expect(contrast(WHITE, palette.sky[2])).toBeGreaterThanOrEqual(3);
     },
   );

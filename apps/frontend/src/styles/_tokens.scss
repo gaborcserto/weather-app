@@ -8,49 +8,31 @@
   /* Functional boundaries only: form controls, chart grids and separators, never panel edges. */
   --color-border: #dce3ed;
   --color-control-border: #667d89;
-  /* Segmented controls: only the selected segment has a surface. White on the indicator is 5.9:1,
-     inactive text on the panel surface 6.4:1, and the indicator against the surface 5.9:1. */
+  // White on the indicator is 5.9:1, inactive text on the panel surface 6.4:1, and the indicator
+  // against the surface 5.9:1.
   --color-segment-indicator: #2c6894;
   --color-segment-active-text: #fff;
   --color-segment-text: #526078;
   --color-segment-hover-text: #1f4565;
   --color-segment-hover: rgb(44 104 148 / 8%);
-  /* A slight lift for the selected option; the fill, not a glow, carries the state. */
   --shadow-segment-active: 0 1px 2px rgb(18 49 67 / 18%), 0 3px 8px -4px rgb(44 104 148 / 35%);
   --shadow-selected-control:
     0 8px 16px -6px rgb(44 104 148 / 55%), 0 2px 4px -2px rgb(44 104 148 / 35%);
   --radius-segment: 11px;
-  /*
-   * Surface hierarchy, lowest to highest: the page background, panels and cards (--color-surface),
-   * nested cards inside a panel (--color-surface-muted) and floating overlays
-   * (--color-surface-raised). Surfaces are borderless; lightness and elevation separate them.
-   */
   --color-surface-muted: #f1f5fa;
   --color-surface-raised: #fff;
-  /*
-   * Favorite cards tint the nested card surface with their weather scene's sky by this share, and
-   * draw clouds, stars, snow and fog in the highlight. Text contrast is checked on every palette.
-   */
+  // Text contrast is checked on every palette.
   --atmosphere-tint: 22%;
   --atmosphere-highlight: rgb(255 255 255 / 70%);
-  /* The header shares the page background in both themes; only its shadow separates it. */
   --color-surface-header: var(--color-background);
-  /* Hover and active rows in menus and listboxes share the segmented-control palette. */
   --color-option-hover: var(--color-segment-hover);
   --color-option-active: rgb(44 104 148 / 14%);
-  /*
-   * Measurement cards share one restrained blue accent for icons and ordinary visuals (5.9:1 on
-   * the card surface); values stay neutral text. Icon circles use a faint tint of the accent.
-   */
+  // 5.9:1 on the card surface.
   --color-metric-accent: #2c6894;
   --color-metric-icon-surface: rgb(44 104 148 / 10%);
   --color-gauge-track: #e3e9f0;
-  /*
-   * The UV and air quality gauges share one five-step progression from blue to orange, in
-   * category order. It is this application's presentation scale, not an official meteorological
-   * colour standard; category labels always accompany it. Light steps are slightly deeper so the
-   * de-emphasized segments stay visible on the white card.
-   */
+  // An application presentation scale, not an official colour standard; category labels always
+  // accompany it.
   --color-gauge-1: #5b97bf;
   --color-gauge-2: #78aabd;
   --color-gauge-3: #a9ae9f;
@@ -86,9 +68,7 @@
   /* Forecast chart: a tighter icon shadow, and value labels in text shades of the series hues
      (5.2:1 and 5.5:1 on the surface). */
   --color-forecast-icon-shadow: rgb(23 56 86 / 62%);
-  /* Blue-grey clouds that replace the near-white Meteocons clouds in the forecast chart icons only;
-     the outline is 3:1 on the white panel. The back cloud is the overcast icon's darker cloud.
-     The dark theme unsets them, so those icons keep their own colours. */
+  // Light theme only; the outline is 3:1 on the white panel. The dark theme unsets them.
   --color-forecast-icon-cloud-top: #cfd9e6;
   --color-forecast-icon-cloud-bottom: #b3c1d3;
   --color-forecast-icon-cloud-outline: #8495ad;
@@ -97,12 +77,10 @@
   --color-chart-maximum-label: #9a5f12;
   --color-chart-minimum-label: #256f9c;
   --font-body: Manrope, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  /* Type scale shared by panels; component styles pick from it rather than inventing sizes. */
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
   --text-lg: 1.125rem;
   --text-section: clamp(1.25rem, 1.7vw, 1.5rem);
-  /* Measurement values on cards; the hero temperature is the only larger reading. */
   --text-value: clamp(1.625rem, 6cqi, 2.125rem);
   --leading-tight: 1.2;
   --leading-snug: 1.4;
@@ -112,19 +90,12 @@
   --space-4: 1rem;
   --space-6: 1.5rem;
   --space-8: 2rem;
-  /* One vertical rhythm between major dashboard sections, and one inner padding for panels. */
   --space-section: 1.5rem;
   --space-panel: clamp(1.25rem, 2.5vw, 2rem);
   --radius-control: 0.5rem;
   --radius-card: 1rem;
   --radius-panel: 1.25rem;
-  /*
-   * Elevation, lowest to highest: measurement cards, major panels, the header and floating
-   * overlays. Each level is one soft, low-contrast shadow pair; nested cards use surface colour
-   * only, and no level draws an outline.
-   */
   --shadow-card: 0 1px 2px rgb(18 49 67 / 5%), 0 6px 18px -12px rgb(18 49 67 / 18%);
-  /* A hovered card: the card pair, deeper and softer, between card and panel elevation. */
   --shadow-lift: 0 2px 4px rgb(18 49 67 / 6%), 0 14px 28px -14px rgb(18 49 67 / 26%);
   --shadow-panel: 0 1px 2px rgb(18 49 67 / 5%), 0 14px 32px -20px rgb(18 49 67 / 22%);
   --shadow-header-scrolled: 0 1px 3px rgb(15 23 42 / 7%), 0 10px 24px -14px rgb(15 23 42 / 26%);
@@ -143,7 +114,6 @@
   --motion-normal: 180ms;
   --motion-segment: 210ms;
   --motion-slow: 280ms;
-  /* Card hover lift (styles/_card-hover.scss): about 1.02 on cards, less on full-width rows. */
   --lift-scale: 1.02;
   --lift-scale-wide: 1.006;
   --motion-lift: 200ms;

@@ -3,24 +3,17 @@ import { afterNextRender, DestroyRef, Directive, ElementRef, inject } from '@ang
 /** Row track of a masonry grid; spans round up to it, so vertical gaps exceed the gap by less. */
 export const MASONRY_ROW_PX = 4;
 
-/** Rows an item of the given height spans, including the gap below it. */
 export function masonrySpan(height: number, gap: number, row = MASONRY_ROW_PX): number {
   return Math.max(1, Math.ceil((height + gap) / row));
 }
 
 /**
- * Packs natural-height grid items into columns without stretching them. Each item spans as many
- * small row tracks as its height needs; grid auto-placement (never dense) then puts it in the
- * first column with room, in DOM order, so reading and keyboard order stay the document order and
- * items cannot overlap. Spans follow item size changes, such as a failed image leaving a text-only
- * card. With one column, or without ResizeObserver, the plain grid stays in place: items keep
- * their natural height and only the row they share decides spacing.
- *
- * Spans are written in the next animation frame, at most once per frame, never inside the
- * observer callback: a new span can move an item to a column whose fractional width differs by a
- * subpixel, and a size change caused during the callback would be left undelivered ("ResizeObserver
- * loop completed with undelivered notifications"). The resulting notification arrives in the next
- * frame, finds the spans unchanged and writes nothing.
+ * Packs natural-height items into columns: each spans as many small row tracks as its height needs,
+ * and non-dense auto-placement keeps DOM reading and keyboard order. With one column or without
+ * ResizeObserver the plain grid stays. Spans are written in the next animation frame, never inside
+ * the observer callback: a new span can move an item to a column whose width differs by a subpixel,
+ * and a size change during the callback would be left undelivered ("ResizeObserver loop completed
+ * with undelivered notifications").
  */
 @Directive({ selector: '[appMasonryGrid]' })
 export class MasonryGrid {

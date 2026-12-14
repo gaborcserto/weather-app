@@ -66,7 +66,6 @@ function temperatures(weather: FavoriteWeather): (number | null | string)[] {
   );
 }
 
-/** Includes hidden favorites for the lifetime of a view; the returned function ends it. */
 function includeHidden(weather: FavoriteWeather): () => void {
   const view = createEnvironmentInjector([], TestBed.inject(EnvironmentInjector));
   weather.includeHidden(view.get(DestroyRef));

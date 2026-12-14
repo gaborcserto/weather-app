@@ -5,11 +5,7 @@ import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 import { en, MessageKey } from '../i18n/messages.en';
 import { LanguageService } from '../language.service';
 
-/**
- * Route `title` values name a message. The application title stands alone; any other page name is
- * shown as "page | application". The document title follows language changes. Routes without a
- * title, such as the error page, set their own.
- */
+// Routes without a title, such as the error page, set their own.
 @Injectable({ providedIn: 'root' })
 export class LocalizedTitleStrategy extends TitleStrategy {
   private readonly locale = inject(LanguageService);

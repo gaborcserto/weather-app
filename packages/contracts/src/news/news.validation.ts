@@ -85,10 +85,7 @@ export function validateNewsArticle(value: unknown): NewsArticle {
   };
 }
 
-/**
- * Validates image display metadata: an absolute HTTPS URL without credentials and optional
- * positive dimensions. Which hosts a source may use is a service concern.
- */
+// Which hosts a source may use is a service concern.
 export function isNewsArticleImage(value: unknown): value is NewsArticleImage {
   if (!isRecord(value) || Object.keys(value).some((key) => !IMAGE_KEYS.has(key))) {
     return false;

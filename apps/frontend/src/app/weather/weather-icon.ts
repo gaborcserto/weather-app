@@ -34,7 +34,7 @@ const FIXED_ICONS: Readonly<
   unknown: 'overcast',
 };
 
-/** Maps the application condition and observed day state; an unknown day state is shown as day. */
+// An unknown day state is shown as day.
 export function weatherIcon(condition: WeatherCondition, isDay: boolean | null): WeatherIcon {
   const night = isDay === false;
 

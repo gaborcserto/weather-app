@@ -1,15 +1,9 @@
-/**
- * Cloud colours for the forecast chart's condition icons. Meteocons clouds are near-white, which
- * reads on the dark panel but fades into the light one, so the light theme supplies deeper
- * blue-grey tokens and the chart recolours only the cloud parts of each bundled SVG. Sun, moon,
- * precipitation and lightning colours, gradients and shapes stay as drawn.
- */
+// Meteocons clouds are near-white and fade into the light panel, so the light theme recolours only
+// the cloud parts of each bundled SVG.
 export interface CloudPalette {
-  /** Main cloud gradient, top and bottom stops. */
   readonly top: string;
   readonly bottom: string;
   readonly outline: string;
-  /** The darker cloud behind the main one in the overcast icon; its outline matches its bottom. */
   readonly backTop: string;
   readonly backBottom: string;
 }
@@ -24,7 +18,6 @@ const PALETTE_TOKENS: Readonly<Record<CloudRole, string>> = {
   backBottom: '--color-forecast-icon-back-cloud-bottom',
 };
 
-/** The bundled Meteocons cloud colours, by attribute and lowercase value. */
 const CLOUD_ROLES: Readonly<Record<string, CloudRole>> = {
   'stop-color #f3f7fe': 'top',
   'stop-color #e6effc': 'bottom',
@@ -38,10 +31,8 @@ const CLOUD_ROLES: Readonly<Record<string, CloudRole>> = {
 const COLOR_ATTRIBUTE = /\b(stop-color|stroke)="(#[\da-f]{6})"/gi;
 const HEX_COLOR = /^#[\da-f]{6}$/i;
 
-/**
- * Reads the palette from theme tokens. Null when any token is unset or not a six-digit hex colour,
- * as in the dark theme, so the icons keep their own colours.
- */
+// Null when any token is not a six-digit hex colour, as in the dark theme, so the icons keep their
+// own colours.
 export function cloudPalette(token: (name: string) => string): CloudPalette | null {
   const color = (role: CloudRole): string | null => {
     const value = token(PALETTE_TOKENS[role]).trim();
@@ -59,7 +50,6 @@ export function cloudPalette(token: (name: string) => string): CloudPalette | nu
     : null;
 }
 
-/** Replaces the known cloud colours of a bundled Meteocons SVG; every other colour is kept. */
 export function recolorClouds(svg: string, palette: CloudPalette): string {
   return svg.replace(COLOR_ATTRIBUTE, (match, attribute: string, color: string) => {
     const role = CLOUD_ROLES[`${attribute} ${color.toLowerCase()}`];
@@ -68,7 +58,6 @@ export function recolorClouds(svg: string, palette: CloudPalette): string {
   });
 }
 
-/** Stable cache key for a palette. */
 export function paletteKey(palette: CloudPalette): string {
   return [palette.top, palette.bottom, palette.outline, palette.backTop, palette.backBottom].join();
 }

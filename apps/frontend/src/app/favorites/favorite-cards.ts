@@ -17,25 +17,18 @@ export interface FavoriteCard {
   readonly localTime: TimeReading | null;
   readonly temperature: NumberReading | null;
   readonly icon: WeatherIcon | null;
-  /** The localized condition, as the current-weather panel names it. */
   readonly condition: string | null;
   readonly status: FavoriteWeatherState['status'];
-  /** Weather tint of the card; null shows the neutral card surface. */
   readonly atmosphere: FavoriteAtmosphereView | null;
 }
 
 export interface FavoriteCardContext {
   readonly now: number;
   readonly unit: TemperatureUnit;
-  /** The active language, which names the place and formats times. */
   readonly locale: Language;
   readonly text: Messages;
 }
 
-/**
- * Presentation of one favorite for both the dashboard card and the Favorites page row, so they
- * share formatting: name and detail always, weather only when it is available.
- */
 export function favoriteCard(
   entry: FavoriteEntry,
   weather: FavoriteWeatherState | undefined,

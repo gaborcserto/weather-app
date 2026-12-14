@@ -71,7 +71,6 @@ function normalizeItem(
   }
 }
 
-/** Images are extracted only when explicitly enabled; a caller that omits the flag gets none. */
 export function normalizeRss(
   input: Uint8Array,
   source: NewsSourceDefinition,
@@ -84,7 +83,6 @@ export function normalizeRss(
   return normalizeRssRoot(documentRoot(parseNewsXml(input)), source, imagesEnabled);
 }
 
-/** Images are extracted only when explicitly enabled; a caller that omits the flag gets none. */
 export function normalizeRssRoot(
   root: Node | null,
   source: NewsSourceDefinition,

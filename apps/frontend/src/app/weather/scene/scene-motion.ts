@@ -21,12 +21,8 @@ interface Offset {
   y: number;
 }
 
-/**
- * Largest pointer offset in pixels for the nearest layer at a viewport edge; CSS scales it down
- * by depth, so far clouds move about a quarter as much. The hills overhang the panel by more.
- */
+// CSS scales the offset down by depth; far clouds move about a quarter as much.
 export const POINTER_RANGE_PX = { x: 40, y: 18 } as const;
-/** Exponential approach rate of the pointer offset per second; higher settles faster. */
 const POINTER_EASING = 4;
 const SETTLED_PX = 0.02;
 /** Longest frame step, so a resumed tab does not make particles jump. */
@@ -37,17 +33,13 @@ const TRACKED_POINTERS: ReadonlySet<string> = new Set(['mouse', 'pen']);
 const RAIN_COLOR = 'rgb(226 237 246)';
 const SNOW_COLOR = 'rgb(255 255 255)';
 
-/** Position along one viewport axis from −1 at the start edge to 1 at the end, 0 at the centre. */
 export function viewportShare(position: number, size: number): number {
   return Math.min(1, Math.max(-1, (position / size) * 2 - 1));
 }
 
-/**
- * Imperative motion for the weather scene, kept outside Angular change detection. Ambient drift and
- * sway are compositor CSS animations that this class only pauses; pointer parallax and particles
- * share one requestAnimationFrame loop that runs only while it has work and stops when the scene is
- * hidden, off screen, inactive or reduced motion is requested.
- */
+// Ambient drift is compositor CSS that this class only pauses; parallax and particles share one
+// requestAnimationFrame loop that stops when the scene is hidden, off screen, inactive or reduced
+// motion is requested.
 export class SceneMotion {
   private config: MotionConfig = { active: false, particles: null, intensity: null, drift: 0 };
   private field: ParticleField | null = null;
@@ -71,7 +63,6 @@ export class SceneMotion {
     this.listen();
   }
 
-  /** Starts motion for a rendered scene; null where the environment has no window. */
   static attach(host: HTMLElement, canvas: HTMLCanvasElement): SceneMotion | null {
     const document = host.ownerDocument;
     const view = document.defaultView;
@@ -107,16 +98,12 @@ export class SceneMotion {
     return !this.reducedMotion?.matches;
   }
 
-  /** Ambient animation and particles run only for a visible, active scene that may move. */
   private get running(): boolean {
     return this.config.active && this.motionAllowed && this.pageVisible && this.onScreen;
   }
 
-  /**
-   * The scene follows the pointer anywhere in the viewport, so listeners sit on the window and
-   * document rather than on the panel. They are passive and only record a target; the frame loop
-   * does the rest outside change detection.
-   */
+  // Listeners sit on the window and document because the scene follows the pointer anywhere in the
+  // viewport.
   private listen(): void {
     const document = this.host.ownerDocument;
     const visibility = () => {
@@ -180,11 +167,8 @@ export class SceneMotion {
     this.cleanup.push(() => target.removeEventListener(type, listener, options));
   }
 
-  /**
-   * Sets the target from a mouse or pen position relative to the viewport centre. The pointer type
-   * is checked per event rather than through a `(pointer: fine)` query, which hybrid touch laptops
-   * can report as coarse even while a mouse is in use; touch never drives the parallax.
-   */
+  // The pointer type is checked per event rather than through `(pointer: fine)`, which hybrid touch
+  // laptops can report as coarse even while a mouse is in use.
   private point(event: PointerEvent): void {
     const { innerWidth: width, innerHeight: height } = this.view;
 
@@ -203,7 +187,6 @@ export class SceneMotion {
     this.schedule();
   }
 
-  /** Eases the pointer offset back to neutral; ambient motion continues independently. */
   private release(): void {
     this.target.x = 0;
     this.target.y = 0;

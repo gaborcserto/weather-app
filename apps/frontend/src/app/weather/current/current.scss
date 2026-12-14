@@ -4,18 +4,11 @@
   min-width: 0;
   container-type: inline-size;
 }
-// A position-named place credits OpenStreetMap just below the panel.
 .attribution {
   margin-top: var(--space-2);
   padding-inline: var(--space-2);
 }
 
-/*
- * Foreground grid over the decorative scene, in three regions: location and date beside the local
- * time, the reading beside its icon in the flexible middle row, and calendar information along the
- * bottom only when present. The scene is a separate absolutely positioned layer that clips to the
- * panel's rounded corners; the panel itself draws no border.
- */
 .hero {
   position: relative;
   isolation: isolate;
@@ -46,7 +39,6 @@
   position: relative;
   min-width: 0;
   overflow-wrap: break-word;
-  // Status messages in the panel use the same light ink as the rest of the foreground.
   --color-text-secondary: #fff;
   --color-info: #fff;
   --color-error: #fff;
@@ -65,7 +57,6 @@ dd {
   opacity: 0.92;
 }
 
-// Top: location and date on the left, the local clock aligned to the right.
 .place {
   grid-area: place;
 }
@@ -97,7 +88,6 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
-// Middle: the temperature leads; the icon and today's extremes balance it on the right.
 .reading {
   grid-area: reading;
   align-self: center;
@@ -125,7 +115,6 @@ h1 {
   font-size: 1.1875rem;
   font-weight: 700;
 }
-// The term runs into its value on one line, like the sentence it replaces.
 .feels-like dt,
 .feels-like dd {
   display: inline;
@@ -151,7 +140,6 @@ h1 {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
-// Each term and value pair keeps its arrow against the temperature, as one inline reading.
 .extremes > div {
   display: flex;
   align-items: baseline;
@@ -161,8 +149,7 @@ h1 {
   opacity: 0.92;
 }
 
-// Bottom: name days start the row and holidays end it, wrapping when either runs long. The end
-// keeps room for the favorite control, so holidays sit beside it and are never covered.
+// The end keeps room for the favorite control, so holidays are never covered.
 .calendar {
   grid-area: calendar;
   display: flex;
@@ -171,9 +158,7 @@ h1 {
   gap: var(--space-2) var(--space-8);
   padding-inline-end: calc(var(--favorite-size) + var(--space-3));
 }
-// The favorite control shares the bottom row and is pinned to its end, so its position follows
-// the panel's padding only: never the name, reading, language or calendar content. Without
-// calendar information the row is just the control's height.
+// Pinned to the row's end, so its position never depends on the content.
 .favorite {
   grid-area: calendar;
   justify-self: end;
@@ -199,7 +184,6 @@ h1 {
   list-style: none;
 }
 
-// Loading placeholders, widths in each line's own type; light ink over the scene.
 .hero {
   --color-placeholder: rgb(255 255 255 / 30%);
 }

@@ -54,9 +54,7 @@ import {
 } from '../openapi/models/geocoding.models';
 import { transportFailureCause } from '../transport-error';
 
-/** A plain decimal degree value: no exponent, hexadecimal, padding or more than 10 decimals. */
 const DECIMAL_DEGREES = /^-?\d{1,3}(?:\.\d{1,10})?$/;
-/** A canonical positive integer: no sign, padding, exponent or fraction. */
 const LOCATION_ID = /^[1-9]\d{0,15}$/;
 
 @Controller('api/v1/geocoding')
@@ -343,7 +341,6 @@ export class GeocodingController {
     });
   }
 
-  /** Delegates over TCP within the gateway deadline and maps failures to public HTTP errors. */
   private send<T>(pattern: string, payload: object): Promise<T> {
     return firstValueFrom(
       defer(() => this.client.send<T>(pattern, payload)).pipe(

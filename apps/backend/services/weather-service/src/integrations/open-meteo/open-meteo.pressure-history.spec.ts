@@ -10,7 +10,6 @@ const HOUR = 3600;
 const LAST_HOUR = 1_774_699_200;
 /** The current observation is on the provider's 15-minute grid, half an hour after it. */
 const CURRENT = LAST_HOUR + 1800;
-/** Hourly times from seven hours before the last full hour up to the next hour. */
 const TIMES = Array.from({ length: 9 }, (_, index) => LAST_HOUR + (index - 7) * HOUR);
 const VALUES = [1009.5, 1010, 1010.4, 1011.2, 1012, 1012.6, 1013.1, 1013.4, 1013.9];
 

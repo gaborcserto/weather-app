@@ -6,19 +6,13 @@ import { CLOUD_SILHOUETTES, cloudOutline, CloudShape, STARS } from '../weather/s
 import { scenePalette } from '../weather/scene/scene-palette';
 import { WeatherScene, weatherScene } from '../weather/scene/weather-scene';
 
-/** Background of one favorite card: the location's scene family, night state and sky colours. */
 export interface FavoriteAtmosphereView {
   readonly scene: WeatherScene;
   readonly night: boolean;
-  /** Sky and cloud colours of the main scene palette, as the custom properties the tint reads. */
   readonly colours: Readonly<Record<string, string>>;
 }
 
-/**
- * The card background for observed weather. It borrows the main scene's palette (the middle and
- * horizon sky stops and the cloud body) so both read as one family; the stylesheet only tints the
- * theme's card surface with them. Night follows the observation, never the application theme.
- */
+// Night follows the observation, never the application theme.
 export function favoriteAtmosphere(info: WeatherConditionInfo): FavoriteAtmosphereView {
   const scene = weatherScene(info.condition);
   const night = info.isDay === false;
@@ -48,7 +42,6 @@ const OUTLINES: Readonly<Record<CardCloud, ReturnType<typeof outline>>> = {
   small: outline('small'),
 };
 
-/** The static cloud per scene: a small one for partly cloudy skies, a wider one for cloudy ones. */
 const SCENE_CLOUDS: Readonly<Record<WeatherScene, readonly CardCloud[]>> = {
   clear: [],
   partly: ['small'],
@@ -59,12 +52,6 @@ const SCENE_CLOUDS: Readonly<Record<WeatherScene, readonly CardCloud[]>> = {
   storm: ['wide'],
 };
 
-/**
- * Decorative, static card background shared by the dashboard and Favorites page cards: a soft
- * weather tint of the card surface with a few secondary details (a scene cloud, stars on clear
- * nights, still rain streaks, snow dots or fog bands). It has no landscape, sun, moon or motion.
- * Without weather it shows the neutral card surface.
- */
 @Component({
   selector: 'app-favorite-atmosphere',
   changeDetection: ChangeDetectionStrategy.OnPush,

@@ -30,7 +30,6 @@
           } @else {
             <div class="body">
               <div class="reading">
-                <!-- Percent attaches to its number; other units follow a space. -->
                 <data class="value" [attr.value]="item.machineValue">
                   {{ item.value }}{{ item.unit && item.unit !== '%' ? ' ' : ''
                   }}<span class="unit">{{ item.unit }}</span>
@@ -68,7 +67,6 @@
       }
     </ul>
   } @else if (state() === 'loading') {
-    <!-- The loaded grid with placeholder cards, so the row keeps its size; the hero announces loading. -->
     <ul class="grid loading" aria-hidden="true">
       @for (kind of placeholderKinds; track kind) {
         <li class="card" [attr.data-kind]="kind">

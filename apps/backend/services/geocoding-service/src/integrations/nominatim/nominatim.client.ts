@@ -11,27 +11,17 @@ import { reverseGeocodingProviderConfig } from '../../config/geocoding.config';
 
 const REVERSE_URL = 'https://nominatim.openstreetmap.org/reverse';
 const MAX_RESPONSE_BYTES = 64 * 1024;
-/** Settlement-level detail: a city, town or village rather than a street address. */
+// Nominatim zoom 10 is settlement level, not a street address.
 const SETTLEMENT_ZOOM = '10';
-/** Address parts naming the place itself, most specific settlement type first. */
 const PLACE_KEYS = ['city', 'town', 'village', 'municipality', 'hamlet'] as const;
-/** Address parts used as disambiguating administrative areas, smallest first. */
 const AREA_KEYS = ['county', 'state_district', 'state', 'region'] as const;
-/** Bounds names to the application's stored text limit. */
 const NAME_MAX_LENGTH = 100;
-/**
- * Settlement extents wider than this (in degrees of latitude or longitude) are not passed on: no
- * settlement is that large, so such a box would be a provider anomaly rather than an identity hint.
- */
+// Larger boxes are a provider anomaly, not a settlement extent.
 const EXTENT_MAX_SPAN = 5;
 
 type Coordinates = Pick<GeocodingReverseRequest, 'latitude' | 'longitude' | 'language'>;
 
-/**
- * Nominatim (OpenStreetMap) reverse lookup at settlement level. The response is validated and
- * mapped into an application location that keeps the requested coordinates and the settlement's
- * extent; Nominatim place IDs and OSM types never leave this adapter. Data © OpenStreetMap contributors (ODbL).
- */
+/** Nominatim IDs and OSM types never leave this adapter. Data © OpenStreetMap contributors (ODbL). */
 @Injectable()
 export class NominatimReverseClient {
   private readonly config = reverseGeocodingProviderConfig();
@@ -81,10 +71,7 @@ function degrees(value: unknown, limit: number): number | null {
   return Number.isFinite(parsed) && Math.abs(parsed) <= limit ? parsed : null;
 }
 
-/**
- * Maps Nominatim's `[south, north, west, east]` bounding box of the found settlement; a missing,
- * malformed or implausibly large box yields no extent.
- */
+// Nominatim orders the bounding box [south, north, west, east].
 export function settlementExtent(value: unknown): GeographicExtent | undefined {
   if (!Array.isArray(value) || value.length !== 4) {
     return undefined;
@@ -108,7 +95,7 @@ export function settlementExtent(value: unknown): GeographicExtent | undefined {
     : undefined;
 }
 
-/** Maps a Nominatim response; an `error` body (for example at sea) means no named place. */
+// Nominatim answers with an `error` body (for example at sea) when no place is named.
 export function normalizePlace(payload: unknown, request: Coordinates): GeocodingLocation | null {
   if (!isRecord(payload)) {
     throw new ProviderTransportError('INVALID_RESPONSE');

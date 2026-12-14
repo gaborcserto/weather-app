@@ -1,5 +1,4 @@
-// The surface both favorite card variants share: the dashboard card and the Favorites page row.
-// The weather tint itself is `app-favorite-atmosphere`, placed as the card's first child.
+// Shared by the dashboard card and the Favorites page row.
 @mixin surface {
   position: relative;
   isolation: isolate;

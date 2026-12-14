@@ -3,10 +3,7 @@ import { TimeoutError } from 'rxjs';
 
 import { InvalidResponseError } from './decode';
 
-/**
- * Presentation-oriented failure categories. Components choose localized copy from the kind and
- * never show Gateway messages, which are English diagnostics.
- */
+// Components never show Gateway messages, which are English diagnostics.
 export type ApiFailureKind =
   | 'offline'
   | 'timeout'
@@ -20,7 +17,6 @@ export class ApiFailure extends Error {
   constructor(
     readonly kind: ApiFailureKind,
     readonly retryable: boolean,
-    /** Correlation identifier from the Gateway envelope, for support diagnostics only. */
     readonly requestId: string | null = null,
     /**
      * True when the Gateway itself did not answer: no response at all, or a proxy's 502, 503 or
@@ -33,7 +29,6 @@ export class ApiFailure extends Error {
   }
 }
 
-/** Maps any error raised by a Gateway request to an {@link ApiFailure}. */
 export function toApiFailure(error: unknown, online: boolean): ApiFailure {
   if (error instanceof ApiFailure) {
     return error;
@@ -65,7 +60,6 @@ export function toApiFailure(error: unknown, online: boolean): ApiFailure {
   return new ApiFailure(kindForStatus(error.status), retryable, requestId, unreachable);
 }
 
-/** Statuses a reverse proxy or the development server answers with when the Gateway is down. */
 const PROXY_FAILURE_STATUSES: ReadonlySet<number> = new Set([502, 503, 504]);
 
 function kindForStatus(status: number): ApiFailureKind {

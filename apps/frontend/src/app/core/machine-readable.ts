@@ -1,14 +1,11 @@
-/** A localized number with the unlocalized equivalent that a `data` element's value carries. */
 export interface NumberReading {
   readonly text: string;
   /** ASCII decimal number rounded as displayed, such as "-3" or "0.4". */
   readonly value: string;
 }
 
-/** A localized date or time with the valid value that a `time` element's datetime carries. */
 export interface TimeReading {
   readonly text: string;
-  /** A valid HTML date string or global date and time string. */
   readonly datetime: string;
 }
 

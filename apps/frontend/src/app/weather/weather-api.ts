@@ -17,14 +17,12 @@ import {
   decodeWeatherResponse,
 } from './weather-decoders';
 
-/** Location fields the Gateway needs to identify a place; units are always metric. */
 export type WeatherLocation = Omit<WeatherLocationRequest, 'unitSystem'>;
 
 @Injectable({ providedIn: 'root' })
 export class WeatherApi {
   private readonly gateway = inject(Gateway);
 
-  /** Current conditions and up to 14 forecast days; each section may be unavailable on its own. */
   forecast(location: WeatherLocation): Observable<WeatherResponse> {
     return this.gateway.get('/v1/weather', locationParams(location), decodeWeatherResponse);
   }

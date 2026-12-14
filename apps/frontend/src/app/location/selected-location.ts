@@ -3,7 +3,6 @@ import { Subject } from 'rxjs';
 
 import { SavedLocation } from './location';
 
-/** The location the dashboard shows; restored from preferences and replaced by search or geolocation. */
 @Injectable({ providedIn: 'root' })
 export class SelectedLocation {
   private readonly state = signal<SavedLocation | null>(null);
@@ -17,11 +16,7 @@ export class SelectedLocation {
     this.selections.next(location);
   }
 
-  /**
-   * Replaces the selected location with a richer copy of itself, such as one with names resolved
-   * in another language. It is not a new selection: nothing is emitted on {@link changes}, and a
-   * location with another identity is ignored.
-   */
+  // Not a new selection: nothing is emitted on {@link changes}.
   refine(location: SavedLocation): void {
     if (this.state()?.id === location.id) {
       this.state.set(location);

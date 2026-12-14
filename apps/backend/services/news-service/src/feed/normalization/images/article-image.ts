@@ -8,11 +8,6 @@ import { mediaImageCandidates } from './media-images';
 
 const CONTENT_NAMESPACE = 'http://purl.org/rss/1.0/modules/content/';
 
-/**
- * Image metadata for an RSS item, using the extraction its source is configured for. Sources
- * without an image configuration yield none, and only a candidate on one of the source's image
- * hosts is returned. Callers decide whether images are enabled at all.
- */
 export function articleImage(
   parts: readonly Node[],
   scope: Namespaces,

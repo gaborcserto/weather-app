@@ -1,18 +1,11 @@
-﻿/*
- * One gap separates every major section, and the weather row uses the same gap between its
- * columns. Sections own no outer margins, so optional sections never double the rhythm.
- */
+﻿// Sections own no outer margins, so optional sections never double the gap.
 .dashboard {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-section);
 }
-/*
- * Below desktop widths the current-weather panel takes a full-width row and the details follow it,
- * so the panel keeps its own height instead of stretching beside nine stacked cards. From 75rem
- * they sit side by side; the details column never drops under the 32rem its three-column grid
- * needs, even when a classic scrollbar narrows the content.
- */
+// Below 75rem the details follow the panel instead of stretching it beside stacked cards; the
+// details column never drops under the 32rem its three-column grid needs.
 .weather-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -27,12 +20,10 @@
 .dashboard > * {
   min-width: 0;
 }
-/* An optional section that renders nothing leaves no empty grid row and no extra gap. */
 .dashboard > :empty {
   display: none;
 }
 
-/* The Gateway message keeps the error page's composition, centred in the dashboard's place. */
 .unavailable {
   display: grid;
   place-items: center;

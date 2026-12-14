@@ -26,7 +26,6 @@
   position: sticky;
   top: 0;
   z-index: 5;
-  /* Flat on the page at the top; it lifts with a shadow only while content scrolls under it. */
   background: var(--color-surface-header);
   box-shadow: none;
   transition:

@@ -72,7 +72,6 @@ const optionalNumber = nullable(number);
 const optionalAmount = nullable(amount);
 const optionalInstant = nullable(instant);
 
-/** The frontend always requests metric units and converts temperatures for presentation only. */
 const METRIC_UNITS: WeatherUnitProfile = {
   temperature: 'celsius',
   windSpeed: 'kilometers-per-hour',
@@ -194,7 +193,6 @@ function airQuality(value: unknown, path: string): AirQuality {
   };
 }
 
-/** Index values and concentrations are never negative. */
 function amount(value: unknown, path: string): number {
   const result = number(value, path);
 

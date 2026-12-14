@@ -14,12 +14,6 @@ import { favoriteCard } from './favorite-cards';
 import { FavoriteWeather } from './favorite-weather';
 import { FavoritesStore } from './favorites-store';
 
-/**
- * Dashboard panel of compact cards for the first favorites selected for dashboard visibility, at
- * most `DASHBOARD_FAVORITES_LIMIT`, in the saved order, on the same panel surface as Forecast and
- * News. Choosing a card shows that location in
- * the dashboard above.
- */
 @Component({
   selector: 'app-favorites',
   imports: [FavoriteAtmosphere, PlaceAttribution],
@@ -37,7 +31,6 @@ export class Favorites {
   private readonly selected = inject(SelectedLocation);
   private readonly document = inject(DOCUMENT);
   readonly announcement = signal('');
-  /** Shown cards include a place named from a device position, which needs attribution. */
   readonly positionNamed = computed(() =>
     this.store.dashboardEntries().some((entry) => entry.location.origin === 'position'),
   );
@@ -55,7 +48,6 @@ export class Favorites {
       .map((entry) => favoriteCard(entry, summaries.get(entry.location.id), context));
   });
 
-  /** Selects a favorite and returns to the top of the dashboard, where its weather is shown. */
   open(id: string): void {
     const entry = this.store.entries().find((candidate) => candidate.location.id === id);
 

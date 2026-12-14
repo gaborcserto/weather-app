@@ -3,7 +3,6 @@ import type { GeographicExtent } from '@weather-news/contracts';
 import { InvalidResponseError, number, record, UnknownRecord } from '../core/http/decode';
 import type { LocationTranslations } from './location';
 
-/** The parts of a location its settlement identity depends on. */
 export interface LocalityIdentity {
   readonly id: string;
   readonly name: string;
@@ -24,7 +23,6 @@ function degrees(source: UnknownRecord, name: keyof GeographicExtent, limit: num
   return value;
 }
 
-/** Decodes an untrusted extent; a box whose south edge lies above its north edge is invalid. */
 export function geographicExtent(value: unknown, path: string): GeographicExtent {
   const source = record(value, path);
   const extent = {
@@ -41,7 +39,6 @@ export function geographicExtent(value: unknown, path: string): GeographicExtent
   return extent;
 }
 
-/** Decodes an extent that may be absent; `undefined` stays absent. */
 export function optionalExtent(value: unknown, path: string): GeographicExtent | undefined {
   return value === undefined ? undefined : geographicExtent(value, path);
 }
@@ -59,7 +56,6 @@ export function comparablePlaceName(name: string): string {
     .trim();
 }
 
-/** Every comparable name a location is known by, across the languages resolved for it. */
 function comparableNames(location: LocalityIdentity): Set<string> {
   const translated = Object.values(location.translations ?? {}).map((details) => details.name);
 
@@ -82,14 +78,9 @@ function contains(extent: GeographicExtent, point: LocalityIdentity): boolean {
   return withinLatitude && withinLongitude;
 }
 
-/**
- * Whether two locations denote the same settlement. Identical identities always match. Otherwise
- * the country and one comparable name, in any resolved language, must agree, and one location
- * must lie inside the other's settlement extent: a search result's centre inside the extent of
- * the place a device position was named as, for example. Without an extent there is no reliable evidence, so locations with
- * different coordinates stay distinct; same-named places elsewhere and neighbouring settlements
- * with other names are never merged.
- */
+// Beyond identical identities, the country and a comparable name must agree and one location must
+// lie inside the other's settlement extent. Without an extent there is no reliable evidence, so
+// differing coordinates stay distinct.
 export function sameLocality(a: LocalityIdentity, b: LocalityIdentity): boolean {
   if (a.id === b.id) {
     return true;

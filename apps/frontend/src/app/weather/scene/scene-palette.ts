@@ -2,22 +2,13 @@ import type { WeatherScene } from './weather-scene';
 
 type Gradient = readonly [top: string, bottom: string];
 
-/**
- * Colours of one scene. They are applied as CSS custom properties, so the stylesheet only arranges
- * layers and the palettes stay a typed table whose contrast with the white foreground is checked.
- */
 export interface ScenePalette {
-  /**
-   * Zenith, middle and horizon of the sky gradient. The zenith carries the small top-line label
-   * (4.5:1 against white) and the middle and horizon the large reading (3:1), so the sky itself
-   * provides the contrast instead of a dark overlay.
-   */
+  // The sky itself provides the contrast instead of a dark overlay: the zenith holds 4.5:1 for
+  // small labels, the middle and horizon 3:1 for the large reading.
   readonly sky: readonly [top: string, middle: string, bottom: string];
   /** Diffuse light from the upper right that suggests the time of day; never a sun or moon disc. */
   readonly light: string;
-  /** Flat fill of near and middle clouds, and the deeper tone of the distant layer. */
   readonly cloud: readonly [body: string, shade: string];
-  /** Hill gradients from the most distant ridge to the nearest slope. */
   readonly hills: readonly [Gradient, Gradient, Gradient, Gradient];
   readonly fog: string;
 }
@@ -46,7 +37,6 @@ const GREY_MEADOW: ScenePalette['hills'] = [
   ['#36623e', '#2f5636'],
 ];
 
-// A clear, saturated midday blue: deep at the zenith, lighter towards the horizon.
 const DAY: ScenePalette = {
   sky: ['#296cba', '#4189d0', '#5a96d4'],
   light: 'rgb(255 238 200 / 30%)',
@@ -108,7 +98,6 @@ const STORM: ScenePalette = {
 const NIGHT: ScenePalette = {
   sky: ['#081833', '#132d55', '#29507d'],
   light: 'rgb(170 196 235 / 12%)',
-  // Muted moonlit clouds: lighter than the sky, but never bright enough to glare.
   cloud: ['#5d7090', '#4a5c7a'],
   hills: NIGHT_MEADOW,
   fog: '#5d6f82',
@@ -142,10 +131,8 @@ const DAY_PALETTES: Readonly<Record<WeatherScene | 'empty', ScenePalette>> = {
   storm: STORM,
 };
 
-/**
- * The palette for a scene. Night comes from the observed condition at the location, never from
- * the application theme, so both themes show the same sky.
- */
+// Night follows the observed condition, never the application theme, so both themes show the same
+// sky.
 export function scenePalette(scene: WeatherScene | null, options: PaletteOptions): ScenePalette {
   if (options.night) {
     if (scene === 'snow') {
@@ -185,11 +172,8 @@ function luminance([red, green, blue]: readonly number[]): number {
   return 0.2126 * linear(red) + 0.7152 * linear(green) + 0.0722 * linear(blue);
 }
 
-/**
- * The lightest tint of a sky colour whose luminance stays at or below `limit`. The scrim darkens
- * the scene to this tone behind text (a `darken` blend keeps whichever is darker per channel), so
- * open sky up to that tone passes unchanged and only brighter clouds, snow and glow are toned down.
- */
+// The scrim darkens the scene to this tone behind text with a `darken` blend, so open sky up to it
+// passes unchanged and only brighter clouds, snow and glow are toned down.
 export function contrastCeiling(base: string, limit: number): string {
   const colour = channels(base);
   const target = luminance(colour) > limit ? 0 : 255;
@@ -216,7 +200,6 @@ export function contrastCeiling(base: string, limit: number): string {
   return `#${hex.join('')}`;
 }
 
-/** The palette as the custom properties the scene stylesheet reads. */
 export function paletteProperties(palette: ScenePalette): Record<string, string> {
   const [skyTop, skyMiddle, skyBottom] = palette.sky;
   const hills = palette.hills.flatMap(([top, bottom], index) => [

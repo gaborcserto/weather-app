@@ -14,10 +14,6 @@ import { LanguageService } from '../language.service';
 import { ErrorIllustration } from './error-illustration';
 import { ErrorState } from './error-states';
 
-/**
- * The artwork, explanation and recovery actions of one error state: the full error page shows it
- * on its own, and the dashboard in place of its sections when the Gateway cannot be reached.
- */
 @Component({
   selector: 'app-error-message',
   imports: [ErrorIllustration, RouterLink],
@@ -28,9 +24,7 @@ import { ErrorState } from './error-states';
 export class ErrorMessage {
   readonly locale = inject(LanguageService);
   readonly state = input.required<ErrorState>();
-  /** Disables Try again while a retry is under way. */
   readonly retrying = input(false);
-  /** False where the message already stands in for the dashboard, so linking to it is pointless. */
   readonly home = input(true);
   readonly retry = output();
   readonly heading = computed(() => this.locale.text()[this.state().heading]);
@@ -42,7 +36,6 @@ export class ErrorMessage {
 
   private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
 
-  /** Moves focus to the explanation, for a message that replaces whatever had focus. */
   focus(): void {
     this.title().nativeElement.focus({ preventScroll: true });
   }

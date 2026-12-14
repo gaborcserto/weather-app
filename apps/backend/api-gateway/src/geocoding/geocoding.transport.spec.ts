@@ -151,11 +151,7 @@ async function withGeocoding(run: (harness: GeocodingHarness) => Promise<void>):
   });
 }
 
-/**
- * Every test boots its own Gateway and Geocoding service, re-importing their modules. Cold loads
- * take several seconds while other workspaces run in parallel, so tests get the same budget as the
- * other transport suites' startup instead of Vitest's 5-second default.
- */
+// Cold module loads while other workspaces run in parallel exceed Vitest's 5-second default.
 const GATEWAY_TEST_TIMEOUT_MS = 15_000;
 
 describe('Geocoding HTTP to TCP integration', { timeout: GATEWAY_TEST_TIMEOUT_MS }, () => {

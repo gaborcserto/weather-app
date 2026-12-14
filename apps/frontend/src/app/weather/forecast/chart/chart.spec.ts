@@ -126,7 +126,6 @@ describe('ForecastChart', () => {
       expect(control.textContent?.trim()).toBe('Forecast as a table');
       const chevron = control.querySelector('ng-icon[name="lucideChevronDown"]');
       expect(chevron?.getAttribute('aria-hidden')).toBe('true');
-      // The chevron is the row's last item, at its end.
       expect(control.lastElementChild).toBe(chevron);
     });
 

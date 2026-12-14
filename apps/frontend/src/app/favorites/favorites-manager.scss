@@ -35,10 +35,6 @@
   padding: 0;
   list-style: none;
 }
-/*
- * One compact card per favorite: management controls on the left and right edges, the place and
- * its weather between them. Below 34rem the controls drop to a second row under the place.
- */
 .card {
   @include favorite-card.surface;
 
@@ -91,10 +87,6 @@
   align-self: center;
   gap: var(--space-3);
 }
-/*
- * Narrow lists stack each side: the handle over the visibility checkbox (its label text hidden, as
- * the checkbox keeps its accessible name) and the weather over the actions, with the place between.
- */
 @container (max-width: 34rem) {
   .card {
     flex-wrap: wrap;
@@ -206,7 +198,6 @@
   width: 100%;
   border-block-start: 1px solid var(--color-border);
 }
-/* Management controls share one quiet style, distinct from the weather reading. */
 .action,
 .handle {
   display: inline-flex;
@@ -247,7 +238,6 @@
   touch-action: none;
   cursor: grab;
 }
-/* The dragged card follows the pointer as a raised copy; its slot stays visible as a gap. */
 .cdk-drag-preview {
   box-sizing: border-box;
   box-shadow: var(--shadow-overlay);

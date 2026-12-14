@@ -10,10 +10,7 @@ export function tabStops(container: HTMLElement): HTMLElement[] {
   );
 }
 
-/**
- * Keeps Tab and Shift+Tab cycling inside a modal. A modal dialog makes the page inert, but Tab can
- * still leave it for the browser's own interface.
- */
+// A modal dialog makes the page inert, but Tab can still leave it for the browser's own interface.
 export function containTabFocus(container: HTMLElement, event: KeyboardEvent): void {
   if (event.key !== 'Tab') {
     return;
@@ -33,10 +30,7 @@ export function containTabFocus(container: HTMLElement, event: KeyboardEvent): v
   }
 }
 
-/**
- * Locks page scrolling behind a modal and returns the function that restores it. The scrollbar's
- * width is kept as body padding, so the page does not shift sideways.
- */
+// The scrollbar's width is kept as body padding, so the page does not shift sideways.
 export function lockPageScroll(document: Document): () => void {
   const root = document.documentElement;
   const body = document.body;
@@ -59,7 +53,6 @@ export function lockPageScroll(document: Document): () => void {
   };
 }
 
-/** True when the user asks for reduced motion, so exit transitions are skipped. */
 export function prefersReducedMotion(document: Document): boolean {
   return document.defaultView?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 }

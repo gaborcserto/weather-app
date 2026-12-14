@@ -6,7 +6,6 @@ import { pressureTrend, recentPressure, STABLE_PRESSURE_CHANGE } from './pressur
 
 const OBSERVED = '2026-12-09T10:15:00.000Z';
 
-/** Hourly samples ending at 10:00 UTC, one value per hour, oldest first. */
 function hourly(values: readonly (number | null)[], lastHour = 10): PressureSample[] {
   return values.flatMap((pressure, index) => {
     const hour = lastHour - (values.length - 1 - index);

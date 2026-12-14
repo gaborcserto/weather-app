@@ -22,7 +22,6 @@ function query<T extends Element>(root: ParentNode, selector: string): T {
   return element;
 }
 
-/** Renders the drawer with a modal stand-in, since jsdom does not implement dialog modality. */
 function renderDrawer(): Drawer {
   const fixture = TestBed.createComponent(NavigationDrawer);
   fixture.detectChanges();

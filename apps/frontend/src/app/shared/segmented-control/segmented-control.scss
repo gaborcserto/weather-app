@@ -12,13 +12,9 @@ fieldset {
   margin: 0;
   border: 0;
 }
-// Visually hidden, like the global utility the icon segments' names use.
 legend,
 
-/*
- * No track surface: inactive segments are transparent and only the selected segment is drawn.
- * The block padding leaves room for the indicator's downward shadow inside scroll containers.
- */
+// The block padding leaves room for the indicator's downward shadow inside scroll containers.
 .track {
   --segment-shadow-room: 0.75rem;
   position: relative;
@@ -27,7 +23,6 @@ legend,
   padding-block: 0.125rem var(--segment-shadow-room);
   margin-block-end: calc(-1 * var(--segment-shadow-room));
 }
-// Equal segments; the indicator's copy of them is laid out like the track.
 .track,
 .selected-segments {
   display: grid;
@@ -101,15 +96,10 @@ input:disabled + .segment {
   opacity: 0.45;
 }
 
-/* Icon segments: the visible icon is named by visually hidden text and a tooltip. */
 .icon-segment ng-icon {
   font-size: 1.375rem;
 }
-/*
- * Shown below the segment on hover and keyboard focus, without motion, above the indicator and its
- * focus ring. The bubble is drawn behind the text from below the transparent top padding, which
- * bridges the gap so the pointer can move onto the tooltip.
- */
+// The transparent top padding bridges the gap so the pointer can move onto the tooltip.
 .tooltip {
   position: absolute;
   z-index: 3;
@@ -146,7 +136,6 @@ label:has(> input:focus-visible)::after {
   outline-offset: var(--focus-ring-offset);
 }
 
-/* Scrollable variant: label-sized segments in a horizontally scrolling track. */
 .track.scrollable {
   display: flex;
   width: auto;
@@ -172,7 +161,6 @@ label:has(> input:focus-visible)::after {
   transform: translateX(var(--indicator-x, 0));
   transition: none;
 }
-// Label-sized segments from the track's own start, which the inline padding offsets.
 .scrollable .selected-segments {
   display: flex;
   width: max-content;
@@ -188,7 +176,6 @@ label:has(> input:focus-visible)::after {
 .scrollable.placed .selected-segments {
   transition: var(--segment-slide);
 }
-// Clipped ends fade out.
 .scrollable {
   mask-image: linear-gradient(
     to right,

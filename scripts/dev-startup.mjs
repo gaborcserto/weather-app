@@ -26,10 +26,8 @@ function originOf({ host, port }, protocol = 'http') {
   return `${protocol}://${reachable.includes(':') ? `[${reachable}]` : reachable}:${port}`;
 }
 
-/**
- * Mirrors how the Angular dev server resolves its options. Turborepo does not pass PORT (the
- * Gateway port) to the frontend dev task, so the Angular dev server never takes it from there.
- */
+// Turborepo does not pass PORT (the Gateway port) to the frontend dev task, so the Angular dev
+// server never takes it from there.
 export function frontendAddress(workspace) {
   const serve = Object.values(workspace.projects ?? {}).find((project) => project.architect?.serve)
     ?.architect.serve;
@@ -66,10 +64,8 @@ export function devTargets({ workspace, env, gatewayAddress, serviceAddress, ser
   };
 }
 
-/**
- * Describes each listener that cannot start. A shared port is a conflict even across host names,
- * because names such as localhost and 127.0.0.1 can refer to the same interface.
- */
+// A shared port conflicts even across host names, because localhost and 127.0.0.1 can refer to the
+// same interface.
 export async function findPortProblems(listeners, probe = probePort) {
   const problems = [];
   const owners = new Map();
@@ -108,7 +104,6 @@ function probePort({ host, port }) {
   });
 }
 
-/** Resolves to undefined for HTTP 200, otherwise to a short reason such as a status or error code. */
 export function probeUrl(url) {
   const { get } = url.startsWith('https:') ? https : http;
 
@@ -138,7 +133,6 @@ export function readinessChecks(targets) {
   ];
 }
 
-/** Polls until every check succeeds; reports outstanding failures once startup is slow. */
 export async function waitUntilReady(
   checks,
   { log, check = probeUrl, now = Date.now, intervalMs = pollIntervalMs },

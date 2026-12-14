@@ -23,7 +23,6 @@ export type GeolocationFailure =
   | 'unsupported'
   | 'insecure'
   | 'denied'
-  /** The permission prompt was closed without a decision, so asking again is meaningful. */
   | 'dismissed'
   | 'unavailable'
   | 'timeout'
@@ -34,7 +33,6 @@ export type GeolocationFailure =
 export type GeolocationOutcome =
   | { readonly status: 'located'; readonly location: SavedLocation }
   | { readonly status: 'failed'; readonly reason: GeolocationFailure }
-  /** A request was already running, or a newer selection replaced the location meanwhile. */
   | { readonly status: 'ignored' };
 
 /**
@@ -81,15 +79,9 @@ function positionFailure(code: number): GeolocationFailure {
   }
 }
 
-/**
- * Turns the device position into a named, country-qualified location on explicit request. It
- * only reads the position (the caller selects the result through the regular selection flow),
- * runs one request at a time and never falls back to another location.
- *
- * A request ends when the browser answers, never while its permission prompt waits for the user.
- * Selecting another location meanwhile abandons it: the position watch is cleared and the reverse
- * lookup cancelled, so a late answer cannot replace the newer choice.
- */
+// A request ends when the browser answers, never while its permission prompt waits. Selecting
+// another location meanwhile clears the watch and cancels the reverse lookup, so a late answer
+// cannot replace the newer choice.
 @Injectable({ providedIn: 'root' })
 export class CurrentLocation {
   private readonly window = inject(DOCUMENT).defaultView;

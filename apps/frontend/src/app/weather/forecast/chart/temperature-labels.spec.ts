@@ -15,7 +15,6 @@ const measure = (text: string): number => text.length * 7;
 const HEIGHT = 16;
 const AREA = { top: 100, bottom: 260 } as const;
 
-/** Days evenly spaced across `columnWidth`, with the given high and low pixel heights. */
 function input(
   highs: readonly (number | null)[],
   lows: readonly (number | null)[],
@@ -123,7 +122,6 @@ describe('temperatureLabels', () => {
 });
 
 describe('labelStep', () => {
-  // A four-character label such as "−12°" is 28 px wide in these tests.
   const texts = ['−12°', '8°'];
 
   it.each([

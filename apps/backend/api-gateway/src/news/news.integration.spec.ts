@@ -250,7 +250,6 @@ it('delivers deadline-limited partial results after the ordinary Gateway budget 
         return Promise.resolve(feed(rss));
       }
 
-      // Hold the transport fixture until the aggregate signal interrupts it.
       return new Promise((_resolve, reject) => {
         signal?.addEventListener('abort', () => reject(new Error('interrupted')), { once: true });
       });

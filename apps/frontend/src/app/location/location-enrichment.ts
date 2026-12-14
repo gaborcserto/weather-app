@@ -45,7 +45,6 @@ import { SelectedLocation } from './selected-location';
 
 /** Resolution chains running at once; each makes at most three Geocoding requests in sequence. */
 export const ENRICHMENT_CONCURRENCY = 2;
-/** Resolved names kept for reuse by later selections of the same place. */
 export const ENRICHMENT_MEMORY_LIMIT = 50;
 
 interface Enrichment {
@@ -53,7 +52,6 @@ interface Enrichment {
   readonly placeId?: number;
 }
 
-/** A place could not be named reliably in a language; its saved names stay in use. */
 class UnresolvedLocationError extends Error {
   constructor() {
     super('Location names could not be resolved');
@@ -61,18 +59,9 @@ class UnresolvedLocationError extends Error {
   }
 }
 
-/**
- * Completes the selected and favorite locations with names in every application language, so a
- * language switch only changes which stored names are shown. Search results already carry the
- * active language; the other is resolved through the stable Geocoding ID. Places saved before IDs
- * were stored are matched by search on their exact identity, and position-named places by a
- * reverse lookup of the same coordinates, only after an explicit locate.
- *
- * Each identity is resolved by one bounded request chain whose result is shared by every store
- * holding it and remembered for later selections. A failure keeps the saved names and is not
- * retried before the next start, so there is no request loop. Weather is never involved: names
- * are added to the same identity, which weather requests do not depend on.
- */
+// Places resolve by Geocoding ID, places saved before IDs by exact-identity search, and
+// position-named places by reverse lookup only after an explicit locate. A failure is not retried
+// before the next start, so there is no request loop.
 @Injectable({ providedIn: 'root' })
 export class LocationEnrichment {
   private readonly api = inject(GeocodingApi);
@@ -82,11 +71,8 @@ export class LocationEnrichment {
   private readonly injector = inject(Injector);
   private readonly destroyRef = inject(DestroyRef);
   private readonly queue = new Subject<SavedLocation>();
-  /** Resolved names by location identity, oldest first. */
   private readonly resolved = new Map<string, Enrichment>();
-  /** Identities queued or being resolved. */
   private readonly pending = new Set<string>();
-  /** Identities that could not be resolved during this session. */
   private readonly failed = new Set<string>();
 
   start(): void {
@@ -116,7 +102,6 @@ export class LocationEnrichment {
     );
   }
 
-  /** Resolves a place just named from the device position, which only an explicit locate does. */
   requestPosition(location: SavedLocation): void {
     this.request(location, true);
   }
@@ -173,7 +158,6 @@ export class LocationEnrichment {
       : this.bySearch(location, languages);
   }
 
-  /** One lookup per missing language through the stable ID. */
   private byId(
     location: SavedLocation,
     placeId: number,
@@ -188,7 +172,6 @@ export class LocationEnrichment {
     ).pipe(map((translations) => ({ placeId, translations })));
   }
 
-  /** A reverse lookup of the stored coordinates, which the response keeps, per missing language. */
   private byPosition(
     location: SavedLocation,
     languages: readonly Language[],
@@ -200,11 +183,8 @@ export class LocationEnrichment {
     ).pipe(map((translations) => ({ translations })));
   }
 
-  /**
-   * A place saved before IDs were stored, in an unknown language. Search matches localized names
-   * only in their own language, so the saved name is searched in each language, active first,
-   * until a result has exactly the saved identity; the rest are then resolved by its ID.
-   */
+  // Search matches localized names only in their own language, so the saved name is searched in
+  // each language until a result has exactly the saved identity.
   private bySearch(
     location: SavedLocation,
     languages: readonly Language[],
@@ -245,7 +225,6 @@ export class LocationEnrichment {
     );
   }
 
-  /** Resolves the languages one after another, so a location never has parallel requests. */
   private perLanguage(
     languages: readonly Language[],
     names: (language: Language) => Observable<LocalizedLocationDetails>,
@@ -275,10 +254,7 @@ export class LocationEnrichment {
     }
   }
 
-  /**
-   * Adds the names to every store holding the identity; other locations are never touched. A
-   * store is written only when it gains something, so the store watch cannot loop.
-   */
+  // A store is written only when it gains something, so the store watch cannot loop.
   private apply(id: string, enrichment: Enrichment): void {
     const selected = this.selected.location();
 
@@ -296,7 +272,6 @@ export class LocationEnrichment {
   }
 }
 
-/** Whether the enrichment holds a language or the place ID the location lacks. */
 function adds(location: SavedLocation, { translations, placeId }: Enrichment): boolean {
   return (
     (placeId !== undefined && location.placeId === undefined) ||
@@ -304,10 +279,7 @@ function adds(location: SavedLocation, { translations, placeId }: Enrichment): b
   );
 }
 
-/**
- * The names of a Geocoding answer for the saved location, which must name a place in the same
- * country; anything else is not trusted as a translation of it.
- */
+// An answer naming a place in another country is not trusted as a translation.
 function namesFor(
   location: SavedLocation,
   match: GeocodingLocation | null,

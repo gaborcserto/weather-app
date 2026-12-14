@@ -17,12 +17,8 @@ import { ThemeService } from '../theme.service';
 import { TemperatureUnitPreference } from '../weather/temperature';
 import { DEFAULT_PREFERENCES, Preferences, readPreferences, writePreferences } from './preferences';
 
-/**
- * The single bridge between preference stores and localStorage: restores every store once at
- * startup, then writes one versioned document whenever any persisted preference changes. Stores
- * stay storage-agnostic, and storage failures (private mode, quota) never break the application:
- * without storage the defaults are restored and nothing is written.
- */
+// Storage failures (private mode, quota) never break the application: without storage the defaults
+// are restored and nothing is written.
 @Injectable({ providedIn: 'root' })
 export class PreferencesSync {
   private readonly injector = inject(Injector);

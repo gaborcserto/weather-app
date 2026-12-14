@@ -6,7 +6,6 @@ import {
   type NewsArticleImage,
 } from '@weather-news/contracts';
 
-/** An image the feed offers for an item, before validation against the source's hosts. */
 export interface ImageCandidate {
   readonly url: string;
   readonly width: number | null;
@@ -16,10 +15,9 @@ export interface ImageCandidate {
 /** Cards show images at about 16:9 and up to roughly 640 CSS pixels wide. */
 const TARGET_ASPECT = 16 / 9;
 const PREVIEW_MINIMUM_WIDTH = 480;
-/** Path extensions of formats browsers display in an img element; extensionless paths pass. */
+// Extensionless paths are allowed.
 const IMAGE_EXTENSIONS: ReadonlySet<string> = new Set(['jpg', 'jpeg', 'png', 'webp', 'avif']);
 
-/** A publisher dimension attribute as a positive integer within the contract's bound. */
 export function dimension(value: unknown): number | null {
   if (typeof value !== 'string' || !/^\d{1,5}$/.test(value.trim())) {
     return null;
@@ -37,12 +35,7 @@ function allowedExtension(pathname: string): boolean {
   return dot === -1 || IMAGE_EXTENSIONS.has(name.slice(dot + 1).toLowerCase());
 }
 
-/**
- * The candidate's URL when it is an absolute HTTPS address, without credentials or a port, on one
- * of the source's image hosts, with a displayable or no file extension; null otherwise. The
- * fragment is dropped. The server never requests the image, so this decides what the browser
- * may load.
- */
+// The server never requests the image, so this decides what the browser may load.
 export function imageUrl(raw: string, hosts: readonly string[]): string | null {
   if (!raw || raw.length > NEWS_IMAGE_URL_MAX_LENGTH || /[\s\\\p{Cc}]/u.test(raw)) {
     return null;
@@ -75,7 +68,6 @@ export function imageUrl(raw: string, hosts: readonly string[]): string | null {
   return url.href.length <= NEWS_IMAGE_URL_MAX_LENGTH ? url.href : null;
 }
 
-/** 0 for preview-sized images, 1 for unknown widths, 2 for small thumbnails. */
 function sizeTier({ width }: ImageCandidate): number {
   if (width === null) {
     return 1;
@@ -91,11 +83,6 @@ function aspectDistance({ width, height }: ImageCandidate): number {
     : 10;
 }
 
-/**
- * Orders variants deterministically: a preview-sized image first, preferring a crop near 16:9
- * and then the smallest such width; then images of unknown size; then the largest thumbnail.
- * Feed order breaks every remaining tie.
- */
 function compareCandidates(
   [a, aIndex]: readonly [ImageCandidate, number],
   [b, bIndex]: readonly [ImageCandidate, number],
@@ -113,7 +100,6 @@ function compareCandidates(
   return aspect || width || aIndex - bIndex;
 }
 
-/** The best valid candidate on the source's hosts as contract image metadata, or null. */
 export function selectImage(
   candidates: readonly ImageCandidate[],
   hosts: readonly string[],

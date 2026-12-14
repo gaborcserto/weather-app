@@ -27,7 +27,6 @@ import { SceneMotion } from './scene-motion';
 import { paletteProperties, scenePalette } from './scene-palette';
 import type { ParticleStyle } from './weather-particles';
 
-/** Visual families; several conditions share one scene so the art stays small and consistent. */
 export type WeatherScene = 'clear' | 'partly' | 'overcast' | 'fog' | 'rain' | 'snow' | 'storm';
 
 const SCENES: Readonly<Record<WeatherCondition, WeatherScene>> = {
@@ -59,7 +58,6 @@ const PARTICLES: Readonly<Partial<Record<WeatherCondition, ParticleStyle>>> = {
   'snow-showers': 'snow',
 };
 
-/** Silhouettes rendered once as shared definitions, and every cloud each depth layer draws. */
 const SILHOUETTES = CLOUD_SHAPES.map((shape) => ({
   shape,
   outline: cloudOutline(CLOUD_SILHOUETTES[shape]),
@@ -73,16 +71,11 @@ export function weatherScene(condition: WeatherCondition): WeatherScene {
   return SCENES[condition];
 }
 
-/** The falling particles a condition shows, or null for dry conditions. */
 export function particleStyle(condition: WeatherCondition): ParticleStyle | null {
   return PARTICLES[condition] ?? null;
 }
 
-/**
- * Decorative, layered hero background. It is hidden from assistive technology and never intercepts
- * pointer input. Ambient drift, pointer parallax and particles are owned by {@link SceneMotion};
- * the scene is static when the user prefers reduced motion.
- */
+// Hidden from assistive technology and never intercepts pointer input; static under reduced motion.
 @Component({
   selector: 'app-weather-scene',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -99,15 +92,12 @@ export function particleStyle(condition: WeatherCondition): ParticleStyle | null
   },
 })
 export class WeatherSceneLayers {
-  /** Null shows the neutral softened landscape used before weather is available. */
   readonly scene = input<WeatherScene | null>(null);
   readonly particles = input<ParticleStyle | null>(null);
   readonly intensity = input<PrecipitationIntensity | null>(null);
   readonly night = input(false);
   readonly twilight = input(false);
-  /** East–west particle drift from the observed wind, −1 to 1. */
   readonly windDrift = input(0);
-  /** In focus with ambient motion once weather is shown; softened and still otherwise. */
   readonly active = input(false);
 
   readonly silhouettes = SILHOUETTES;
@@ -115,7 +105,6 @@ export class WeatherSceneLayers {
   readonly hills = HILLS;
   readonly hillPaths = HILL_PATHS;
   readonly stars = STARS;
-  /** Scene colours as custom properties; the stylesheet only arranges the layers. */
   readonly palette = computed(() =>
     paletteProperties(
       scenePalette(this.scene(), { night: this.night(), heavy: this.intensity() === 'heavy' }),

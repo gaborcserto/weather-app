@@ -20,7 +20,6 @@ function request(latitude: number): GeocodingReverseRequest {
   return { requestId: 'test', latitude, longitude: 17.63, language: 'hu' };
 }
 
-/** A client whose lookups resolve after `durationMs`, recording when each one started. */
 function timedClient(durationMs: number) {
   const starts: number[] = [];
   const client = new NominatimReverseClient();

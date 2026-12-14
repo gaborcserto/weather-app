@@ -18,7 +18,6 @@ import { GeolocationFailure } from './current-location';
 interface FailureContent {
   readonly title: MessageKey;
   readonly description: MessageKey;
-  /** Whether asking again can succeed without the user changing anything outside the page. */
   readonly retry: boolean;
 }
 
@@ -54,10 +53,6 @@ export const GEOLOCATION_FAILURES: Readonly<Record<GeolocationFailure, FailureCo
   offline: { title: 'geolocationOfflineTitle', description: 'geolocationOffline', retry: true },
 };
 
-/**
- * Explains why the device location could not be used. Open while `failure` is set; the content of
- * the last failure stays during the exit transition. Retry is offered only when it can help.
- */
 @Component({
   selector: 'app-geolocation-error-dialog',
   imports: [ModalDialog, NgIcon],

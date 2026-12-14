@@ -12,9 +12,7 @@ import { dimension, type ImageCandidate } from './image-selection';
 
 /** Media RSS namespace; some publishers omit its trailing slash. */
 const MEDIA_NAMESPACES = ['http://search.yahoo.com/mrss/', 'http://search.yahoo.com/mrss'];
-/** Image types browsers display in an img element; audio, video and anything else is ignored. */
 const IMAGE_TYPE = /^image\/(?:jpeg|png|webp|avif)$/i;
-/** Bounds the work spent on one item's media elements. */
 const MAX_MEDIA_ELEMENTS = 32;
 
 function attribute(node: Node, name: string): string | null {
@@ -39,10 +37,7 @@ function candidate(node: Node): ImageCandidate | null {
     : null;
 }
 
-/**
- * Whether a media:content element is an image. An explicit medium or type decides; an element
- * with neither counts only when its URL path names an image file, which URL validation checks.
- */
+// Without an explicit medium or type, the URL path must name an image file.
 function isImageContent(node: Node): boolean {
   const medium = attribute(node, 'medium');
   const type = attribute(node, 'type');
@@ -73,7 +68,6 @@ function mediaCandidate(node: Node, scope: Namespaces): ImageCandidate | null {
   return null;
 }
 
-/** The item's direct media elements, with those of its Media RSS groups in place. */
 function mediaElements(parts: readonly Node[], scope: Namespaces): [Node, Namespaces][] {
   return parts.flatMap((node): [Node, Namespaces][] => {
     const nodeScope = namespaceScope(node, scope);
@@ -85,10 +79,6 @@ function mediaElements(parts: readonly Node[], scope: Namespaces): [Node, Namesp
   });
 }
 
-/**
- * Image candidates from an RSS item's image enclosures, Media RSS thumbnails and image content,
- * including those inside media:group, in feed order. Malformed elements are skipped.
- */
 export function mediaImageCandidates(parts: readonly Node[], scope: Namespaces): ImageCandidate[] {
   return mediaElements(parts, scope)
     .slice(0, MAX_MEDIA_ELEMENTS)

@@ -25,7 +25,6 @@ class Host {
   heights = [320, 120, 200];
 }
 
-/** Captures the observer callback so a test can deliver size changes itself. */
 class FakeResizeObserver {
   static callback: (() => void) | null = null;
   readonly observed: Element[] = [];
@@ -43,7 +42,6 @@ class FakeResizeObserver {
   }
 }
 
-/** Animation frames that run only when a test flushes them. */
 const frames = new Map<number, FrameRequestCallback>();
 let nextFrame = 1;
 
@@ -86,7 +84,6 @@ function render(columns: string) {
   return { fixture, list };
 }
 
-/** Delivers a size notification and runs the frame it schedules. */
 function deliverSizes(): void {
   FakeResizeObserver.callback?.();
   flushFrames();

@@ -76,10 +76,7 @@ export const airQuality = {
   },
 } satisfies OpenMeteoAirQualityResponse;
 
-/**
- * A client whose air quality request answers from the fixture, so forecast-focused tests never
- * reach the network. Spy on fetchForecast or fetchAirQuality to control either request.
- */
+// Answers air quality from the fixture so tests never reach the network.
 export function fixtureClient(response: OpenMeteoAirQualityResponse = airQuality): OpenMeteoClient {
   const client = new OpenMeteoClient();
 

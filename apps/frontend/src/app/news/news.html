@@ -1,5 +1,4 @@
 @if (hidden()) {
-  <!-- No headline has a displayable image: the dashboard leaves the section out. -->
 } @else if (catalogState(); as state) {
   <section [attr.aria-labelledby]="showHeading() ? 'news-heading' : null">
     @if (pageHeading()) {
@@ -67,10 +66,6 @@
       <p class="partial" role="status">{{ failed }}</p>
     }
     @if (articles().length) {
-      <!--
-        The dashboard keeps one row of equal cards; the News page packs natural-height cards in
-        document order (see masonry-grid.ts).
-      -->
       @if (imagesOnly()) {
         <ul class="grid uniform">
           @for (article of articles(); track article.id) {

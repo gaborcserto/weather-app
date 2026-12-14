@@ -2,11 +2,8 @@
   display: block;
   flex: none;
 }
-/*
- * A 44 px circle on the weather scene: a white heart over a soft translucent disc whose backdrop
- * blur and slight dimming keep it legible over bright clouds, snow and fog as well as night skies.
- * Its size and surface are the same in both states; only the heart's fill changes.
- */
+// Backdrop blur and slight dimming keep the heart legible over bright clouds, snow, fog and night
+// skies.
 button {
   display: grid;
   place-items: center;

@@ -1,9 +1,5 @@
 ﻿// Dark values for the semantic tokens; components never define their own dark palettes.
 @mixin dark-theme {
-  /*
-   * Surfaces step up in lightness from the page (#0b1322) to panels and cards, nested cards and
-   * overlays, so they separate without outlines.
-   */
   --color-background: #0b1322;
   --color-surface: #162132;
   --color-surface-muted: #1f2b3f;
@@ -57,7 +53,6 @@
   --color-temperature-min: #8dd3f5;
   --color-temperature-max: #ffc09a;
   --color-precipitation: #8dd3f5;
-  /* Deeper, slightly stronger shadows than light mode; they still read on the dark page. */
   --shadow-card: 0 1px 2px rgb(0 0 0 / 28%), 0 8px 20px -12px rgb(0 0 0 / 55%);
   --shadow-lift: 0 2px 4px rgb(0 0 0 / 34%), 0 16px 30px -14px rgb(0 0 0 / 70%);
   --shadow-panel: 0 1px 2px rgb(0 0 0 / 30%), 0 18px 36px -20px rgb(0 0 0 / 65%);

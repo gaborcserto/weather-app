@@ -11,12 +11,8 @@ export type GeocodingUnavailableReason =
 export type GeocodingLanguage = 'hu' | 'en';
 
 export interface GeocodingLocation extends GeographicCoordinates {
-  /**
-   * Opaque, stable identifier of the place, the same in every language; resolve it with a lookup to
-   * name the place in another language. Present for search and lookup results; absent for reverse
-   * lookups, which name a position instead. Identifiers are tied to the configured geocoding data
-   * and may not resolve after it changes.
-   */
+  // Opaque, language-independent place ID; absent for reverse lookups. Identifiers are tied to the
+  // configured geocoding data and may not resolve after it changes.
   id?: number;
   name: string;
   country: string | null;
@@ -24,10 +20,8 @@ export interface GeocodingLocation extends GeographicCoordinates {
   /** Display names for disambiguation, not fixed levels or subdivision codes. */
   administrativeAreas: string[];
   timezone: string | null;
-  /**
-   * Extent of the named settlement when the provider reports one (reverse lookups). Clients use
-   * it to recognise the same settlement found through search at different coordinates.
-   */
+  // Reported for reverse lookups; clients use it to recognise the same settlement found through
+  // search.
   extent?: GeographicExtent;
 }
 
@@ -37,7 +31,6 @@ export interface GeocodingSearchRequest {
   query: string;
   /** Preferred language; untranslated names may be returned. */
   language: GeocodingLanguage;
-  /** Maximum result count, from 1 to GEOCODING_RESULT_LIMIT. */
   limit: number;
 }
 
@@ -47,7 +40,6 @@ export interface GeocodingSearchResponse {
   freshness: DataFreshness;
 }
 
-/** Names one known place in a language, by the stable identifier a search returned. */
 export interface GeocodingLookupRequest {
   requestId: string;
   /** Positive safe integer from {@link GeocodingLocation.id}. */
@@ -69,11 +61,8 @@ export interface GeocodingReverseRequest extends GeographicCoordinates {
 }
 
 export interface GeocodingReverseResponse {
-  /**
-   * The named place containing the coordinates, or null when no named place is known there (for
-   * example at sea). The location keeps the requested coordinates, not the place's centre, and its
-   * timezone may be null: weather responses supply the authoritative zone.
-   */
+  // Keeps the requested coordinates, not the place's centre; its timezone may be null because
+  // weather responses supply the authoritative zone.
   location: GeocodingLocation | null;
   freshness: DataFreshness;
 }

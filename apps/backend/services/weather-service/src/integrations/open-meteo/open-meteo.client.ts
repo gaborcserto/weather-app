@@ -166,7 +166,7 @@ export class OpenMeteoClient {
     return payload;
   }
 
-  /** Current modelled air quality; concentrations are unit-system independent. */
+  // Concentrations do not depend on the unit system.
   async fetchAirQuality(
     latitude: number,
     longitude: number,

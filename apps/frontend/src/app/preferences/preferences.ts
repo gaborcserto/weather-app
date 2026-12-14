@@ -105,7 +105,6 @@ function countryCode(value: unknown, path: string): string {
   return code;
 }
 
-/** Decodes one field, falling back to its default when the stored value is invalid. */
 function orDefault<T>(decode: Decoder<T>, value: unknown, fallback: T): T {
   try {
     return decode(value, 'preferences');
@@ -129,7 +128,6 @@ function localizedDetails(value: unknown, path: string): LocalizedLocationDetail
   };
 }
 
-/** Restores each language's names on its own; an invalid language entry is left unresolved. */
 function translations(value: unknown): LocationTranslations | undefined {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) {
     return undefined;
@@ -145,11 +143,8 @@ function translations(value: unknown): LocationTranslations | undefined {
   return entries.length ? Object.fromEntries(entries) : undefined;
 }
 
-/**
- * Rebuilds a stored location; the identity is recomputed rather than trusted from storage. The
- * extent, origin, place ID and translations were added later: documents without them stay
- * valid, and a corrupt value is dropped rather than discarding the location.
- */
+// The identity is recomputed rather than trusted from storage. Fields added later stay optional,
+// and a corrupt value is dropped rather than discarding the location.
 function savedLocation(value: unknown, path: string): SavedLocation {
   const source = record(value, path);
   const latitude = field(source, 'latitude', coordinate(90), path);
@@ -215,10 +210,7 @@ function validItems<T>(value: unknown, decode: Decoder<T>, limit: number): T[] {
     .slice(0, limit);
 }
 
-/**
- * Leniently parses a stored preferences document: every field is validated on its own, so a
- * corrupt or newer field resets only that preference.
- */
+// Every field is validated on its own, so a corrupt or newer field resets only that preference.
 export function parsePreferences(raw: unknown): Preferences {
   if (typeof raw !== 'object' || raw === null || Array.isArray(raw)) {
     return DEFAULT_PREFERENCES;
@@ -248,7 +240,6 @@ export function parsePreferences(raw: unknown): Preferences {
   };
 }
 
-/** Reads the versioned document, or migrates the legacy per-key values when none exists yet. */
 export function readPreferences(storage: Storage): Preferences {
   const stored = storage.getItem(PREFERENCES_KEY);
 

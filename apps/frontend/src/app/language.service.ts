@@ -8,7 +8,6 @@ export type Language = 'en' | 'hu';
 
 const messages: Readonly<Record<Language, Messages>> = { en, hu };
 
-/** Replaces each {name} placeholder with its value; unknown placeholders are kept. */
 export function formatMessage(
   template: string,
   values: Readonly<Record<string, string | number>>,
@@ -31,7 +30,6 @@ export class LanguageService {
     this.apply();
   }
 
-  /** Returns the localized message with each {name} placeholder replaced by its value. */
   format(key: MessageKey, values: Readonly<Record<string, string | number>>): string {
     return formatMessage(this.text()[key], values);
   }

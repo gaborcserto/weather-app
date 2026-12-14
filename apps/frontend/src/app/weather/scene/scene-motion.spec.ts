@@ -2,7 +2,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { POINTER_RANGE_PX, SceneMotion, viewportShare } from './scene-motion';
 
-/** Controllable stand-in for a media query list. */
 class FakeQuery extends EventTarget {
   constructor(public matches: boolean) {
     super();
@@ -19,7 +18,6 @@ let nextFrame = 1;
 let clock = 0;
 let intersection: ((entries: { isIntersecting: boolean }[]) => void) | null = null;
 let reducedMotion = new FakeQuery(false);
-/** The eased offset once the pointer rests in the bottom-right corner of the viewport. */
 const FULL_OFFSET = {
   x: `${POINTER_RANGE_PX.x.toFixed(2)}px`,
   y: `${POINTER_RANGE_PX.y.toFixed(2)}px`,
@@ -35,7 +33,6 @@ const context = {
   fill: vi.fn(),
 };
 
-/** Runs the pending animation frames, one frame at a time. */
 function runFrames(count: number, step = 16): void {
   for (let index = 0; index < count; index += 1) {
     clock += step;
@@ -65,7 +62,6 @@ function scene(): { host: HTMLElement; motion: SceneMotion } {
   return { host, motion };
 }
 
-/** Moves the pointer over an element elsewhere on the page, outside the weather panel. */
 function movePointer(clientX: number, clientY: number, pointerType = 'mouse'): void {
   const elsewhere = document.createElement('header');
   const event = new MouseEvent('pointermove', { clientX, clientY, bubbles: true });
@@ -75,7 +71,6 @@ function movePointer(clientX: number, clientY: number, pointerType = 'mouse'): v
   elsewhere.dispatchEvent(event);
 }
 
-/** The pointer leaves an element; a null destination means it left the viewport. */
 function pointerOut(relatedTarget: EventTarget | null): void {
   document.body.dispatchEvent(new MouseEvent('pointerout', { bubbles: true, relatedTarget }));
 }

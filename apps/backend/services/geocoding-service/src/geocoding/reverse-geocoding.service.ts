@@ -12,11 +12,7 @@ import { geocodingCacheConfig } from '../config/geocoding.config';
 import { GeocodingCache } from './geocoding.cache';
 import { REVERSE_GEOCODING_PROVIDER, type ReverseGeocodingProvider } from './geocoding.provider';
 
-/**
- * Names a position with the same cache policy as search: a found place is cached like a positive
- * result (with stale fallback), no named place like an empty result. Keys are the exact requested
- * coordinates, which callers round, so repeated lookups of one position share a cache entry.
- */
+// Keys are the exact requested coordinates; callers round them so repeated lookups share an entry.
 @Injectable()
 export class ReverseGeocodingService {
   private readonly config = geocodingCacheConfig();

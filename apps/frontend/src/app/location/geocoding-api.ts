@@ -94,7 +94,6 @@ export const decodeGeocodingLookup: Decoder<GeocodingLookupResponse> = (value, p
   };
 };
 
-/** Normalizes user input to the form the Gateway accepts, or null when it is out of bounds. */
 export function normalizeGeocodingQuery(input: string): string | null {
   // Same order as the Gateway validator: NFC first, then controls become spaces and ends are trimmed.
   const text = input
@@ -114,7 +113,6 @@ export function normalizeGeocodingQuery(input: string): string | null {
 export class GeocodingApi {
   private readonly gateway = inject(Gateway);
 
-  /** Searches by a query already normalized with {@link normalizeGeocodingQuery}. */
   search(
     query: string,
     language: Language,
@@ -127,12 +125,10 @@ export class GeocodingApi {
     );
   }
 
-  /** Names a place found by search in another language, by its stable Geocoding ID. */
   lookup(id: number, language: Language): Observable<GeocodingLookupResponse> {
     return this.gateway.get(`/v1/geocoding/locations/${id}`, { language }, decodeGeocodingLookup);
   }
 
-  /** Names the place containing a position; a null location means no named place is known. */
   reverse(
     latitude: number,
     longitude: number,

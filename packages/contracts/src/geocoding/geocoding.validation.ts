@@ -57,7 +57,6 @@ function isLanguage(value: unknown): value is GeocodingLanguage {
   return value === 'hu' || value === 'en';
 }
 
-/** Validates a stable location identifier and the language to name the place in. */
 export function validateGeocodingLookup(value: unknown): Omit<GeocodingLookupRequest, 'requestId'> {
   if (
     !value ||
@@ -74,7 +73,6 @@ export function validateGeocodingLookup(value: unknown): Omit<GeocodingLookupReq
   return { id: value.id, language: value.language };
 }
 
-/** Provider location identifiers are positive safe integers. */
 export function isLocationId(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
 }
@@ -83,7 +81,6 @@ function isCoordinate(value: unknown, limit: number): value is number {
   return typeof value === 'number' && Number.isFinite(value) && Math.abs(value) <= limit;
 }
 
-/** Validates WGS84 coordinates in degrees and the preferred language of a reverse lookup. */
 export function validateGeocodingReverse(
   value: unknown,
 ): Omit<GeocodingReverseRequest, 'requestId'> {

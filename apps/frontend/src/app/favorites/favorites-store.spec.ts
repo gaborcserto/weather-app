@@ -208,7 +208,6 @@ describe('location identity', () => {
 });
 
 describe('dashboard favorites selection', () => {
-  /** Restores favorites 1..count in saved order. */
   function restore(count: number): FavoritesStore {
     const store = TestBed.inject(FavoritesStore);
     store.restore(

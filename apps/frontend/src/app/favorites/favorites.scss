@@ -4,7 +4,6 @@
 :host {
   display: block;
 }
-/* The same panel surface, padding, radius and elevation as Forecast and News. */
 .panel {
   container: favorites / inline-size;
   padding: var(--space-panel);
@@ -35,11 +34,8 @@ h2 {
   line-height: var(--leading-tight);
   margin: 0;
 }
-/*
- * Columns follow the number of cards (at most four), so a row never holds one orphaned card: two
- * and four cards pair up from 29rem, three share a row from 44rem and four from 59rem, the widths
- * at which every card keeps 14rem. Otherwise the cards stack in one column.
- */
+// Columns follow the card count so a row never holds one orphaned card; the breakpoints keep every
+// card at least 14rem wide.
 .grid {
   --columns: 1;
   display: grid;
@@ -146,10 +142,6 @@ img {
   margin-top: var(--space-3);
 }
 
-/*
- * Phones: one compact row per card, the place beside its icon and temperature. The place takes the
- * remaining width and wraps long names; the whole card stays the selection target.
- */
 @container favorites (width < 29rem) {
   .card {
     flex-wrap: nowrap;
@@ -175,7 +167,6 @@ img {
     text-align: end;
   }
 }
-// The smallest phones give the place text the room that spacing and the icon would take.
 @container favorites (width < 17rem) {
   .card {
     gap: var(--space-2);

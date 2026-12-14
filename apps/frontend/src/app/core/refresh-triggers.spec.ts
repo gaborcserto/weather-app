@@ -25,7 +25,6 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-/** Counts the triggers of a schedule with the given overrides. */
 function watch(overrides: Partial<RefreshSchedule> = {}): { count: () => number } {
   let triggers = 0;
   const schedule: RefreshSchedule = {

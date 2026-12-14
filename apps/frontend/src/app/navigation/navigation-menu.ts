@@ -14,7 +14,6 @@ export interface NavigationItem {
   icon: string;
 }
 
-/** Single-level drawer navigation: each entry goes straight to its page. */
 @Component({
   selector: 'app-navigation-menu',
   imports: [NgIcon],

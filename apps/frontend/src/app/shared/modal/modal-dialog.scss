@@ -19,7 +19,6 @@ dialog[open] {
   display: grid;
   place-items: center;
 }
-// The same dimmed, blurred backdrop as the navigation drawer.
 dialog::backdrop {
   background: rgb(8 20 34 / 0%);
   backdrop-filter: blur(0);

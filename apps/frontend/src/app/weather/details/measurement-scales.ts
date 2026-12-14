@@ -1,10 +1,7 @@
 import type { MessageKey } from '../../i18n/messages.en';
 
-/**
- * Position on the shared five-step gauge colour progression (--color-gauge-1 to -5), from the
- * lowest to the highest category. It is a presentation scale for this application, not an
- * official meteorological colour standard; category labels always accompany it.
- */
+// An application presentation scale, not an official colour standard; category labels always
+// accompany it.
 export type GaugeStep = 1 | 2 | 3 | 4 | 5;
 
 export interface ScaleCategory {
@@ -29,12 +26,8 @@ const UV_BANDS: readonly Band[] = [
   { upTo: Infinity, step: 5, label: 'uvExtreme' },
 ];
 
-/**
- * European Air Quality Index bands as documented by the EEA and the provider: 0–20 good, 20–40
- * fair, 40–60 moderate, 60–80 poor, 80–100 very poor, above 100 extremely poor. A value on a shared
- * boundary belongs to the lower band. The gauge spans 0–100, so its five steps cover the first five
- * bands; extremely poor shares the last step and is distinguished by its label.
- */
+// EEA European Air Quality Index bands; a value on a shared boundary belongs to the lower band.
+// Extremely poor shares the last gauge step and is distinguished by its label.
 const AIR_QUALITY_BANDS: readonly Band[] = [
   { upTo: 20, step: 1, label: 'airQualityGood' },
   { upTo: 40, step: 2, label: 'airQualityFair' },
@@ -44,11 +37,7 @@ const AIR_QUALITY_BANDS: readonly Band[] = [
   { upTo: Infinity, step: 5, label: 'airQualityExtremelyPoor' },
 ];
 
-/**
- * Words for the share of the sky covered by cloud. These are this application's presentation bands,
- * not an official classification; each lower bound is inclusive: below 20% clear, 20% to below 50%
- * partly cloudy, 50% to below 90% mostly cloudy, 90% and above overcast.
- */
+// Application presentation bands, not an official classification; lower bounds are inclusive.
 const CLOUD_COVER_BANDS: readonly { readonly from: number; readonly label: MessageKey }[] = [
   { from: 90, label: 'cloudCoverOvercast' },
   { from: 50, label: 'cloudCoverMostlyCloudy' },
@@ -56,7 +45,6 @@ const CLOUD_COVER_BANDS: readonly { readonly from: number; readonly label: Messa
   { from: 0, label: 'cloudCoverClear' },
 ];
 
-/** The words for a cloud cover percentage; null for a value outside 0–100. */
 export function cloudCoverLabel(percent: number): MessageKey | null {
   if (!Number.isFinite(percent) || percent < 0 || percent > 100) {
     return null;
@@ -71,17 +59,14 @@ export const AIR_QUALITY_GAUGE_MAXIMUM = 100;
 /** Typical sea-level pressure range used only to position the marker, not to classify it. */
 export const PRESSURE_SCALE = { low: 970, high: 1050 } as const;
 
-/** One category's span on a gauge, as fractions of the gauge length. */
 export interface GaugeBand {
   readonly start: number;
   readonly end: number;
   readonly step: GaugeStep;
 }
 
-/**
- * Category spans along a gauge of the given maximum. `edgeOffset` moves each boundary to where the
- * category actually changes: UV categories apply to the rounded index, so "low" ends at 2.5.
- */
+// UV categories apply to the rounded index, so `edgeOffset` moves each boundary to where the
+// category changes (low ends at 2.5).
 function gaugeBands(bands: readonly Band[], maximum: number, edgeOffset: number): GaugeBand[] {
   let start = 0;
 
@@ -116,7 +101,6 @@ export function airQualityCategory(index: number): ScaleCategory {
   return category(AIR_QUALITY_BANDS, index);
 }
 
-/** Position of a value on a linear scale as a fraction clamped to 0–1. */
 export function scaleFraction(value: number, minimum: number, maximum: number): number {
   return Math.min(1, Math.max(0, (value - minimum) / (maximum - minimum)));
 }
@@ -125,10 +109,7 @@ const COMPASS_POINTS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
 
 export type CompassPoint = (typeof COMPASS_POINTS)[number];
 
-/**
- * Eight-point compass sector for a meteorological wind direction: the bearing the wind blows from,
- * measured clockwise from north.
- */
+// Meteorological direction: the bearing the wind blows from, clockwise from north.
 export function compassPoint(degrees: number): CompassPoint {
   const normalized = ((degrees % 360) + 360) % 360;
 

@@ -42,7 +42,6 @@ import {
 import { LocationEnrichment } from './location-enrichment';
 import { SelectedLocation } from './selected-location';
 
-/** Waits for a typing pause before searching; obsolete requests are cancelled by switchMap. */
 export const SEARCH_DEBOUNCE_MS = 300;
 
 export type SearchState =
@@ -61,7 +60,6 @@ interface SearchRequest {
 const IDLE: SearchState = { status: 'idle' };
 const LOADING: SearchState = { status: 'loading' };
 
-/** Usable matches in Geocoding order, without places lacking a country or duplicate identities. */
 function resultState(matches: readonly GeocodingLocation[], language: Language): SearchState {
   const unique = new Map<string, SavedLocation>();
 
@@ -78,7 +76,6 @@ function resultState(matches: readonly GeocodingLocation[], language: Language):
     : { status: 'empty' };
 }
 
-/** Wraps around the options; with none active, down starts at the first and up at the last. */
 export function nextIndex(current: number, step: 1 | -1, count: number): number {
   if (current < 0) {
     return step > 0 ? 0 : count - 1;
@@ -123,7 +120,6 @@ export class LocationSearch {
   readonly query = signal('');
   readonly expanded = signal(false);
   readonly activeIndex = signal(-1);
-  /** Why the last locate request failed; the error dialog is open while it is set. */
   readonly geolocationFailure = signal<GeolocationFailure | null>(null);
   /** Announces selections, which happen after the popup has closed. */
   private readonly confirmation = signal('');
@@ -167,7 +163,6 @@ export class LocationSearch {
 
   readonly detail = locationDetail;
 
-  /** A location's names in the active language. */
   names(location: SavedLocation): LocalizedLocationDetails {
     return localizedLocation(location, this.locale.language());
   }
@@ -231,11 +226,7 @@ export class LocationSearch {
     this.attempt.update((attempt) => attempt + 1);
   }
 
-  /**
-   * Selects the device's location through the same flow as a search result. Failures keep the
-   * current location and open the error dialog, from which the user can retry or return to the
-   * search. A click while a request runs is ignored; search stays usable meanwhile.
-   */
+  // A click while a request runs is ignored; search stays usable meanwhile.
   async useCurrentLocation(): Promise<void> {
     if (this.geolocation.pending()) {
       return;
@@ -254,7 +245,6 @@ export class LocationSearch {
     }
   }
 
-  /** Closes the error dialog and asks for the position again. */
   retryLocation(): void {
     this.geolocationFailure.set(null);
     void this.useCurrentLocation();
@@ -293,7 +283,6 @@ export class LocationSearch {
     }
   }
 
-  /** Escape closes the popup first, then clears the query. */
   private dismiss(event: KeyboardEvent): void {
     if (this.popupOpen()) {
       event.preventDefault();

@@ -28,20 +28,17 @@ export type FavoriteWeatherState =
   | {
       readonly status: 'available';
       readonly summary: CurrentWeatherSummary;
-      /** When this summary arrived, in epoch milliseconds; it decides whether to reload it. */
       readonly receivedAt: number;
     }
   | { readonly status: 'unavailable' };
 
 export type FavoriteSummaries = ReadonlyMap<string, FavoriteWeatherState>;
 
-/** Outcome of one batch request: per-location results, or null when the whole request failed. */
 interface BatchOutcome {
   readonly locations: readonly SavedLocation[];
   readonly results: readonly WeatherBatchItem[] | null;
 }
 
-/** Splits locations into request-sized groups, preserving order. */
 export function batches<T>(items: readonly T[], size = WEATHER_BATCH_LIMIT): T[][] {
   const groups: T[][] = [];
 
@@ -52,19 +49,16 @@ export function batches<T>(items: readonly T[], size = WEATHER_BATCH_LIMIT): T[]
   return groups;
 }
 
-/** Equal when both lists hold the same location identities, in any order. */
 export function sameLocations(a: readonly SavedLocation[], b: readonly SavedLocation[]): boolean {
   const ids = new Set(a.map((location) => location.id));
 
   return a.length === b.length && b.every((location) => ids.has(location.id));
 }
 
-/** Weather received within one refresh cadence, which a load can reuse instead of requesting. */
 function hasFreshWeather(state: FavoriteWeatherState | undefined, now: number): boolean {
   return state?.status === 'available' && now - state.receivedAt < WEATHER_REFRESH_MS;
 }
 
-/** Locations without fresh weather to show, such as a newly added or newly shown favorite. */
 function withoutFreshWeather(
   locations: readonly SavedLocation[],
   known: FavoriteSummaries,
@@ -73,7 +67,6 @@ function withoutFreshWeather(
   return locations.filter((location) => !hasFreshWeather(known.get(location.id), now));
 }
 
-/** Weather of saved favorites outside the requested set, kept so a later view can reuse it. */
 function retainedOutside(
   previous: FavoriteSummaries,
   locations: readonly SavedLocation[],
@@ -88,17 +81,12 @@ function retainedOutside(
   );
 }
 
-/** What a reduction needs besides the outcomes: saved favorite ids and the arrival time. */
 export interface ReduceContext {
   readonly saved: ReadonlySet<string>;
   readonly now: number;
 }
 
-/**
- * Applies batch outcomes to the previous summaries for the requested locations. A failed or
- * unavailable result keeps earlier valid weather; only locations without it become unavailable.
- * Weather of other saved favorites is kept; removed favorites are dropped.
- */
+// A failed or unavailable result keeps earlier valid weather; removed favorites are dropped.
 export function reduceSummaries(
   previous: FavoriteSummaries,
   locations: readonly SavedLocation[],
@@ -131,12 +119,8 @@ export function reduceSummaries(
   return next;
 }
 
-/**
- * Owns current-weather summaries for favorites. The dashboard requests only favorites shown on it;
- * while a view such as the Favorites page includes hidden favorites, they are requested too. No
- * request is made without favorites to show. Root scope keeps summaries across routes, so each
- * view reuses weather another one already received.
- */
+// The dashboard requests only the favorites it shows; hidden ones are requested only while a view
+// includes them. Root scope lets views reuse each other's weather.
 @Injectable({ providedIn: 'root' })
 export class FavoriteWeather {
   private readonly api = inject(WeatherApi);
@@ -144,14 +128,9 @@ export class FavoriteWeather {
   private readonly refresh = inject(RefreshTriggers);
   private readonly retries = new Subject<void>();
   private loadedAt = 0;
-  /** Number of live views that show hidden favorites too. */
   private readonly includingHidden = signal(0);
 
-  /**
-   * The requested set: every favorite while a view includes hidden ones, otherwise the ones the
-   * dashboard shows. Reordering within the same set keeps it equal, so it never triggers a request;
-   * a reorder that brings another favorite onto the dashboard requests only that one.
-   */
+  // Reordering within the same set never triggers a request.
   private readonly locations = computed(
     () =>
       (this.includingHidden() ? this.store.entries() : this.store.dashboardEntries()).map(
@@ -164,7 +143,6 @@ export class FavoriteWeather {
     initialValue: new Map() as FavoriteSummaries,
   });
 
-  /** True when at least one requested favorite has no weather to show. */
   readonly hasUnavailable = computed(() => {
     const summaries = this.summaries();
 
@@ -177,10 +155,6 @@ export class FavoriteWeather {
     this.retries.next();
   }
 
-  /**
-   * Requests hidden favorites too until the calling view is destroyed; the Favorites page calls it
-   * from its injection context. Afterwards refreshes cover the dashboard's favorites again.
-   */
   includeHidden(destroyRef = inject(DestroyRef)): void {
     this.includingHidden.update((count) => count + 1);
     destroyRef.onDestroy(() => this.includingHidden.update((count) => count - 1));
@@ -226,10 +200,6 @@ export class FavoriteWeather {
     );
   }
 
-  /**
-   * Loads at once unless every location already has fresh weather (for example after hiding a
-   * favorite or leaving the Favorites page), then follows the shared refresh policy.
-   */
   private refreshTriggers(
     locations: readonly SavedLocation[],
     known: FavoriteSummaries,
@@ -244,10 +214,7 @@ export class FavoriteWeather {
     });
   }
 
-  /**
-   * Emits null when the load starts (keeping current summaries), then every batch outcome. Only a
-   * load covering every requested favorite counts as the refresh that `loadedAt` records.
-   */
+  // Only a load covering every requested favorite counts as the refresh `loadedAt` records.
   private load(locations: readonly SavedLocation[]): Observable<readonly BatchOutcome[] | null> {
     const complete = sameLocations(locations, this.locations());
     const requests = batches(locations).map((group) =>

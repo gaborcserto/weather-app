@@ -33,7 +33,6 @@
       @if (current.condition; as condition) {
         <data class="condition" [value]="condition.value">{{ condition.text }}</data>
       }
-      <!-- One term and value on a single line, read as "Feels like 10°". -->
       @if (current.apparentTemperature; as feelsLike) {
         <dl class="feels-like">
           <dt>{{ locale.text().feelsLike }}</dt>
@@ -73,7 +72,6 @@
       }
     </div>
 
-    <!-- Name days left, public holidays right; a missing group leaves no reserved space. -->
     @if (current.nameDays || current.holidays?.length) {
       <div class="calendar">
         @if (current.nameDays) {
@@ -136,7 +134,6 @@
       }
     </header>
   }
-  <!-- Anchored to the panel's bottom-right corner, after the content it may share a row with. -->
   @if (location(); as place) {
     <app-favorite-toggle class="favorite" [location]="place" />
   }

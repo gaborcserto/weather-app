@@ -11,7 +11,6 @@ import { AutocompleteFixture } from './autocomplete-fixture';
 import { fixtureGateway } from './fixture-gateway';
 import { seedPresentationState } from './presentation-state';
 
-/** The production dashboard, optionally preceded by the isolated autocomplete design fixture. */
 @Component({
   selector: 'app-fixture',
   imports: [Home, AutocompleteFixture],
@@ -35,7 +34,6 @@ bootstrapApplication(App, {
           ...(routes[0]?.children ?? []).filter((route) => route.path !== ''),
         ],
       },
-      // Error and wildcard routes match the production configuration.
       ...routes.slice(1),
     ]),
     // A fixture interceptor answers Gateway requests; preferences are not persisted so every URL

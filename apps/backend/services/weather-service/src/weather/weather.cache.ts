@@ -40,11 +40,8 @@ export class WeatherCache {
     };
   }
 
-  /**
-   * Stores a refresh, retaining eligible earlier sections it could not supply. Only current and
-   * forecast gaps make an entry incomplete: an optional air quality outage must not force repeated
-   * forecast requests, so its retained value simply ages out.
-   */
+  // Only current and forecast gaps make an entry incomplete: an air quality outage must not force
+  // repeated forecast requests.
   set(key: string, value: WeatherResponse): WeatherResponse {
     const previous = this.get(key);
     const now = this.now();

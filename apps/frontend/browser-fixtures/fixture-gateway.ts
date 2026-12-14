@@ -15,8 +15,7 @@ import type {
 import { SelectedLocation } from '../src/app/location/selected-location';
 import { fixtureBatch, fixtureNews, fixtureNewsCatalog, newsImageMode } from './presentation-state';
 
-// Stands in for the Gateway in browser fixtures so the production data owners and presentation
-// mapping run unchanged. All values are invented examples for visual review.
+// Gateway stand-in for browser fixtures; all values are invented for visual review.
 
 const UNITS: WeatherResponse['units'] = {
   temperature: 'celsius',
@@ -52,7 +51,6 @@ function isoDate(offsetDays: number): string {
   return new Date(Date.now() + offsetDays * 86_400_000).toISOString().slice(0, 10);
 }
 
-/** A number from the query, or the fallback when it is absent or not a number. */
 function numberParam(params: URLSearchParams, name: string, fallback: number): number {
   const value = Number(params.get(name) ?? Number.NaN);
 
@@ -135,7 +133,6 @@ function airQuality(params: URLSearchParams, observedAt: string): WeatherRespons
 }
 
 const HOUR_MS = 3_600_000;
-/** Invented hourly offsets from the current pressure, oldest first, per "pressure" value. */
 const PRESSURE_OFFSETS: Readonly<Record<string, readonly (number | null)[]>> = {
   stable: [0.6, 0.4, 0.5, 0.3, 0.1, 0.2, 0],
   rising: [-3.4, -2.9, -2.2, -1.8, -1.1, -0.6, 0],
@@ -219,7 +216,6 @@ function weather(params: URLSearchParams, location: WeatherResponse['location'])
   };
 }
 
-/** Invented calendar entries per "calendar" value; name days only when it is absent. */
 const CALENDAR_FIXTURES: Readonly<
   Record<string, { readonly names: readonly string[]; readonly holidays: readonly string[] }>
 > = {
@@ -257,7 +253,6 @@ function calendar(
   };
 }
 
-/** Ten invented matches, enough to scroll the suggestion list, including long names and regions. */
 const PLACE_NAMES: readonly (readonly [string, readonly string[]])[] = [
   ['Budapest', ['Budapest']],
   ['Budaörs', ['Pest']],
@@ -302,7 +297,6 @@ function geocoding(state: string | null, query: string) {
   return of(new HttpResponse({ status: 200, body: { locations, freshness: freshnessAt(now) } }));
 }
 
-/** Coordinates from a batch request body built by WeatherApi; anything else yields none. */
 function requestedLocations(body: unknown): { latitude: number; longitude: number }[] {
   const locations = typeof body === 'object' && body && 'locations' in body ? body.locations : null;
 

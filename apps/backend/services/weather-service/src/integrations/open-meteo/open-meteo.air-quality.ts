@@ -3,7 +3,6 @@ import type { AirQuality, WeatherSection } from '@weather-news/contracts';
 import { createFreshness, InvalidWeatherDataError, validTimestamp } from './open-meteo.normalizer';
 import type { OpenMeteoAirQualityResponse } from './open-meteo.types';
 
-/** Provider field, its expected unit metadata and the application field it maps to. */
 const FIELDS = [
   ['european_aqi', 'EAQI', 'europeanAqi'],
   ['pm2_5', 'μg/m³', 'pm2_5'],
@@ -72,10 +71,7 @@ function measurements(
   return result;
 }
 
-/**
- * Validates Open-Meteo's current air quality and maps it to the application model. Invalid data
- * makes only this section unavailable; a response without any measurement is reported as NO_DATA.
- */
+// Invalid data makes only this section unavailable.
 export function normalizeAirQuality(input: NormalizeAirQualityInput): WeatherSection<AirQuality> {
   try {
     const current = providerRecord(input.provider.current, 'Invalid air quality data');

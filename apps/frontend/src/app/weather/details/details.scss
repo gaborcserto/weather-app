@@ -9,11 +9,6 @@
   height: 100%;
 }
 
-/*
- * Eight cards in three columns fill a 3 × 3 grid: seven standard cards and the double-width
- * sunrise and sunset card, which closes the last row. Equal flexible rows grow with their content
- * and share any spare height of the weather row.
- */
 .grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -31,10 +26,7 @@
 .card[data-kind='precipitation'] {
   gap: var(--space-1);
 }
-/*
- * Two columns: seven standard cards would leave one alone, so cloud cover (the seventh) spans its
- * row and the sun card spans the next; one column stacks every card.
- */
+// Seven standard cards would leave one alone in two columns, so cloud cover spans its row.
 @container (max-width: 32rem) {
   .grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -57,11 +49,6 @@
   }
 }
 
-/*
- * Every card shares one neutral surface, card elevation and internal layout: the icon and title,
- * then the reading on the left and the visual in a fixed box on the right, then notes. Values are
- * neutral; one restrained accent draws icons and ordinary visuals.
- */
 .card {
   container-type: inline-size;
   min-width: 0;
@@ -76,7 +63,6 @@
   box-shadow: var(--shadow-card);
   overflow-wrap: break-word;
 
-  // The same lift as the News and Favorites cards; it adds no cursor, focus stop or role.
   @include card-hover.lift;
 }
 @each $step in 1, 2, 3, 4, 5 {
@@ -131,7 +117,6 @@ p {
   text-align: center;
 }
 
-// The reading and the visual share one row and both start at its top, so values line up across cards.
 .body {
   // Measured against the card, so the visual shrinks before the reading has to.
   --visual-size: clamp(3.75rem, 40cqi, 5rem);
@@ -153,7 +138,6 @@ p {
   font-weight: 750;
   letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
-  // A number never parts from its unit.
   white-space: nowrap;
 }
 .unit {
@@ -163,7 +147,6 @@ p {
   font-weight: 600;
   letter-spacing: 0;
 }
-// The index scale name is longer than a unit, so it takes its own line under the number.
 .card[data-kind='air-quality'] .unit {
   display: block;
   margin-top: var(--space-1);
@@ -176,7 +159,6 @@ p {
   font-weight: 650;
   line-height: var(--leading-snug);
 }
-// A rated category leads with its gauge step colour; the words carry the meaning.
 .caption.rated::before {
   content: '';
   display: inline-block;
@@ -189,7 +171,6 @@ p {
 .visual {
   flex: none;
 }
-// Too narrow for both side by side (two columns on a phone): the visual moves under the reading.
 @container (max-width: 9.5rem) {
   .body {
     flex-direction: column;
@@ -212,13 +193,11 @@ p {
   justify-content: space-between;
   gap: var(--space-2);
 }
-// Names the period the notes describe (today's forecast), apart from the card's own reading.
 .notes-title {
   color: var(--color-text);
   font-weight: 700;
 }
 
-// The sunrise and sunset card: its period summary sits opposite the title, the arc below.
 .summary {
   color: var(--color-text);
   font-size: var(--text-sm);
@@ -230,7 +209,6 @@ p {
   align-content: center;
 }
 
-// Placeholder cards keep the loaded grid at about the loaded card height. They do not lift.
 .loading .card {
   min-height: 13rem;
   pointer-events: none;

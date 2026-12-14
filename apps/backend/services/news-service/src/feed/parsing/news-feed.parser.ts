@@ -13,7 +13,6 @@ export class InvalidNewsFeedError extends Error {
   }
 }
 
-/** Images are extracted only when explicitly enabled; a caller that omits the flag gets none. */
 export function processNewsFeed(
   input: Uint8Array,
   source: NewsSourceDefinition,

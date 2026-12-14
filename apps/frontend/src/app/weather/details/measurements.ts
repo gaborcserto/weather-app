@@ -39,10 +39,8 @@ export type MeasurementIcon =
   | 'lucideCloud'
   | 'lucideSunrise';
 
-/**
- * One supporting line on a card. The key names the fact it states, independent of language and
- * value, so a rendered note keeps its identity when either changes.
- */
+// The key names the fact independent of language and value, so a rendered note keeps its identity
+// when either changes.
 export interface MeasurementNote {
   readonly key: string;
   readonly text: string;
@@ -51,47 +49,32 @@ export interface MeasurementNote {
 interface MeasurementBase {
   readonly label: string;
   readonly icon: MeasurementIcon;
-  /** Localized number without its unit; null shows the card as unavailable. */
+  // Null shows the card as unavailable.
   readonly value: string | null;
-  /** The same number unlocalized, for its `data` element; null when unavailable or not numeric. */
   readonly machineValue: string | null;
   readonly unit: string | null;
-  /** Short qualifier next to the value, such as a category or the accumulation period. */
   readonly caption: string | null;
   readonly notes: readonly MeasurementNote[];
-  /** Short heading that names what the notes describe, such as the forecast they come from. */
   readonly notesTitle: string | null;
-  /** Category step on the shared UV and air quality gauge colour scale; null for other cards. */
   readonly step: GaugeStep | null;
 }
 
-/** One end of the sun-path arc: the event's name and its local time, when reported. */
 export interface SolarEndpoint {
   readonly name: string;
   readonly time: TimeReading | null;
 }
 
-/**
- * The sunrise and sunset card's view of the current daylight or night period. The icon's place
- * on the arc is the elapsed share of that period, not the sun's or the moon's altitude.
- */
+// The arc position is the elapsed share of the period, not the sun's or moon's altitude.
 export interface SolarView {
   readonly phase: 'day' | 'night';
   readonly polar: boolean;
-  /** Elapsed share of the period, or null when an endpoint is unknown or the period is polar. */
   readonly progress: number | null;
-  /** Arc ends: sunrise and sunset by day, the preceding sunset and next sunrise by night. */
   readonly endpoints: readonly [start: SolarEndpoint, end: SolarEndpoint] | null;
-  /** Period length or, before a sunrise with an unknown start, the time until sunrise. */
   readonly summary: string | null;
-  /** The elapsed share in words, or the polar state; null when progress is unknown. */
   readonly description: string | null;
 }
 
-/**
- * One measurement card. Visualization fields hold real measurements on documented scales and are
- * null when the measurement is missing; nothing is estimated.
- */
+// Null when the measurement is missing; nothing is estimated.
 export type Measurement =
   | (MeasurementBase & {
       readonly kind: 'humidity' | 'cloud-cover';
@@ -100,17 +83,14 @@ export type Measurement =
   | (MeasurementBase & { readonly kind: 'wind'; readonly directionDegrees: number | null })
   | (MeasurementBase & {
       readonly kind: 'pressure';
-      /** Position on the typical sea-level range, drawn only when there is no recent history. */
+      // Drawn only when there is no recent history.
       readonly fraction: number | null;
-      /** Recent hourly values for the sparkline, oldest first; empty when none are current. */
       readonly history: readonly PressurePoint[];
     })
   | (MeasurementBase & { readonly kind: 'uv' | 'air-quality'; readonly fraction: number | null })
   | (MeasurementBase & {
       readonly kind: 'precipitation';
-      /** Today's highest hourly probability as a fraction, or null when it is not reported. */
       readonly chance: number | null;
-      /** The same probability as a percentage for the indicator, or null when it is not reported. */
       readonly chancePercent: NumberReading | null;
       readonly chanceDescription: string | null;
     })
@@ -134,7 +114,7 @@ const COMPASS_NAMES = {
   NW: 'compassNameNW',
 } as const satisfies Record<string, MessageKey>;
 
-/** Metric units; the frontend always requests metric and converts only temperatures. */
+// The frontend always requests metric and converts only temperatures.
 const UNITS = { speed: 'km/h', pressure: 'hPa', precipitation: 'mm' } as const;
 const CONCENTRATION_UNIT = 'µg/m³';
 
@@ -148,7 +128,6 @@ function formatNumber(value: number, language: Language, digits = 0): string {
   return new Intl.NumberFormat(language, { maximumFractionDigits: digits }).format(value);
 }
 
-/** A change with its sign, such as "+1.2" or "−3"; no change is plain zero. */
 function formatChange(value: number, language: Language): string {
   return new Intl.NumberFormat(language, {
     maximumFractionDigits: 1,
@@ -162,7 +141,6 @@ function formatPercent(value: number, language: Language): string {
   );
 }
 
-/** A card's localized number and its machine-readable form, both null when it is missing. */
 function numeric(
   value: number | null,
   language: Language,
@@ -251,10 +229,7 @@ function wind(current: CurrentMeasurements | null, context: MeasurementContext):
   };
 }
 
-/**
- * Current pressure with its three-hour tendency and recent history. Without a current history the
- * card keeps the plain dial and states no tendency; nothing is estimated.
- */
+// Without a current history the card keeps the plain dial and states no tendency.
 function pressure(current: CurrentMeasurements | null, context: MeasurementContext): Measurement {
   const { language, text } = context;
   const value = current?.pressure ?? null;
@@ -283,7 +258,7 @@ function pressure(current: CurrentMeasurements | null, context: MeasurementConte
   };
 }
 
-/** Current UV index with today's maximum as context; the maximum leads only when current is missing. */
+// Today's maximum leads only when the current value is missing.
 function uv(
   current: CurrentMeasurements | null,
   day: DailyForecast | null,
@@ -317,11 +292,7 @@ function uv(
   };
 }
 
-/**
- * The current accumulation leads with its period. Today's forecast follows under its own title:
- * the highest hourly probability in the indicator and the forecast total. The
- * amount and the forecast describe different periods and are never reconciled with each other.
- */
+// The current amount and today's forecast describe different periods and are never reconciled.
 function precipitation(
   current: CurrentMeasurements | null,
   day: DailyForecast | null,
@@ -332,8 +303,8 @@ function precipitation(
   const interval = current?.precipitationIntervalSeconds ?? null;
   const total = day?.precipitation ?? null;
   const chance = day?.maximumHourlyPrecipitationProbabilityPercent ?? null;
-  const notes = [
-    ...(total === null
+  const notes =
+    total === null
       ? []
       : [
           {
@@ -342,8 +313,8 @@ function precipitation(
               value: `${formatNumber(total, language, 1)} ${UNITS.precipitation}`,
             }),
           },
-        ]),
-  ];
+        ];
+  const formattedChance = chance === null ? null : formatPercent(chance, language);
 
   return {
     ...card(text.precipitation, 'lucideCloudRain', {
@@ -359,13 +330,13 @@ function precipitation(
     kind: 'precipitation',
     chance: chance === null ? null : scaleFraction(chance, 0, 100),
     chancePercent:
-      chance === null
+      chance === null || formattedChance === null
         ? null
-        : { text: formatPercent(chance, language), value: machineNumber(chance) },
+        : { text: formattedChance, value: machineNumber(chance) },
     chanceDescription:
-      chance === null
+      formattedChance === null
         ? null
-        : formatMessage(text.precipitationHourlyChance, { value: formatPercent(chance, language) }),
+        : formatMessage(text.precipitationHourlyChance, { value: formattedChance }),
   };
 }
 
@@ -425,7 +396,6 @@ function formatDuration(milliseconds: number, text: Messages): string {
   });
 }
 
-/** The arc ends for a period; unreported events keep their name with no time. */
 function solarEndpoints(
   period: Extract<SolarPeriod, { polar: false }>,
   timeZone: string,
@@ -443,10 +413,6 @@ function solarEndpoints(
   ];
 }
 
-/**
- * Period length when both ends are reported; before sunrise with an unknown preceding sunset, the
- * exact time remaining until sunrise instead.
- */
 function solarSummary(
   period: Extract<SolarPeriod, { polar: false }>,
   context: MeasurementContext,
@@ -494,10 +460,7 @@ function solarView(period: SolarPeriod, timeZone: string, context: MeasurementCo
   };
 }
 
-/**
- * The daylight or night period around now, in the location's zone. Missing events stay unknown;
- * outside the polar regions a date without valid events makes the card unavailable.
- */
+// Outside the polar regions a date without valid events makes the card unavailable.
 function sun(weather: WeatherResponse, context: MeasurementContext): Measurement {
   const { text, now } = context;
   const timeZone = weather.location.timezone;
@@ -524,12 +487,6 @@ function sun(weather: WeatherResponse, context: MeasurementContext): Measurement
   };
 }
 
-/**
- * The eight measurement cards in display order; the double-width sunrise and sunset card closes
- * the grid. Every card is always present so the grid keeps its shape; a missing measurement
- * renders as unavailable, never as zero. Visibility stays in the contract but is not a card.
- */
-/** The card order {@link measurements} returns, for placeholders that keep its grid layout. */
 export const MEASUREMENT_KINDS: readonly Measurement['kind'][] = [
   'humidity',
   'wind',

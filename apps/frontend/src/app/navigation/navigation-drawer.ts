@@ -41,7 +41,6 @@ export class NavigationDrawer {
     { value: 'f' as const, label: '°F' },
   ];
   readonly expanded = signal(false);
-  /** Becomes true at the first opening and stays true, keeping the drawer content mounted. */
   readonly opened = signal(false);
 
   private readonly router = inject(Router);
@@ -168,7 +167,6 @@ export class NavigationDrawer {
     }
   }
 
-  /** Opens the modal with page scrolling locked. */
   private showModal(dialog: HTMLDialogElement): void {
     this.restoreScroll = lockPageScroll(this.document);
 

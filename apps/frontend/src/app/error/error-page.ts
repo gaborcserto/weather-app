@@ -23,12 +23,8 @@ interface ReloadableView {
   readonly location: Pick<Location, 'href' | 'reload'>;
 }
 
-/**
- * Reloads the address shown in the address bar, keeping persisted preferences. A failed navigation
- * keeps the requested URL there, but the `browserUrl` redirect also stores the error page's URL in
- * the history entry's state, and the router restores that on a plain reload. Clearing the state
- * first makes the reload retry the original route.
- */
+// The `browserUrl` redirect stores the error page's URL in history state, which the router restores
+// on a plain reload; clearing it makes the reload retry the requested route.
 export function reloadRequestedAddress(view: ReloadableView): void {
   view.history.replaceState(null, '', view.location.href);
   view.location.reload();
@@ -46,10 +42,6 @@ export const PAGE_RELOAD = new InjectionToken<() => void>('PAGE_RELOAD', {
   },
 });
 
-/**
- * Full-page errors outside the shell. The kind comes from the route; the state table chooses the
- * artwork, copy and recovery actions. No error details are displayed.
- */
 @Component({
   selector: 'app-error-page',
   imports: [ErrorMessage],

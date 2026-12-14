@@ -55,10 +55,8 @@ export function reduceNews(state: NewsArticlesState, event: LoadEvent): NewsArti
   }
 }
 
-/**
- * Owns headlines for the followed sources. Changing the presentation filter never requests;
- * changing the followed set replaces earlier requests. Refreshes run while the page is visible.
- */
+// Changing the presentation filter never requests; changing the followed set replaces earlier
+// requests.
 @Injectable({ providedIn: 'root' })
 export class NewsArticles {
   private readonly api = inject(NewsApi);

@@ -41,7 +41,6 @@ export function geocodingCacheConfig(env: NodeJS.ProcessEnv = process.env) {
   };
 }
 
-/** Bounds of one provider's traffic; every adapter owns an independent set. */
 export interface ProviderLimits {
   readonly concurrency: number;
   readonly pendingLimit: number;
@@ -53,7 +52,6 @@ export interface ProviderLimits {
 
 type LimitDefaults = Omit<ProviderLimits, 'deadlineMs'>;
 
-/** Reads the limits named `<prefix>_CONCURRENCY`, `_PENDING`, `_BUDGET_*` and `_DEADLINE_MS`. */
 function providerLimits(
   env: NodeJS.ProcessEnv,
   prefix: string,
@@ -93,16 +91,12 @@ export function geocodingProviderConfig(env: NodeJS.ProcessEnv = process.env): P
 
 /** Printable ASCII, as HTTP header values allow without encoding. */
 const USER_AGENT_PATTERN = /^[\x20-\x7E]{1,200}$/;
-/** An e-mail address or an https URL, without spaces or parentheses that would break the agent. */
+// No spaces or parentheses, which would break the User-Agent.
 const CONTACT_PATTERN = /^(?:[^\s@()]+@[^\s@()]+\.[^\s@()]+|https:\/\/[^\s()]+)$/;
 const DEFAULT_USER_AGENT = 'weather-news-dashboard/0.1';
 /** The public Nominatim service allows at most one request per second. */
 const PUBLIC_MIN_INTERVAL_MS = 1000;
 
-/**
- * Builds the identifying User-Agent: the application name, plus the operator's contact when
- * `REVERSE_GEOCODING_CONTACT` is set. No contact is invented when it is absent.
- */
 function reverseUserAgent(env: NodeJS.ProcessEnv): string {
   const application = env['REVERSE_GEOCODING_USER_AGENT'] ?? DEFAULT_USER_AGENT;
   const contact = env['REVERSE_GEOCODING_CONTACT'];
@@ -120,12 +114,8 @@ function reverseUserAgent(env: NodeJS.ProcessEnv): string {
   return userAgent;
 }
 
-/**
- * Reverse geocoding runs one request at a time within a small budget, and consecutive provider
- * requests start at least `REVERSE_GEOCODING_MIN_INTERVAL_MS` apart (never less than the public
- * Nominatim service's one second). The spacing is enforced per process: several instances sharing
- * one public-service identity must together stay within the policy, which this cannot guarantee.
- */
+// Spacing is per process: instances sharing one public Nominatim identity must together stay within
+// its policy, which this cannot guarantee.
 export function reverseGeocodingProviderConfig(env: NodeJS.ProcessEnv = process.env) {
   return {
     ...providerLimits(env, 'REVERSE_GEOCODING_PROVIDER', {

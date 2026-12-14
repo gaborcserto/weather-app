@@ -21,7 +21,6 @@
 .art {
   margin-inline: -0.3em;
 }
-// Without digits, a slightly smaller artwork keeps the same visual weight.
 .art.solo {
   margin: -0.3em 0;
   font-size: 0.85em;
@@ -74,7 +73,6 @@ a:hover {
   color: var(--color-segment-hover-text);
   background: var(--color-segment-hover);
 }
-// The primary action uses the selected segmented-control palette.
 .primary {
   color: var(--color-segment-active-text);
   background: var(--color-segment-indicator);
@@ -88,7 +86,6 @@ button:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
-// On narrow screens, stacked full-width actions are easier to reach and read.
 @media (max-width: 30rem) {
   .actions {
     flex-direction: column;

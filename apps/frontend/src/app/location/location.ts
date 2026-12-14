@@ -5,14 +5,11 @@ import type { Language } from '../language.service';
 /** How a location was found; absent means search. Position-named places come from OpenStreetMap. */
 export type LocationOrigin = 'search' | 'position';
 
-/** The application languages, in the order their names are preferred as a fallback. */
 export const LOCATION_LANGUAGES: readonly Language[] = ['hu', 'en'];
 
-/** A place's display names in one language, as Geocoding returned them for that language. */
 export interface LocalizedLocationDetails {
   readonly name: string;
   readonly country: string;
-  /** Display names for disambiguation, as returned by Geocoding. */
   readonly administrativeAreas: readonly string[];
 }
 
@@ -22,28 +19,18 @@ export interface LocalizedLocationDetails {
  */
 export type LocationTranslations = Readonly<Partial<Record<Language, LocalizedLocationDetails>>>;
 
-/**
- * A location that can be used for weather requests. Weather requires a country identity, so
- * search results without a country name and code cannot become saved locations.
- */
+// Weather requires a country identity, so results without a country cannot be saved.
 export interface SavedLocation extends LocalizedLocationDetails {
-  /**
-   * Stable identity derived from country and coordinates; never from a display name. The base
-   * `name`, `country` and `administrativeAreas` are the names first saved, in whatever language
-   * they were found (unknown for locations saved before translations existed). Weather requests
-   * send them, so they never change after saving; displays use {@link localizedLocation}.
-   */
+  // Base names are those first saved, in whatever language; weather requests send them, so they
+  // never change. Displays use {@link localizedLocation}.
   readonly id: string;
   readonly countryCode: string;
   readonly latitude: number;
   readonly longitude: number;
   /** IANA timezone when known; weather responses supply a validated zone later. */
   readonly timezone: string | null;
-  /** The settlement's extent when Geocoding reported one; see {@link sameLocality}. */
   readonly extent?: GeographicExtent;
-  /** Present only for locations named from the device position. */
   readonly origin?: 'position';
-  /** Geocoding's opaque, language-independent place ID, through which other languages are resolved. */
   readonly placeId?: number;
   readonly translations?: LocationTranslations;
 }
@@ -53,15 +40,11 @@ export const ADMINISTRATIVE_AREA_LIMIT = 10;
 
 const COORDINATE_PRECISION = 4;
 
-/** Place IDs are positive safe integers, as the contract validates them. */
 export function isPlaceId(value: unknown): value is number {
   return typeof value === 'number' && Number.isSafeInteger(value) && value > 0;
 }
 
-/**
- * Stable identity of the exact place: country plus coordinates rounded to about 11 m, never the
- * display name alone. Settlement equivalence across differing coordinates is {@link sameLocality}.
- */
+// Coordinates are rounded to about 11 m; settlement equivalence is {@link sameLocality}.
 export function locationId(countryCode: string, latitude: number, longitude: number): string {
   return [
     countryCode.toUpperCase(),
@@ -70,10 +53,7 @@ export function locationId(countryCode: string, latitude: number, longitude: num
   ].join(':');
 }
 
-/**
- * The names to show in a language: that language's names, else the other language's, else the
- * names first saved. Names are never translated locally.
- */
+// Names are never translated locally.
 export function localizedLocation(
   location: SavedLocation,
   language: Language,
@@ -91,16 +71,11 @@ export function localizedLocation(
   );
 }
 
-/** Languages whose names are not yet resolved for the location. */
 export function missingLanguages(location: SavedLocation): Language[] {
   return LOCATION_LANGUAGES.filter((language) => !location.translations?.[language]);
 }
 
-/**
- * Adds resolved names and the place ID to a location. Identity, coordinates and the base names
- * are kept; names already resolved for a language are kept too, so a late answer cannot replace
- * them.
- */
+// Names already resolved are kept, so a late answer cannot replace them.
 export function withTranslations(
   location: SavedLocation,
   translations: LocationTranslations,
@@ -119,18 +94,13 @@ function samePlaceName(first: string, second: string): boolean {
   return first.trim().localeCompare(second.trim(), undefined, { sensitivity: 'base' }) === 0;
 }
 
-/**
- * Country line of prominent labels such as the weather heading and favorite cards; empty when the
- * country is missing or repeats the place name (Singapore, Monaco). Administrative areas are left
- * to search results, where they tell similar names apart.
- */
+// Empty when the country repeats the place name (Singapore, Monaco).
 export function locationCountry(location: LocalizedLocationDetails): string {
   const country = location.country.trim();
 
   return country && !samePlaceName(country, location.name) ? country : '';
 }
 
-/** Prominent label such as "Berlin, Germany": the place and its country, without regions. */
 export function locationLabel(location: LocalizedLocationDetails): string {
   const name = location.name.trim();
   const country = locationCountry(location);
@@ -138,14 +108,12 @@ export function locationLabel(location: LocalizedLocationDetails): string {
   return name && country ? `${name}, ${country}` : name || country;
 }
 
-/** Search-result line such as "Pest, Hungary", omitting a region equal to the place name. */
 export function locationDetail(location: LocalizedLocationDetails): string {
   const region = location.administrativeAreas.find((area) => area !== location.name);
 
   return region ? `${region}, ${location.country}` : location.country;
 }
 
-/** A Geocoding match's names, or null when it lacks the country name a saved location requires. */
 export function localizedDetails(match: GeocodingLocation): LocalizedLocationDetails | null {
   return match.country
     ? {
@@ -156,11 +124,6 @@ export function localizedDetails(match: GeocodingLocation): LocalizedLocationDet
     : null;
 }
 
-/**
- * Converts a geocoding match in a language into a saved location, or null when it lacks the
- * country identity weather requests require. Names are kept exactly as returned and recorded as
- * that language's names; they are not translated.
- */
 export function toSavedLocation(
   match: GeocodingLocation,
   language: Language,

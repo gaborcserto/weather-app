@@ -43,7 +43,6 @@ const WMO_CODES: ReadonlyMap<number, CodeMapping> = new Map<number, CodeMapping>
   [99, ['thunderstorm-hail', null]],
 ]);
 
-/** Maps WMO 4677 weather codes to application-owned conditions. */
 export function mapWmoWeatherCode(
   code: number | null,
   isDay: boolean | null,

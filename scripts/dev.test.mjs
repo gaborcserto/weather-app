@@ -14,7 +14,6 @@ async function readJson(name) {
   return JSON.parse(await readFile(rootFile(name), 'utf8'));
 }
 
-/** Variable names in a dotenv document, including commented-out examples such as `# NAME=value`. */
 function documentedNames(document) {
   return [...document.matchAll(/^#?\s*([A-Z][A-Z0-9_]*)=/gm)].map(([, name]) => name);
 }

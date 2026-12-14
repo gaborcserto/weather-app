@@ -47,10 +47,7 @@ export class OpenMeteoGeocodingClient {
     return results.map(normalizeLocation);
   }
 
-  /**
-   * Names the place with the given stable ID in the language. The provider answers an unknown ID
-   * with HTTP 400, which becomes null; an answer for another ID is rejected as invalid.
-   */
+  // The provider answers an unknown ID with HTTP 400.
   async get(
     id: number,
     language: GeocodingLanguage,

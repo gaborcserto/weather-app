@@ -1,7 +1,6 @@
 @let item = measurement();
 @switch (item.kind) {
   @case ('humidity') {
-    <!-- A droplet filled from the bottom to the relative humidity. -->
     <svg class="droplet" viewBox="0 0 48 64" focusable="false">
       <path class="track-fill" [attr.d]="dropletPath" />
       <path
@@ -27,14 +26,12 @@
   }
   @case ('pressure') {
     @if (pressureLine(); as line) {
-      <!-- The recent hourly values, ending at the latest one; no axes or labels. -->
       <svg class="arc sparkline" viewBox="0 0 100 58" focusable="false">
         <path class="spark-area" [attr.d]="line.area" />
         <path class="spark-line" [attr.d]="line.line" />
         <circle class="marker accent" [attr.cx]="line.end.x" [attr.cy]="line.end.y" r="6" />
       </svg>
     } @else {
-      <!-- Without recent history: a plain dial over the typical sea-level range. -->
       <svg class="arc" viewBox="0 0 100 58" focusable="false">
         <path class="arc-track" [attr.d]="arcPath" />
         @if (arcMarker(); as point) {
@@ -45,7 +42,6 @@
   }
   @case ('precipitation') {
     @if (percent() !== null) {
-      <!-- Today's highest hourly chance, labelled; the amount is the card's reading. -->
       <span class="ring">
         <svg viewBox="0 0 100 100" focusable="false">
           <circle class="ring-track" cx="50" cy="50" [attr.r]="ringRadius" />
@@ -68,7 +64,6 @@
     }
   }
   @case ('cloud-cover') {
-    <!-- A cloud filled from the bottom to the cloud cover, like the humidity droplet. -->
     <svg class="cloud" viewBox="5 13 90 52" focusable="false">
       <path class="track-fill" [attr.d]="cloudPath" />
       <path
@@ -87,7 +82,6 @@
   }
 }
 
-<!-- UV (WHO) and air quality (EEA) bands share one gauge; the current category is emphasized. -->
 <ng-template #banded>
   <span class="gauge">
     <svg class="arc" viewBox="0 0 100 58" focusable="false">

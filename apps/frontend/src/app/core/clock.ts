@@ -3,10 +3,7 @@ import { DestroyRef, Injectable, inject, signal } from '@angular/core';
 
 import type { TimeReading } from './machine-readable';
 
-/**
- * One shared minute clock for every local-time display. It schedules a single timer aligned to the
- * next minute boundary and resynchronizes when the document becomes visible again.
- */
+// One timer aligned to the minute boundary, resynchronized when the document becomes visible.
 @Injectable({ providedIn: 'root' })
 export class Clock {
   private readonly document = inject(DOCUMENT);
@@ -41,7 +38,6 @@ export class Clock {
   }
 }
 
-/** Formats an instant in an IANA zone; returns null for an unknown or invalid zone instead of guessing. */
 export function formatLocalTime(
   instant: number,
   timeZone: string | null,
@@ -63,7 +59,6 @@ export function formatLocalTime(
   }
 }
 
-/** The local time of an instant with the instant itself, in UTC, as its machine-readable value. */
 export function localTimeReading(
   instant: number,
   timeZone: string | null,
@@ -74,7 +69,6 @@ export function localTimeReading(
   return text === null ? null : { text, datetime: new Date(instant).toISOString() };
 }
 
-/** Gregorian date (YYYY-MM-DD) of an instant in an IANA zone, or null for an invalid zone. */
 export function localDate(instant: number, timeZone: string): string | null {
   try {
     const parts = new Intl.DateTimeFormat('en-CA', {

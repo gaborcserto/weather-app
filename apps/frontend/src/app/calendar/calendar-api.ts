@@ -22,7 +22,7 @@ import {
 import { freshness } from '../core/http/freshness';
 import { Gateway } from '../core/http/gateway';
 
-/** Bounds on untrusted list sizes; real days carry only a handful of names and holidays. */
+// Bounds on untrusted list sizes.
 const NAMES_LIMIT = 50;
 const HOLIDAYS_LIMIT = 20;
 
@@ -98,7 +98,6 @@ export const decodeDailyCalendar: Decoder<DailyCalendarResponse> = (value, path)
 export class CalendarApi {
   private readonly gateway = inject(Gateway);
 
-  /** Name days and national holidays for a location's local date (YYYY-MM-DD) and country. */
   day(date: string, countryCode: string): Observable<DailyCalendarResponse> {
     return this.gateway.get('/v1/calendar/day', { date, countryCode }, decodeDailyCalendar);
   }

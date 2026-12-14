@@ -82,12 +82,8 @@ function imageDimension(value: unknown): number | null | undefined {
     : undefined;
 }
 
-/**
- * Optional image metadata. The Gateway only sends HTTPS images from a source's configured image
- * hosts when `NEWS_IMAGES_ENABLED` is true; anything else is dropped here so that the article is
- * still shown, without its image.
- * Same-origin addresses are accepted for locally served images.
- */
+// Anything the Gateway should not have sent is dropped so the article still shows without its
+// image; same-origin addresses are accepted for locally served images.
 function articleImage(value: unknown): NewsArticleImage | undefined {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) {
     return undefined;
@@ -184,7 +180,6 @@ export const decodeNewsResponse: Decoder<NewsResponse> = (value, path) => {
 export class NewsApi {
   private readonly gateway = inject(Gateway);
 
-  /** Sources enabled by backend configuration; the user's selection is a separate preference. */
   sources(): Observable<NewsSourceCatalog> {
     return this.gateway.get('/v1/news/sources', {}, decodeNewsCatalog);
   }

@@ -19,12 +19,8 @@ h2 {
   margin: 0;
   overflow-wrap: break-word;
 }
-/*
- * Same section-heading pattern as Forecast: title left, filter right. Beside the title the filter
- * takes the remaining width up to its labels' width, scrolling the rest. When less than 30rem
- * (All and about four sources) would remain, it wraps to its own row and may use the full panel
- * width there. A selection narrower than the remaining space stays right-aligned beside the title.
- */
+// When less than 30rem (All and about four sources) would remain beside the title, the filter wraps
+// to its own row.
 .heading {
   display: flex;
   flex-wrap: wrap;
@@ -41,7 +37,6 @@ h2 {
   gap: var(--space-1) var(--space-4);
   max-width: 100%;
 }
-/* A quiet arrow beside the dashboard title; the main menu remains the primary way to News. */
 .all {
   display: inline-grid;
   place-items: center;
@@ -69,12 +64,8 @@ h2 {
   max-width: max-content;
 }
 
-/*
- * One column on narrow panels and two on medium ones. The dashboard grid shows four equal cards in
- * one row on wide panels, every row as tall as the tallest card. The News page grid has three
- * columns of natural-height cards; masonry-grid.ts packs them, and without it each card keeps its
- * height at the top of its row instead of stretching.
- */
+// Without masonry-grid.ts each News page card keeps its height at the top of its row instead of
+// stretching.
 .grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr);

@@ -3,7 +3,6 @@ import { Injectable, inject, signal } from '@angular/core';
 
 export type ThemePreference = 'system' | 'light' | 'dark';
 
-/** Theme state applied to the document; persistence is handled by PreferencesSync. */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);

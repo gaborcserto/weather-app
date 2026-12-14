@@ -142,7 +142,6 @@ function weather(measurements: readonly Measurement[]): CurrentWeather {
   };
 }
 
-/** The sample cards with one card replaced by a variant of itself. */
 function withCard<K extends Measurement['kind']>(
   kind: K,
   change: (card: Measurement & { readonly kind: K }) => Measurement,

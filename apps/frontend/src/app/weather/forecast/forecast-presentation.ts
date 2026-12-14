@@ -24,7 +24,6 @@ function temperature(celsius: number | null, unit: TemperatureUnit): number | nu
   return value === 0 ? 0 : value;
 }
 
-/** Every forecast day in order; missing values stay null so the chart shows gaps, not guesses. */
 export function forecastDays(
   weather: WeatherResponse,
   unit: TemperatureUnit,

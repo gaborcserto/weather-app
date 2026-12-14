@@ -6,7 +6,6 @@ export type ErrorKind = 'not-found' | 'server' | 'unavailable' | 'unexpected' | 
 /** Small additions drawn over a Meteocons cloud; the icon itself is never modified. */
 export type ErrorFace = 'concerned' | 'confused' | 'sleeping';
 
-/** A Meteocons weather icon, optionally with a face, or a Lucide symbol for non-weather states. */
 export type ErrorArt =
   | { readonly type: 'weather'; readonly icon: WeatherIcon; readonly face: ErrorFace | null }
   | { readonly type: 'symbol'; readonly symbol: 'lucideWifiOff' };
@@ -17,7 +16,6 @@ export interface ErrorState {
   /** An HTTP-style code whose middle zero the illustration replaces; null when no code applies. */
   readonly code: `${Digit}0${Digit}` | null;
   readonly art: ErrorArt;
-  /** Short name for the document title. */
   readonly title: MessageKey;
   readonly heading: MessageKey;
   readonly text: MessageKey;
@@ -75,7 +73,6 @@ export const ERROR_STATES: Readonly<Record<ErrorKind, ErrorState>> = {
   },
 };
 
-/** Accepts the readable kinds and their HTTP-style aliases; anything else is "not found". */
 export function errorKind(value: string | null): ErrorKind {
   switch (value) {
     case 'server':

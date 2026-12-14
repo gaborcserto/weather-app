@@ -6,13 +6,9 @@ import { parseEnv } from 'node:util';
 
 const rootEnvFile = new URL('../.env', import.meta.url);
 
-/** The Turborepo invocations of `npm run dev`; each runs only after the previous one succeeded. */
 export const devCommands = ['turbo run dev:preflight', 'turbo run dev dev:status'];
 
-/**
- * Adds the variables of a dotenv document that `target` does not define yet, so values set in the
- * shell keep precedence over the file. Returns the names that were added.
- */
+// Values set in the shell keep precedence over the file.
 export function applyEnvironment(document, target) {
   const added = [];
 
@@ -26,7 +22,6 @@ export function applyEnvironment(document, target) {
   return added;
 }
 
-/** The file's text, or null when it does not exist. */
 async function readOptional(file) {
   try {
     return await readFile(file, 'utf8');
@@ -53,10 +48,6 @@ function runCommand(command, env) {
   });
 }
 
-/**
- * Loads the optional root `.env` into `env`, then runs the commands in order with it and returns
- * the first non-zero exit code, or 0.
- */
 export async function runDev({
   envFile = rootEnvFile,
   commands = devCommands,

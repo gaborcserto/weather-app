@@ -10,39 +10,27 @@ import { type LabelAnchor, temperatureLabels } from './temperature-labels';
  */
 const MAXIMUM_COLOR = '#c88221';
 const MINIMUM_COLOR = '#368abb';
-/** Translucent band between the daily high and low. */
 const RANGE_FILL = '#82b8d533';
-/**
- * Condition icons take most of their day's column up to this size. Meteocons draw inside generous
- * margins, so the visible symbol is about two thirds of the box.
- */
+// Meteocons draw inside generous margins, so the visible symbol is about two thirds of the box.
 export const ICON_SIZE = 64;
 const ICON_MINIMUM = 36;
 const ICON_COLUMN_SHARE = 0.98;
-/** Extra temperature range above and below the data, as a share of its span. */
 const TEMPERATURE_GRACE = '25%';
-/** Chart.js's default tooltip radius, kept, and shared with the shadow drawn under it. */
 const TOOLTIP_RADIUS = 6;
-/** The CSS --shadow-tooltip geometry, 0 4px 12px, in CSS pixels. */
 const TOOLTIP_SHADOW = { offsetX: 0, offsetY: 4, blur: 12 };
 
 export type ForecastChartConfiguration = ChartConfiguration<'line' | 'bar'>;
 
-/** Presentation values read from the page when the chart is drawn. */
 export interface ChartStyle {
   readonly text: string;
   readonly grid: string;
   readonly fontSize: number;
   readonly fontFamily: string;
   readonly reducedMotion: boolean;
-  /** Soft outline that keeps the condition icons distinct from the panel. */
   readonly iconShadow: string;
-  /** The panel surface, drawn as a thin halo behind value labels where they cross lines. */
   readonly surface: string;
-  /** Text shades of the high and low series colours for the value labels. */
   readonly maximumLabel: string;
   readonly minimumLabel: string;
-  /** The shared tooltip tokens, so the canvas tooltip matches the page's tooltips. */
   readonly tooltipBackground: string;
   readonly tooltipText: string;
   readonly tooltipShadow: string;
@@ -54,15 +42,11 @@ export interface ForecastChartInput {
   readonly text: Messages;
   readonly unitSymbol: string;
   readonly style: ChartStyle;
-  /** Condition icons in day order, drawn above their columns. */
   readonly icons: readonly HTMLImageElement[];
-  /** Localized number, used for the axis. */
   readonly formatNumber: (value: number) => string;
-  /** Localized value with its unit, or the unavailable label. */
   readonly formatValue: (value: number | null, suffix: string) => string;
 }
 
-/** Builds the Chart.js configuration; free of side effects so each part can be tested. */
 export function forecastChartConfiguration(input: ForecastChartInput): ForecastChartConfiguration {
   const temperature = input.measure === 'temperature';
 
@@ -83,7 +67,6 @@ export function forecastChartConfiguration(input: ForecastChartInput): ForecastC
   };
 }
 
-/** Series name and localized value, such as "High: 12°C"; a gap shows the unavailable label. */
 export function tooltipLabel(
   series: string | undefined,
   raw: unknown,
@@ -161,7 +144,6 @@ function chartOptions(input: ForecastChartInput): ForecastChartConfiguration['op
         backgroundColor: style.tooltipBackground,
         titleColor: style.tooltipText,
         bodyColor: style.tooltipText,
-        // The series markers sit on the tooltip surface, not on a white key background.
         multiKeyBackground: style.tooltipBackground,
         callbacks: {
           title: (items) => (items[0] ? days[items[0].dataIndex]?.condition : '') ?? '',
@@ -179,7 +161,6 @@ function chartOptions(input: ForecastChartInput): ForecastChartConfiguration['op
       },
       y: {
         beginAtZero: !temperature,
-        // Room above the highest and below the lowest temperature for their value labels.
         ...(temperature ? { grace: TEMPERATURE_GRACE } : {}),
         grid: { color: style.grid },
         border: { display: false },
@@ -194,16 +175,11 @@ function chartOptions(input: ForecastChartInput): ForecastChartConfiguration['op
   };
 }
 
-/** Icon size for a day column: most of the column, so neighbouring icons never overlap. */
 export function forecastIconSize(columnWidth: number): number {
   return Math.round(Math.min(ICON_SIZE, Math.max(ICON_MINIMUM, columnWidth * ICON_COLUMN_SHARE)));
 }
 
-/**
- * Draws each day's condition icon above its column, sharing the category scale's positions, and
- * centred in the space reserved above the plot so no icon is clipped. They are drawn with the
- * datasets, before the tooltip, so a tooltip reaching the icon row stays on top.
- */
+// Drawn with the datasets, before the tooltip, so a tooltip reaching the icon row stays on top.
 function iconPlugin(icons: readonly HTMLImageElement[], shadow: string): Plugin<'line' | 'bar'> {
   return {
     id: 'forecastIcons',
@@ -235,10 +211,8 @@ function iconPlugin(icons: readonly HTMLImageElement[], shadow: string): Plugin<
   };
 }
 
-/**
- * Draws the tooltip's shadow as a shadowed copy of its surface just before Chart.js draws the
- * tooltip over it, so the text and markers carry no shadow of their own.
- */
+// Shadows a copy of the surface just before Chart.js draws the tooltip, so its text and markers
+// carry no shadow.
 function tooltipShadowPlugin(style: ChartStyle): Plugin<'line' | 'bar'> {
   return {
     id: 'forecastTooltipShadow',
@@ -266,12 +240,10 @@ function tooltipShadowPlugin(style: ChartStyle): Plugin<'line' | 'bar'> {
   };
 }
 
-/** A temperature as its label, such as "−3°"; null when the value is missing. */
 function temperatureText(value: number | null, input: ForecastChartInput): string | null {
   return value === null ? null : `${input.formatNumber(value)}°`;
 }
 
-/** The drawn points of a series; a missing value or an unplaced point has no anchor. */
 function anchors(points: readonly { x: number; y: number }[], days: number): LabelAnchor[] {
   return Array.from({ length: days }, (_, day) => {
     const point = points[day];
@@ -282,10 +254,6 @@ function anchors(points: readonly { x: number; y: number }[], days: number): Lab
   });
 }
 
-/**
- * Writes each day's high above its point and low below it in the series' text colours, after the
- * lines and before the tooltip. Placement and thinning are decided by `temperatureLabels`.
- */
 function temperatureLabelPlugin(input: ForecastChartInput): Plugin<'line' | 'bar'> {
   const { days, style } = input;
   const maximumText = days.map((day) => temperatureText(day.maximum, input));

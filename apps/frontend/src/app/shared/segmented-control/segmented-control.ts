@@ -17,20 +17,11 @@ import { NgIcon } from '@ng-icons/core';
 
 export interface SegmentOption<T extends string | number> {
   value: T;
-  /** Visible text, or the accessible name and tooltip when an icon is shown instead. */
   label: string;
-  /** Registered ng-icons name; the consumer provides the icon. */
   icon?: string;
-  /** Shown but not selectable, for example while its data is unavailable. */
   disabled?: boolean;
 }
 
-/**
- * Native radio group with a sliding indicator. Only the selected segment has a surface; the others
- * are transparent text or icons. The default variant uses equal segments; the
- * scrollable variant sizes segments to their labels, scrolls horizontally and measures the
- * indicator from the selected segment.
- */
 @Component({
   selector: 'app-segmented-control',
   imports: [NgIcon],
@@ -100,7 +91,6 @@ export class SegmentedControl<T extends string | number> {
     });
   }
 
-  /** Marks clipped ends so CSS can fade them, signalling more options without a scrollbar. */
   private updateEdges(track: HTMLElement): void {
     const end = track.scrollWidth - track.clientWidth - track.scrollLeft;
 

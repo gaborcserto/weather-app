@@ -47,7 +47,6 @@ const respondWith =
       sources: ids.map((sourceId) => ({ sourceId, status: 'available' as const, freshness })),
     });
 
-/** Gateway stand-in; replace a handler to simulate failures. */
 const api = {
   sources: vi.fn((): Observable<NewsSourceCatalog> => of({ sources: [...catalog] })),
   articles: vi.fn(respondWith(articles)),
@@ -314,7 +313,6 @@ describe('news images', () => {
   const titles = (element: HTMLElement) =>
     [...element.querySelectorAll('h3 a')].map((link) => link.firstChild?.textContent);
 
-  /** Loading strategy per card, in document order; null for a text-only card. */
   const loading = (element: HTMLElement) =>
     [...element.querySelectorAll('article')].map((card) => {
       const image = card.querySelector('img');

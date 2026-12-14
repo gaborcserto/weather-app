@@ -375,7 +375,6 @@ describe('Holidays HTTP to Calendar TCP', () => {
 
     const unsupported = await get('/api/v1/calendar/day?date=2032-01-01&countryCode=ZZ');
 
-    // Hungarian name days do not depend on the location's country; only holidays do.
     expect(await unsupported.json()).toMatchObject({
       countryCode: 'ZZ',
       namedays: { status: 'available' },

@@ -1,9 +1,5 @@
-/*
- * A static, restrained weather tint behind a favorite card. The scene palette colours arrive as
- * custom properties and only tint the theme's card surface (`--atmosphere-tint` per theme), so the
- * theme's text keeps AA contrast on every palette; details use `--atmosphere-highlight` and a faint
- * ink of the theme text. Deliberately no hills, horizon, sun, moon, parallax or animation.
- */
+// Palette colours only tint the theme's card surface, so the theme text keeps AA contrast on every
+// palette.
 :host {
   position: absolute;
   z-index: -1;
@@ -30,11 +26,7 @@ svg {
   right: 0.5rem;
   width: 70%;
 }
-/*
- * One small, whole cloud at the top edge, above the condition icon and clear of the text. It stays
- * faint so the foreground icon, not the backdrop, states the weather. A host whose corner holds
- * controls hides it with `--atmosphere-cloud-display: none`.
- */
+// Stays faint so the foreground icon, not the backdrop, states the weather.
 .cloud {
   display: var(--atmosphere-cloud-display, block);
   top: 0.25rem;
@@ -48,10 +40,6 @@ svg {
 .small {
   width: 3rem;
 }
-/*
- * Rain: a few still streaks; snow: scattered dots; fog: two soft bands. They sit between the text
- * and the condition icon, fading out towards both, so neither competes with the backdrop.
- */
 :host(.atmosphere-rain)::before,
 :host(.atmosphere-storm)::before,
 :host(.atmosphere-snow)::before,

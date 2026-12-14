@@ -21,7 +21,6 @@ export interface NormalizeWeatherInput {
   unitSystem?: UnitSystem;
 }
 
-/** The forecast-derived sections; air quality is normalized separately from its own response. */
 export type ForecastWeather = Omit<WeatherResponse, 'airQuality'>;
 
 export class InvalidWeatherDataError extends Error {}
@@ -203,6 +202,16 @@ export function createFreshness(input: Pick<NormalizeWeatherInput, 'retrievedAt'
   };
 }
 
+function validMeasurement(value: unknown, min: number, max: number, integer = false): boolean {
+  return (
+    typeof value === 'number' &&
+    Number.isFinite(value) &&
+    value >= min &&
+    value <= max &&
+    (!integer || Number.isInteger(value))
+  );
+}
+
 function validateCurrent(value: unknown, hourly: unknown): Record<string, unknown> {
   if (!value || typeof value !== 'object' || Array.isArray(value)) {
     throw new InvalidWeatherDataError('Invalid current weather');
@@ -234,13 +243,7 @@ function validateCurrent(value: unknown, hourly: unknown): Record<string, unknow
       continue;
     }
 
-    if (
-      typeof item !== 'number' ||
-      !Number.isFinite(item) ||
-      item < min ||
-      item > max ||
-      ((field === 'weather_code' || field === 'is_day') && !Number.isInteger(item))
-    ) {
+    if (!validMeasurement(item, min, max, field === 'weather_code' || field === 'is_day')) {
       throw new InvalidWeatherDataError('Invalid current measurement');
     }
   }
@@ -266,9 +269,7 @@ function validateCurrent(value: unknown, hourly: unknown): Record<string, unknow
       !values.every(
         (item) =>
           item === null ||
-          (typeof item === 'number' &&
-            Number.isFinite(item) &&
-            (field === 'dew_point_2m' || item >= 0)),
+          validMeasurement(item, field === 'dew_point_2m' ? -Infinity : 0, Infinity),
       )
     ) {
       throw new InvalidWeatherDataError('Invalid hourly measurement');
@@ -349,13 +350,7 @@ function normalizeDaily(value: unknown, offset: unknown): DailyForecast[] {
       !Array.isArray(values) ||
       values.length !== dates.length ||
       !values.every(
-        (item) =>
-          item === null ||
-          (typeof item === 'number' &&
-            Number.isFinite(item) &&
-            item >= min &&
-            item <= max &&
-            (field !== 'weather_code' || Number.isInteger(item))),
+        (item) => item === null || validMeasurement(item, min, max, field === 'weather_code'),
       )
     ) {
       throw new InvalidWeatherDataError('Invalid daily measurement');
@@ -403,16 +398,10 @@ function normalizeDaily(value: unknown, offset: unknown): DailyForecast[] {
   });
 }
 
-/** An hourly value describes its own hour until the next hourly time. */
 const HOUR_SECONDS = 3600;
 
-/**
- * The hourly value for the hour containing the current observation. Hourly values are
- * instantaneous at their (absolute, zone-independent) time, while current conditions are reported
- * on a 15-minute grid, so an observation at :15, :30 or :45 takes the value of the latest hourly
- * time at or before it, never one an hour or more older and never a later one. Nothing is
- * interpolated; a missing value for that hour stays missing.
- */
+// Current conditions use a 15-minute grid while hourly values are instantaneous, so an observation
+// takes the latest hourly value at or before it within the same hour. Nothing is interpolated.
 function hourlyAtCurrent(hourly: unknown, field: string, current: number | null): number | null {
   if (current === null) {
     return null;

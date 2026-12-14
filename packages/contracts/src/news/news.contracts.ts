@@ -1,6 +1,5 @@
 ﻿import type { DataFreshness } from '../common/freshness.contracts';
 
-/** Application grouping configured for the current market. */
 export const NEWS_SOURCE_REGIONS = ['domestic', 'european', 'global'] as const;
 export type NewsSourceRegion = (typeof NEWS_SOURCE_REGIONS)[number];
 
@@ -12,15 +11,11 @@ export interface NewsSource {
   readonly region: NewsSourceRegion;
 }
 
-/** Only sources enabled by configuration appear in the catalog. */
 export interface NewsSourceCatalog {
   readonly sources: readonly NewsSource[];
 }
 
-/**
- * Display metadata for an article's feed image. Present only for sources the News service's image
- * policy lets display images; the browser loads it directly from the publisher's host.
- */
+// The browser loads it directly from the publisher's host.
 export interface NewsArticleImage {
   /** Absolute HTTPS URL on a host the source's configuration allows. */
   readonly url: string;
@@ -68,7 +63,6 @@ export type NewsSourceOutcome =
       readonly reason: NewsUnavailableReason;
     };
 
-/** A response can contain available and unavailable sources, including all unavailable. */
 export interface NewsResponse {
   readonly articles: readonly NewsArticle[];
   readonly sources: readonly NewsSourceOutcome[];

@@ -191,7 +191,6 @@ describe('scrollable segmented control', () => {
         throw new Error('Expected an observed track with two segments');
       }
 
-      // The filter wrapped onto a narrower row, so the selected label now ends past the view.
       setGeometry(track, { clientWidth: 120, scrollLeft: 0, scrollWidth: 300 });
       setGeometry(target, { offsetLeft: 60, offsetWidth: 200 });
       resized();

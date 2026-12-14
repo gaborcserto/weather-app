@@ -42,7 +42,6 @@ export interface PresentationContext {
   readonly text: Messages;
 }
 
-/** The local date in words, machine-readable as the zone's calendar date; null for a bad zone. */
 function dateReading(instant: number, timeZone: string, language: Language): TimeReading | null {
   const datetime = localDate(instant, timeZone);
 
@@ -64,7 +63,6 @@ function dateReading(instant: number, timeZone: string, language: Language): Tim
   }
 }
 
-/** The forecast day matching the location's local date, which carries today's extremes and sun times. */
 function today(weather: WeatherResponse, date: string | null): DailyForecast | null {
   const forecast = weather.forecast;
 
@@ -91,7 +89,6 @@ function holidayNames(calendar: DailyCalendarResponse | null, language: Language
   });
 }
 
-/** Primary name-day names for the calendar's date; undefined when unavailable or empty. */
 function nameDays(calendar: DailyCalendarResponse | null): string | undefined {
   if (!calendar?.date || calendar.namedays.status !== 'available') {
     return undefined;
@@ -105,10 +102,8 @@ type ConditionView = Pick<
   'condition' | 'icon' | 'scene' | 'particles' | 'intensity' | 'night'
 >;
 
-/** Dawn and dusk extend this far either side of sunrise and sunset. */
 const TWILIGHT_WINDOW_MS = 45 * 60_000;
 
-/** The observed condition's label, icon and scene; neutral values when it is unknown. */
 function conditionView(info: WeatherConditionInfo | null, text: Messages): ConditionView {
   if (!info) {
     return {
@@ -131,17 +126,12 @@ function conditionView(info: WeatherConditionInfo | null, text: Messages): Condi
   };
 }
 
-/** Whether now lies within the dawn or dusk window of today's reported sun times. */
 function isTwilight(day: DailyForecast | null, now: number): boolean {
   return [day?.sunrise, day?.sunset].some(
     (instant) => instant != null && Math.abs(now - Date.parse(instant)) <= TWILIGHT_WINDOW_MS,
   );
 }
 
-/**
- * Builds the hero and measurement presentation. Missing measurements are null or unavailable
- * rather than estimated, and the location's own time zone drives every date and time.
- */
 export function currentWeatherView(
   location: LocalizedLocationDetails,
   weather: WeatherResponse,

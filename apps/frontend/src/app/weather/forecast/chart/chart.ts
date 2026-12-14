@@ -31,7 +31,6 @@ import {
   svgDataUrl,
 } from './forecast-icon-clouds';
 
-/** Fraction digits of every value the chart and its table show. */
 const FRACTION_DIGITS = 1;
 
 @Component({
@@ -60,10 +59,6 @@ export class ForecastChart {
     }),
   );
 
-  /**
-   * The table's measurement cells for each day: maximum, minimum, precipitation and its chance.
-   * A null cell is unavailable and never estimated.
-   */
   readonly tableRows = computed(() => {
     const unitSymbol = this.unitSymbol();
 
@@ -86,9 +81,7 @@ export class ForecastChart {
   private readonly numbers = computed(
     () => new Intl.NumberFormat(this.locale.language(), { maximumFractionDigits: FRACTION_DIGITS }),
   );
-  /** One image per icon and cloud palette, loaded once and shared by every redraw. */
   private readonly icons = new Map<string, HTMLImageElement>();
-  /** Icon SVG text, fetched once per icon for recolouring; null when it could not be read. */
   private readonly sources = new Map<string, Promise<string | null>>();
   private chart: Chart<'line' | 'bar'> | null = null;
 
@@ -118,21 +111,18 @@ export class ForecastChart {
     destroyRef.onDestroy(() => this.chart?.destroy());
   }
 
-  /** Localized value with its unit, or the unavailable label; never an estimate. */
   value(value: number | null, suffix: string): string {
     return value === null
       ? this.locale.text().notAvailable
       : `${this.numbers().format(value)}${suffix}`;
   }
 
-  /** The localized value with its unit and its machine-readable form; null when unavailable. */
   private reading(value: number | null, suffix: string): NumberReading | null {
     return value === null
       ? null
       : { text: this.value(value, suffix), value: machineNumber(value, FRACTION_DIGITS) };
   }
 
-  /** Redraws on data, measure, unit, language, theme or colour scheme changes. */
   private draw(library: typeof Chart): void {
     const days = this.data();
     const numbers = this.numbers();
@@ -154,7 +144,6 @@ export class ForecastChart {
     });
   }
 
-  /** Canvas colours and text follow the theme and the user's text size and motion settings. */
   private style(): ChartStyle {
     this.theme.preference();
     this.systemScheme();
@@ -179,7 +168,6 @@ export class ForecastChart {
     };
   }
 
-  /** Light-theme cloud colours for the icons; null keeps the Meteocons colours (dark theme). */
   private cloudPalette(): CloudPalette | null {
     this.theme.preference();
     this.systemScheme();
@@ -188,7 +176,6 @@ export class ForecastChart {
     return cloudPalette((name) => style.getPropertyValue(name));
   }
 
-  /** The icon as bundled, or recoloured from its SVG text; the bundled file is the fallback. */
   private icon(path: string, palette: CloudPalette | null): HTMLImageElement {
     const key = palette ? `${path} ${paletteKey(palette)}` : path;
     let image = this.icons.get(key);

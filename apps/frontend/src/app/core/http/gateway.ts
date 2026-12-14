@@ -29,10 +29,6 @@ export const GATEWAY_TIMEOUT_MS = 15_000;
 
 export type QueryParams = Readonly<Record<string, string | number>>;
 
-/**
- * Typed access to the REST Gateway. Every response is decoded at runtime and every error is mapped
- * to an ApiFailure, so feature clients never see raw HTTP errors or unvalidated data.
- */
 @Injectable({ providedIn: 'root' })
 export class Gateway {
   private readonly http = inject(HttpClient);
@@ -65,7 +61,6 @@ export class Gateway {
   }
 }
 
-/** Attaches a correlation identifier the Gateway propagates to logs and error envelopes. */
 export const correlationInterceptor: HttpInterceptorFn = (request, next) => {
   const baseUrl = inject(API_BASE_URL);
 
@@ -81,7 +76,6 @@ export const correlationInterceptor: HttpInterceptorFn = (request, next) => {
   return next(request.clone({ setHeaders: { 'x-request-id': crypto.randomUUID() } }));
 };
 
-/** Extra interceptors run after correlation; browser fixtures use one to stand in for the Gateway. */
 export function provideGateway(...interceptors: HttpInterceptorFn[]): EnvironmentProviders {
   return makeEnvironmentProviders([
     provideHttpClient(withInterceptors([correlationInterceptor, ...interceptors])),

@@ -29,10 +29,6 @@
   overflow-x: auto;
   border-radius: 0.5rem;
 }
-/*
- * Both periods keep about 3.3rem per day, the width a localized date label needs; a narrower
- * panel scrolls the chart inside its own track instead of overlapping the labels.
- */
 .canvas {
   position: relative;
   height: max(15rem, 240px);
@@ -48,7 +44,6 @@
 .table-scroll:focus-visible {
   outline-offset: -3px;
 }
-/* The whole row toggles; the chevron at its end turns to show the state. */
 summary {
   display: inline-flex;
   align-items: center;
@@ -74,13 +69,9 @@ summary::-webkit-details-marker {
 .table[open] .chevron {
   rotate: 180deg;
 }
-/*
- * The panel animates between zero and its content height. interpolate-size lets the height reach
- * 'auto', so 7 and 14 days both fit without a fixed maximum; browsers without it open instantly.
- * content-visibility switches discretely at the end of closing, so the content stays visible while
- * it collapses and is then hidden from focus and assistive technology again. Reversing mid-way
- * starts from the current height, so rapid toggling never jumps.
- */
+// interpolate-size lets the height animate to auto; browsers without it open instantly.
+// content-visibility switches at the end of closing, so content stays visible while collapsing and
+// is then hidden from focus and assistive technology.
 .table {
   interpolate-size: allow-keywords;
 }

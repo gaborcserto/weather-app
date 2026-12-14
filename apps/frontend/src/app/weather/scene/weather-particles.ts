@@ -1,6 +1,5 @@
 import type { PrecipitationIntensity } from '@weather-news/contracts';
 
-/** Particle families drawn over the scene; each condition maps to at most one. */
 export type ParticleStyle = 'drizzle' | 'rain' | 'snow';
 
 export interface Particle {
@@ -20,7 +19,6 @@ export interface ParticleField {
   readonly particles: Particle[];
   readonly width: number;
   readonly height: number;
-  /** Horizontal travel per unit of fall, from the observed wind. */
   readonly slant: number;
 }
 
@@ -33,10 +31,7 @@ interface Profile {
   readonly lineWidth: number;
 }
 
-/**
- * Drizzle is short and faint; rain grows longer, denser and faster with its reported intensity.
- * Ungraded rain (such as thunderstorms) uses the moderate profile unless it is reported as heavy.
- */
+// Ungraded rain (such as thunderstorms) uses the moderate profile unless it is reported as heavy.
 const RAIN_PROFILES: Readonly<Record<PrecipitationIntensity, Profile>> = {
   light: {
     density: 0.00011,
@@ -89,9 +84,7 @@ const SNOW_PROFILES: Readonly<Record<PrecipitationIntensity, Profile>> = {
 
 /** Upper bound regardless of scene size, to keep each frame cheap on large screens. */
 export const MAX_PARTICLES = 240;
-/** Particles travel this far horizontally per unit of fall at the strongest drift. */
 const MAX_SLANT = 0.35;
-/** Wind speed in km/h at which particles reach the strongest drift. */
 const FULL_DRIFT_WIND_KMH = 50;
 
 export function particleProfile(
@@ -105,10 +98,7 @@ export function particleProfile(
   return (style === 'snow' ? SNOW_PROFILES : RAIN_PROFILES)[intensity ?? 'moderate'];
 }
 
-/**
- * East–west drift from a meteorological wind direction (the bearing it blows from) and speed: −1 is
- * full drift towards the west, 1 towards the east. Missing wind means no drift.
- */
+// −1 is full drift towards the west, 1 towards the east; missing wind means no drift.
 export function windDrift(speedKmh: number | null, fromDegrees: number | null): number {
   if (speedKmh === null || fromDegrees === null || speedKmh <= 0) {
     return 0;
@@ -167,7 +157,6 @@ export function createParticleField(
   return { style, particles, width: size.width, height: size.height, slant: drift * MAX_SLANT };
 }
 
-/** Advances every particle by the elapsed seconds, wrapping around the scene edges. */
 export function stepParticleField(field: ParticleField, seconds: number, time: number): void {
   const { width, height, slant } = field;
   const margin = 30;
@@ -191,7 +180,6 @@ export function stepParticleField(field: ParticleField, seconds: number, time: n
   }
 }
 
-/** Draws softly ending streaks for rain and round flakes for snow in the given colour. */
 export function drawParticleField(
   context: CanvasRenderingContext2D,
   field: ParticleField,

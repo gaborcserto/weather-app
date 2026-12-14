@@ -8,7 +8,6 @@ import type { NewsSourceRegion, NewsUnavailableReason } from '@weather-news/cont
  */
 
 export const GEOCODING_RESULT_LIMIT = 10;
-/** Query length bounds in Unicode code points, enforced by the contract's request validation. */
 export const GEOCODING_QUERY_MIN_LENGTH = 3;
 export const GEOCODING_QUERY_MAX_LENGTH = 100;
 

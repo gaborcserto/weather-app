@@ -113,7 +113,6 @@ describe('forecast chart configuration', () => {
 
 type Point = { readonly x: number; readonly y: number };
 
-/** Runs the label plugin against a recorded canvas with the given point positions. */
 function drawLabels(
   configuration: ReturnType<typeof configure>,
   points: readonly (readonly Point[])[],
@@ -137,13 +136,11 @@ function drawLabels(
     getDatasetMeta: (index: number) => ({ data: points[index] ?? [] }),
   };
 
-  // The plugin reads only the canvas, plot area and point positions of this stand-in chart.
   (plugin?.afterDatasetsDraw as ((chart: unknown) => void) | undefined)?.(chart);
 
   return drawn;
 }
 
-/** Fourteen days with temperatures below zero, their points evenly spaced across `width`. */
 function fortnight(width: number) {
   const column = width / 14;
   const forecast: ForecastDay[] = Array.from({ length: 14 }, (_, index) => ({
@@ -221,7 +218,6 @@ describe('temperature value labels', () => {
   });
 });
 
-/** Runs the tooltip shadow plugin against a recorded canvas at the given device pixel ratio. */
 function drawTooltipShadow(configuration: ReturnType<typeof configure>, opacity: number) {
   const plugin = configuration.plugins?.find(({ id }) => id === 'forecastTooltipShadow');
   const drawn: Record<string, unknown>[] = [];
@@ -249,7 +245,6 @@ function drawTooltipShadow(configuration: ReturnType<typeof configure>, opacity:
   };
   const tooltip = { opacity, x: 10, y: 20, width: 120, height: 48 };
 
-  // The plugin reads only the canvas, pixel ratio and tooltip box of this stand-in chart.
   (plugin?.beforeTooltipDraw as ((chart: unknown, args: unknown) => void) | undefined)?.(
     { ctx, currentDevicePixelRatio: 2 },
     { tooltip },

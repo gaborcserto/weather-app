@@ -41,11 +41,8 @@ export class GeocodingCache {
     return value;
   }
 
-  /**
-   * Loads and caches fresh locations. After a recoverable provider failure, retained positive
-   * results are returned as stale with their original timestamps; otherwise the failure is
-   * rethrown, and failures are never cached as empty results.
-   */
+  // After a recoverable provider failure, retained positive results are returned stale; failures
+  // are never cached as empty results.
   async refresh(
     key: string,
     load: () => Promise<GeocodingLocation[]>,

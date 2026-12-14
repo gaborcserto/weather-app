@@ -17,11 +17,7 @@ export class DailyCalendarService {
     private readonly holidays: HolidaysService,
   ) {}
 
-  /**
-   * The day's calendar for the selected location's local date. Hungarian name days are shown for
-   * every location, so they are looked up for the date alone; only public holidays follow the
-   * location's country.
-   */
+  /** Name days are Hungarian everywhere; only public holidays follow the location's country. */
   async lookup(input: unknown): Promise<DailyCalendarResponse> {
     const request = validateDailyCalendarRequest(input);
 

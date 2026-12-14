@@ -46,7 +46,6 @@ type Failure = (error: GeolocationPositionError) => void;
 interface Device {
   readonly watchPosition: ReturnType<typeof vi.fn<Geolocation['watchPosition']>>;
   readonly clearWatch: ReturnType<typeof vi.fn<Geolocation['clearWatch']>>;
-  /** Answers the latest watch, as the browser would once the user and the device respond. */
   succeed(latitude: number, longitude: number): void;
   fail(code: number): void;
 }
@@ -115,7 +114,6 @@ function setup() {
 const isReverse = (request: { url: string }): boolean =>
   request.url === '/api/v1/geocoding/reverse';
 
-/** Lets settled promises and synchronous observable work run. */
 async function flushMicrotasks(): Promise<void> {
   await vi.advanceTimersByTimeAsync(0);
 }
@@ -173,7 +171,6 @@ describe('CurrentLocation', () => {
       }),
     });
     expect(service.pending()).toBe(false);
-    // One reading only: the watch ends with the first answer.
     expect(device.clearWatch).toHaveBeenCalledWith(1);
   });
 
@@ -343,7 +340,6 @@ describe('CurrentLocation', () => {
     expect(service.pending()).toBe(false);
     expect(device.clearWatch).toHaveBeenCalledWith(1);
 
-    // A late answer from the browser changes nothing.
     device.succeed(47.5, 19.04);
     await flushMicrotasks();
     http.expectNone(isReverse);

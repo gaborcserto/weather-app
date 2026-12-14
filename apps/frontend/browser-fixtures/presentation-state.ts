@@ -227,7 +227,6 @@ function batchItem(city: FixtureCity, location: SavedLocation): WeatherBatchItem
   return { status: 'available', data: summary };
 }
 
-/** Answers a batch request for fixture favorites by coordinates; other locations are unavailable. */
 export function fixtureBatch(requested: readonly { latitude: number; longitude: number }[]): {
   results: WeatherBatchItem[];
 } {
@@ -255,7 +254,6 @@ function seedFavorites(params: URLSearchParams): void {
   }
 }
 
-/** The fixture source registry, served by the Gateway stand-in. */
 export function fixtureNewsCatalog(): { sources: NewsSource[] } {
   return { sources: [...SOURCES] };
 }
@@ -271,7 +269,6 @@ export function newsImageMode(value: string | null): NewsImageMode {
   return value === 'none' || value === 'broken' ? value : 'mixed';
 }
 
-/** Local stand-ins for publisher images, served only by the fixtures build. */
 function fixtureImage(mode: NewsImageMode, index: number): NewsArticleImage | undefined {
   const origin = globalThis.location.origin;
   const missing = { url: `${origin}/fixture-images/missing.svg`, width: 1600, height: 900 };

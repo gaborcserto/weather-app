@@ -3,12 +3,8 @@ import { NavigationError, RedirectCommand, Router } from '@angular/router';
 
 import { Connectivity } from './connectivity';
 
-/**
- * A route that cannot load (typically a lazy chunk while offline or after a new deployment) shows
- * the matching error page. The address bar keeps the requested URL, which the error page's Try
- * again reloads (a plain browser reload restores the error page from the history state instead).
- * Error details are not displayed; the default handler still reports them to the console.
- */
+// Try again reloads the requested URL kept in the address bar; a plain reload would restore the
+// error page from history state.
 export function navigationErrorRedirect(error: NavigationError): RedirectCommand | undefined {
   const router = inject(Router);
 

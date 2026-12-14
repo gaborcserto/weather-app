@@ -10,10 +10,8 @@ import { FAVORITES_LIMIT, FavoritesStore } from './favorites-store';
 type ToggleMotion = 'added' | 'removed' | null;
 
 /**
- * Saves or removes a location as a favorite. A saved favorite for the same settlement counts as
- * this location, so the heart is filled for it and removing removes that favorite. The label
- * states the action a press performs, and each change is announced. The store updates first; the
- * heart's short animation only follows it.
+ * A saved favorite for the same settlement counts as this location, so the heart is filled for it
+ * and removing removes that favorite. The store updates first; the heart animation follows it.
  */
 @Component({
   selector: 'app-favorite-toggle',
@@ -48,7 +46,6 @@ export class FavoriteToggle {
   readonly savedEntry = computed(() => this.store.find(this.location()));
   readonly saved = computed(() => this.savedEntry() !== undefined);
 
-  /** The place name in the active language; labels and announcements use it. */
   private readonly name = computed(
     () => localizedLocation(this.location(), this.locale.language()).name,
   );

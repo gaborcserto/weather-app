@@ -12,12 +12,8 @@ export interface NewsSourceGroup {
   readonly sources: readonly NewsSource[];
 }
 
-/**
- * Keeps three concepts apart: the catalog of sources the backend makes available, the user's
- * enabled-source preference, and the active presentation filter. The preference is ordered by
- * selection: enabling appends, disabling removes without reordering the rest. Source lists keep the
- * catalog's order; the presentation filter follows the selection order.
- */
+// The preference is ordered by selection; source lists keep the catalog order, while the
+// presentation filter follows the selection order.
 @Injectable({ providedIn: 'root' })
 export class NewsSources {
   private readonly catalogState = signal<readonly NewsSource[]>([]);
@@ -25,14 +21,11 @@ export class NewsSources {
   private readonly filterState = signal<NewsFilter>('all');
 
   readonly catalog = this.catalogState.asReadonly();
-  /**
-   * Stored preference in selection order; may contain IDs the current catalog no longer offers,
-   * which are kept so a temporarily missing source returns in its place.
-   */
+  // Keeps IDs the current catalog no longer offers, so a temporarily missing source returns in its
+  // place.
   readonly enabledIds = this.enabledState.asReadonly();
   readonly limit = NEWS_SOURCE_SELECTION_LIMIT;
 
-  /** Enabled sources that are actually available, in selection order. */
   readonly enabledSources = computed(() => {
     const available = new Map(this.catalogState().map((source) => [source.id, source]));
 
@@ -48,7 +41,6 @@ export class NewsSources {
     })).filter((group) => group.sources.length > 0),
   );
 
-  /** The filter resolved against the enabled sources; null when nothing is enabled. */
   readonly activeFilter = computed<NewsFilter | null>(() => {
     const sources = this.enabledSources();
     const requested = this.filterState();
@@ -72,7 +64,6 @@ export class NewsSources {
     this.catalogState.set(sources);
   }
 
-  /** Enables an available source within the selection limit, or disables any source. */
   setEnabled(id: string, enabled: boolean): void {
     if (!enabled) {
       this.enabledState.update((ids) => ids.filter((existing) => existing !== id));
@@ -87,7 +78,6 @@ export class NewsSources {
     }
   }
 
-  /** Restores a stored preference; reconciliation with the catalog happens in enabledSources. */
   restoreEnabled(ids: readonly string[]): void {
     this.enabledState.set(
       [...new Set(ids)]

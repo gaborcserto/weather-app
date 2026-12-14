@@ -2,13 +2,8 @@ import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 
 import { LanguageService } from '../language.service';
 
-/** OpenStreetMap's copyright and licence page, the link its attribution guidelines recommend. */
 export const OSM_COPYRIGHT_URL = 'https://www.openstreetmap.org/copyright';
 
-/**
- * Credits OpenStreetMap (ODbL) where place names named from the device position are shown; the
- * reverse-geocoding provider derives those names from OpenStreetMap data.
- */
 @Component({
   selector: 'app-place-attribution',
   changeDetection: ChangeDetectionStrategy.OnPush,

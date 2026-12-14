@@ -53,7 +53,6 @@ function validFeedUrl(value: unknown): boolean {
   }
 }
 
-/** A lowercase DNS hostname with at least one dot, no port and no trailing dot. */
 function validHostname(host: unknown): boolean {
   if (typeof host !== 'string' || !/^[a-z0-9.-]+$/.test(host)) {
     return false;
@@ -86,7 +85,6 @@ function validRedirectHosts(hosts: readonly string[] | undefined): boolean {
   return hosts === undefined || validHostList(hosts);
 }
 
-/** Image extraction needs a known strategy and at least one exact image host. */
 function validImages(images: NewsImageConfiguration | undefined): boolean {
   if (images === undefined) {
     return true;

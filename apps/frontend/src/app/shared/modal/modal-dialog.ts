@@ -21,13 +21,8 @@ export const MODAL_EXIT_MS = 180;
 
 let nextId = 0;
 
-/**
- * A compact, centred modal on the native `<dialog>`: the page behind it is inert, focus moves in
- * on opening, stays inside and returns to the previously focused control on closing. It never
- * closes by itself: Escape and the close button ask the owner through `dismiss`, and the owner
- * closes it by setting `open` to false. Content and actions are projected; an `[icon]` slot sits
- * above the title. The control marked `autofocus` receives focus first.
- */
+// It never closes by itself: Escape and the close button ask the owner through `dismiss`, and the
+// owner closes it by setting `open` to false.
 @Component({
   selector: 'app-modal-dialog',
   imports: [NgIcon],
@@ -41,7 +36,6 @@ export class ModalDialog {
   readonly heading = input.required<string>();
   readonly description = input.required<string>();
   readonly closeLabel = input.required<string>();
-  /** `alertdialog` for messages that interrupt the user, such as errors. */
   readonly role = input<'dialog' | 'alertdialog'>('dialog');
   readonly dismiss = output<void>();
 
@@ -76,7 +70,6 @@ export class ModalDialog {
     });
   }
 
-  /** Escape: the owner decides; the dialog stays until `open` turns false. */
   cancel(event: Event): void {
     event.preventDefault();
     this.dismiss.emit();
@@ -140,7 +133,6 @@ export class ModalDialog {
     return dialog.querySelector<HTMLElement>('[autofocus]') ?? tabStops(dialog)[0] ?? dialog;
   }
 
-  /** Unlocks the page and returns focus once, whichever way the dialog closed. */
   private release(): void {
     this.restoreScroll?.();
     this.restoreScroll = undefined;

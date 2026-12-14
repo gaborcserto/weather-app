@@ -34,7 +34,6 @@ export interface WeatherConditionInfo {
   isDay: boolean | null;
 }
 
-/** One hourly mean sea-level pressure value reported by the provider's weather model. */
 export interface PressureSample {
   /** ISO 8601 UTC instant the value applies to. */
   time: string;
@@ -47,13 +46,9 @@ export interface CurrentWeather {
   apparentTemperature: number | null;
   relativeHumidityPercent: number | null;
   dewPoint: number | null;
-  /** Mean sea-level pressure at observedAt. */
   pressure: number | null;
-  /**
-   * Hourly mean sea-level pressure, the same measurement as `pressure`, for the six hours before
-   * and including the last full hour at or before observedAt, oldest first. Hours the provider does
-   * not report are omitted, so the list may have gaps or be empty.
-   */
+  // The six hours before and including the last full hour at or before observedAt, oldest first;
+  // unreported hours are omitted.
   pressureHistory: PressureSample[];
   windSpeed: number | null;
   windDirectionDegrees: number | null;
@@ -61,7 +56,6 @@ export interface CurrentWeather {
   cloudCoverPercent: number | null;
   /** Total accumulated during the interval ending at observedAt. */
   precipitation: number | null;
-  /** Duration of the precipitation accumulation, or null when precipitation is unavailable. */
   precipitationIntervalSeconds: number | null;
   visibility: number | null;
   /** UV index at observedAt; the daily maximum is DailyForecast.maximumUvIndex. */
@@ -70,11 +64,7 @@ export interface CurrentWeather {
   observedAt: string;
 }
 
-/**
- * Modelled near-surface air quality. The index uses the European Air Quality Index scale (bands of
- * 20 from 0; values above 100 are extremely poor); concentrations use the profile's concentration
- * unit.
- */
+// European Air Quality Index scale; concentrations use the profile's concentration unit.
 export interface AirQuality {
   europeanAqi: number | null;
   pm2_5: number | null;
@@ -85,16 +75,13 @@ export interface AirQuality {
 }
 
 export interface DailyForecast {
-  /** Calendar date labeling the aggregation interval. */
   date: string;
   /** Inclusive start and exclusive end of the aggregation as UTC instants. */
   aggregationStart: string;
   aggregationEnd: string;
   minimumTemperature: number | null;
   maximumTemperature: number | null;
-  /** Total precipitation for the forecast day. */
   precipitation: number | null;
-  /** Maximum of the day's hourly precipitation probabilities. */
   maximumHourlyPrecipitationProbabilityPercent: number | null;
   weather: WeatherConditionInfo;
   /** Absolute instants in ISO 8601 UTC. */

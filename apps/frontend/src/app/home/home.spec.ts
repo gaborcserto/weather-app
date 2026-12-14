@@ -173,7 +173,6 @@ beforeEach(() => {
         provide: NewsApi,
         useValue: {
           sources: () => of({ sources: [exampleSource] }),
-          // The dashboard shows only headlines with an image.
           articles: () =>
             of({
               articles: [

@@ -18,7 +18,6 @@ const tokens: Readonly<Record<string, string>> = {
   '--color-forecast-icon-back-cloud-bottom': '#555555 ',
 };
 
-/** The colour attributes of the bundled overcast icon: a back cloud behind the main cloud. */
 const OVERCAST = [
   '<path d="M83 48Z" fill="url(#a)" stroke="#94A3B8" stroke-miterlimit="10"/>',
   '<path d="M55 48Z" fill="url(#b)" stroke="#E6EFFC" stroke-miterlimit="10"/>',
@@ -34,7 +33,6 @@ const PARTLY_CLOUDY = [
   '<linearGradient id="b"><stop offset="0" stop-color="#fbbf24"/><stop offset="1" stop-color="#f59e0b"/></linearGradient>',
 ].join('');
 
-/** Precipitation and fog drawn below the cloud. */
 const PRECIPITATION =
   '<path stroke="#2885C7"/><path fill="#86C3DB"/><path stroke="#E2E8F0"/><stop stop-color="#F7B23B"/>';
 

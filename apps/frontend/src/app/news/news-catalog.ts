@@ -18,11 +18,7 @@ import { NewsSources } from './news-sources';
 
 export type NewsCatalogStatus = 'idle' | 'loading' | 'ready' | 'error';
 
-/**
- * Loads the backend source registry into NewsSources, once, when news is in use: a source is
- * followed, or a source list is shown. Without either, no news request is made. A failed load
- * keeps any earlier catalog and can be retried.
- */
+// Loads only when news is in use: a source is followed or a source list is shown.
 @Injectable({ providedIn: 'root' })
 export class NewsCatalog {
   private readonly api = inject(NewsApi);
@@ -54,7 +50,6 @@ export class NewsCatalog {
     { initialValue: 'idle' as NewsCatalogStatus },
   );
 
-  /** Called by views that list sources, so the catalog loads even before any are followed. */
   require(): void {
     this.shown.set(true);
   }

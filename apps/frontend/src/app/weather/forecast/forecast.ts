@@ -19,7 +19,6 @@ import { ForecastDay, ForecastMeasure } from './forecast.types';
 export class Forecast {
   readonly locale = inject(LanguageService);
   readonly state = input<'loading' | 'empty' | 'error'>('empty');
-  /** Temperature unit label for the data table, such as "°C". */
   readonly unitSymbol = input('°C');
   readonly forecast = input<readonly ForecastDay[]>([]);
   readonly days = signal(7);

@@ -39,7 +39,6 @@ export type DashboardWeatherState =
       readonly location: SavedLocation;
       readonly weather: WeatherResponse;
       readonly refreshing: boolean;
-      /** Set when the latest refresh failed; the previous valid weather stays visible. */
       readonly failure: ApiFailure | null;
     }
   | { readonly status: 'error'; readonly location: SavedLocation; readonly failure: ApiFailure };
@@ -51,7 +50,6 @@ type LoadEvent =
 
 const IDLE: DashboardWeatherState = { status: 'idle' };
 
-/** Applies one request lifecycle event; failures after a success keep the last valid weather. */
 export function reduceWeather(
   state: DashboardWeatherState,
   event: LoadEvent,
@@ -77,11 +75,7 @@ export function reduceWeather(
   }
 }
 
-/**
- * Owns the dashboard's remote weather and calendar data for the selected location. The latest
- * selection replaces earlier requests; refreshes run while the page is visible and never discard
- * valid data. Root scope keeps the data while the user visits other routes.
- */
+// The latest selection replaces earlier requests; refreshes never discard valid data.
 @Injectable({ providedIn: 'root' })
 export class DashboardWeather {
   private readonly weatherApi = inject(WeatherApi);
@@ -93,7 +87,6 @@ export class DashboardWeather {
   private readonly retries = new Subject<void>();
   /** Each successful weather load, which proves the Gateway answers again. */
   private readonly weatherLoads = new Subject<void>();
-  /** Completion time of the last successful load, used to skip refreshes of fresh data. */
   private loadedAt = 0;
 
   readonly state = toSignal(this.weatherStates(), { initialValue: IDLE });
@@ -121,7 +114,6 @@ export class DashboardWeather {
     { equal: (a, b) => a?.date === b?.date && a?.countryCode === b?.countryCode },
   );
 
-  /** Name days and holidays for the location's current local date; null when unavailable. */
   readonly calendar = toSignal(this.calendars(), { initialValue: null });
 
   retry(): void {

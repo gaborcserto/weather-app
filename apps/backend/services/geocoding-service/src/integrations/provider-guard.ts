@@ -11,7 +11,6 @@ import type { ProviderLimits } from '../config/geocoding.config';
 import { GeocodingProviderFailure } from '../geocoding/geocoding.provider';
 import { RequestSpacer, RequestSpacingError } from './request-spacer';
 
-/** Limits plus an optional minimum interval between the starts of consecutive provider requests. */
 export interface GuardLimits extends ProviderLimits {
   readonly minIntervalMs?: number;
 }
@@ -21,12 +20,7 @@ const MAX_COOLDOWN_MS = 24 * 60 * 60_000;
 /** A request needs this much of its deadline left to complete, so it never starts later than that. */
 const MIN_REQUEST_TIME_MS = 1000;
 
-/**
- * Protects one geocoding provider: bounded concurrency and queueing, optional spacing between
- * request starts, a request budget with a rate-limit cooldown, retries of transient failures
- * within a deadline, and translation of transport failures into application-owned geocoding
- * failures. Each adapter owns one guard; its limits apply to this process only.
- */
+/** Each adapter owns one guard; its limits apply to this process only. */
 export class ProviderGuard {
   private readonly limiter: ConcurrencyLimiter;
   private readonly budget: ProviderBudget;

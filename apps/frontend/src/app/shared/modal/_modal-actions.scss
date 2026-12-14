@@ -1,7 +1,7 @@
 @use '../../../styles/segment';
 
-// Buttons projected into app-modal-dialog's action row. The owner styles its own buttons, because
-// projected content keeps its owner's style scope; these mixins keep every dialog consistent.
+// Projected content keeps its owner's style scope, so owners style their own buttons with these
+// mixins.
 
 @mixin action {
   display: inline-flex;

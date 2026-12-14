@@ -5,11 +5,7 @@ import { lucideWifiOff } from '@ng-icons/lucide';
 import { weatherIconPath } from '../weather/weather-icon';
 import type { ErrorArt } from './error-states';
 
-/**
- * The decorative central artwork of an error page: a bundled Meteocons icon with an optional face
- * overlay in the icon's own 128-unit coordinates, or a Lucide symbol. The page states the meaning
- * in text, so the artwork is hidden from assistive technologies.
- */
+// Decorative: the page states the meaning in text.
 @Component({
   selector: 'app-error-illustration',
   imports: [NgIcon],

@@ -18,7 +18,6 @@ describe('supporting pages', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(routes),
-        // An empty registry: the requested source is not offered.
         { provide: NewsApi, useValue: { sources: () => of({ sources: [] }) } },
       ],
     });

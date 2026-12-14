@@ -1,7 +1,3 @@
-/**
- * Minimal runtime decoders for untrusted Gateway responses. Each reader either returns a value of
- * the declared type or throws {@link InvalidResponseError} naming the offending path.
- */
 export class InvalidResponseError extends Error {
   constructor(readonly path: string) {
     super(`Invalid response at ${path}`);
@@ -44,7 +40,6 @@ export function boolean(value: unknown, path: string): boolean {
   return value;
 }
 
-/** An ISO 8601 instant that the platform can parse. */
 export function instant(value: unknown, path: string): string {
   const text = string(value, path);
 
@@ -81,7 +76,6 @@ export function oneOf<const T extends string>(options: readonly T[]): Decoder<T>
   };
 }
 
-/** Reads a named field and decodes it, extending the path for diagnostics. */
 export function field<T>(source: UnknownRecord, name: string, decode: Decoder<T>, path: string): T {
   return decode(source[name], `${path}.${name}`);
 }
