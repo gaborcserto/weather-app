@@ -22,6 +22,8 @@
     "dev:status": "node scripts/dev-startup.mjs status",
     "prepare": "husky",
     "check:staged": "node scripts/check-staged.mjs",
+    "check:changed": "node scripts/check-changed.mjs",
+    "check:all": "npm run format:check && npm run lint && npm run typecheck && npm test && npm run build && npm run agents:validate && npm run tooling:test",
     "agents:validate": "node scripts/validate-agents.mjs",
     "tooling:test": "node --test scripts/*.test.mjs",
     "readability:staged": "node scripts/readability-staged.mjs",

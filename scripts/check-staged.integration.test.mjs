@@ -121,6 +121,7 @@ test('deleted and renamed staged paths and root configuration select required ga
     agents: true,
     tooling: true,
     filters: ['web', 'contracts'],
+    fullVerification: true,
   });
   assert.equal(selectChecks(['.agents/old.md'], packages).agents, true);
   assert.equal(selectChecks(['scripts/old.mjs'], packages).tooling, true);

@@ -42,9 +42,13 @@ npm test
 npm run build
 npm run agents:validate
 npm run tooling:test
+npm run check:changed -- --dry-run
+npm run check:all
 ```
 
 Together these form the local quality gate that CI runs. Tests use Vitest. Formatting uses Oxfmt; linting uses Oxlint and ESLint. See the [development guide](docs/development.md) for verification details, [contract organization](docs/contracts-organization.md) for service boundaries, and [framework implementation](docs/framework-implementation.md) for implementation guidance.
+
+For a human overview of agent-assisted engineering, see [agent engineering](docs/agent-engineering.md).
 
 ## Data sources and attribution
 

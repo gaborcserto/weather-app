@@ -1,52 +1,22 @@
-﻿import { execFileSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
-export function selectChecks(paths, packages) {
-  const agents = paths.some(
-    (file) =>
-      /(^|\/)AGENTS\.md$/.test(file) ||
-      /^(docs\/agent-skills\.md|\.agents\/|scripts\/validate-agents(?:\.test)?\.mjs)/.test(file),
-  );
-  const tooling = paths.some(
-    (file) => /^scripts\/.+\.(?:mjs|js|cjs)$/.test(file) || /^package(?:-lock)?\.json$/.test(file),
-  );
-  const allWorkspaces = paths.some((file) =>
-    /^(package(?:-lock)?\.json|turbo\.json|\.oxlintrc\.json|tsconfig[^/]*\.json|eslint\.config\.[^/]+|packages\/eslint-config\/)/.test(
-      file,
-    ),
-  );
-  const relevant = paths.filter(
-    (file) => /^(apps\/|packages\/)/.test(file) && !/(^|\/)AGENTS\.md$/.test(file),
-  );
-  const entries = Object.entries(packages).filter(
-    ([location, value]) => /^(apps|packages)\//.test(location) && value.name,
-  );
-  const selected = entries.filter(([location]) =>
-    relevant.some((file) => file.startsWith(location + '/')),
-  );
-  const unknown = relevant.some(
-    (file) => !entries.some(([location]) => file.startsWith(location + '/')),
-  );
-  const manifestChanged = relevant.some((file) => file.endsWith('/package.json'));
-  const workspaces = allWorkspaces || unknown || manifestChanged ? entries : selected;
+import { gitPaths, readWorkspacePackages, selectChecks } from './check-selection.mjs';
 
-  return { agents, tooling, filters: [...new Set(workspaces.map(([, value]) => value.name))] };
-}
+export { selectChecks };
 
 function run() {
-  const paths = execFileSync(
-    'git',
-    ['diff', '--cached', '--name-only', '--no-renames', '--diff-filter=ACMRD', '-z'],
-    { encoding: 'utf8' },
-  )
-    .split('\0')
-    .filter(Boolean)
-    .map((file) => file.replaceAll('\\', '/'));
-  const packages = JSON.parse(readFileSync('package-lock.json', 'utf8')).packages;
-  const { agents, tooling, filters } = selectChecks(paths, packages);
+  const paths = gitPaths([
+    'diff',
+    '--cached',
+    '--name-only',
+    '--no-renames',
+    '--diff-filter=ACMRD',
+    '-z',
+  ]);
+  const { agents, tooling, filters } = selectChecks(paths, readWorkspacePackages());
 
   if (agents) {
     execFileSync(process.execPath, ['scripts/validate-agents.mjs'], { stdio: 'inherit' });
