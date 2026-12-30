@@ -452,7 +452,7 @@ describe('LocationSearch', () => {
     expect(button.querySelector('ng-icon[name="lucideLocateFixed"]')).not.toBeNull();
   });
 
-  it('keeps the location and explains a blocked permission in a dialog without a retry loop', async () => {
+  it('keeps the location and explains a blocked permission, retrying only when the user asks', async () => {
     const harness = await setup();
     const device = stubDevice('denied');
     const selected = TestBed.inject(SelectedLocation);
@@ -470,13 +470,13 @@ describe('LocationSearch', () => {
     expect(dialog.textContent).toContain("browser's site settings");
     expect(
       [...dialog.querySelectorAll('.actions button')].map((b) => b.textContent?.trim()),
-    ).toEqual(['Close']);
+    ).toEqual(['Cancel', 'Try again']);
     expect(selected.location()).toBe(earlier);
     expect(locateButton(harness).getAttribute('aria-disabled')).toBe('false');
     expect(harness.element.querySelector('.popup')?.textContent).not.toContain('blocked');
     harness.http.expectNone(isReverse);
 
-    dialogButton(harness, 'Close').click();
+    dialogButton(harness, 'Cancel').click();
     await stable(harness.fixture);
 
     expect(dialog.open).toBe(false);

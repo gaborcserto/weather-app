@@ -220,6 +220,7 @@ describe('CurrentLocation', () => {
   it.each<[string, PermissionState | undefined, string]>([
     ['a blocked permission', 'denied', 'denied'],
     ['a prompt closed without a decision', 'prompt', 'dismissed'],
+    ['a device refusal while the site is allowed', 'granted', 'unavailable'],
     ['a denial without the Permissions API', undefined, 'denied'],
   ])('reports %s as %s', async (_label, permission, reason) => {
     const device = stubDevice(permission);
@@ -231,6 +232,27 @@ describe('CurrentLocation', () => {
     await expect(outcome).resolves.toEqual({ status: 'failed', reason });
     expect(service.pending()).toBe(false);
     http.expectNone(isReverse);
+  });
+
+  it('asks the browser again on each attempt, so a granted permission replaces an earlier denial', async () => {
+    const device = stubDevice('denied');
+    const { service, http } = setup();
+
+    const denied = service.locate();
+    device.fail(1);
+    await expect(denied).resolves.toEqual({ status: 'failed', reason: 'denied' });
+
+    Object.defineProperty(window.navigator, 'permissions', {
+      configurable: true,
+      value: { query: () => Promise.resolve({ state: 'granted' }) },
+    });
+    const retried = service.locate();
+    device.succeed(47.497_912, 19.040_235);
+    await flushMicrotasks();
+    http.expectOne(isReverse).flush({ location: place, freshness });
+
+    await expect(retried).resolves.toMatchObject({ status: 'located' });
+    expect(device.watchPosition).toHaveBeenCalledTimes(2);
   });
 
   it('reports a missing Geolocation API as unsupported', async () => {

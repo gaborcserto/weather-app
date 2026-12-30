@@ -61,7 +61,7 @@ const retryable: GeolocationFailure[] = [
   'failed',
   'offline',
 ];
-const final: GeolocationFailure[] = ['unsupported', 'insecure', 'denied', 'not-found'];
+const final: GeolocationFailure[] = ['unsupported', 'insecure', 'not-found'];
 
 describe('GeolocationErrorDialog', () => {
   beforeAll(stubModalDialogs);
@@ -121,6 +121,12 @@ describe('GeolocationErrorDialog', () => {
     const fixture = await render('denied');
 
     expect(dialog(fixture).textContent).toContain("browser's site settings");
+  });
+
+  it('offers a retry for a blocked permission, because the user may allow it and try again', async () => {
+    const fixture = await render('denied');
+
+    expect(actions(fixture)).toEqual(['Cancel', 'Try again']);
   });
 
   it('is localized in Hungarian', async () => {

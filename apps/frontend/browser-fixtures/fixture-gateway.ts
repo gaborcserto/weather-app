@@ -297,6 +297,27 @@ const PLACES: readonly GeocodingLocation[] = PLACE_NAMES.map(([name, areas], ind
   timezone: 'Europe/Budapest',
 }));
 
+/** "reverse=error" fails the lookup; otherwise the requested coordinates are named after the first example place. */
+function reverseGeocoding(state: string | null, latitude: number, longitude: number) {
+  const place = PLACES[0];
+
+  if (!place || state === 'error') {
+    return throwError(
+      () => new HttpErrorResponse({ status: 503, url: '/api/v1/geocoding/reverse' }),
+    );
+  }
+
+  return of(
+    new HttpResponse({
+      status: 200,
+      body: {
+        location: { ...place, latitude, longitude },
+        freshness: freshnessAt(new Date().toISOString()),
+      },
+    }),
+  );
+}
+
 /** "geo=loading|empty|error" selects the search state; otherwise matches start with the query. */
 function geocoding(state: string | null, query: string) {
   if (state === 'loading') {
@@ -408,6 +429,14 @@ export const fixtureGateway: HttpInterceptorFn = (request) => {
 
   if (path === '/api/v1/geocoding/search') {
     return geocoding(params.get('geo'), request.params.get('query') ?? '');
+  }
+
+  if (path === '/api/v1/geocoding/reverse') {
+    return reverseGeocoding(
+      params.get('reverse'),
+      Number(request.params.get('latitude')),
+      Number(request.params.get('longitude')),
+    );
   }
 
   if (path === '/api/v1/calendar/day') {

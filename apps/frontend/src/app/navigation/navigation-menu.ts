@@ -1,9 +1,7 @@
 ﻿import { ChangeDetectionStrategy, Component, computed, inject, output } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
-import { Router } from '@angular/router';
+import { IsActiveMatchOptions, Router, isActive } from '@angular/router';
 import { NgIcon, provideIcons } from '@ng-icons/core';
 import { lucideCloudSun, lucideHeart, lucideNewspaper } from '@ng-icons/lucide';
-import { map } from 'rxjs';
 
 import { LanguageService } from '../language.service';
 
@@ -13,6 +11,22 @@ export interface NavigationItem {
   label: string;
   icon: string;
 }
+
+const exactMatch: IsActiveMatchOptions = {
+  paths: 'exact',
+  queryParams: 'ignored',
+  fragment: 'ignored',
+  matrixParams: 'ignored',
+};
+
+/** Keeps a section active on its detail routes, such as `/news/:sourceId`. */
+const sectionMatch: IsActiveMatchOptions = { ...exactMatch, paths: 'subset' };
+
+const destinations = [
+  { id: 'weather', path: '/', match: exactMatch },
+  { id: 'favorites', path: '/favorites', match: exactMatch },
+  { id: 'news', path: '/news', match: sectionMatch },
+] as const;
 
 @Component({
   selector: 'app-navigation-menu',
@@ -25,12 +39,11 @@ export interface NavigationItem {
 export class NavigationMenu {
   readonly locale = inject(LanguageService);
   private readonly router = inject(Router);
-  readonly currentUrl = toSignal(this.router.events.pipe(map(() => this.router.url)), {
-    initialValue: this.router.url,
-  });
-  readonly currentPath = computed(
-    () => '/' + this.router.parseUrl(this.currentUrl()).root.toString(),
-  );
+  /** Each destination's match is reactive to the router's last successful navigation. */
+  private readonly matches = destinations.map((destination) => ({
+    id: destination.id,
+    matches: isActive(destination.path, this.router, destination.match),
+  }));
   readonly activate = output<NavigationItem>();
   readonly items = computed<readonly NavigationItem[]>(() => [
     {
@@ -52,4 +65,8 @@ export class NavigationMenu {
       icon: 'lucideNewspaper',
     },
   ]);
+  /** The item for the route the router displays, or `null` on routes outside the menu. */
+  readonly activeId = computed<NavigationItem['id'] | null>(
+    () => this.matches.find((entry) => entry.matches())?.id ?? null,
+  );
 }

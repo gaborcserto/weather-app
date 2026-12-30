@@ -32,7 +32,7 @@ export const GEOLOCATION_FAILURES: Readonly<Record<GeolocationFailure, FailureCo
     description: 'geolocationInsecure',
     retry: false,
   },
-  denied: { title: 'geolocationDeniedTitle', description: 'geolocationDenied', retry: false },
+  denied: { title: 'geolocationDeniedTitle', description: 'geolocationDenied', retry: true },
   dismissed: {
     title: 'geolocationDismissedTitle',
     description: 'geolocationDismissed',

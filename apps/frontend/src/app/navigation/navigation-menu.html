@@ -2,11 +2,7 @@
   @for (entry of items(); track entry.id) {
     <button
       type="button"
-      [attr.aria-current]="
-        currentPath() === entry.path || (entry.id === 'news' && currentPath().startsWith('/news/'))
-          ? 'page'
-          : null
-      "
+      [attr.aria-current]="entry.id === activeId() ? 'page' : null"
       (click)="activate.emit(entry)"
     >
       <ng-icon [name]="entry.icon" aria-hidden="true" /><span>{{ entry.label }}</span>

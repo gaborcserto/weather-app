@@ -68,6 +68,19 @@ export function roundCoordinate(degrees: number): number {
   return Number(degrees.toFixed(POSITION_DECIMALS));
 }
 
+// The browser reports PERMISSION_DENIED for a device that refuses location (for example with location
+// services switched off) even while the site is allowed. Only a blocked site permission is a denial.
+function denialByState(state: PermissionState): GeolocationFailure {
+  switch (state) {
+    case 'prompt':
+      return 'dismissed';
+    case 'granted':
+      return 'unavailable';
+    default:
+      return 'denied';
+  }
+}
+
 function positionFailure(code: number): GeolocationFailure {
   switch (code) {
     case PERMISSION_DENIED:
@@ -184,7 +197,7 @@ export class CurrentLocation {
     }
 
     return defer(() => from(permissions.query({ name: 'geolocation' }))).pipe(
-      map((status): GeolocationFailure => (status.state === 'prompt' ? 'dismissed' : 'denied')),
+      map((status): GeolocationFailure => denialByState(status.state)),
       catchError(() => of<GeolocationFailure>('denied')),
     );
   }
