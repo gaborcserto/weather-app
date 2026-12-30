@@ -14,14 +14,19 @@
               <span class="icon"><ng-icon [name]="item.icon" aria-hidden="true" /></span>
               <span>{{ item.label }}</span>
             </h3>
-            @if (item.kind === 'sun' && item.solar?.summary; as summary) {
-              <p class="summary">{{ summary }}</p>
-            }
           </div>
           @if (item.value === null) {
             <p class="missing">{{ locale.text().notAvailable }}</p>
           } @else if (item.kind === 'sun') {
             @if (item.solar; as solar) {
+              @if (solar.duration; as duration) {
+                <dl class="duration">
+                  <dt>{{ duration.label }}</dt>
+                  <dd>{{ duration.value }}</dd>
+                </dl>
+              } @else if (solar.countdown; as countdown) {
+                <p class="countdown">{{ countdown }}</p>
+              }
               <app-sun-path class="sun-path" [solar]="solar" />
               @if (!solar.polar && solar.description) {
                 <p class="visually-hidden">{{ solar.description }}</p>
@@ -43,11 +48,8 @@
               }
             </div>
           }
-          @if (
-            (item.value !== null && item.notes.length) ||
-            (item.kind === 'precipitation' && (item.notes.length || item.chance !== null))
-          ) {
-            <div class="notes" [class.forecast-notes]="item.kind === 'precipitation'">
+          @if (showsFooter(item)) {
+            <div class="notes" [class.visual-footer]="hasFooterVisual(item)">
               <div>
                 @if (item.notesTitle) {
                   <p class="notes-title">{{ item.notesTitle }}</p>

@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest';
 
 import {
   AIR_QUALITY_GAUGE_BANDS,
+  AIR_QUALITY_GAUGE_MAXIMUM,
   airQualityCategory,
-  cloudCoverLabel,
   compassPoint,
+  isCalmWind,
   scaleFraction,
   UV_GAUGE_BANDS,
   UV_GAUGE_MAXIMUM,
@@ -40,33 +41,11 @@ describe('airQualityCategory', () => {
     [60, 'airQualityModerate', 3],
     [80, 'airQualityPoor', 4],
     [100, 'airQualityVeryPoor', 5],
-    [100.1, 'airQualityExtremelyPoor', 5],
-    [480, 'airQualityExtremelyPoor', 5],
+    [100.1, 'airQualityExtremelyPoor', 6],
+    [480, 'airQualityExtremelyPoor', 6],
   ] as const)('places European AQI %s in the %s band on step %s', (index, label, step) => {
     expect(airQualityCategory(index)).toEqual({ label, step });
   });
-});
-
-describe('cloudCoverLabel', () => {
-  it.each([
-    [0, 'cloudCoverClear'],
-    [19.9, 'cloudCoverClear'],
-    [20, 'cloudCoverPartlyCloudy'],
-    [49.9, 'cloudCoverPartlyCloudy'],
-    [50, 'cloudCoverMostlyCloudy'],
-    [89.9, 'cloudCoverMostlyCloudy'],
-    [90, 'cloudCoverOvercast'],
-    [100, 'cloudCoverOvercast'],
-  ] as const)('names %d%% cover with its inclusive lower band', (percent, label) => {
-    expect(cloudCoverLabel(percent)).toBe(label);
-  });
-
-  it.each([[-1], [100.1], [Number.NaN], [Number.POSITIVE_INFINITY]])(
-    'names no band for the impossible cover %d',
-    (percent) => {
-      expect(cloudCoverLabel(percent)).toBeNull();
-    },
-  );
 });
 
 describe('scaleFraction', () => {
@@ -93,6 +72,14 @@ describe('compassPoint', () => {
   });
 });
 
+describe('isCalmWind', () => {
+  it('treats speeds below 1 km/h as calm and anything faster as moving', () => {
+    expect(isCalmWind(0)).toBe(true);
+    expect(isCalmWind(0.9)).toBe(true);
+    expect(isCalmWind(1)).toBe(false);
+  });
+});
+
 describe('gauge bands', () => {
   it('places UV boundaries where the rounded index changes category', () => {
     const ends = UV_GAUGE_BANDS.map(({ end }) => end * UV_GAUGE_MAXIMUM);
@@ -105,8 +92,15 @@ describe('gauge bands', () => {
     expect(UV_GAUGE_BANDS[0]?.start).toBe(0);
   });
 
-  it('spans good to very poor air quality on the 0–100 gauge', () => {
-    expect(AIR_QUALITY_GAUGE_BANDS.map(({ step }) => step)).toEqual([1, 2, 3, 4, 5]);
+  it('draws all six European AQI categories, with the proportional 0–100 bands and an open tail', () => {
+    expect(AIR_QUALITY_GAUGE_BANDS.map(({ step }) => step)).toEqual([1, 2, 3, 4, 5, 6]);
+
+    const ends = AIR_QUALITY_GAUGE_BANDS.map(({ end }) => end * AIR_QUALITY_GAUGE_MAXIMUM);
+
+    [20, 40, 60, 80, 100, AIR_QUALITY_GAUGE_MAXIMUM].forEach((expected, index) =>
+      expect(ends[index]).toBeCloseTo(expected),
+    );
     expect(AIR_QUALITY_GAUGE_BANDS.at(-1)?.end).toBe(1);
+    expect(AIR_QUALITY_GAUGE_BANDS.at(-1)?.start).toBeGreaterThan(0);
   });
 });

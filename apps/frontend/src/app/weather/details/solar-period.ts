@@ -1,5 +1,8 @@
 import type { DailyForecast } from '@weather-news/contracts';
 
+// A forecast day or the preceding day: only the local date and its solar events matter here.
+export type SolarEventDay = Pick<DailyForecast, 'date' | 'sunrise' | 'sunset'>;
+
 // Epoch milliseconds; null when the provider did not report an event, which is never estimated.
 export type SolarPeriod =
   | {
@@ -14,7 +17,7 @@ export type SolarPeriod =
 export interface SolarInput {
   readonly now: number;
   readonly date: string;
-  readonly days: readonly DailyForecast[];
+  readonly days: readonly SolarEventDay[];
   readonly isDay: boolean | null;
   readonly latitude: number;
 }
@@ -38,7 +41,7 @@ function instant(value: string | null | undefined): number | null {
   return Number.isFinite(parsed) ? parsed : null;
 }
 
-function events(day: DailyForecast | undefined): SolarEvents | null {
+function events(day: SolarEventDay | undefined): SolarEvents | null {
   const sunrise = instant(day?.sunrise);
   const sunset = instant(day?.sunset);
 
@@ -52,7 +55,7 @@ function shiftDate(date: string, days: number): string {
 }
 
 function adjacentEvent(
-  days: readonly DailyForecast[],
+  days: readonly SolarEventDay[],
   date: string,
   field: 'sunrise' | 'sunset',
 ): number | null {

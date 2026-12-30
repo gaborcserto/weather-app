@@ -5,10 +5,40 @@
   gap: 0;
   min-width: 0;
 }
+
+// Narrow cards: the arc sits above its two times. Wide cards: each time sits beside its arc end, on
+// the horizon, so the arc can use most of the card's width.
+.sun-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    'figure figure'
+    'start finish';
+  align-items: start;
+  inline-size: 100%;
+  min-width: 0;
+}
+@container (min-width: 24rem) {
+  .sun-row {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: 'start figure finish';
+    align-items: end;
+    // The arc's own ends sit inside its box, so the times need no gap beyond the widest column.
+    column-gap: 0;
+  }
+  // Scoped to the row, so it outranks the base figure rule that follows it.
+  .sun-row .figure {
+    inline-size: 100%;
+    max-inline-size: none;
+  }
+}
+
 .figure {
+  grid-area: figure;
   position: relative;
-  inline-size: min(100%, 7rem);
-  margin-block-start: 0.5rem;
+  justify-self: center;
+  inline-size: min(100%, 18rem);
+  margin-block: var(--space-1) 0;
 }
 .arc {
   display: block;
@@ -21,14 +51,16 @@
   stroke: var(--color-gauge-track);
   stroke-width: 1.5;
 }
+// The remaining interval is a dashed line in a visible tint of the secondary text colour.
 .remaining {
-  stroke: var(--color-gauge-track);
+  stroke: var(--color-remaining-arc);
   stroke-width: 2;
   stroke-dasharray: 3 4;
 }
+// Elapsed progress is one neutral colour by day and by night; the sun and moon artwork keep their own.
 .elapsed {
-  stroke: var(--color-text-secondary);
-  stroke-width: 2;
+  stroke: var(--color-solar-elapsed);
+  stroke-width: 2.5;
 }
 .body {
   position: absolute;
@@ -36,21 +68,25 @@
   block-size: auto;
   translate: -50% -50%;
 }
-.unplaced .body {
-  opacity: 0.9;
+
+// Each time column has a fixed minimum, so the arc is the same width whichever language names the
+// events; a longer name widens the column only when it must.
+.start,
+.finish {
+  min-inline-size: 4.5rem;
 }
-.ends {
-  display: flex;
-  justify-content: space-between;
-  inline-size: min(100%, 17rem);
-  margin: 0;
+.start {
+  grid-area: start;
+  justify-self: start;
 }
-.end {
+.finish {
+  grid-area: finish;
+  justify-self: end;
+  text-align: end;
+}
+dl {
   display: grid;
-  justify-items: start;
-}
-.end:last-child {
-  justify-items: end;
+  margin: 0;
 }
 dt {
   order: 2;
@@ -74,4 +110,18 @@ dd {
   font-size: var(--text-sm);
   font-weight: 600;
   text-align: center;
+}
+
+// Forced colours: the elapsed arc keeps a system colour, the remaining arc keeps its dash pattern,
+// so progress is still readable without the palette.
+@media (forced-colors: active) {
+  .horizon {
+    stroke: CanvasText;
+  }
+  .remaining {
+    stroke: CanvasText;
+  }
+  .elapsed {
+    stroke: Highlight;
+  }
 }

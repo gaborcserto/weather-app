@@ -30,14 +30,28 @@
   // 5.9:1 on the card surface.
   --color-metric-accent: #2c6894;
   --color-metric-icon-surface: rgb(44 104 148 / 10%);
+  // Elapsed solar progress, by day and by night: a neutral blue-gray, the secondary text colour
+  // (6.36:1 on the white card). The dark theme's secondary text is its own, lighter, value.
+  --color-solar-elapsed: var(--color-text-secondary);
+  // The remaining interval: a neutral, dashed tint of the secondary text colour. At 70% it is 3.22:1
+  // against the white card; the dark theme keeps its own, lighter, tint.
+  --color-remaining-arc: color-mix(in srgb, var(--color-text-secondary) 70%, transparent);
   --color-gauge-track: #e3e9f0;
-  // An application presentation scale, not an official colour standard; category labels always
-  // accompany it.
-  --color-gauge-1: #5b97bf;
-  --color-gauge-2: #78aabd;
-  --color-gauge-3: #a9ae9f;
-  --color-gauge-4: #d4a35f;
-  --color-gauge-5: #d0803e;
+  // Scale palettes, kept apart: UV follows the WHO exposure colours; European AQI follows the EEA
+  // category colours, moderately muted. Category labels always accompany the colours.
+  --color-uv-1: #5f9e4f;
+  --color-uv-2: #b38a10;
+  --color-uv-3: #d07a3a;
+  --color-uv-4: #b9473f;
+  --color-uv-5: #7b5aa6;
+  --color-aqi-1: #1f9a94;
+  --color-aqi-2: #4f9f63;
+  --color-aqi-3: #b0900a;
+  --color-aqi-4: #d9574f;
+  --color-aqi-5: #a02f63;
+  --color-aqi-6: #6a3a8a;
+  // The humidity bar's lightest tint: 3:1 against the track, so the filled edge stays visible.
+  --color-meter-start: #4d88b5;
   --color-accent: #285574;
   --color-accent-hover: #1c577d;
   --color-focus: #005fcc;

@@ -157,7 +157,7 @@ describe('measurements', () => {
     expect(find(cards, 'cloud-cover')).toMatchObject({
       value: '0',
       unit: '%',
-      caption: 'Clear',
+      caption: null,
       fraction: 0,
     });
     expect(find(cards, 'precipitation')).toMatchObject({
@@ -176,19 +176,52 @@ describe('measurements', () => {
     expect(texts(fahrenheit)).toEqual(['Dew point 35°']);
   });
 
-  it('names the wind source direction once, in the notes, and keeps gusts in km/h', () => {
+  it('names the wind source direction once, with its exact bearing, and keeps gusts in km/h', () => {
     const wind = find(measurements(response(), today, english), 'wind');
     const magyar = find(measurements(response(), today, hungarian), 'wind');
 
-    // The compass shows the direction; an abbreviated caption would only repeat the note.
+    // The caption names the direction and its exact bearing; the only note states the gusts.
     expect(wind).toMatchObject({
       value: '14',
       unit: 'km/h',
-      caption: null,
+      caption: 'Southwest · 225°',
       directionDegrees: 225,
     });
-    expect(texts(wind)).toEqual(['Gusts 31 km/h', 'Wind from the southwest (225°)']);
-    expect(texts(magyar)).toContain('Szélirány: délnyugat (225°)');
+    expect(texts(wind)).toEqual(['Gusts 31 km/h']);
+    expect(magyar.caption).toBe('Délnyugat · 225°');
+  });
+
+  it('reports calm air with a localized caption and no direction to draw or name', () => {
+    const base = response();
+    const calm: WeatherResponse = {
+      ...base,
+      current:
+        base.current.status === 'available'
+          ? { ...base.current, data: { ...base.current.data, windSpeed: 0.4 } }
+          : base.current,
+    };
+    const wind = find(measurements(calm, today, english), 'wind');
+    const magyar = find(measurements(calm, today, hungarian), 'wind');
+
+    expect(wind).toMatchObject({ value: '0', caption: 'Calm', directionDegrees: null });
+    expect(texts(wind)).toEqual(['Gusts 31 km/h']);
+    expect(magyar.caption).toBe('Szélcsend');
+  });
+
+  it('gives English and Hungarian the same card order, values, steps and visual positions', () => {
+    // Only the words may differ: the layout is driven by these fields, which must match.
+    const layout = (context: MeasurementContext) =>
+      measurements(response(), today, context).map((card) => ({
+        kind: card.kind,
+        step: card.step,
+        hasValue: card.value !== null,
+        hasCaption: card.caption !== null,
+        notes: card.notes.length,
+        fraction: 'fraction' in card ? card.fraction : null,
+        chancePercent: card.kind === 'precipitation' ? card.chancePercent : null,
+      }));
+
+    expect(layout(hungarian)).toEqual(layout(english));
   });
 
   it('keys notes by the fact they state, unchanged by language and unit', () => {
@@ -199,7 +232,6 @@ describe('measurements', () => {
     expect(keys({ ...english, unit: 'f' })).toEqual(keys(english));
     expect(find(measurements(response(), today, english), 'wind').notes).toEqual([
       { key: 'gusts', text: 'Gusts 31 km/h' },
-      { key: 'direction', text: 'Wind from the southwest (225°)' },
     ]);
   });
 
@@ -267,13 +299,13 @@ describe('measurements', () => {
       chancePercent: { text: '40%', value: '40' },
       notesTitle: 'Today’s forecast',
     });
-    expect(texts(precipitation)).toEqual(['Total 1.3 mm']);
+    expect(texts(precipitation)).toEqual(['Total 1.3\u00a0mm']);
     expect(precipitation.chance).toBeCloseTo(0.4);
     expect(precipitation.chanceDescription).toBe(
       'Maximum hourly precipitation probability today: 40%',
     );
     expect(unreported).toMatchObject({ chance: null, chancePercent: null });
-    expect(texts(unreported)).toEqual(['Total 1.3 mm']);
+    expect(texts(unreported)).toEqual(['Total 1.3\u00a0mm']);
   });
 
   it('names the precipitation periods in Hungarian and drops the forecast title without a forecast', () => {
@@ -281,7 +313,7 @@ describe('measurements', () => {
     const withoutForecast = find(measurements(response(), null, english), 'precipitation');
 
     expect(magyar).toMatchObject({ caption: 'Elmúlt 15 perc', notesTitle: 'Mai előrejelzés' });
-    expect(texts(magyar)).toEqual(['Összesen 1,3 mm']);
+    expect(texts(magyar)).toEqual(['Összesen 1,3\u00a0mm']);
     expect(magyar.chanceDescription).toBe('A mai legmagasabb óránkénti csapadékvalószínűség: 40%');
     expect(withoutForecast).toMatchObject({
       value: '0',
@@ -291,7 +323,7 @@ describe('measurements', () => {
     });
   });
 
-  it('describes cloud cover in words and rejects an impossible percentage', () => {
+  it('reports cloud cover as a percentage without a category, and rejects an impossible percentage', () => {
     const cloudy = (cloudCoverPercent: number | null, context: MeasurementContext) =>
       find(
         measurements(
@@ -306,10 +338,11 @@ describe('measurements', () => {
 
     expect(cloudy(40, english)).toMatchObject({
       value: '40',
-      caption: 'Partly cloudy',
+      caption: null,
       fraction: 0.4,
     });
-    expect(cloudy(100, hungarian)).toMatchObject({ caption: 'Borult', fraction: 1 });
+    expect(cloudy(100, hungarian)).toMatchObject({ caption: null, fraction: 1 });
+    expect(cloudy(0, english)).toMatchObject({ value: '0', caption: null, fraction: 0 });
     expect(cloudy(140, english)).toMatchObject({ value: null, caption: null, fraction: null });
     expect(cloudy(null, english)).toMatchObject({ value: null, caption: null, fraction: null });
   });
@@ -322,7 +355,8 @@ describe('measurements', () => {
       unit: 'European AQI',
       caption: 'Moderate',
       step: 3,
-      fraction: 0.47,
+      // Positioned on the 0–120 display range, whose extra tail holds the extremely poor band.
+      fraction: 47 / 120,
     });
     expect(texts(quality)).toEqual(['PM2.5 12.3 µg/m³']);
   });
@@ -330,7 +364,7 @@ describe('measurements', () => {
   it('places the sun on the daylight period in the location time zone', () => {
     const sun = find(measurements(response(), today, english), 'sun');
 
-    expect(sun).toMatchObject({ value: '8h 30m daylight', machineValue: null });
+    expect(sun).toMatchObject({ value: '8h 30m', machineValue: null });
     expect(sun.solar).toMatchObject({
       phase: 'day',
       polar: false,
@@ -338,11 +372,15 @@ describe('measurements', () => {
         { name: 'Sunrise', time: { text: '07:20', datetime: today.sunrise } },
         { name: 'Sunset', time: { text: '15:50', datetime: today.sunset } },
       ],
-      summary: '8h 30m daylight',
+      duration: { label: 'Daylight', value: '8h 30m' },
+      countdown: null,
       description: '50% of daylight passed',
     });
     expect(sun.solar?.progress).toBeCloseTo(0.5);
-    expect(find(measurements(response(), today, hungarian), 'sun').value).toBe('Nappal 8 ó 30 p');
+    const magyarSun = find(measurements(response(), today, hungarian), 'sun');
+
+    expect(magyarSun.value).toBe('8 ó 30 p');
+    expect(magyarSun.solar?.duration).toEqual({ label: 'Nappal', value: '8 ó 30 p' });
   });
 
   it('spans the night from sunset to the next sunrise across the date change', () => {
@@ -364,7 +402,8 @@ describe('measurements', () => {
         { name: 'Sunset', time: { text: '15:50' } },
         { name: 'Sunrise', time: { text: '07:21' } },
       ],
-      summary: '15h 31m nighttime',
+      duration: { label: 'Nighttime', value: '15h 31m' },
+      countdown: null,
     });
     expect(sun.solar?.progress).toBeCloseTo(370 / 931);
   });
@@ -380,7 +419,67 @@ describe('measurements', () => {
         { name: 'Sunset', time: null },
         { name: 'Sunrise', time: { text: '07:20' } },
       ],
-      summary: 'Sunrise in 2h 0m',
+      duration: null,
+      countdown: 'Sunrise in 2h 0m',
+      description: null,
+    });
+  });
+
+  it('places the night after midnight between the preceding sunset and the next sunrise', () => {
+    // 00:30 on 10 December in Europe/Budapest; the forecast starts on that local date.
+    const tomorrow = {
+      ...today,
+      date: '2026-12-10',
+      sunrise: '2026-12-10T06:21:00.000Z',
+      sunset: '2026-12-10T14:49:00.000Z',
+    };
+    const weather = response({
+      forecast: { status: 'available', data: [tomorrow], freshness },
+      precedingDay: {
+        status: 'available',
+        freshness,
+        data: { date: today.date, sunrise: today.sunrise, sunset: today.sunset },
+      },
+    });
+    const midnight = { ...english, now: Date.parse('2026-12-09T23:30:00.000Z') };
+    const sun = find(measurements(weather, tomorrow, midnight), 'sun');
+
+    expect(sun.solar).toMatchObject({
+      phase: 'night',
+      endpoints: [
+        { name: 'Sunset', time: { text: '15:50', datetime: today.sunset } },
+        { name: 'Sunrise', time: { text: '07:21', datetime: tomorrow.sunrise } },
+      ],
+      duration: { label: 'Nighttime', value: '15h 31m' },
+      countdown: null,
+    });
+    // 8h 40m of the 15h 31m night have passed.
+    expect(sun.solar?.progress).toBeCloseTo(520 / 931);
+  });
+
+  it('keeps the countdown and no marker after midnight when the preceding sunset is missing', () => {
+    const tomorrow = {
+      ...today,
+      date: '2026-12-10',
+      sunrise: '2026-12-10T06:21:00.000Z',
+      sunset: '2026-12-10T14:49:00.000Z',
+    };
+    const weather = response({
+      forecast: { status: 'available', data: [tomorrow], freshness },
+      precedingDay: { status: 'unavailable', reason: 'NO_DATA' },
+    });
+    const midnight = { ...english, now: Date.parse('2026-12-09T23:30:00.000Z') };
+    const sun = find(measurements(weather, tomorrow, midnight), 'sun');
+
+    expect(sun.solar).toMatchObject({
+      phase: 'night',
+      progress: null,
+      endpoints: [
+        { name: 'Sunset', time: null },
+        { name: 'Sunrise', time: { text: '07:21' } },
+      ],
+      duration: null,
+      countdown: 'Sunrise in 6h 51m',
       description: null,
     });
   });

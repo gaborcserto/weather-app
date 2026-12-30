@@ -35,10 +35,8 @@
       }
       @if (current.apparentTemperature; as feelsLike) {
         <dl class="feels-like">
-          <dt>{{ locale.text().feelsLike }}</dt>
-          <dd>
-            <data [value]="feelsLike.value">{{ feelsLike.text }}</data>
-          </dd>
+          <dt>{{ locale.text().feelsLike }}{{ ' ' }}</dt>
+          <dd><data [value]="feelsLike.value">{{ feelsLike.text }}</data></dd>
         </dl>
       }
     </div>

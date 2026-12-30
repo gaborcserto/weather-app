@@ -19,6 +19,15 @@
   padding: 0;
   list-style: none;
 }
+// Desktop: each card is a square, so three rows and columns make a square grid matching the square
+// weather panel beside it. A card whose content needs more room grows, and the grid and panel
+// stretch with it. The sun card spans two columns at its row's height, so it keeps no ratio.
+@media (min-width: 75rem) {
+  .grid {
+    grid-auto-rows: auto;
+    align-content: stretch;
+  }
+}
 .card[data-kind='sun'] {
   grid-column: span 2;
   gap: var(--space-2);
@@ -54,7 +63,7 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-2);
   min-height: 9rem;
   padding: var(--space-4);
   border-radius: var(--radius-card);
@@ -65,9 +74,35 @@
 
   @include card-hover.lift;
 }
+// Desktop cards are squares that grow when their content needs more room. The arc in the sun card
+// keeps its share of the square row, so it does not push the row taller.
+@media (min-width: 75rem) {
+  .card {
+    aspect-ratio: 1;
+    // The automatic minimum lets content that needs more room grow the card past its square.
+    min-height: auto;
+  }
+  .card[data-kind='sun'] {
+    aspect-ratio: auto;
+  }
+}
+// Forced colours drop the card surface and shadow, so the card edge is drawn as an outline.
+@media (forced-colors: active) {
+  .card {
+    outline: 1px solid CanvasText;
+    outline-offset: -1px;
+  }
+}
+
+// Each rated card takes its own scale's palette: UV and European AQI categories never share colours.
 @each $step in 1, 2, 3, 4, 5 {
-  .card[data-step='#{$step}'] {
-    --step-color: var(--color-gauge-#{$step});
+  .card[data-kind='uv'][data-step='#{$step}'] {
+    --step-color: var(--color-uv-#{$step});
+  }
+}
+@each $step in 1, 2, 3, 4, 5, 6 {
+  .card[data-kind='air-quality'][data-step='#{$step}'] {
+    --step-color: var(--color-aqi-#{$step});
   }
 }
 p {
@@ -83,9 +118,12 @@ p {
 }
 .label {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2);
-  min-width: 0;
+  // In the narrowest cards the title moves beneath its icon, whole, rather than overflowing the card
+  // or breaking inside a word; break-word breaks only a word wider than the whole card.
+  overflow-wrap: break-word;
   margin: 0;
   color: var(--color-text-secondary);
   font-size: var(--text-sm);
@@ -147,11 +185,9 @@ p {
   font-weight: 600;
   letter-spacing: 0;
 }
+// The unit follows the value on its line and may wrap in the narrowest cards.
 .card[data-kind='air-quality'] .unit {
-  display: block;
-  margin-top: var(--space-1);
   white-space: normal;
-  font-size: var(--text-xs);
 }
 .caption {
   color: var(--color-text-secondary);
@@ -171,6 +207,15 @@ p {
 .visual {
   flex: none;
 }
+// Scales and the bar span the card under the reading, so they need the width the row would share.
+.card[data-kind='humidity'] .body,
+.card[data-kind='pressure'] .body,
+.card[data-kind='uv'] .body,
+.card[data-kind='air-quality'] .body {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
 @container (max-width: 9.5rem) {
   .body {
     flex-direction: column;
@@ -186,23 +231,102 @@ p {
   font-weight: 550;
   line-height: var(--leading-snug);
 }
-.forecast-notes {
-  --visual-size: clamp(3.75rem, 40cqi, 5rem);
+// Precipitation places its ring beside the forecast total, centred in the space below the amount.
+.visual-footer {
+  --visual-size: clamp(4.5rem, 52cqi, 6.25rem);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-2);
+  margin-block: auto;
+}
+// The notes give way to the ring, and long words break rather than push the ring out of the card.
+// Three lines are always reserved for the notes, so a longer localized note in one language
+// cannot make the card taller than the same card in another.
+.visual-footer > div:first-child {
+  flex: 1 1 0;
+  min-width: 0;
+  min-block-size: 3lh;
+  hyphens: auto;
+  overflow-wrap: anywhere;
+}
+// The compass and the cloud are the card's central visual: centred under the reading, with the
+// notes below them.
+.card[data-kind='wind'] .body,
+.card[data-kind='cloud-cover'] .body {
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-2);
+}
+.card[data-kind='wind'] .visual,
+.card[data-kind='cloud-cover'] .visual {
+  align-self: center;
+}
+// The compass gets the room the wind card's tighter rhythm frees: its speed and direction sit above
+// it and its gusts below, so the gaps around it are a single step.
+.card[data-kind='wind'],
+.card[data-kind='pressure'] {
+  gap: var(--space-1);
+}
+.card[data-kind='wind'] .body,
+.card[data-kind='pressure'] .body {
+  gap: var(--space-1);
+}
+.card[data-kind='wind'] .body {
+  --visual-size: clamp(3.75rem, 40cqi, 6rem);
+}
+.card[data-kind='cloud-cover'] .body {
+  --visual-size: clamp(4.5rem, 54cqi, 6.5rem);
+}
+// Humidity and cloud cover centre their visualization in the space between the reading and the
+// notes. The cloud keeps its own proportions, so its box is only as tall as the cloud drawn in it.
+.card[data-kind='humidity'] .body,
+.card[data-kind='cloud-cover'] .body {
+  flex: 1;
+}
+// The cloud has no notes below it, so without a gap its free space splits evenly above and below.
+.card[data-kind='cloud-cover'] .body {
+  gap: 0;
+}
+.card[data-kind='humidity'] .visual,
+.card[data-kind='cloud-cover'] .visual {
+  margin-block: auto;
+}
+.card[data-kind='cloud-cover'] .visual {
+  block-size: auto;
 }
 .notes-title {
   color: var(--color-text);
   font-weight: 700;
 }
 
-.summary {
+// The daylight or nighttime duration is the card's primary reading.
+// The period length is a measurement: its label and value share a line, and the value keeps the
+// body weight so it reads as a reading rather than a section heading.
+.duration {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-2);
+  margin: 0;
+}
+.duration dt {
+  color: var(--color-text-secondary);
+  font-size: var(--text-sm);
+  font-weight: 650;
+}
+.duration dd {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-lg);
+  font-weight: 600;
+  line-height: var(--leading-tight);
+  font-variant-numeric: tabular-nums;
+}
+.countdown {
   color: var(--color-text);
   font-size: var(--text-sm);
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 .sun-path {
   flex: 1;
@@ -223,4 +347,25 @@ p {
   inline-size: var(--visual-size);
   block-size: var(--visual-size);
   margin: 0;
+}
+
+// Two-column phone cards: the heading and the precipitation ring step down so long localized
+// words keep their letters together.
+@container (max-width: 12rem) {
+  .label {
+    font-size: var(--text-xs);
+  }
+}
+// Beside the notes the ring would break long localized words, so in the narrowest cards it moves
+// beneath them.
+@container (max-width: 10rem) {
+  .visual-footer {
+    --visual-size: 4.25rem;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  .visual-footer > div:first-child {
+    flex: none;
+  }
 }

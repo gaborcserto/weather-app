@@ -1,43 +1,45 @@
 @let item = measurement();
 @switch (item.kind) {
   @case ('humidity') {
-    <svg class="droplet" viewBox="0 0 48 64" focusable="false">
-      <path class="track-fill" [attr.d]="dropletPath" />
-      <path
-        class="accent-fill"
-        [attr.d]="dropletPath"
-        [style.clip-path]="'inset(' + (100 - (percent() ?? 0)) + '% 0 0 0)'"
-      />
-      <path class="outline" [attr.d]="dropletPath" />
-    </svg>
+    <span class="meter-set">
+      <span class="meter">
+        <span class="meter-fill" [style.inline-size.%]="percent()"></span>
+      </span>
+      <span class="ends" aria-hidden="true"><span>0%</span><span>100%</span></span>
+    </span>
   }
   @case ('wind') {
-    @let rotation = arrowRotation();
-    @if (rotation !== null) {
-      <svg class="compass" viewBox="0 0 100 100" focusable="false">
-        <circle class="dial" cx="50" cy="50" r="44" />
-        <path class="ticks" d="M94 50h-8M50 94v-8M6 50h8" />
-        <path class="north" d="M50 4l5 9h-10Z" />
+    <svg class="compass" viewBox="0 0 100 100" focusable="false">
+      <circle class="dial" cx="50" cy="50" r="46" />
+      <path class="ticks" [attr.d]="ticksPath" />
+      @for (label of compassLabels(); track $index) {
+        <text class="cardinal" [class.wide]="label.wide" [attr.x]="label.x" [attr.y]="label.y">
+          {{ label.text }}
+        </text>
+      }
+      @let rotation = arrowRotation();
+      @if (rotation !== null) {
         <g [attr.transform]="'rotate(' + rotation + ' 50 50)'">
-          <path class="accent-fill" d="M50 18l11 26h-7v32h-8V44h-7Z" />
+          <path class="accent-fill" [attr.d]="arrowPath" />
         </g>
-      </svg>
-    }
+      } @else {
+        <circle class="hub" cx="50" cy="50" r="3" />
+      }
+    </svg>
   }
   @case ('pressure') {
     @if (pressureLine(); as line) {
-      <svg class="arc sparkline" viewBox="0 0 100 58" focusable="false">
+      <svg
+        class="spark"
+        [attr.viewBox]="'0 0 ' + sparklineBox.width + ' ' + sparklineBox.height"
+        focusable="false"
+      >
         <path class="spark-area" [attr.d]="line.area" />
         <path class="spark-line" [attr.d]="line.line" />
-        <circle class="marker accent" [attr.cx]="line.end.x" [attr.cy]="line.end.y" r="6" />
+        <circle class="marker accent" [attr.cx]="line.end.x" [attr.cy]="line.end.y" r="3.5" />
       </svg>
     } @else {
-      <svg class="arc" viewBox="0 0 100 58" focusable="false">
-        <path class="arc-track" [attr.d]="arcPath" />
-        @if (arcMarker(); as point) {
-          <circle class="marker accent" [attr.cx]="point.x" [attr.cy]="point.y" r="6" />
-        }
-      </svg>
+      <ng-container [ngTemplateOutlet]="scale" />
     }
   }
   @case ('precipitation') {
@@ -45,14 +47,17 @@
       <span class="ring">
         <svg viewBox="0 0 100 100" focusable="false">
           <circle class="ring-track" cx="50" cy="50" [attr.r]="ringRadius" />
-          <circle
-            class="ring-fill"
-            cx="50"
-            cy="50"
-            [attr.r]="ringRadius"
-            pathLength="100"
-            [attr.stroke-dasharray]="percent() + ' 100'"
-          />
+          <!-- At 0% there is no progress arc; a round-capped zero-length dash would still draw a dot. -->
+          @if ((percent() ?? 0) > 0) {
+            <circle
+              class="ring-fill"
+              cx="50"
+              cy="50"
+              [attr.r]="ringRadius"
+              pathLength="100"
+              [attr.stroke-dasharray]="percent() + ' 100'"
+            />
+          }
         </svg>
         <span class="ring-label">
           @if (item.chancePercent; as chance) {
@@ -64,41 +69,73 @@
     }
   }
   @case ('cloud-cover') {
-    <svg class="cloud" viewBox="5 13 90 52" focusable="false">
+    <svg class="cloud" [attr.viewBox]="cloudFrame" focusable="false">
+      <clipPath [attr.id]="cloudClipId">
+        <rect
+          [attr.x]="cloudFill().x"
+          [attr.y]="cloudFill().y"
+          [attr.width]="cloudFill().width"
+          [attr.height]="cloudFill().height"
+        />
+      </clipPath>
       <path class="track-fill" [attr.d]="cloudPath" />
       <path
         class="accent-fill"
         [attr.d]="cloudPath"
-        [style.clip-path]="'inset(' + (100 - (percent() ?? 0)) + '% 0 0 0)'"
+        [attr.clip-path]="'url(#' + cloudClipId + ')'"
       />
       <path class="outline" [attr.d]="cloudPath" />
     </svg>
   }
   @case ('uv') {
-    <ng-container [ngTemplateOutlet]="banded" />
+    <ng-container [ngTemplateOutlet]="scale" />
   }
   @case ('air-quality') {
-    <ng-container [ngTemplateOutlet]="banded" />
+    <ng-container [ngTemplateOutlet]="scale" />
   }
 }
 
-<ng-template #banded>
-  <span class="gauge">
-    <svg class="arc" viewBox="0 0 100 58" focusable="false">
-      @for (segment of segments(); track segment.step) {
-        <path
+<ng-template #scale>
+  <svg
+    class="scale"
+    [attr.data-scale]="item.kind"
+    [attr.viewBox]="'0 0 ' + scaleBox.width + ' ' + scaleBox.height"
+    focusable="false"
+  >
+    <!-- The whole bar is rounded at its two outer ends only; the category boundaries stay straight. -->
+    <clipPath [attr.id]="barClipId">
+      <rect
+        x="0"
+        [attr.y]="scaleBar.top"
+        width="100"
+        [attr.height]="scaleBar.height"
+        [attr.rx]="scaleBar.height / 2"
+      />
+    </clipPath>
+    <g [attr.clip-path]="'url(#' + barClipId + ')'">
+      @for (segment of segments(); track segment.start) {
+        <rect
           class="band"
+          [class.neutral]="segment.step === null"
           [class.current]="segment.step === item.step"
           [attr.data-step]="segment.step"
-          [attr.d]="arcPath"
-          pathLength="100"
-          [attr.stroke-dasharray]="segment.length + ' 100'"
-          [attr.stroke-dashoffset]="-segment.offset"
+          [attr.x]="segment.start"
+          [attr.y]="scaleBar.top"
+          [attr.width]="segment.width"
+          [attr.height]="scaleBar.height"
         />
       }
-      @if (arcMarker(); as point) {
-        <circle class="marker" [attr.cx]="point.x" [attr.cy]="point.y" r="6" />
-      }
-    </svg>
-  </span>
+    </g>
+    @let x = markerX();
+    @if (x !== null) {
+      <circle class="marker" [attr.cx]="x" [attr.cy]="scaleCenterY" r="5" />
+      <circle class="marker-centre" [attr.cx]="x" [attr.cy]="scaleCenterY" r="1.5" />
+    }
+  </svg>
+  @let ends = scaleEnds();
+  @if (ends !== null) {
+    <span class="ends" aria-hidden="true"
+      ><span>{{ ends.start }}</span><span>{{ ends.end }}</span></span
+    >
+  }
 </ng-template>

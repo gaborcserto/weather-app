@@ -5,18 +5,18 @@ import type {
   WeatherResponse,
 } from '@weather-news/contracts';
 
-import { localDate, localTimeReading } from '../../core/clock';
-import { machineNumber, type NumberReading, type TimeReading } from '../../core/machine-readable';
+import { machineNumber, type NumberReading } from '../../core/machine-readable';
 import type { MessageKey, Messages } from '../../i18n/messages.en';
 import { formatMessage, type Language } from '../../language.service';
 import { formatTemperature, type TemperatureUnit } from '../temperature';
+import { formatPercent } from './measurement-format';
 import {
   AIR_QUALITY_GAUGE_MAXIMUM,
   airQualityCategory,
-  cloudCoverLabel,
   compassPoint,
-  type GaugeStep,
+  isCalmWind,
   PRESSURE_SCALE,
+  type ScaleStep,
   scaleFraction,
   UV_GAUGE_MAXIMUM,
   uvCategory,
@@ -27,7 +27,9 @@ import {
   pressureTrend,
   recentPressure,
 } from './pressure-trend';
-import { type SolarPeriod, solarPeriod } from './solar-period';
+import { type SolarView, sunView } from './sun-measurement';
+
+export type { SolarEndpoint, SolarView } from './sun-measurement';
 
 export type MeasurementIcon =
   | 'lucideDroplets'
@@ -56,22 +58,7 @@ interface MeasurementBase {
   readonly caption: string | null;
   readonly notes: readonly MeasurementNote[];
   readonly notesTitle: string | null;
-  readonly step: GaugeStep | null;
-}
-
-export interface SolarEndpoint {
-  readonly name: string;
-  readonly time: TimeReading | null;
-}
-
-// The arc position is the elapsed share of the period, not the sun's or moon's altitude.
-export interface SolarView {
-  readonly phase: 'day' | 'night';
-  readonly polar: boolean;
-  readonly progress: number | null;
-  readonly endpoints: readonly [start: SolarEndpoint, end: SolarEndpoint] | null;
-  readonly summary: string | null;
-  readonly description: string | null;
+  readonly step: ScaleStep | null;
 }
 
 // Null when the measurement is missing; nothing is estimated.
@@ -135,10 +122,9 @@ function formatChange(value: number, language: Language): string {
   }).format(value);
 }
 
-function formatPercent(value: number, language: Language): string {
-  return new Intl.NumberFormat(language, { style: 'percent', maximumFractionDigits: 0 }).format(
-    value / 100,
-  );
+// Direction names are lowercase inside sentences; a caption starts with a capital letter.
+function capitalize(value: string, language: Language): string {
+  return value.charAt(0).toLocaleUpperCase(language) + value.slice(1);
 }
 
 function numeric(
@@ -192,10 +178,18 @@ function wind(current: CurrentMeasurements | null, context: MeasurementContext):
   const { language, text } = context;
   const speed = current?.windSpeed ?? null;
   const gust = current?.windGust ?? null;
-  const degrees = current?.windDirectionDegrees ?? null;
+  const calm = speed !== null && isCalmWind(speed);
+  // Calm air has no direction to report, so neither the caption nor the arrow states one.
+  const degrees = calm ? null : (current?.windDirectionDegrees ?? null);
   const name = degrees === null ? null : COMPASS_NAMES[compassPoint(degrees)];
-  const notes = [
-    ...(gust === null
+  // The caption gives the direction name and its exact bearing on one line, so the gust note is the
+  // card's only note.
+  const direction =
+    name === null || degrees === null
+      ? null
+      : `${capitalize(text[name], language)} · ${Math.round(degrees)}°`;
+  const notes =
+    gust === null
       ? []
       : [
           {
@@ -204,24 +198,13 @@ function wind(current: CurrentMeasurements | null, context: MeasurementContext):
               value: `${formatNumber(gust, language)} ${UNITS.speed}`,
             }),
           },
-        ]),
-    ...(name === null || degrees === null
-      ? []
-      : [
-          {
-            key: 'direction',
-            text: formatMessage(text.windSummary, {
-              direction: text[name],
-              degrees: Math.round(degrees),
-            }),
-          },
-        ]),
-  ];
+        ];
 
   return {
     ...card(text.wind, 'lucideWind', {
       ...numeric(speed, language),
       unit: UNITS.speed,
+      caption: calm ? text.windCalm : direction,
       notes,
     }),
     kind: 'wind',
@@ -310,7 +293,8 @@ function precipitation(
           {
             key: 'total',
             text: formatMessage(text.precipitationToday, {
-              value: `${formatNumber(total, language, 1)} ${UNITS.precipitation}`,
+              // A non-breaking space keeps the amount and its unit together when the note wraps.
+              value: `${formatNumber(total, language, 1)}\u00a0${UNITS.precipitation}`,
             }),
           },
         ];
@@ -371,116 +355,34 @@ function airQuality(quality: AirQuality | null, context: MeasurementContext): Me
   };
 }
 
+// The percentage and the cloud fill state the cover; no category is named, so the card cannot
+// contradict the weather condition shown beside it.
 function cloudCover(current: CurrentMeasurements | null, context: MeasurementContext): Measurement {
   const { language, text } = context;
   const percent = current?.cloudCoverPercent ?? null;
-  const label = percent === null ? null : cloudCoverLabel(percent);
+  const valid = percent !== null && Number.isFinite(percent) && percent >= 0 && percent <= 100;
 
   return {
     ...card(text.cloudCover, 'lucideCloud', {
-      ...numeric(label === null ? null : percent, language),
+      ...numeric(valid ? percent : null, language),
       unit: '%',
-      caption: label === null ? null : text[label],
+      caption: null,
     }),
     kind: 'cloud-cover',
-    fraction: percent === null || label === null ? null : scaleFraction(percent, 0, 100),
+    fraction: valid ? scaleFraction(percent, 0, 100) : null,
   };
 }
 
-function formatDuration(milliseconds: number, text: Messages): string {
-  const totalMinutes = Math.round(milliseconds / 60_000);
-
-  return formatMessage(text.durationHoursMinutes, {
-    hours: Math.floor(totalMinutes / 60),
-    minutes: totalMinutes % 60,
-  });
-}
-
-function solarEndpoints(
-  period: Extract<SolarPeriod, { polar: false }>,
-  timeZone: string,
-  context: MeasurementContext,
-): readonly [SolarEndpoint, SolarEndpoint] {
-  const { language, text } = context;
-  const time = (instant: number | null) =>
-    instant === null ? null : localTimeReading(instant, timeZone, language);
-  const [startName, endName] =
-    period.phase === 'day' ? [text.sunrise, text.sunset] : [text.sunset, text.sunrise];
-
-  return [
-    { name: startName, time: time(period.start) },
-    { name: endName, time: time(period.end) },
-  ];
-}
-
-function solarSummary(
-  period: Extract<SolarPeriod, { polar: false }>,
-  context: MeasurementContext,
-): string | null {
-  const { text, now } = context;
-  const { start, end, phase } = period;
-
-  if (start !== null && end !== null) {
-    const duration = formatDuration(end - start, text);
-
-    return formatMessage(phase === 'day' ? text.daylightDuration : text.nightDuration, {
-      duration,
-    });
-  }
-
-  return end === null
-    ? null
-    : formatMessage(text.sunriseIn, { duration: formatDuration(end - now, text) });
-}
-
-function solarView(period: SolarPeriod, timeZone: string, context: MeasurementContext): SolarView {
-  const { language, text } = context;
-
-  if (period.polar) {
-    return {
-      phase: period.phase,
-      polar: true,
-      progress: null,
-      endpoints: null,
-      summary: null,
-      description: period.phase === 'day' ? text.polarDay : text.polarNight,
-    };
-  }
-
-  const elapsed = period.progress === null ? null : formatPercent(period.progress * 100, language);
-  const passed = period.phase === 'day' ? text.daylightPassed : text.nightPassed;
-
-  return {
-    phase: period.phase,
-    polar: false,
-    progress: period.progress,
-    endpoints: solarEndpoints(period, timeZone, context),
-    summary: solarSummary(period, context),
-    description: elapsed === null ? null : formatMessage(passed, { value: elapsed }),
-  };
-}
-
-// Outside the polar regions a date without valid events makes the card unavailable.
 function sun(weather: WeatherResponse, context: MeasurementContext): Measurement {
-  const { text, now } = context;
-  const timeZone = weather.location.timezone;
-  const date = localDate(now, timeZone);
-  const period =
-    weather.forecast.status === 'available' && date !== null
-      ? solarPeriod({
-          now,
-          date,
-          days: weather.forecast.data,
-          isDay: weather.current.status === 'available' ? weather.current.data.weather.isDay : null,
-          latitude: weather.location.latitude,
-        })
-      : null;
-  const solar = period ? solarView(period, timeZone, context) : null;
+  const solar = sunView(weather, context);
+  const { text } = context;
 
   return {
     ...card(text.sunTimes, 'lucideSunrise', {
       // The card draws the period itself; a value only marks it available.
-      value: solar ? (solar.summary ?? solar.description ?? text.sunTimes) : null,
+      value: solar
+        ? (solar.duration?.value ?? solar.countdown ?? solar.description ?? text.sunTimes)
+        : null,
     }),
     kind: 'sun',
     solar,

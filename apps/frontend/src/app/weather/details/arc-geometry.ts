@@ -1,16 +1,29 @@
 /**
- * Shared upper-semicircle geometry for the gauges and the sun path, in a 100 × 58 box: radius 40,
- * centred at (50, 50), so a 9-unit stroke and a marker fit inside the box.
+ * Upper half-ellipse for the sun path, in a 240 × 72 box. The horizon lies on the box's lower
+ * edge, so the arc uses the card's width without growing as tall as a semicircle would.
  */
-const ARC_RADIUS = 40;
-export const ARC_BOX = { width: 100, height: 58 } as const;
-export const SEMICIRCLE_PATH = 'M10 50a40 40 0 0 1 80 0';
+export const SUN_ARC_BOX = { width: 240, height: 72 } as const;
+const SUN_ARC_CENTER = { x: 120, y: 62 };
+const SUN_ARC_RADIUS = { x: 110, y: 52 } as const;
+export const SUN_ARC_PATH = 'M10 62A110 52 0 0 1 230 62';
 
-export function arcPoint(share: number): { readonly x: number; readonly y: number } {
+export function sunArcPoint(share: number): { readonly x: number; readonly y: number } {
   const angle = Math.PI * Math.min(1, Math.max(0, share));
 
   return {
-    x: 50 - ARC_RADIUS * Math.cos(angle),
-    y: 50 - ARC_RADIUS * Math.sin(angle),
+    x: SUN_ARC_CENTER.x - SUN_ARC_RADIUS.x * Math.cos(angle),
+    y: SUN_ARC_CENTER.y - SUN_ARC_RADIUS.y * Math.sin(angle),
   };
+}
+
+/**
+ * The elapsed part of the arc, from sunrise to the marker. It ends exactly where `sunArcPoint`
+ * places the marker. A dash along the path would instead follow arc length, which differs from the
+ * marker's parametric angle away from the midday point, so the elapsed stroke would miss the marker.
+ */
+export function sunArcElapsedPath(share: number): string {
+  const end = sunArcPoint(share);
+  const round = (value: number): number => Math.round(value * 100) / 100;
+
+  return `M10 62A110 52 0 0 1 ${round(end.x)} ${round(end.y)}`;
 }

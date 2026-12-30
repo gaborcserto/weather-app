@@ -57,7 +57,92 @@ function snow(temperature: number): WeatherBatchItem {
   };
 }
 
+function clear(temperature: number): WeatherBatchItem {
+  return {
+    status: 'available',
+    data: {
+      unitSystem: 'metric',
+      units: WEATHER_UNIT_PROFILES.metric,
+      location: { ...budapest, timezone: 'Europe/Budapest' },
+      temperature,
+      weather: { condition: 'clear', isDay: true, intensity: null },
+      observedAt: '2026-12-08T10:00:00Z',
+      freshness: {
+        retrievedAt: '2026-12-08T10:00:00Z',
+        staleAt: '2026-12-08T10:15:00Z',
+        isStale: false,
+      },
+    },
+  };
+}
+
+async function renderFavoriteIcons(
+  results: WeatherBatchItem[],
+  language: 'en' | 'hu',
+): Promise<HTMLElement> {
+  TestBed.overrideProvider(WeatherApi, { useValue: { currentBatch: () => of(results) } });
+  TestBed.inject(LanguageService).setLanguage(language);
+  const store = TestBed.inject(FavoritesStore);
+  store.add(budapest);
+  store.add(szeged);
+  const fixture = TestBed.createComponent(Favorites);
+  await fixture.whenStable();
+
+  return fixture.nativeElement as HTMLElement;
+}
+
 describe('dashboard favorite cards', () => {
+  // The condition is text inside its own card, so the icon beside it is decorative and neighbouring
+  // cards with the same condition each announce their own location's condition.
+  it.each([
+    ['en', ['Clear', 'Clear']],
+    ['hu', ['Derült', 'Derült']],
+  ] as const)(
+    'announces identical neighbouring conditions as text in each card (%s)',
+    async (language, conditions) => {
+      const element = await renderFavoriteIcons([clear(20), clear(18)], language);
+      const cards = element.querySelectorAll('li');
+
+      expect([...cards].map((card) => card.querySelector('.visually-hidden')?.textContent)).toEqual(
+        conditions,
+      );
+      expect(
+        [...element.querySelectorAll('li img')].map((icon) => icon.getAttribute('alt')),
+      ).toEqual(['', '']);
+    },
+  );
+
+  it('announces differing neighbouring conditions in Hungarian, each with its own icon', async () => {
+    const element = await renderFavoriteIcons([clear(20), snow(-1)], 'hu');
+    const cards = element.querySelectorAll('li');
+
+    expect(cards[0]?.querySelector('.visually-hidden')?.textContent).toBe('Derült');
+    expect(cards[1]?.querySelector('.visually-hidden')?.textContent).toBe('Havazás');
+    expect(cards[0]?.querySelector('img')?.getAttribute('src')).toContain('clear-day');
+    expect(cards[1]?.querySelector('img')?.getAttribute('src')).toContain('snow');
+  });
+
+  it('reads each card in order: place, time, condition, then temperature', async () => {
+    const element = await renderFavoriteIcons([clear(20), snow(-1)], 'en');
+    const text = element.querySelector('li')?.textContent?.replace(/\s+/g, ' ') ?? '';
+    const order = ['Budapest', 'Clear', '20°'].map((part) => text.indexOf(part));
+
+    expect(order.every((index) => index >= 0)).toBe(true);
+    expect(order).toEqual([...order].sort((a, b) => a - b));
+  });
+
+  it('gives no icon and no condition text to a card whose weather is unavailable', async () => {
+    const element = await renderFavoriteIcons(
+      [clear(20), { status: 'unavailable', reason: 'PROVIDER_TIMEOUT' }],
+      'en',
+    );
+    const cards = element.querySelectorAll('li');
+
+    expect(cards[1]?.querySelector('img')).toBeNull();
+    expect(cards[1]?.querySelector('.visually-hidden')).toBeNull();
+    expect(cards[1]?.textContent).toContain('Weather unavailable');
+  });
+
   it('shows visible favorites with converted temperatures and independent unavailability', async () => {
     const results: WeatherBatchItem[] = [
       {
@@ -101,7 +186,8 @@ describe('dashboard favorite cards', () => {
     expect(cards[0]?.querySelector('img')?.getAttribute('src')).toBe(
       'weather-icons/clear-night.svg',
     );
-    expect(cards[0]?.querySelector('img')?.getAttribute('alt')).toBe('Clear');
+    expect(cards[0]?.querySelector('img')?.getAttribute('alt')).toBe('');
+    expect(cards[0]?.querySelector('.visually-hidden')?.textContent).toBe('Clear');
     expect(cards[0]?.querySelector('.time')?.textContent).toMatch(/^\d{2}:\d{2}$/);
     expect(cards[1]?.textContent).toContain('Weather unavailable');
     expect(

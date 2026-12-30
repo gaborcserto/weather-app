@@ -4,8 +4,9 @@
   grid-template-columns: minmax(0, 1fr);
   gap: var(--space-section);
 }
-// Below 75rem the details follow the panel instead of stretching it beside stacked cards; the
-// details column never drops under the 32rem its three-column grid needs.
+// Below 75rem the details follow the panel instead of sitting beside it.
+// From 75rem the weather panel and the measurement grid share equal columns: the grid is square, so
+// the panel's square proportion matches it, and both stretch to the same height.
 .weather-row {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -13,7 +14,7 @@
 }
 @media (min-width: 75rem) {
   .weather-row {
-    grid-template-columns: minmax(0, 1.2fr) minmax(32rem, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 

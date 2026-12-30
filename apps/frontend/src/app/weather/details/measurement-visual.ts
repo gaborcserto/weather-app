@@ -1,82 +1,56 @@
 import { NgTemplateOutlet } from '@angular/common';
 import { ChangeDetectionStrategy, Component, computed, inject, input } from '@angular/core';
 
+import type { MessageKey } from '../../i18n/messages.en';
 import { LanguageService } from '../../language.service';
 import { CLOUD_SILHOUETTES, cloudOutline } from '../scene/scene-art';
-import { ARC_BOX, arcPoint, SEMICIRCLE_PATH } from './arc-geometry';
-import { AIR_QUALITY_GAUGE_BANDS, type GaugeBand, UV_GAUGE_BANDS } from './measurement-scales';
+import { AIR_QUALITY_GAUGE_BANDS, UV_GAUGE_BANDS, UV_GAUGE_MAXIMUM } from './measurement-scales';
 import type { Measurement } from './measurements';
-import type { PressurePoint } from './pressure-trend';
+import {
+  cloudBox,
+  cloudFillRect,
+  cloudViewBox,
+  COMPASS_ARROW_PATH,
+  compassTicksPath,
+  gaugeSegments,
+  type GaugeSegment,
+  NEUTRAL_TRACK,
+  SCALE_BAR,
+  SCALE_BOX,
+  SCALE_CENTER_Y,
+  scaleMarkerX,
+  SPARKLINE_BOX,
+  sparkline,
+  windArrowRotation,
+} from './visual-geometry';
 
-const BAND_GAP = 1.5;
 const RING_RADIUS = 40;
-// The vertical scale spans at least SPARKLINE_MINIMUM_RANGE hPa, so a change of a few tenths stays
-// nearly flat.
-const SPARKLINE_INSET = 9;
-const SPARKLINE_MINIMUM_RANGE = 4;
 
-export interface GaugeSegment {
-  readonly offset: number;
-  readonly length: number;
-  readonly step: GaugeBand['step'];
-}
+// Compass letters sit inside the dial, clear of the cardinal ticks and the arrow's tip.
+const CARDINAL_LABELS = [
+  { key: 'compassShortN', x: 50, y: 22 },
+  { key: 'compassShortE', x: 78, y: 50 },
+  { key: 'compassShortS', x: 50, y: 78 },
+  { key: 'compassShortW', x: 22, y: 50 },
+] as const satisfies readonly {
+  readonly key: MessageKey;
+  readonly x: number;
+  readonly y: number;
+}[];
 
-// The arrow points where the wind blows to, opposite the bearing it comes from.
-export function windArrowRotation(fromDegrees: number): number {
-  return (fromDegrees + 180) % 360;
-}
-
-export function gaugeSegments(bands: readonly GaugeBand[]): GaugeSegment[] {
-  return bands.map(({ start, end, step }, index) => ({
-    offset: start * 100,
-    length: Math.max(0, (end - start) * 100 - (index < bands.length - 1 ? BAND_GAP : 0)),
-    step,
-  }));
-}
-
-const DROPLET_PATH = 'M24 4C18 15 6 28 6 41a18 18 0 0 0 36 0C42 28 30 15 24 4Z';
-// The outline spans x 6–94 and y 14–64; the template's view box frames it with room for the stroke.
-const CLOUD_PATH = cloudOutline(CLOUD_SILHOUETTES.small);
-
-export interface Sparkline {
-  readonly line: string;
-  readonly area: string;
-  readonly end: { readonly x: number; readonly y: number };
-}
-
-// An unreported hour widens the step instead of adding an estimated point.
-export function sparkline(points: readonly PressurePoint[]): Sparkline | null {
-  if (points.length < 2) {
-    return null;
-  }
-
-  const values = points.map(({ pressure }) => pressure);
-  const middle = (Math.min(...values) + Math.max(...values)) / 2;
-  const range = Math.max(SPARKLINE_MINIMUM_RANGE, Math.max(...values) - Math.min(...values));
-  const [width, height] = [
-    ARC_BOX.width - 2 * SPARKLINE_INSET,
-    ARC_BOX.height - 2 * SPARKLINE_INSET,
-  ];
-  const round = (value: number): number => Math.round(value * 10) / 10;
-  const coordinates = points.map(({ share, pressure }) => ({
-    x: round(SPARKLINE_INSET + share * width),
-    y: round(SPARKLINE_INSET + (0.5 - (pressure - middle) / range) * height),
-  }));
-  const line = coordinates.map(({ x, y }, index) => `${index ? 'L' : 'M'}${x} ${y}`).join('');
-  const first = coordinates[0];
-  const end = coordinates.at(-1);
-
-  if (!first || !end) {
-    return null;
-  }
-
-  const floor = ARC_BOX.height - SPARKLINE_INSET;
-
-  return { line, area: `${line}L${end.x} ${floor}L${first.x} ${floor}Z`, end };
-}
-
+// Shared by the wide scales; the gauge classes live in the stylesheet.
 const UV_SEGMENTS = gaugeSegments(UV_GAUGE_BANDS);
 const AIR_QUALITY_SEGMENTS = gaugeSegments(AIR_QUALITY_GAUGE_BANDS);
+const CARDINAL_TICKS = compassTicksPath();
+
+// Counts scale instances so each clip path has a unique id in the document.
+let nextScaleId = 0;
+let nextCloudId = 0;
+
+const CLOUD_SILHOUETTE = CLOUD_SILHOUETTES.small;
+
+// Measurements drawn across the card's full width, under their reading.
+const LINEAR_KINDS: readonly Measurement['kind'][] = ['humidity', 'pressure', 'uv', 'air-quality'];
 
 // Hidden from assistive technology: the card states every value it draws as text.
 @Component({
@@ -85,15 +59,35 @@ const AIR_QUALITY_SEGMENTS = gaugeSegments(AIR_QUALITY_GAUGE_BANDS);
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './measurement-visual.html',
   styleUrl: './measurement-visual.scss',
-  host: { 'aria-hidden': 'true' },
+  host: { 'aria-hidden': 'true', '[class.linear]': 'isLinear()' },
 })
 export class MeasurementVisual {
   readonly locale = inject(LanguageService);
   readonly measurement = input.required<Measurement>();
-  readonly dropletPath = DROPLET_PATH;
-  readonly cloudPath = CLOUD_PATH;
-  readonly arcPath = SEMICIRCLE_PATH;
+  readonly cloudPath = cloudOutline(CLOUD_SILHOUETTE);
+  readonly cloudBounds = cloudBox(CLOUD_SILHOUETTE);
+  readonly cloudFrame = cloudViewBox(this.cloudBounds);
+  // Each cloud names its own clip path, so several clouds on the page never share one.
+  readonly cloudClipId = `cloud-fill-${(nextCloudId += 1)}`;
+  readonly arrowPath = COMPASS_ARROW_PATH;
+  readonly ticksPath = CARDINAL_TICKS;
+  readonly scaleBox = SCALE_BOX;
+  readonly scaleBar = SCALE_BAR;
+  readonly scaleCenterY = SCALE_CENTER_Y;
+  // Each instance names its own clip path, so several scales on the page never share one.
+  readonly barClipId = `scale-bar-${(nextScaleId += 1)}`;
+  readonly sparklineBox = SPARKLINE_BOX;
   readonly ringRadius = RING_RADIUS;
+
+  readonly isLinear = computed(() => LINEAR_KINDS.includes(this.measurement().kind));
+
+  // The cloud fills by its measured fraction; without a reading it stays empty.
+  readonly cloudFill = computed(() => {
+    const measurement = this.measurement();
+    const fraction = 'fraction' in measurement ? measurement.fraction : null;
+
+    return cloudFillRect(this.cloudBounds, fraction ?? 0);
+  });
 
   readonly percent = computed(() => {
     const measurement = this.measurement();
@@ -107,17 +101,19 @@ export class MeasurementVisual {
     return fraction === null ? null : Math.round(fraction * 1000) / 10;
   });
 
-  readonly segments = computed(() => {
-    switch (this.measurement().kind) {
-      case 'uv':
-        return UV_SEGMENTS;
-      case 'air-quality':
-        return AIR_QUALITY_SEGMENTS;
-      default:
-        return [];
-    }
+  readonly compassLabels = computed(() => {
+    const text = this.locale.text();
+
+    // Localized names can be two letters (Hungarian "Ny"); those are set smaller to clear the ticks.
+    return CARDINAL_LABELS.map(({ key, x, y }) => ({
+      x,
+      y,
+      text: text[key],
+      wide: text[key].length > 1,
+    }));
   });
 
+  // Null leaves the hub alone: the arrow is drawn only for a stated direction.
   readonly arrowRotation = computed(() => {
     const measurement = this.measurement();
 
@@ -132,11 +128,39 @@ export class MeasurementVisual {
     return measurement.kind === 'pressure' ? sparkline(measurement.history) : null;
   });
 
-  readonly arcMarker = computed(() => {
+  // The scale's segments; pressure without history shows a neutral track with its marker.
+  readonly segments = computed((): readonly GaugeSegment[] => {
+    switch (this.measurement().kind) {
+      case 'uv':
+        return UV_SEGMENTS;
+      case 'air-quality':
+        return AIR_QUALITY_SEGMENTS;
+      case 'pressure':
+        return NEUTRAL_TRACK;
+      default:
+        return [];
+    }
+  });
+
+  // The scale's end labels name its lowest and highest categories, or the UV range's maximum.
+  readonly scaleEnds = computed((): { readonly start: string; readonly end: string } | null => {
+    const text = this.locale.text();
+
+    switch (this.measurement().kind) {
+      case 'uv':
+        return { start: '0', end: `${UV_GAUGE_MAXIMUM}+` };
+      case 'air-quality':
+        return { start: text.airQualityGood, end: text.airQualityExtremelyPoor };
+      default:
+        return null;
+    }
+  });
+
+  readonly markerX = computed(() => {
     const measurement = this.measurement();
 
     return 'fraction' in measurement && measurement.fraction !== null
-      ? arcPoint(measurement.fraction)
+      ? scaleMarkerX(measurement.fraction)
       : null;
   });
 }

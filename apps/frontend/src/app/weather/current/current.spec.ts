@@ -2,7 +2,7 @@
 import { describe, expect, it } from 'vitest';
 
 import type { CurrentWeather } from '../../dashboard.types';
-import { LanguageService } from '../../language.service';
+import { type Language, LanguageService } from '../../language.service';
 import { SavedLocation } from '../../location/location';
 import { CurrentWeatherPanel } from './current';
 
@@ -40,8 +40,9 @@ const place: SavedLocation = {
 async function render(
   value: CurrentWeather,
   location: SavedLocation | null = null,
+  language: Language = 'en',
 ): Promise<HTMLElement> {
-  TestBed.inject(LanguageService).setLanguage('en');
+  TestBed.inject(LanguageService).setLanguage(language);
   const fixture = TestBed.createComponent(CurrentWeatherPanel);
   fixture.componentRef.setInput('state', 'ready');
   fixture.componentRef.setInput('weather', value);
@@ -116,6 +117,26 @@ describe('CurrentWeatherPanel', () => {
     expect(sky?.querySelectorAll('.arrow[aria-hidden="true"]')).toHaveLength(2);
     expect(element.querySelector('.pill, .chip')).toBeNull();
   });
+
+  it.each([
+    ['a negative', '-2', '−2°', 'en', 'Feels like −2°'],
+    ['a zero', '0', '0°', 'en', 'Feels like 0°'],
+    ['a positive', '2', '2°', 'en', 'Feels like 2°'],
+    ['a negative Hungarian', '-2', '−2°', 'hu', 'Hőérzet −2°'],
+    ['a zero Hungarian', '0', '0°', 'hu', 'Hőérzet 0°'],
+    ['a positive Hungarian', '2', '2°', 'hu', 'Hőérzet 2°'],
+  ] as const)(
+    'separates the feels-like label from %s value with a space',
+    async (_case, value, text, language, expected) => {
+      const element = await render(
+        { ...weather, apparentTemperature: { text, value } },
+        null,
+        language,
+      );
+
+      expect(element.querySelector('.feels-like')?.textContent).toBe(expected);
+    },
+  );
 
   it('marks readings, dates and times with machine-readable values', async () => {
     const element = await render(weather);

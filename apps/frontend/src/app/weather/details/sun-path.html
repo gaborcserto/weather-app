@@ -1,42 +1,56 @@
 @let view = solar();
-<div class="figure" [class.unplaced]="view.progress === null" aria-hidden="true">
-  <svg class="arc" viewBox="0 0 100 58" focusable="false">
-    <path class="horizon" d="M0 50h100" />
-    <path class="remaining" [attr.d]="arcPath" />
-    @if (elapsed() > 0) {
-      <path
-        class="elapsed"
-        [attr.d]="arcPath"
-        pathLength="100"
-        [attr.stroke-dasharray]="elapsed() + ' 100'"
-      />
-    }
-  </svg>
-  <img
-    class="body"
-    [src]="icon()"
-    alt=""
-    width="64"
-    height="64"
-    [style.left.%]="position().left"
-    [style.top.%]="position().top"
-  />
+@let ends = view.endpoints;
+<div class="sun-row">
+  @if (ends) {
+    <dl class="end start">
+      <dt>{{ ends[0].name }}</dt>
+      <dd class="time">
+        @if (ends[0].time; as time) {
+          <time [attr.datetime]="time.datetime">{{ time.text }}</time>
+        } @else {
+          –
+        }
+      </dd>
+    </dl>
+    <ng-container [ngTemplateOutlet]="figure" />
+    <dl class="end finish">
+      <dt>{{ ends[1].name }}</dt>
+      <dd class="time">
+        @if (ends[1].time; as time) {
+          <time [attr.datetime]="time.datetime">{{ time.text }}</time>
+        } @else {
+          –
+        }
+      </dd>
+    </dl>
+  } @else {
+    <ng-container [ngTemplateOutlet]="figure" />
+  }
 </div>
-@if (view.endpoints; as ends) {
-  <dl class="ends">
-    @for (end of ends; track $index) {
-      <div class="end">
-        <dt>{{ end.name }}</dt>
-        <dd class="time">
-          @if (end.time; as time) {
-            <time [attr.datetime]="time.datetime">{{ time.text }}</time>
-          } @else {
-            –
-          }
-        </dd>
-      </div>
-    }
-  </dl>
-} @else {
+@if (!ends) {
   <p class="polar">{{ view.description }}</p>
 }
+
+<!-- The arc, its progress and the marker share one box, so the marker stays on the arc. -->
+<ng-template #figure>
+  <div class="figure" [attr.data-phase]="view.phase" aria-hidden="true">
+    <svg class="arc" viewBox="0 0 240 72" focusable="false">
+      <path class="horizon" d="M0 62h240" />
+      <path class="remaining" [attr.d]="arcPath" />
+      @if (elapsedPath(); as elapsed) {
+        <path class="elapsed" [attr.d]="elapsed" />
+      }
+    </svg>
+    @if (position(); as point) {
+      <img
+        class="body"
+        [src]="icon()"
+        alt=""
+        width="64"
+        height="64"
+        [style.left.%]="point.left"
+        [style.top.%]="point.top"
+      />
+    }
+  </div>
+</ng-template>

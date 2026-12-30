@@ -36,14 +36,13 @@
                 <time [attr.datetime]="time.datetime">{{ time.text }}</time>
               </p>
             }
+            <!-- The condition is read as text, in the card's own reading order, so its icon is decorative. -->
+            @if (card.condition) {
+              <p class="visually-hidden">{{ card.condition }}</p>
+            }
           </div>
           @if (card.icon) {
-            <img
-              [src]="iconPath(card.icon)"
-              [attr.alt]="card.condition ?? ''"
-              width="64"
-              height="64"
-            />
+            <img [src]="iconPath(card.icon)" alt="" width="64" height="64" />
           }
           @if (card.temperature; as temperature) {
             <data class="temperature" [value]="temperature.value">{{ temperature.text }}</data>
