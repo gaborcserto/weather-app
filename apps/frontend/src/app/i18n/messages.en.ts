@@ -215,6 +215,7 @@ export const en = {
   newsCatalogLoading: 'Loading news sources…',
   newsCatalogError: 'News sources could not be loaded.',
   newsEmpty: 'No news is available yet.',
+  newsLatest: 'Latest news',
   newsSourceUnknown: 'Unknown news source',
   newsSourceUnavailable: 'This news source is unavailable.',
   newsSources: 'News sources',

@@ -219,6 +219,7 @@ export const hu: Messages = {
   newsCatalogLoading: 'Hírforrások betöltése…',
   newsCatalogError: 'A hírforrások nem tölthetők be.',
   newsEmpty: 'Jelenleg nincsenek elérhető hírek.',
+  newsLatest: 'Legfrissebb hírek',
   newsSourceUnknown: 'Ismeretlen hírforrás',
   newsSourceUnavailable: 'Ez a hírforrás nem érhető el.',
   newsSources: 'Hírforrások',

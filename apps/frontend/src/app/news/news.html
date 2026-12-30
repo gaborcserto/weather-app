@@ -18,7 +18,11 @@
     />
   </section>
 } @else if (activeFilter(); as filter) {
-  <section [attr.aria-labelledby]="showHeading() ? 'news-heading' : null">
+  <section
+    [attr.aria-labelledby]="
+      showHeading() ? 'news-heading' : pageHeading() ? 'news-latest-heading' : null
+    "
+  >
     @if (pageHeading()) {
       <h1>{{ locale.text().news }}</h1>
     }
@@ -64,6 +68,9 @@
     }
     @if (failedSources(); as failed) {
       <p class="partial" role="status">{{ failed }}</p>
+    }
+    @if (pageHeading()) {
+      <h2 id="news-latest-heading" class="visually-hidden">{{ locale.text().newsLatest }}</h2>
     }
     @if (articles().length) {
       @if (imagesOnly()) {

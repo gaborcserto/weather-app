@@ -546,4 +546,44 @@ describe('news page', () => {
     expect(element.querySelector('app-news-source-manager')).toBeNull();
     expect(element.querySelector('#news-sources-heading')).toBeNull();
   });
+
+  it.each([
+    ['en' as const, 'Latest news'],
+    ['hu' as const, 'Legfrissebb hírek'],
+  ])('keeps the heading levels in sequence in %s', async (language, label) => {
+    TestBed.overrideProvider(ActivatedRoute, { useValue: { paramMap: of(convertToParamMap({})) } });
+    seed().restoreEnabled(['a', 'b']);
+    TestBed.inject(LanguageService).setLanguage(language);
+    const fixture = TestBed.createComponent(NewsPage);
+    await fixture.whenStable();
+    const element = fixture.nativeElement as HTMLElement;
+    const headings = [...element.querySelectorAll('h1, h2, h3')];
+    const levels = headings.map((heading) => Number(heading.tagName.slice(1)));
+
+    // Each heading is at most one level deeper than the one before it: no level is skipped.
+    expect(levels[0]).toBe(1);
+    levels.slice(1).forEach((level, index) => {
+      expect(level - (levels[index] ?? 0)).toBeLessThanOrEqual(1);
+    });
+
+    const latest = element.querySelector('h2');
+    const filter = element.querySelector('app-segmented-control');
+    const firstArticleTitle = element.querySelector('h3');
+
+    expect(latest?.textContent?.trim()).toBe(label);
+    expect(latest?.classList.contains('visually-hidden')).toBe(true);
+    expect(latest?.id).toBe('news-latest-heading');
+    // The heading follows the source filters and precedes the article list.
+    expect(
+      filter && latest && filter.compareDocumentPosition(latest) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(
+      latest &&
+        firstArticleTitle &&
+        latest.compareDocumentPosition(firstArticleTitle) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+    expect(element.querySelector('section')?.getAttribute('aria-labelledby')).toBe(
+      'news-latest-heading',
+    );
+  });
 });
