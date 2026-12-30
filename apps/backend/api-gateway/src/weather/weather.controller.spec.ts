@@ -36,6 +36,7 @@ const forecast: WeatherResponse = {
   location: context,
   current: { status: 'unavailable', reason: 'NO_DATA' },
   forecast: { status: 'unavailable', reason: 'NO_DATA' },
+  precedingDay: { status: 'unavailable', reason: 'NO_DATA' },
   airQuality: { status: 'unavailable', reason: 'NO_DATA' },
 };
 const current: CurrentWeatherSummary = {

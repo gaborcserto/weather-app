@@ -6,10 +6,13 @@ import type {
   DailyCalendarResponse,
   AirQuality,
   DailyForecast,
+  DataFreshness,
+  PrecedingSolarDay,
   GeocodingLocation,
   PrecipitationIntensity,
   WeatherCondition,
   WeatherResponse,
+  WeatherSection,
 } from '@weather-news/contracts';
 
 import { SelectedLocation } from '../src/app/location/selected-location';
@@ -79,6 +82,24 @@ function forecast(params: URLSearchParams): DailyForecast[] {
       maximumUvIndex: 2,
     };
   });
+}
+
+/** The local day before the forecast; "preceding=missing" omits it to show the unavailable arc. */
+function precedingSolar(
+  params: URLSearchParams,
+  freshness: DataFreshness,
+): WeatherSection<PrecedingSolarDay> {
+  if (params.get('preceding') === 'missing') {
+    return { status: 'unavailable', reason: 'NO_DATA' };
+  }
+
+  const date = isoDate(-1);
+
+  return {
+    status: 'available',
+    freshness,
+    data: { date, sunrise: `${date}T06:20:00.000Z`, sunset: `${date}T14:54:00.000Z` },
+  };
 }
 
 /** "condition=rain" etc. selects the observed condition for scene review. */
@@ -212,6 +233,7 @@ function weather(params: URLSearchParams, location: WeatherResponse['location'])
           },
         },
     forecast: { status: 'available', freshness, data: forecast(params) },
+    precedingDay: precedingSolar(params, freshness),
     airQuality: airQuality(params, now),
   };
 }

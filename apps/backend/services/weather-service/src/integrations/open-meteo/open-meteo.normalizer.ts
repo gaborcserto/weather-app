@@ -2,6 +2,7 @@ import {
   WEATHER_UNIT_PROFILES,
   type CurrentWeather,
   type DailyForecast,
+  type PrecedingSolarDay,
   type WeatherLocationContext,
   type WeatherResponse,
   type WeatherSection,
@@ -9,9 +10,18 @@ import {
 } from '@weather-news/contracts';
 
 import { mapWmoWeatherCode } from './open-meteo.condition';
+import { normalizeDaily } from './open-meteo.daily';
 import { pressureHistory } from './open-meteo.pressure-history';
 import type { OpenMeteoForecastResponse } from './open-meteo.types';
 import { convertPressure, convertVisibility } from './open-meteo.units';
+import {
+  InvalidWeatherDataError,
+  numberFrom,
+  validMeasurement,
+  validTimestamp,
+} from './open-meteo.values';
+
+export { InvalidWeatherDataError, validTimestamp } from './open-meteo.values';
 
 export interface NormalizeWeatherInput {
   provider: OpenMeteoForecastResponse;
@@ -22,8 +32,6 @@ export interface NormalizeWeatherInput {
 }
 
 export type ForecastWeather = Omit<WeatherResponse, 'airQuality'>;
-
-export class InvalidWeatherDataError extends Error {}
 
 function currentUnits(system: UnitSystem): Record<string, string> {
   const temperature = system === 'metric' ? '°C' : '°F';
@@ -142,20 +150,27 @@ export function normalizeWeather(input: NormalizeWeatherInput): ForecastWeather 
   }
 
   let forecast: WeatherSection<DailyForecast[]>;
+  let precedingDay: WeatherSection<PrecedingSolarDay>;
 
   try {
     validateUnits(provider.daily_units, provider.daily, dailyUnits(unitSystem));
-    forecast = {
-      status: 'available',
-      data: normalizeDaily(provider.daily, provider.utc_offset_seconds),
-      freshness: createFreshness(input),
-    };
+    const daily = normalizeDaily(provider.daily, provider.utc_offset_seconds);
+    forecast = { status: 'available', data: daily.forecast, freshness: createFreshness(input) };
+    precedingDay =
+      daily.precedingDay === null
+        ? { status: 'unavailable', reason: 'NO_DATA' }
+        : {
+            status: 'available',
+            data: daily.precedingDay,
+            freshness: createFreshness(input),
+          };
   } catch (error) {
     if (!(error instanceof InvalidWeatherDataError)) {
       throw error;
     }
 
     forecast = { status: 'unavailable', reason: 'PROVIDER_INVALID_RESPONSE' };
+    precedingDay = { status: 'unavailable', reason: 'PROVIDER_INVALID_RESPONSE' };
   }
 
   return {
@@ -164,6 +179,7 @@ export function normalizeWeather(input: NormalizeWeatherInput): ForecastWeather 
     location,
     current,
     forecast,
+    precedingDay,
   };
 }
 
@@ -200,16 +216,6 @@ export function createFreshness(input: Pick<NormalizeWeatherInput, 'retrievedAt'
     staleAt: new Date(retrieved + input.freshnessMs).toISOString(),
     isStale: false,
   };
-}
-
-function validMeasurement(value: unknown, min: number, max: number, integer = false): boolean {
-  return (
-    typeof value === 'number' &&
-    Number.isFinite(value) &&
-    value >= min &&
-    value <= max &&
-    (!integer || Number.isInteger(value))
-  );
 }
 
 function validateCurrent(value: unknown, hourly: unknown): Record<string, unknown> {
@@ -279,125 +285,6 @@ function validateCurrent(value: unknown, hourly: unknown): Record<string, unknow
   return current;
 }
 
-export function validTimestamp(value: unknown): value is number {
-  return (
-    typeof value === 'number' &&
-    Number.isSafeInteger(value) &&
-    Number.isFinite(new Date(value * 1000).getTime())
-  );
-}
-
-function normalizeDaily(value: unknown, offset: unknown): DailyForecast[] {
-  if (
-    typeof offset !== 'number' ||
-    !Number.isInteger(offset) ||
-    offset < -43200 ||
-    offset > 50400
-  ) {
-    throw new InvalidWeatherDataError('Invalid daily UTC offset');
-  }
-
-  if (!value || typeof value !== 'object' || Array.isArray(value)) {
-    throw new InvalidWeatherDataError('Invalid daily data');
-  }
-
-  const data: Record<string, unknown> = Object.fromEntries(Object.entries(value));
-  if (!Array.isArray(data.time) || !data.time.every(validTimestamp)) {
-    throw new InvalidWeatherDataError('Invalid daily time');
-  }
-
-  const times = data.time;
-  const dates: string[] = [];
-
-  for (const timestamp of data.time) {
-    const shifted = new Date((timestamp + offset) * 1000);
-    if (
-      !Number.isFinite(shifted.getTime()) ||
-      shifted.getUTCHours() !== 0 ||
-      shifted.getUTCMinutes() !== 0 ||
-      shifted.getUTCSeconds() !== 0
-    ) {
-      throw new InvalidWeatherDataError('Invalid daily boundary');
-    }
-
-    const date = shifted.toISOString().slice(0, 10);
-    if (
-      !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
-      (dates.length > 0 && date <= dates[dates.length - 1])
-    ) {
-      throw new InvalidWeatherDataError('Daily dates are not strictly increasing');
-    }
-
-    dates.push(date);
-  }
-
-  const limits: Record<string, readonly [number, number]> = {
-    temperature_2m_min: [-Infinity, Infinity],
-    temperature_2m_max: [-Infinity, Infinity],
-    precipitation_sum: [0, Infinity],
-    precipitation_probability_max: [0, 100],
-    weather_code: [0, Infinity],
-    uv_index_max: [0, Infinity],
-  };
-
-  for (const [field, [min, max]] of Object.entries(limits)) {
-    const values = data[field];
-    if (values === undefined) {
-      continue;
-    }
-
-    if (
-      !Array.isArray(values) ||
-      values.length !== dates.length ||
-      !values.every(
-        (item) => item === null || validMeasurement(item, min, max, field === 'weather_code'),
-      )
-    ) {
-      throw new InvalidWeatherDataError('Invalid daily measurement');
-    }
-  }
-
-  for (const field of ['sunrise', 'sunset']) {
-    const values = data[field];
-    if (values === undefined) {
-      continue;
-    }
-
-    if (
-      !Array.isArray(values) ||
-      values.length !== dates.length ||
-      !values.every((item) => item === null || validTimestamp(item))
-    ) {
-      throw new InvalidWeatherDataError('Invalid daily solar time');
-    }
-  }
-
-  const at = (field: string, index: number): number | null => {
-    const values = data[field];
-
-    return Array.isArray(values) ? numberFrom(values[index]) : null;
-  };
-
-  return dates.map((date, index) => {
-    const sunrise = at('sunrise', index);
-    const sunset = at('sunset', index);
-
-    return {
-      date,
-      aggregationStart: isoInstant(times[index]),
-      aggregationEnd: isoInstant(times[index] + 86400),
-      minimumTemperature: at('temperature_2m_min', index),
-      maximumTemperature: at('temperature_2m_max', index),
-      precipitation: at('precipitation_sum', index),
-      maximumHourlyPrecipitationProbabilityPercent: at('precipitation_probability_max', index),
-      weather: mapWmoWeatherCode(at('weather_code', index), null),
-      sunrise: sunrise === null ? null : isoInstant(sunrise),
-      sunset: sunset === null ? null : isoInstant(sunset),
-      maximumUvIndex: at('uv_index_max', index),
-    };
-  });
-}
-
 const HOUR_SECONDS = 3600;
 
 // Current conditions use a 15-minute grid while hourly values are instantaneous, so an observation
@@ -442,10 +329,6 @@ function hourlyAtCurrent(hourly: unknown, field: string, current: number | null)
 
 function numberAt(data: Record<string, unknown>, key: string): number | null {
   return numberFrom(data[key]);
-}
-
-function numberFrom(value: unknown): number | null {
-  return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
 function booleanAt(data: Record<string, unknown>, key: string): boolean | null {

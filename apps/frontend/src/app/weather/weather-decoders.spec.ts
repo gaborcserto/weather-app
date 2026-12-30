@@ -25,7 +25,7 @@ const history = [
   { time: '2026-12-09T10:00:00.000Z', pressure: 1012.8 },
 ];
 
-function payload(pressureHistory: unknown): unknown {
+function payload(pressureHistory: unknown): Record<string, unknown> {
   return {
     unitSystem: 'metric',
     units,
@@ -60,6 +60,7 @@ function payload(pressureHistory: unknown): unknown {
       },
     },
     forecast: { status: 'available', freshness, data: [] },
+    precedingDay: { status: 'unavailable', reason: 'NO_DATA' },
     airQuality: { status: 'unavailable', reason: 'NO_DATA' },
   };
 }
@@ -91,5 +92,35 @@ describe('decodeWeatherResponse pressure history', () => {
     expect(() => decodeWeatherResponse(payload(pressureHistory), 'weather')).toThrow(
       InvalidResponseError,
     );
+  });
+});
+
+describe('decodeWeatherResponse preceding day', () => {
+  it('decodes the solar events of the local day before the forecast', () => {
+    const body = payload([]);
+    const response = decodeWeatherResponse(
+      {
+        ...body,
+        precedingDay: {
+          status: 'available',
+          freshness,
+          data: { date: '2026-12-08', sunrise: null, sunset: '2026-12-08T14:50:00.000Z' },
+        },
+      },
+      'weather',
+    );
+
+    expect(response.precedingDay).toEqual({
+      status: 'available',
+      freshness,
+      data: { date: '2026-12-08', sunrise: null, sunset: '2026-12-08T14:50:00.000Z' },
+    });
+  });
+
+  it('rejects a response without the preceding day section', () => {
+    const body: Record<string, unknown> = { ...payload([]) };
+    delete body['precedingDay'];
+
+    expect(() => decodeWeatherResponse(body, 'weather')).toThrow(InvalidResponseError);
   });
 });

@@ -61,6 +61,7 @@ import {
   AvailableCurrentModel,
   UnavailableWeatherModel,
   AvailableForecastModel,
+  AvailablePrecedingDayModel,
   AvailableAirQualityModel,
 } from '../openapi/models/weather.models';
 import { transportFailureCause } from '../transport-error';
@@ -75,6 +76,7 @@ type CorrelatedRequest = Request & { requestId: string };
   AvailableCurrentModel,
   UnavailableWeatherModel,
   AvailableForecastModel,
+  AvailablePrecedingDayModel,
   AvailableAirQualityModel,
   AvailableBatchItemModel,
   UnavailableBatchItemModel,

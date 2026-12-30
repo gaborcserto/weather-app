@@ -3,6 +3,7 @@ import type {
   CurrentWeather,
   CurrentWeatherSummary,
   DailyForecast,
+  PrecedingSolarDay,
   PressureSample,
   WeatherBatchItem,
   WeatherBatchResponse,
@@ -158,6 +159,16 @@ function pressureSample(value: unknown, path: string): PressureSample {
   };
 }
 
+function precedingSolarDay(value: unknown, path: string): PrecedingSolarDay {
+  const source = record(value, path);
+
+  return {
+    date: field(source, 'date', localDate, path),
+    sunrise: field(source, 'sunrise', optionalInstant, path),
+    sunset: field(source, 'sunset', optionalInstant, path),
+  };
+}
+
 function dailyForecast(value: unknown, path: string): DailyForecast {
   const source = record(value, path);
   const read = (name: string): number | null => field(source, name, optionalNumber, path);
@@ -245,6 +256,7 @@ export const decodeWeatherResponse: Decoder<WeatherResponse> = (value, path) => 
     location: field(source, 'location', locationContext, path),
     current: field(source, 'current', section(currentWeather), path),
     forecast: field(source, 'forecast', section(array(dailyForecast, FORECAST_DAY_LIMIT)), path),
+    precedingDay: field(source, 'precedingDay', section(precedingSolarDay), path),
     airQuality: field(source, 'airQuality', section(airQuality), path),
   };
 };

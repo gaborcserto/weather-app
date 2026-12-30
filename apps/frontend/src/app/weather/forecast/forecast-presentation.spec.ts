@@ -36,6 +36,7 @@ function weather(forecast: WeatherResponse['forecast']): WeatherResponse {
       timezone: 'UTC',
     },
     current: { status: 'unavailable', reason: 'PROVIDER_TIMEOUT' },
+    precedingDay: { status: 'unavailable', reason: 'NO_DATA' },
     airQuality: { status: 'unavailable', reason: 'NO_DATA' },
     forecast,
   };

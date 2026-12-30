@@ -50,16 +50,17 @@ const providerForecast = {
     uv_index: 2.35,
   },
   hourly: { time: [1774742400, 1774746000], visibility: [10000, 9000], dew_point_2m: [4, 5] },
+  // The first row is the local day before the forecast (past_days=1), which the normalizer splits off.
   daily: {
-    time: [1774652400, 1774738800],
-    temperature_2m_min: [4, 5],
-    temperature_2m_max: [14, 15],
-    precipitation_sum: [0, 2],
-    precipitation_probability_max: [0, 40],
-    weather_code: [3, 61],
-    sunrise: [1774674660, 1774760940],
-    sunset: [1774719480, 1774805940],
-    uv_index_max: [3, 4],
+    time: [1774566000, 1774652400, 1774738800],
+    temperature_2m_min: [3, 4, 5],
+    temperature_2m_max: [13, 14, 15],
+    precipitation_sum: [1, 0, 2],
+    precipitation_probability_max: [20, 0, 40],
+    weather_code: [2, 3, 61],
+    sunrise: [1774588260, 1774674660, 1774760940],
+    sunset: [1774633080, 1774719480, 1774805940],
+    uv_index_max: [2, 3, 4],
   },
 } satisfies OpenMeteoForecastResponse;
 
@@ -84,7 +85,7 @@ describe('normalizeWeather', () => {
         ...providerForecast,
         timezone,
         utc_offset_seconds: offset,
-        daily: { time: [time] },
+        daily: { time: [time - 86400, time] },
       },
       location,
       retrievedAt: '2026-01-01T12:00:00Z',
@@ -110,7 +111,7 @@ describe('normalizeWeather', () => {
     const time = Date.parse(start) / 1000;
 
     const result = normalizeWeather({
-      provider: { ...providerForecast, daily: { time: [time, time + 86400] } },
+      provider: { ...providerForecast, daily: { time: [time - 86400, time, time + 86400] } },
       location,
       retrievedAt: '2026-01-01T00:00:00Z',
       freshnessMs: 0,
@@ -517,6 +518,63 @@ describe('normalizeWeather', () => {
     expect(result.current.status).toBe('available');
   });
 
+  it('keeps the preceding local day out of the forecast period', () => {
+    const result = normalizeWeather({
+      provider: providerForecast,
+      location,
+      retrievedAt: '2026-03-28T12:00:00Z',
+      freshnessMs: 0,
+    });
+
+    expect(result.precedingDay).toEqual({
+      status: 'available',
+      data: {
+        date: expect.any(String),
+        sunrise: new Date(1774588260 * 1000).toISOString(),
+        sunset: new Date(1774633080 * 1000).toISOString(),
+      },
+      freshness: expect.any(Object),
+    });
+    expect(result.forecast.status).toBe('available');
+    if (result.forecast.status !== 'available' || result.precedingDay.status !== 'available') {
+      throw new Error('Expected both sections to be available');
+    }
+    expect(result.forecast.data).toHaveLength(2);
+    expect(
+      Date.parse(result.forecast.data[0].date) - Date.parse(result.precedingDay.data.date),
+    ).toBe(86_400_000);
+    expect(result.forecast.data.map((day) => day.date)).not.toContain(
+      result.precedingDay.data.date,
+    );
+  });
+
+  it('reports the preceding day unavailable when the provider returns no daily rows', () => {
+    const result = normalizeWeather({
+      provider: { ...providerForecast, daily: { time: [] } },
+      location,
+      retrievedAt: '2026-03-28T12:00:00Z',
+      freshnessMs: 0,
+    });
+
+    expect(result.forecast).toMatchObject({ status: 'available', data: [] });
+    expect(result.precedingDay).toEqual({ status: 'unavailable', reason: 'NO_DATA' });
+  });
+
+  it('rejects a preceding row that is not adjacent to the forecast', () => {
+    const result = normalizeWeather({
+      provider: { ...providerForecast, daily: { time: [1774566000, 1774825200] } },
+      location,
+      retrievedAt: '2026-03-28T12:00:00Z',
+      freshnessMs: 0,
+    });
+
+    expect(result.forecast).toEqual({ status: 'unavailable', reason: 'PROVIDER_INVALID_RESPONSE' });
+    expect(result.precedingDay).toEqual({
+      status: 'unavailable',
+      reason: 'PROVIDER_INVALID_RESPONSE',
+    });
+  });
+
   it('accepts empty forecasts and optional null values with unknown weather codes', () => {
     const input = { location, retrievedAt: '2026-03-28T12:00:00Z', freshnessMs: 0 };
 
@@ -531,7 +589,11 @@ describe('normalizeWeather', () => {
       ...input,
       provider: {
         ...providerForecast,
-        daily: { time: [1774652400], weather_code: [999], sunrise: [null] },
+        daily: {
+          time: [1774566000, 1774652400],
+          weather_code: [3, 999],
+          sunrise: [1774588260, null],
+        },
       },
     });
 

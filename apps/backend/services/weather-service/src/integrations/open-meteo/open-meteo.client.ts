@@ -5,6 +5,9 @@ import type { UnitSystem } from '@weather-news/contracts';
 
 import { openMeteoConfig, type OpenMeteoClientOptions } from '../../config/weather.config';
 import { PRESSURE_HISTORY_HOURS } from './open-meteo.pressure-history';
+
+/** The provider returns the local day before the forecast as its first daily row. */
+const PRECEDING_SOLAR_DAYS = 1;
 import type { OpenMeteoAirQualityResponse, OpenMeteoForecastResponse } from './open-meteo.types';
 
 export type { OpenMeteoClientOptions } from '../../config/weather.config';
@@ -147,6 +150,8 @@ export class OpenMeteoClient {
       forecast_hours: '1',
       daily: DAILY.join(','),
       forecast_days: '14',
+      // One past day supplies the solar events for the night before the forecast (see the normalizer).
+      past_days: String(PRECEDING_SOLAR_DAYS),
       timezone: 'auto',
       temperature_unit: unitSystem === 'metric' ? 'celsius' : 'fahrenheit',
       wind_speed_unit: unitSystem === 'metric' ? 'kmh' : 'mph',

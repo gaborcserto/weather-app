@@ -46,6 +46,7 @@ const weather = {
     freshness,
   },
   forecast: { status: 'available', data: [], freshness },
+  precedingDay: { status: 'unavailable', reason: 'NO_DATA' },
   airQuality: { status: 'unavailable', reason: 'NO_DATA' },
 } satisfies WeatherResponse;
 

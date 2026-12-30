@@ -297,6 +297,31 @@ export class UnavailableWeatherModel {
   reason!: string;
 }
 
+export class PrecedingSolarDayModel {
+  @ApiProperty({ type: String, format: 'date', description: 'Local date before the forecast.' })
+  date!: string;
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'UTC sunrise instant.',
+  })
+  sunrise!: string | null;
+  @ApiProperty({
+    type: String,
+    format: 'date-time',
+    nullable: true,
+    description: 'UTC sunset instant.',
+  })
+  sunset!: string | null;
+}
+
+export class AvailablePrecedingDayModel {
+  @ApiProperty({ enum: ['available'] }) status!: 'available';
+  @ApiProperty({ type: () => PrecedingSolarDayModel }) data!: PrecedingSolarDayModel;
+  @ApiProperty({ type: () => FreshnessModel }) freshness!: FreshnessModel;
+}
+
 export class AvailableForecastModel {
   @ApiProperty({ enum: ['available'] }) status!: 'available';
   @ApiProperty({ type: () => DailyForecastModel, isArray: true, maxItems: 14 })
@@ -336,6 +361,22 @@ export class WeatherResponseModel {
     },
   })
   forecast!: AvailableForecastModel | UnavailableWeatherModel;
+  @ApiProperty({
+    description:
+      'The local day before the forecast, used only for the solar arc; not a forecast day.',
+    oneOf: [
+      { $ref: '#/components/schemas/AvailablePrecedingDayModel' },
+      { $ref: '#/components/schemas/UnavailableWeatherModel' },
+    ],
+    discriminator: {
+      propertyName: 'status',
+      mapping: {
+        available: '#/components/schemas/AvailablePrecedingDayModel',
+        unavailable: '#/components/schemas/UnavailableWeatherModel',
+      },
+    },
+  })
+  precedingDay!: AvailablePrecedingDayModel | UnavailableWeatherModel;
   @ApiProperty({
     description: 'Optional enrichment; its unavailability does not affect the other sections.',
     oneOf: [

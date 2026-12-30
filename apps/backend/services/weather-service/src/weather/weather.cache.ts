@@ -54,6 +54,12 @@ export class WeatherCache {
             ...value,
             current: merge(value.current, previous.value.current, now, CURRENT_MAX_AGE),
             forecast: merge(value.forecast, previous.value.forecast, now, FORECAST_MAX_AGE),
+            precedingDay: merge(
+              value.precedingDay,
+              previous.value.precedingDay,
+              now,
+              FORECAST_MAX_AGE,
+            ),
             airQuality: merge(
               value.airQuality,
               previous.value.airQuality,
@@ -64,6 +70,7 @@ export class WeatherCache {
     const retention = Math.max(
       remaining(merged.current, now, CURRENT_MAX_AGE),
       remaining(merged.forecast, now, FORECAST_MAX_AGE),
+      remaining(merged.precedingDay, now, FORECAST_MAX_AGE),
       incomplete ? 0 : this.ttlMs,
     );
 
@@ -83,6 +90,7 @@ export class WeatherCache {
       ...value,
       current: retained(value.current, now, CURRENT_MAX_AGE, reason),
       forecast: retained(value.forecast, now, FORECAST_MAX_AGE, reason),
+      precedingDay: retained(value.precedingDay, now, FORECAST_MAX_AGE, reason),
       airQuality: retained(value.airQuality, now, AIR_QUALITY_MAX_AGE, reason),
     };
   }

@@ -72,6 +72,7 @@ function response(overrides: Partial<WeatherResponse> = {}): WeatherResponse {
     },
     current: { status: 'available', data: current, freshness },
     forecast: { status: 'available', data: [today], freshness },
+    precedingDay: { status: 'unavailable', reason: 'NO_DATA' },
     airQuality: {
       status: 'available',
       data: {

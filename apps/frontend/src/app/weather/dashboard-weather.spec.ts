@@ -59,6 +59,7 @@ function weather(location: SavedLocation): WeatherResponse {
       timezone: location.timezone ?? 'UTC',
     },
     current: { status: 'unavailable', reason: 'NO_DATA' },
+    precedingDay: { status: 'unavailable', reason: 'NO_DATA' },
     airQuality: { status: 'unavailable', reason: 'NO_DATA' },
     forecast: { status: 'unavailable', reason: 'NO_DATA' },
   };

@@ -46,6 +46,7 @@ export const response: WeatherResponse = {
       isStale: false,
     },
   },
+  precedingDay: { status: 'unavailable', reason: 'NO_DATA' },
   airQuality: { status: 'unavailable', reason: 'NO_DATA' },
 };
 

@@ -90,6 +90,14 @@ export interface DailyForecast {
   maximumUvIndex: number | null;
 }
 
+/** Solar events of the local date before the forecast, used only to place the sun arc after midnight. */
+export interface PrecedingSolarDay {
+  date: string;
+  /** Absolute instants in ISO 8601 UTC. */
+  sunrise: string | null;
+  sunset: string | null;
+}
+
 export type WeatherUnavailableReason =
   | 'NO_DATA'
   | 'PROVIDER_UNAVAILABLE'
@@ -107,6 +115,8 @@ export interface WeatherResponse {
   location: WeatherLocationContext;
   current: WeatherSection<CurrentWeather>;
   forecast: WeatherSection<DailyForecast[]>;
+  /** The local date before the forecast; kept out of the forecast period and its chart. */
+  precedingDay: WeatherSection<PrecedingSolarDay>;
   /** Optional enrichment: its unavailability never makes the other sections unavailable. */
   airQuality: WeatherSection<AirQuality>;
 }

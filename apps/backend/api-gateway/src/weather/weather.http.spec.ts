@@ -28,6 +28,7 @@ const response: WeatherResponse = {
       isStale: false,
     },
   },
+  precedingDay: { status: 'unavailable', reason: 'NO_DATA' },
   airQuality: { status: 'unavailable', reason: 'PROVIDER_TIMEOUT' },
 };
 const send = vi.fn().mockReturnValue(of(response));

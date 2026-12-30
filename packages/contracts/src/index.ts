@@ -12,6 +12,7 @@ export type {
   PressureSample,
   AirQuality,
   DailyForecast,
+  PrecedingSolarDay,
   WeatherSection,
   WeatherUnavailableReason,
   WeatherResponse,

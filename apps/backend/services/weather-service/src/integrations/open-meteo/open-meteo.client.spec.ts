@@ -48,6 +48,8 @@ describe('OpenMeteoClient', () => {
     expect(request.searchParams.get('past_hours')).toBe('6');
     expect(request.searchParams.get('forecast_hours')).toBe('1');
     expect(request.searchParams.get('daily')).toContain('sunrise');
+    // One past day is part of the same request; it adds no provider call.
+    expect(request.searchParams.get('past_days')).toBe('1');
     expect(result.current).toEqual(validPayload.current);
   });
 

@@ -81,6 +81,11 @@ describe('WeatherApi', () => {
       location: summary.location,
       current: { status: 'unavailable', reason: 'PROVIDER_TIMEOUT' },
       forecast: { status: 'available', data: [day], freshness },
+      precedingDay: {
+        status: 'available',
+        data: { date: '2026-12-08', sunrise: null, sunset: '2026-12-08T14:50:00.000Z' },
+        freshness,
+      },
       airQuality: { status: 'available', data: airQuality, freshness },
     });
     const response = await result;
@@ -120,6 +125,7 @@ describe('WeatherApi', () => {
         location: summary.location,
         current: { status: 'unavailable', reason: 'NO_DATA' },
         forecast: { status: 'unavailable', reason: 'NO_DATA' },
+        precedingDay: { status: 'unavailable', reason: 'NO_DATA' },
         airQuality: { status: 'available', data: { ...airQuality, pm10: -4 }, freshness },
       });
 
