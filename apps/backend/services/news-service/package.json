@@ -12,12 +12,12 @@
     "test:watch": "vitest"
   },
   "dependencies": {
-    "@nestjs/common": "^12.6.3",
-    "@nestjs/core": "^12.6.3",
-    "@nestjs/microservices": "^12.6.3",
+    "@nestjs/common": "^12.7.6",
+    "@nestjs/core": "^12.7.6",
+    "@nestjs/microservices": "^12.7.6",
     "@weather-news/backend-common": "*",
     "@weather-news/contracts": "*",
-    "fast-xml-parser": "^5.12.1",
+    "fast-xml-parser": "^5.12.2",
     "fast-xml-validator": "1.4.4",
     "parse5": "^8.1.1",
     "reflect-metadata": "^0.2.2",
